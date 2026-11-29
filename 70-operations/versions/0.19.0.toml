@@ -88,8 +88,20 @@
 # `A5-R15` keeps an import from handing the key of the operator's other stack to anything
 # but the first-party adapter lemonfiber already runs for that service. It is the core's.
 #
-# `F14-R31` proves every capability 0.18.0's `F14-R14` does not name by a substitute of its
-# own, end to end. Added by the maintainer's decision of 2026-10-29 (OPS-R31).
+# `F14-R32` proves `proxy.front`, `dashboard.show` and `quality.sync`, the capabilities beyond
+# `F14-R14` that a second plugin fills, by that plugin, end to end; `F14-R31`, every other
+# capability, moves to 0.20.0. `F14-R33` lets one arm put two
+# substitutes in place, so `plugin-medusa` is proved handing its downloads to
+# `plugin-nzbget`. They are the core's, by the maintainer's decisions of 2026-11-29 (OPS-R31).
+#
+# `F1-R1`, `N27-R1` to `N27-R16`, `N27-R18` to `N27-R25`, `N4-R1` to `N4-R24`, `N4-R28`,
+# `N4-R32`, `N30-R1` to `N30-R3` and `N30-R6` to `N30-R8` are the requirements of the features
+# this version touches that no version locked (OPS-R54): locked here, by the maintainer's
+# decision of 2026-11-29 (OPS-R31).
+#
+# `ARCH-R453` lists each area declared unmanaged on the `config` read, with what it covers now,
+# and `N19-R5` is the companion showing each on a screen of its own; moved here from 1.0.0 by
+# the maintainer's decision of 2026-11-29 (OPS-R31).
 #
 # `ARCH-R416` lets a member read the front door, narrowed to the services facing the
 # household, each saying whether its address answers from where the member is. It is the
@@ -223,7 +235,7 @@
 # only its own services use, so its next offer is an install again. It is the core's, by the
 # maintainer's decision of 2026-11-28 (OPS-R31).
 #
-# 210 goals, seeded from the roadmap milestone this version serves;
+# 270 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
 #
@@ -404,7 +416,8 @@ goals   = [
     "ARCH-R446",
     "C2-R21",
     "A5-R15",
-    "F14-R31",
+    "F14-R32",
+    "F14-R33",
     "F8-R20",
     "ARCH-R416",
     "ARCH-R426",
@@ -444,6 +457,65 @@ goals   = [
     "G10-R15",
     "G10-R16",
     "G10-R18",
+    "F1-R1",
+    "N27-R1",
+    "N27-R2",
+    "N27-R3",
+    "N27-R4",
+    "N27-R5",
+    "N27-R6",
+    "N27-R7",
+    "N27-R8",
+    "N27-R9",
+    "N27-R10",
+    "N27-R11",
+    "N27-R12",
+    "N27-R13",
+    "N27-R14",
+    "N27-R15",
+    "N27-R16",
+    "N27-R18",
+    "N27-R19",
+    "N27-R20",
+    "N27-R21",
+    "N27-R22",
+    "N27-R23",
+    "N27-R24",
+    "N27-R25",
+    "N4-R1",
+    "N4-R2",
+    "N4-R3",
+    "N4-R4",
+    "N4-R5",
+    "N4-R6",
+    "N4-R7",
+    "N4-R8",
+    "N4-R9",
+    "N4-R10",
+    "N4-R11",
+    "N4-R12",
+    "N4-R13",
+    "N4-R14",
+    "N4-R15",
+    "N4-R16",
+    "N4-R17",
+    "N4-R18",
+    "N4-R19",
+    "N4-R20",
+    "N4-R21",
+    "N4-R22",
+    "N4-R23",
+    "N4-R24",
+    "N4-R28",
+    "N4-R32",
+    "N30-R1",
+    "N30-R2",
+    "N30-R3",
+    "N30-R6",
+    "N30-R7",
+    "N30-R8",
+    "ARCH-R453",
+    "N19-R5",
 ]
 
 # `N21-R1` to `N21-R11`, `N3-R1` to `N3-R26` but for the three earlier versions lock,

@@ -68,7 +68,6 @@ AWAITING_A_VERSION = {
     # by a lane that never ran the gate, and the manifest records why. It closes on
     # a hand-run with a real VPN provider on the owner's own hardware — not on a
     # decision, and not on anything a runner can reach.
-    "F1": ("the other thirteen F1 goals are locked by 0.15.0, released", ["F1-R1"]),
     # The companion keeps these two and takes no release of its own.
     # Its tests/Templates/EveryTargetIsBigEnoughToHitTest.php holds G3-R16, and
     # app-modules/operator/tests/View/Components/ScreenClosesTest.php holds G3-R17.
@@ -87,10 +86,6 @@ AWAITING_A_VERSION = {
     "N18": (
         "N18 requires N1, whose app side 1.0.0 completes, and B1, whose last goal 0.18.0 locks",
         [f"N18-R{n}" for n in range(1, 12)],
-    ),
-    "N4": (
-        "N4 requires N1, whose app side 1.0.0 completes, and G3, locked by 0.10.0 at the latest, released; N4-R25 to N4-R27 are locked by 0.19.0",
-        [f"N4-R{n}" for n in (*range(1, 29), 32) if n not in (25, 26, 27)],
     ),
     "N6": (
         "N6 requires N1, whose app side 1.0.0 completes, and E3, locked by 0.14.0 at the latest, released, but for the reading of a running copy, which 1.0.0 locks",
@@ -145,17 +140,9 @@ AWAITING_A_VERSION = {
         "N26 requires N1, whose app side 1.0.0 completes, H1, H2 and H3, locked by 0.20.0, H6 and H8, locked by 0.21.0, and K1, locked by 0.23.0",
         [f"N26-R{n}" for n in range(1, 23)],
     ),
-    "N27": (
-        "N27 requires N1, whose app side 1.0.0 completes, and N4, whose app side no version schedules; what they require is locked by 0.11.0 at the latest, released; N27-R17 is locked by 0.19.0",
-        [f"N27-R{n}" for n in range(1, 26) if n != 17],
-    ),
     "N28": (
         "N28 requires N1, whose app side 1.0.0 completes, N2, whose app side no version schedules, and N27; what N1 and N2 require is locked by 0.11.0 at the latest, released",
         [f"N28-R{n}" for n in range(1, 15)],
-    ),
-    "N30": (
-        "N30 requires N1, whose app side 1.0.0 completes, N2, whose app side no version schedules, C1, locked by 0.8.0, and D5 and D10, locked by 0.12.0, released; what it sends, ARCH-R288 and ARCH-R289, is locked by 0.19.0, with N30-R4, N30-R5 and N30-R9",
-        [f"N30-R{n}" for n in range(1, 10) if n not in (4, 5, 9)],
     ),
     "N31": (
         "N31 requires N1, whose app side 1.0.0 completes, N2, whose app side no version schedules, N8, whose app side no version schedules, and D9, locked by 0.4.0, released; what it reads, ARCH-R290, is locked by 0.19.0",
