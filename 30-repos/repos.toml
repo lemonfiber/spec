@@ -180,6 +180,16 @@ note = "Dashy with its outbound endpoints held to the addresses its page names a
 pinned_in = "plugin-dashy"
 
 [[repo]]
+name = "lemonfiber-medusa"
+node = "medusaimage"
+group = "impl"
+label = "lemonfiber-medusa<br/>the offered television curator's image"
+spec = ["lemonfiber-medusa.md"]
+lang = "Dockerfile"
+note = "Medusa fetching the NZB of what it grabs itself and handing its download client the file; plugin-medusa runs it as its upstream and pins it"
+pinned_in = "plugin-medusa"
+
+[[repo]]
 name = "lemonfiber-fence"
 node = "fenceimage"
 group = "impl"
@@ -401,7 +411,7 @@ name = "plugin-medusa"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
-note = "Medusa as the television curator, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it"
+note = "Medusa as the television curator, which the bundle offers and does not ship: the adapter speaking library.curate and indexer.pull beside lemonfiber-medusa's image, which it pins; builds the adapter's image, so the train tags it"
 plugin = "medusa"
 image = true
 
@@ -647,6 +657,11 @@ label = "image pinned by plugin-door"
 from = "lemonfiber-dashy"
 to = "parts"
 label = "image pinned by plugin-dashy"
+
+[[edge]]
+from = "lemonfiber-medusa"
+to = "parts"
+label = "image pinned by plugin-medusa"
 
 [[edge]]
 from = "lemonfiber-plugins"

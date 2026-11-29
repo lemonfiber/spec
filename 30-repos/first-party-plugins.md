@@ -61,7 +61,10 @@ no image. Its repository is held to everything below as a part's is.
 
 `plugin-emby` and `plugin-medusa` are offered the same way, each a second filler of what a
 part fills: Emby in Jellyfin's place as the media server and identity source, and Medusa in
-Sonarr's as the television curator. `plugin-plex` puts Plex in the media server's place and
+Sonarr's as the television curator. `plugin-medusa` runs `lemonfiber-medusa`'s image as its
+upstream, which it pins (`OPS-R93`): Medusa rebuilt so that it fetches the NZB of a release
+it grabs itself and hands its download client the file, as Sonarr does, so the download
+client reaches no indexer. `plugin-plex` puts Plex in the media server's place and
 is neither shipped nor offered: the operator installs it from its repository. Each builds an
 adapter image, so the train tags it, and each repository is held to everything below as a
 part's is.

@@ -36,6 +36,7 @@ flowchart TD
         caddyimage["lemonfiber-caddy<br/>the proxy's image"]
         doorimage["lemonfiber-door<br/>the guarded door"]
         dashyimage["lemonfiber-dashy<br/>the offered dashboard's image"]
+        medusaimage["lemonfiber-medusa<br/>the offered television curator's image"]
         fenceimage["lemonfiber-fence<br/>the fence"]
         plugins["lemonfiber-plugins<br/>the reviewed catalogue"]
         servarrkit["adapter-kit-servarr<br/>what the Servarr adapters share"]
@@ -63,6 +64,7 @@ flowchart TD
     caddyimage -->|image pinned by plugin-caddy| parts
     doorimage -->|image pinned by plugin-door| parts
     dashyimage -->|image pinned by plugin-dashy| parts
+    medusaimage -->|image pinned by plugin-medusa| parts
     plugins -->|submodule, pinned; the bundle embedded| lemonfiber
     plugins -->|bundle pins a revision and its tree| parts
     lemonfiber -->|release CI generates| tap
@@ -97,6 +99,7 @@ flowchart TD
 | `lemonfiber-caddy` | [lemonfiber-caddy.md](lemonfiber-caddy.md) | Dockerfile | Caddy rebuilt without its file capability, listening on 8080 and 8443; plugin-caddy runs it as its upstream and pins it |
 | `lemonfiber-door` | [lemonfiber-door.md](lemonfiber-door.md) | Rust | The guard on every byte the media server serves, speaking stream.guard itself; plugin-door runs its image and pins it |
 | `lemonfiber-dashy` | [lemonfiber-dashy.md](lemonfiber-dashy.md) | Dockerfile | Dashy with its outbound endpoints held to the addresses its page names and its ping removed; plugin-dashy runs it as its upstream and pins it |
+| `lemonfiber-medusa` | [lemonfiber-medusa.md](lemonfiber-medusa.md) | Dockerfile | Medusa fetching the NZB of what it grabs itself and handing its download client the file; plugin-medusa runs it as its upstream and pins it |
 | `lemonfiber-fence` | [lemonfiber-fence.md](lemonfiber-fence.md) | Dockerfile | The fence a fenced service runs behind, refusing every private address it opens; the bundle pins its image |
 | `lemonfiber-plugins` | [lemonfiber-plugins.md](lemonfiber-plugins.md) | TOML | Reviewed and signed, and never a runtime dependency |
 | `plugin-jellyfin` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's media server: an adapter image in front of Jellyfin, so the train tags it |
@@ -121,7 +124,7 @@ flowchart TD
 | `plugin-door` | [first-party-plugins.md](first-party-plugins.md) | TOML | The bundle's part for the guarded door: the manifest running lemonfiber-door's image, which it pins; builds no image, so the bundle pins its revision |
 | `plugin-caddy` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the proxy: the adapter speaking proxy.front beside lemonfiber-caddy's image, which it pins; builds the adapter's image, so the train tags it |
 | `plugin-emby` | [first-party-plugins.md](first-party-plugins.md) | Rust | Emby as the media server and identity source, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
-| `plugin-medusa` | [first-party-plugins.md](first-party-plugins.md) | Rust | Medusa as the television curator, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
+| `plugin-medusa` | [first-party-plugins.md](first-party-plugins.md) | Rust | Medusa as the television curator, which the bundle offers and does not ship: the adapter speaking library.curate and indexer.pull beside lemonfiber-medusa's image, which it pins; builds the adapter's image, so the train tags it |
 | `plugin-plex` | [first-party-plugins.md](first-party-plugins.md) | Rust | Plex as the media server, which the bundle neither ships nor offers: an adapter image in front of the upstream's, so the train tags it |
 | `plugin-transmission` | [first-party-plugins.md](first-party-plugins.md) | Rust | Transmission as the torrent client, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
 | `plugin-nzbget` | [first-party-plugins.md](first-party-plugins.md) | Rust | NZBGet as the Usenet download client, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
@@ -142,7 +145,7 @@ flowchart TD
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those fifty-nine are the repositories this specification governs, which is not the
+Those sixty are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))
