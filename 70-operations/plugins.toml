@@ -60,7 +60,7 @@ schema = 1
 # change to this line rather than as whatever the template holds on the day.
 [reader]
 repo = "plugin-template"
-commit = "d3beb312aa67479e16004ac0675740cc038c88b6"
+commit = "c46ff6aa65826e21d861b5486b87abd90e07b41b"
 path = ".github/reader/reader.py"
 
 [[plugin]]
