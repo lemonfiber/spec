@@ -5,7 +5,8 @@ kind: feature
 area: L
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.18.0
 labels: [release]
 relates: [L1, C6, E2]
 ---

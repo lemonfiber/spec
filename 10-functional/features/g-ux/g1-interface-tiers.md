@@ -5,7 +5,8 @@ kind: feature
 area: G
 audience: both
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.18.0
 labels: [cli, tui, web, ux]
 relates: [B6, C6, G3, G4]
 ---

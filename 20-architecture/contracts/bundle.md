@@ -303,11 +303,15 @@ last_release = "2026-10-02"
 | `profile` | string | ✔ | The declared profile every service of the plugin sits in (`B1-R1`) |
 | `last_release` | string | ✔ | `YYYY-MM-DD`. The **latest upstream release**, not the pinned one: an abandonment signal, kept by the reviewers who move the pin and refreshed when they do (`F2-R14`) |
 
-A plugin **builds an image** where one of its services runs an image under
-`ghcr.io/lemonfiber/`, where lemonfiber publishes the images it builds and nothing
-else ([an image lemonfiber builds](../../30-repos/README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own)).
-Only such a plugin is tagged by the train, and where `release` is named every image it
-builds is tagged at that release (`REPO-R92`).
+A plugin **builds an image** where one of its services runs an image its own
+repository publishes under `ghcr.io/lemonfiber/`, where lemonfiber publishes the images
+it builds and nothing else: an adapter's, or the plugin's own where its repository is
+the image's ([an image lemonfiber builds](../../30-repos/README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own)).
+An upstream image lemonfiber builds in a repository of its own, which `repos.toml` marks
+with `pinned_in`, is that repository's, and the plugin pins it at the image that
+repository's `main` holds (`OPS-R93`). Only a plugin that builds an image is tagged by
+the train, and where `release` is named every image it builds is tagged at that release
+(`REPO-R92`).
 
 The id is the service's because every name the stack already gives a part follows from
 it: the container, the configuration directory `./config/<id>`, the settings and secret

@@ -5,7 +5,8 @@ kind: feature
 area: D
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.18.0
 labels: [quality]
 relates: [C9, D1, D5, G2]
 ---

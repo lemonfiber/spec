@@ -268,9 +268,10 @@ and refuses on one that no longer validates ([staging.md](staging.md#plugins-rid
 Being an input to the gate and being a stream the gate tags are different things,
 and `OPS-R59` is about the second.
 
-A plugin builds an image where one of its services runs an image under
-`ghcr.io/lemonfiber/` ([bundle](../20-architecture/contracts/bundle.md)). Only such a
-plugin is a stream the train tags; one whose image is the upstream's is pinned by
+A plugin builds an image where one of its services runs an image its own repository
+publishes under `ghcr.io/lemonfiber/`, an upstream image a repository of its own builds
+being that repository's (`OPS-R93`, [bundle](../20-architecture/contracts/bundle.md)).
+Only such a plugin is a stream the train tags; one whose image is the upstream's is pinned by
 revision and tree digest, with no release, because a tag adds nothing to a commit pin
 that is already content-addressed (`OPS-R86`).
 

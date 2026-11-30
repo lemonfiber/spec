@@ -5,7 +5,8 @@ kind: feature
 area: A
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.18.0
 labels: [ux]
 relates: [A2, A5, C5, C9, E4]
 ---

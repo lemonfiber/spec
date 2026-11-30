@@ -5,7 +5,8 @@ kind: feature
 area: F
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.18.0
 priority: P2
 labels: [extensibility, cli, verification]
 requires: [F3]

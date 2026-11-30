@@ -40,7 +40,11 @@ bytes are served on a pass the core issues instead.
   browser plays on, seals with AES-256-GCM under the item key, behind a nonce drawn for
   it, the member and the token of a session on the member's own account, with the item
   it is for and the moment it lapses as the data it is bound to, written
-  `<nonce>.<lapses>.<sealed>`. Every part but the moment is base64url without padding.
+  `<nonce>.<lapses>.<sealed>`. A browser watching live TV plays on a third kind, under a
+  third key drawn the same way: it seals the member and a session token on the member's
+  own account as an item pass does, bound to the live stream it is for and the moment it
+  lapses, and lapses and is renewed as a live-stream pass is (`ARCH-R474`).
+  Every part but the moment is base64url without padding.
   A pass lapses five minutes after it is issued, and the client renews it before then.
   A player keeps asking at the address it started from, so a renewal holds the same pass
   good for longer rather than issuing another: the core writes, beside the key and the
@@ -57,7 +61,10 @@ bytes are served on a pass the core issues instead.
   lapsed. On a byte path it answers `204` where the pass opens under the item key for the
   item the path names and has not lapsed, with the session's token in
   `Lemonfiber-Session`, which the guard asks its item question with and presents to the
-  upstream as it does a token a client presents, and writes nowhere else. It answers `403`
+  upstream as it does a token a client presents, and writes nowhere else. On a live-stream
+  path naming its live stream in the declared parameter of a transcoding route, it answers a
+  browser's live-stream pass the same way, with its session in `Lemonfiber-Session`; on the
+  tuner's own stream and on a byte path, it refuses one. It answers `403`
   for anything else. The live stream or item a path names is the one a live-stream path
   or a byte path of the declaration places in it; a path neither covers names none, and
   is answered `403`.
