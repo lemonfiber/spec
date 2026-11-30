@@ -89,6 +89,39 @@ published by a person on purpose: it is the one step that reaches the outside
 world, and it is the last place to notice that what was built is not what was
 meant.
 
+### When a tag's own run cannot build it
+
+A tag's own run builds with the workflow and the configuration its commit carries,
+and a tag never moves. Where that run cannot build, as where a target's runner is
+one GitHub no longer offers, the tag is not cut again ([ADR-0066](../00-overview/decisions/0066-a-tag-its-own-run-cannot-build-is-built-by-mains-pipeline.md)):
+a maintainer dispatches `release.yml` from `main`, naming the tag (`OPS-R97`).
+
+- **What it refuses.** A dispatch from anywhere but `main`, or by anybody without
+  the admin or maintain role; a name that is not exactly a release or pre-release
+  tag, refused before any shell or checkout reads it; a tag naming a commit `main`
+  does not hold, or whose workspace declares another version; and a tag with a
+  published release.
+- **What it builds.** The tagged commit's tree, unchanged: every job checks that
+  commit out and refuses any other. From `main` it takes the workflow and, for each
+  target, the runner `main` names for it, and nothing else, and it refuses where
+  `main` and the tag name different targets, different artifacts or a different
+  `cargo-dist` version.
+- **What proves it.** Each artifact's build-provenance attestation names the run:
+  `main`, `main`'s commit and `workflow_dispatch`. A second attestation the same run
+  signs, of predicate type `https://lemonfiber.app/attestations/release-source/v1`,
+  names the tag, the tagged commit, `main`'s commit and the run. Every checksum and
+  both attestations are verified before the release is written.
+- **What it leaves.** A draft of the tag carrying what a tag's own run leaves, the
+  changelog, the contract and the NAS templates included, replacing a draft of the
+  tag nobody published. A published release is never replaced, and no tag is
+  created, moved or deleted. A person publishes the draft, as any other.
+
+Such a release is verified with `gh attestation verify <file> --repo lemonfiber/lemonfiber
+--signer-workflow lemonfiber/lemonfiber/.github/workflows/release.yml --source-ref
+refs/heads/main`, and its source with the same command and `--predicate-type
+https://lemonfiber.app/attestations/release-source/v1`, whose statement names the
+tagged commit.
+
 ## The version-bump decision
 
 What moves, and when:
@@ -212,7 +245,8 @@ Both are documented as manual steps ([Q-R60](../40-quality/tooling.md)), like `S
 
 | ID | Requirement |
 |----|-------------|
-| **OPS-R1** | A `lemonfiber` release MUST be triggered by a version tag and MUST require no manual build steps beyond tagging and publishing the drafted release. |
+| **OPS-R1** | A `lemonfiber` release MUST be triggered by a version tag, or by a maintainer's dispatch naming one under `OPS-R97`, and MUST require no manual build steps beyond tagging, that dispatch where the tag's own run cannot build it, and publishing the drafted release. |
+| **OPS-R97** | A maintainer MAY build the release of a version tag that has no published release by dispatching the core's release workflow from `main` with the tag's name. Before anything is built the run MUST refuse unless it was dispatched from `main` by an account holding the repository's admin or maintain role, the name is exactly a release or pre-release tag, which it MUST establish before any shell or checkout reads the name, the tag names a commit `main` holds, that commit's workspace declares the tag's version, and the tag has no published release. It MUST build that commit's tree unchanged, every job checking out that commit and refusing any other, and MUST take from `main` the workflow and, for each target, the runner `main` names for it, and nothing else; it MUST refuse where `main` and the tagged commit name different targets, different artifacts or a different `cargo-dist` version. Each artifact MUST carry, beside its build-provenance attestation, a second attestation the same run signs, of predicate type `https://lemonfiber.app/attestations/release-source/v1`, naming the tag, the tagged commit, `main`'s commit and the run, and the run MUST verify every artifact's checksum and both attestations before it writes a release. It MAY replace a draft of the tag that is not published and MUST NOT replace or alter a published release; it MUST NOT create, move or delete a tag; and it MUST leave a draft carrying what a tag's own run's draft carries, the changelog, the contract and the NAS templates included, which a person publishes. |
 | **OPS-R2** | The release pipeline MUST regenerate the Homebrew formula and open a change against `homebrew-tap`; the formula MUST NOT be edited by hand. |
 | **OPS-R3** | The changelog MUST be generated from commit history, not hand-maintained. |
 | **OPS-R4** | A release MUST NOT proceed if the binary fails its cross-platform smoke test. |
