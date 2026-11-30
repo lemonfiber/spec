@@ -9,8 +9,8 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.18.0",
       "milestones": ["M4", "M8", "M14"],
       "milestone": "M4",
       "priority": null,
@@ -20,7 +20,7 @@
       "versions": [
         {"version": "0.12.0", "status": "released"},
         {"version": "0.17.0", "status": "released"},
-        {"version": "0.18.0", "status": "releasable"},
+        {"version": "0.18.0", "status": "released"},
         {"version": "0.4.0", "status": "released"}
       ],
       "path": "d-content/d1-seed.md"
@@ -32,8 +32,8 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.18.0",
       "milestones": ["M4", "M14"],
       "milestone": "M4",
       "priority": null,
@@ -41,7 +41,7 @@
       "requires": [],
       "relates": ["C9", "D1", "D5", "G2"],
       "versions": [
-        {"version": "0.18.0", "status": "releasable"},
+        {"version": "0.18.0", "status": "released"},
         {"version": "0.4.0", "status": "released"}
       ],
       "path": "d-content/d2-quality-presets.md"
@@ -53,8 +53,8 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.18.0",
       "milestones": ["M4", "M14"],
       "milestone": "M4",
       "priority": null,
@@ -62,7 +62,7 @@
       "requires": [],
       "relates": ["A2", "C7", "D6", "D9", "G6"],
       "versions": [
-        {"version": "0.18.0", "status": "releasable"},
+        {"version": "0.18.0", "status": "released"},
         {"version": "0.4.0", "status": "released"}
       ],
       "path": "d-content/d3-first-content.md"
@@ -126,7 +126,7 @@
       "versions": [
         {"version": "0.11.0", "status": "released"},
         {"version": "0.17.0", "status": "released"},
-        {"version": "0.18.0", "status": "releasable"},
+        {"version": "0.18.0", "status": "released"},
         {"version": "0.19.0", "status": "planned"}
       ],
       "path": "d-content/d6-household-identity.md"
@@ -148,7 +148,7 @@
       "relates": ["D4", "D5", "D6", "D8"],
       "versions": [
         {"version": "0.12.0", "status": "released"},
-        {"version": "0.18.0", "status": "releasable"},
+        {"version": "0.18.0", "status": "released"},
         {"version": "0.19.0", "status": "planned"}
       ],
       "path": "d-content/d7-approval-quotas.md"
@@ -201,8 +201,8 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.18.0",
       "milestones": ["M8", "M14"],
       "milestone": "M8",
       "priority": null,
@@ -211,7 +211,7 @@
       "relates": ["C2", "C7", "D5"],
       "versions": [
         {"version": "0.12.0", "status": "released"},
-        {"version": "0.18.0", "status": "releasable"}
+        {"version": "0.18.0", "status": "released"}
       ],
       "path": "d-content/d10-bandwidth.md"
     },
@@ -231,7 +231,7 @@
       "requires": ["D6", "D8", "G5"],
       "relates": ["B1", "D4", "G10", "N3"],
       "versions": [
-        {"version": "0.18.0", "status": "releasable"},
+        {"version": "0.18.0", "status": "released"},
         {"version": "0.19.0", "status": "planned"}
       ],
       "path": "d-content/d11-watching-what-the-house-holds.md"

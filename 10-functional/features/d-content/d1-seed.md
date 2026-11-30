@@ -5,7 +5,8 @@ kind: feature
 area: D
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.18.0
 labels: [seed, wiring]
 relates: [A7, C9, D2, E3]
 ---

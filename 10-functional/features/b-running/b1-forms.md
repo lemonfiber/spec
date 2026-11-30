@@ -5,7 +5,8 @@ kind: feature
 area: B
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.18.0
 labels: [cli, wiring]
 relates: [B2, F2]
 ---

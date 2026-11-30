@@ -47,8 +47,8 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.18.0",
       "milestones": ["M14"],
       "milestone": "M14",
       "priority": null,
@@ -56,7 +56,7 @@
       "requires": [],
       "relates": ["L1", "C6", "E2"],
       "versions": [
-        {"version": "0.18.0", "status": "releasable"}
+        {"version": "0.18.0", "status": "released"}
       ],
       "path": "l-release/l3-nas-image.md"
     }

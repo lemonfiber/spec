@@ -545,7 +545,8 @@ version = "0.18.0"
 milestone = "M14"   # The platform
 delivers  = "Plugins — the calls that configure what one installed, and what they may carry where"
 
-status  = "releasable"
+status  = "released"
+released_on = "2026-11-30"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "plugin-jellyfin", "plugin-caddy", "plugin-prowlarr", "plugin-sabnzbd", "plugin-qbittorrent", "plugin-sonarr", "plugin-radarr", "plugin-lidarr", "plugin-bazarr", "plugin-seerr", "plugin-nzbhydra2", "plugin-bindery", "plugin-audiobookshelf", "plugin-emby", "plugin-medusa", "plugin-plex", "plugin-transmission", "plugin-nzbget", "plugin-byparr", "plugin-dashy", "plugin-traefik", "plugin-flaresolverr", "plugin-gluetun", "plugin-recyclarr", "plugin-unpackerr", "plugin-calibre-web-automated", "plugin-navidrome", "plugin-homepage", "plugin-configarr", "plugin-uptime-kuma"]
 satisfied_in = ["lemonfiber", "lemonfiber-request-gate", "plugin-plex", "lemonfiber-decline", "lemonfiber-plugins", "lemonfiber-web", "brand", "sdk-ts", "sdk-php", "lemonfiber-companion", "sdk-python", "integration-home-assistant", "integration-mcp", "lemonfiber-door", "sdk-rust"]
 goals   = [
@@ -890,3 +891,7 @@ goals   = [
 # it declares, so a listening server standing in answers for what it serves. Added by the
 # maintainer's decision of 2026-11-27 (OPS-R31).
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
+
+[pins]
+lemonfiber-web = "830de5553a52ceea51dd8d76168aa11cef7373c3"
+lemonfiber-plugins = "fd8faf04af3cf92d919336ccd93e73c14292a293"
