@@ -97,6 +97,16 @@ part of asking, approving or allowance. A client the household already uses stay
 a first-class way to watch ([G6](g6-client-apps.md)); this is a second way, not a
 replacement for one.
 
+### Live TV, where the house offers it
+
+Where the house lets a member watch live TV, the surface lists the channels the core
+lists for them, each with what is on it now, and offers the full guide from there.
+Where the core lists no channel for them, live TV is not there at all, rather than
+empty. The guide is every channel's programmes over the window the core answers,
+each programme the core leaves out shown as a gap; the window is the core's, so the
+surface neither widens it nor filters it a second time
+([D11](../d-content/d11-watching-what-the-house-holds.md)).
+
 ### What a member is never shown
 
 No lifecycle controls, no logs, no credentials, no diagnostics, no other member's
@@ -150,6 +160,7 @@ and the household member is the one who finds out.
 | A member is removed from the household while signed in | The next call is refused by the core, and the surface returns to signed-out rather than continuing to render what it had. |
 | A member opens an address that is not theirs | Refused in the core's words, rather than answered with an empty page. |
 | Parental limits hide a title | It is not shown. The surface does not display a title it then refuses to request. |
+| The core lists no channel for the member | Live TV is not shown, neither empty nor as a way to it. |
 | The browser is on a phone | The same surface, sized for it. Not a second design and not a prompt to install something. |
 
 ## Acceptance criteria
@@ -174,6 +185,8 @@ and the household member is the one who finds out.
 | **G10-R16** | The surface MUST show the member where to watch from `GET /api/front-door` (`ARCH-R416`) in household words, each address as a link and as a scannable code (`G1-R15`), and MUST leave out an address the read says is `not-here`. |
 | **G10-R17** | The surface MUST offer "Tell me when…" from `GET /api/notify/mine` (`ARCH-R405`): each way the operator offers by its household name, whether this member receives on it, ticked or unticked with `notify-choose`, and whether this member's phone is registered. |
 | **G10-R18** | The surface MUST mark as new each of the member's own requests that changed since this browser last showed it, and MUST keep what was shown in this browser alone; nothing about what a member looked at MAY be sent to or kept on the stack (`ARCH-R140`). |
+| **G10-R19** | Where `GET /api/channels` lists channels for the member (`ARCH-R420`), the surface MUST show each with the programme on it now and MUST offer the guide from them; where it lists none, the surface MUST NOT show live TV at all, neither an empty list nor a way to it. |
+| **G10-R20** | The guide MUST show every channel `GET /api/guide` answers (`ARCH-R437`) with its programmes in the order they start, each programme the read leaves out shown as a gap and nothing shown past `guide_until`, and MUST NOT widen, narrow or filter the window itself (`D11-R17`). |
 
 ## Related
 
@@ -182,3 +195,4 @@ and the household member is the one who finds out.
 - [D6](../d-content/d6-household-identity.md) — who is signing in
 - [G1](g1-interface-tiers.md) — every action from every surface
 - [G6](g6-client-apps.md) — the clients a household already watches on
+- [D11](../d-content/d11-watching-what-the-house-holds.md) — the channels and the guide a member is answered

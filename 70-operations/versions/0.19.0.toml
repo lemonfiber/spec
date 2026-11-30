@@ -103,6 +103,14 @@
 # and `N19-R5` is the companion showing each on a screen of its own; moved here from 1.0.0 by
 # the maintainer's decision of 2026-11-29 (OPS-R31).
 #
+# `N19-R1` to `N19-R4` and `N19-R6` to `N19-R10` are the rest of `N19`, which `N19-R5` makes
+# a feature this version touches (OPS-R54): locked here, by the maintainer's decision of
+# 2026-11-30 (OPS-R31).
+#
+# `G10-R19` and `G10-R20` are the household surface's side of live TV (`D11`): the channels
+# `GET /api/channels` lists and the guide `GET /api/guide` answers, drawn as the core answers
+# them. Added by the maintainer's decision of 2026-11-30 (OPS-R31).
+#
 # `ARCH-R416` lets a member read the front door, narrowed to the services facing the
 # household, each saying whether its address answers from where the member is. It is the
 # core's side of `G10-R12`, `G10-R13` and `N9-R10`; added by the maintainer's decision of
@@ -235,7 +243,7 @@
 # only its own services use, so its next offer is an install again. It is the core's, by the
 # maintainer's decision of 2026-11-28 (OPS-R31).
 #
-# 270 goals, seeded from the roadmap milestone this version serves;
+# 281 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
 #
@@ -516,6 +524,17 @@ goals   = [
     "N30-R8",
     "ARCH-R453",
     "N19-R5",
+    "N19-R1",
+    "N19-R2",
+    "N19-R3",
+    "N19-R4",
+    "N19-R6",
+    "N19-R7",
+    "N19-R8",
+    "N19-R9",
+    "N19-R10",
+    "G10-R19",
+    "G10-R20",
 ]
 
 # `N21-R1` to `N21-R11`, `N3-R1` to `N3-R26` but for the three earlier versions lock,
