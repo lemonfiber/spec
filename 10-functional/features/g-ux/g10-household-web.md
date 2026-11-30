@@ -107,6 +107,15 @@ each programme the core leaves out shown as a gap; the window is the core's, so 
 surface neither widens it nor filters it a second time
 ([D11](../d-content/d11-watching-what-the-house-holds.md)).
 
+A member plays a channel the way they play a title: the player asks the core to play it
+and is answered the channel's transcoded playlist at the stack's front door, carrying a
+short-lived pass for that live stream alone. It hands that address to the player
+unchanged, asks the core to renew the pass before it lapses, tells the core it stopped
+when the member leaves the channel, and never holds the member's media server session
+itself. Where the core refuses, because the member may not watch that channel or the
+programme on it now is outside their limits, the surface says so in the household's
+words and plays nothing.
+
 ### What a member is never shown
 
 No lifecycle controls, no logs, no credentials, no diagnostics, no other member's
@@ -161,6 +170,7 @@ and the household member is the one who finds out.
 | A member opens an address that is not theirs | Refused in the core's words, rather than answered with an empty page. |
 | Parental limits hide a title | It is not shown. The surface does not display a title it then refuses to request. |
 | The core lists no channel for the member | Live TV is not shown, neither empty nor as a way to it. |
+| The programme on a playing channel moves outside the member's limits | The core refuses the next renewal; the surface stops the player and says why. |
 | The browser is on a phone | The same surface, sized for it. Not a second design and not a prompt to install something. |
 
 ## Acceptance criteria
@@ -187,6 +197,7 @@ and the household member is the one who finds out.
 | **G10-R18** | The surface MUST mark as new each of the member's own requests that changed since this browser last showed it, and MUST keep what was shown in this browser alone; nothing about what a member looked at MAY be sent to or kept on the stack (`ARCH-R140`). |
 | **G10-R19** | Where `GET /api/channels` lists channels for the member (`ARCH-R420`), the surface MUST show each with the programme on it now and MUST offer the guide from them; where it lists none, the surface MUST NOT show live TV at all, neither an empty list nor a way to it. |
 | **G10-R20** | The guide MUST show every channel `GET /api/guide` answers (`ARCH-R437`) with its programmes in the order they start, each programme the read leaves out shown as a gap and nothing shown past `guide_until`, and MUST NOT widen, narrow or filter the window itself (`D11-R17`). |
+| **G10-R21** | The player MUST play a channel from the transcoded playlist the core answers for it at the stack's front door with the pass in it (`D11-R18`), unchanged, MUST ask the core to renew that pass before it lapses and tell the core it stopped when the member leaves the channel, MUST say in household words why where the core refuses to play it or to renew its pass and play nothing more, and MUST NOT hold a media server session or token of the member's. |
 
 ## Related
 

@@ -111,6 +111,12 @@
 # `GET /api/channels` lists and the guide `GET /api/guide` answers, drawn as the core answers
 # them. Added by the maintainer's decision of 2026-11-30 (OPS-R31).
 #
+# `D11-R18`, `D11-R19`, `G10-R21`, `ARCH-R473` and `ARCH-R474` are a browser playing a live
+# TV channel: the transcoded playlist alone, at the stack's front door, on a live-stream pass
+# that seals a session on the member's own account, confirmed by the pass service as a
+# paired client's is. They are the core's, the door's and the web surface's, by the
+# maintainer's decision of 2026-11-30 (OPS-R31).
+#
 # `ARCH-R416` lets a member read the front door, narrowed to the services facing the
 # household, each saying whether its address answers from where the member is. It is the
 # core's side of `G10-R12`, `G10-R13` and `N9-R10`; added by the maintainer's decision of
@@ -243,7 +249,7 @@
 # only its own services use, so its next offer is an install again. It is the core's, by the
 # maintainer's decision of 2026-11-28 (OPS-R31).
 #
-# 281 goals, seeded from the roadmap milestone this version serves;
+# 286 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
 #
@@ -535,6 +541,11 @@ goals   = [
     "N19-R10",
     "G10-R19",
     "G10-R20",
+    "D11-R18",
+    "D11-R19",
+    "G10-R21",
+    "ARCH-R473",
+    "ARCH-R474",
 ]
 
 # `N21-R1` to `N21-R11`, `N3-R1` to `N3-R26` but for the three earlier versions lock,

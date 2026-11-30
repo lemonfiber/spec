@@ -718,6 +718,12 @@ Decisions about a repository outside this organisation, such as
 | Choosing a curator passes over every other curator filing the same media types: choosing Medusa for series stops Sonarr, and Radarr, Lidarr and Bindery stay. The user chose passing over same-type curators, a core change | [F14-R11](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md) |
 | A request target keeps the quality profile and root folder it fetches at while the curator it reaches holds them, and one that curator does not hold, as after choosing another curator for the media type, is replaced with the one a new registration is given. The user chose replacing only what the curator does not hold | [D1-R17](../10-functional/features/d-content/d1-seed.md) |
 
+## 2026-11-30
+
+| Decision | Where it lives |
+|---|---|
+| A member's browser plays a live TV channel on a live-stream pass at the stack's front door, the transcoded playlist alone, asked and renewed as a paired client's pass is; the pass seals a session on the member's own account under a key of its own, so the guard asks its item question with it on the transcoding routes. The user chose this over listing channels and the guide in the browser and handing the member to a paired app to watch, and over no live TV in the browser | [D11-R18](../10-functional/features/d-content/d11-watching-what-the-house-holds.md), [D11-R19](../10-functional/features/d-content/d11-watching-what-the-house-holds.md), [G10-R21](../10-functional/features/g-ux/g10-household-web.md), [ARCH-R473](../20-architecture/contracts/web-api.md), [ARCH-R474](../20-architecture/contracts/capability-contracts.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)

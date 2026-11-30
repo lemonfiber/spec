@@ -153,6 +153,35 @@ and presents to the media server as it does a session a client presents. A pass 
 title opens no other, and the session is ended with the member's other sessions when
 they are removed and lapses as a grant does.
 
+### A browser watches live TV on a pass that holds its session
+
+A member's browser watches a channel the way their paired client does, through the core
+and on a pass, at the stack's front door rather than the guarded one. The browser asks
+the core to play one channel; the core asks the media server the same two questions it
+asks for a paired client, whether the member's own account may watch live TV and that
+channel and whether the programme on it now is within the member's limits, and where
+both allow it opens the live stream as the member and answers where its transcoded
+playlist is at the stack's front door. The tuner's own stream is not answered to a
+browser: a page plays a playlist, and the transcoded one is the only one it is given.
+
+The pass names that live stream and that member and lapses exactly as a paired client's
+live-stream pass does. It also seals a session on the member's own account, opened for
+that browser as a title's browser pass opens one, because the guard asks its item
+question with the member's session on the transcoding routes and a browser has no
+session it can present. The session's token is readable only with the key that never
+leaves lemonfiber's own processes, and the core keeps no copy. The browser renews the
+pass before it lapses; the core asks both questions again each time and, where both
+still allow it, holds the same pass good for as long again. The core closes the live
+stream when its pass lapses unrenewed, when the browser says it stopped, and at once
+when the member is removed, and ends the session with it.
+
+On every request for that live stream's playlists and segments, the guard asks the pass
+service, which confirms the pass is for exactly the live stream the request names and has
+not lapsed, and only then hands the guard the session, which the guard asks its item
+question with and presents to the media server, so the media server's own live TV switch
+applies too. A browser's live-stream pass opens no title and no other live stream, and is
+refused on the tuner's own stream.
+
 ## States
 
 | State | Meaning |
@@ -186,6 +215,9 @@ they are removed and lapses as a grant does.
 | A browser's pass is presented on another title's route | The pass service refuses it, and the door asks nothing of the media server. |
 | A browser's pass is altered in any part | The pass service cannot open it and refuses it. |
 | The door presents a certificate other than the one the core stated | A client refuses it. |
+| A browser's live-stream pass is presented for the tuner's own stream | The pass service refuses it, and the door asks nothing of the media server. |
+| A browser's live-stream pass is presented on a title's byte route | The pass service refuses it: a live-stream pass opens no title. |
+| A browser closes the page while a channel plays | The pass lapses unrenewed and the core closes the live stream and ends the session it sealed. |
 
 ## Acceptance criteria
 
@@ -208,6 +240,8 @@ they are removed and lapses as a grant does.
 | **D11-R15** | The guard MUST accept a browser's pass only on the byte routes of the title it names, asked of the pass service on every request, and MUST ask its item question with the session the pass service hands it and present that session to the media server as it does a session a client presents; it MUST refuse a pass that is lapsed, altered, for another title or not confirmed, or where the pass service does not answer, and MUST write the session only into the request it forwards and the question it asks, and log neither the pass nor the session. |
 | **D11-R16** | The guard MUST write a request's pass into every address of a playlist it serves on that pass that is relative or at the guard's own origin, and, on a live-stream pass, the live stream's parameter as the request carried it where the live stream is named in one, so a player fetching the playlist's parts carries both unaltered; it MUST write nothing into an address at another origin, MUST bound what it writes, and MUST change nothing else of the playlist. |
 | **D11-R17** | The core MUST answer a member a guide: for each channel `D11-R11` answers them, the programmes on it from now across the guide window, each with its title, certificate, start and end, leaving out each programme outside the member's limits as a gap, and the end of the last programme the media server's guide holds inside the window, whether or not it is outside the member's limits, so a window longer than the guide reaches no further than the guide does; the window MUST be the whole number of hours from 1 to 168 the core setting `LEMONFIBER_GUIDE_HOURS` holds, 12 where none is recorded, which only the operator sets, and a value of that setting outside that range or that is not a whole number MUST be refused naming the setting. |
+| **D11-R18** | The core MUST answer a member's browser, for one channel, only where both questions of `D11-R11` allow it, the location of the live stream's transcoded playlist at the stack's front door and never the tuner's own stream, with a pass for that live stream and that member alone that lapses as `D11-R12` says and seals a session on the member's own account, opened for that browser as a grant is (`D11-R1`), so that the session's token is readable only with the key the pass is made with; the core MUST NOT keep the token, MUST renew the pass, holding that same pass good for as long again, only after asking both questions of `D11-R11` again, and MUST close the live stream and end the session when the pass lapses unrenewed, when the browser says it stopped, or when the member is removed (`D6-R8`). |
+| **D11-R19** | The guard MUST accept a browser's live-stream pass only on the media server's transcoding routes, for exactly the live stream named in the one query parameter the media server declares for it, asked of the pass service on every request, and MUST ask its item question with the session the pass service hands it and present that session to the media server as it does a session a client presents; it MUST refuse the pass on the tuner's own stream, on an item's byte route and for another live stream, and where it is lapsed, altered or not confirmed or the pass service does not answer, and MUST log neither the pass nor the session. |
 
 ## Related
 
