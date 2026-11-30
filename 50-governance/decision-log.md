@@ -718,6 +718,12 @@ Decisions about a repository outside this organisation, such as
 | Choosing a curator passes over every other curator filing the same media types: choosing Medusa for series stops Sonarr, and Radarr, Lidarr and Bindery stay. The user chose passing over same-type curators, a core change | [F14-R11](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md) |
 | A request target keeps the quality profile and root folder it fetches at while the curator it reaches holds them, and one that curator does not hold, as after choosing another curator for the media type, is replaced with the one a new registration is given. The user chose replacing only what the curator does not hold | [D1-R17](../10-functional/features/d-content/d1-seed.md) |
 
+## 2026-11-30
+
+| Decision | Where it lives |
+|---|---|
+| A version tag whose own run cannot build it is built by a maintainer's dispatch of `release.yml` from `main` naming the tag: the tagged commit's tree is built unchanged, only each target's runner comes from `main`, and the run refuses where the targets, the artifacts or the `cargo-dist` version differ; each artifact carries a second signed attestation naming the tag, the tagged commit, `main`'s commit and the run; any version tag with no published release may be built, an unpublished draft of it replaced, and a published release never; one pipeline for both triggers, patched into the generated workflow; no tag is created, moved or deleted, and a person publishes the draft. The user chose the new machinery | [ADR-0066](../00-overview/decisions/0066-a-tag-its-own-run-cannot-build-is-built-by-mains-pipeline.md), [OPS-R1, OPS-R97](../70-operations/releasing.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)
