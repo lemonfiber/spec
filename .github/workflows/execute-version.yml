@@ -50,10 +50,10 @@ jobs:
           REPO: ${{ github.repository }}
           ACTOR: ${{ github.actor }}
         run: |
-          perm=$(gh api "repos/${REPO}/collaborators/${ACTOR}/permission" --jq '.permission')
-          case "$perm" in
-            admin|maintain) echo "${ACTOR} is a maintainer (${perm})." ;;
-            *) echo "::error::${ACTOR} lacks maintainer permission (${perm})."; exit 1 ;;
+          role=$(gh api "repos/${REPO}/collaborators/${ACTOR}/permission" --jq .role_name)
+          case "$role" in
+            admin|maintain) echo "${ACTOR} is a maintainer (${role})." ;;
+            *) echo "::error::${ACTOR} holds ${role}, and only a maintainer runs this lane."; exit 1 ;;
           esac
       - name: Check out the spec
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
