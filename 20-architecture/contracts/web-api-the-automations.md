@@ -46,7 +46,10 @@ The `automations` envelope `lemonfiber automations --json` prints: each automati
 runs, by what it runs, with `kind` (`cross-seed`, `announce`, `quality-sync`, `cleanup`,
 `playback-stats` or `metrics`), its `name`, and its `proof`. An automation the stack does not
 run is not listed, not even as off: a list of everything that could be is a list mostly of
-things the operator never chose. It is the operator's: an operator session and a key whose
+things the operator never chose. A stack runs quality-profile sync wherever a filler of
+`quality.sync` is settled, Recyclarr or Configarr, and the list names it by that filler's
+service id; until a read-back of the scores it wrote has run (`H3-R4`), its proof is
+`unproven`, saying nothing has read them back yet. It is the operator's: an operator session and a key whose
 scope reaches reads are answered, and a member session and a key scoped to a member are
 refused (`ARCH-R459`).
 
