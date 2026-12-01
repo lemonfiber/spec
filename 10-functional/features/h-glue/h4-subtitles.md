@@ -38,16 +38,18 @@ languages and which are still missing.
 
 ### It honours a language profile
 
-Which languages to fetch is a household choice, not a per-file one. The tool reads
-the language profile — the wanted languages, in preference order — and seeks those,
-rather than grabbing whatever a provider offers. If no language profile is set,
-there is nothing to fetch *for*, and the tool says so plainly instead of guessing.
+Which languages to fetch is a household choice, not a per-file one. The language
+profile is one setting for the whole household, the wanted languages in preference
+order, and the operator sets it; it is unset until they do. The tool seeks those
+languages, rather than grabbing whatever a provider offers. While no language profile
+is set, there is nothing to fetch *for*, and the tool says so plainly instead of
+guessing.
 
 ### It fetches from open providers
 
-Subtitles come from open subtitle providers configured by the operator. Where a
-provider needs an account the operator supplies it, and the tool uses it within the
-provider's limits. The household member never sees the plumbing — they see whether
+Subtitles come from open subtitle providers on an allow-list of providers that need
+no paid tier. A provider that needs an account is used only once the operator opts
+into it and supplies the account, and the tool uses it within the provider's limits. The household member never sees the plumbing — they see whether
 their language is present.
 
 ### It proves the wiring end to end
@@ -55,7 +57,8 @@ their language is present.
 The tool proves the path rather than assuming it: it checks each provider's status,
 asserts that Sonarr and Radarr are actually linked and that a language profile is
 set, and performs a **test fetch for a known item** that must complete — downloading
-a real subtitle for a real library item and confirming it landed. A configuration
+a real subtitle for a real library item, which lemonfiber picks from the library
+itself, and confirming it landed. A configuration
 that cannot complete a test fetch is reported as unproven, not ready.
 
 ### It manages, not just fetches
@@ -63,7 +66,9 @@ that cannot complete a test fetch is reported as unproven, not ready.
 Subtitles that are the wrong language, badly mistimed, or duplicated are a
 management problem, not just a fetching one. The tool tracks what it placed so it can
 replace a bad subtitle rather than pile a second one beside it, and so a household
-member can flag one as wrong.
+member can flag one as wrong from their own session, in household words, on a title
+they may see. When the library's curator deletes an item, lemonfiber removes the
+subtitles placed for it.
 
 ### Every step is scriptable
 
@@ -100,19 +105,19 @@ reachable non-interactively.
 
 | ID | Requirement |
 |----|-------------|
-| **H4-R1** | The subtitle service and its configured providers MUST be open-source or open subtitle providers; the tool MUST NOT depend on a proprietary or closed subtitle service. |
+| **H4-R1** | The subtitle service and its configured providers MUST be open-source or open subtitle providers; the tool MUST NOT depend on a proprietary or closed subtitle service. Providers MUST come from an allow-list of providers that need no paid tier, and one that needs an account MUST be used only once the operator opts into it. |
 | **H4-R2** | The tool MUST wire Sonarr and Radarr and the subtitle providers via their APIs, and MUST NOT require the household to fetch subtitles by hand. |
-| **H4-R3** | The tool MUST fetch only the languages named in the household's language profile, in its preference order. |
+| **H4-R3** | The tool MUST fetch only the languages named in the household's language profile, in its preference order; the profile MUST be one household setting the operator sets, unset until they do. |
 | **H4-R4** | If no language profile is set, the tool MUST enter a no-profile state and say so, and MUST NOT guess a language or fetch arbitrarily. |
-| **H4-R5** | The tool MUST prove the wiring: each provider's status, an assertion that Sonarr and Radarr are linked and a language profile is set, and a test fetch for a known item that completes. |
+| **H4-R5** | The tool MUST prove the wiring: each provider's status, an assertion that Sonarr and Radarr are linked and a language profile is set, and a test fetch for a known item, which the tool picks from the library itself, that completes. |
 | **H4-R6** | A configuration that cannot complete a test fetch MUST be reported as unproven, never as ready. |
 | **H4-R7** | An invalid provider credential MUST fail its check loudly and cause that provider to be skipped until re-proven. |
 | **H4-R8** | A rate-limited provider MUST be backed off from and reported as rate-limited, not presented as failed for lack of results. |
 | **H4-R9** | A provider outage MUST mark only that provider unavailable, leaving the others fetching. |
 | **H4-R10** | The tool MUST track the subtitles it places so a wrong or mistimed subtitle can be replaced rather than duplicated. |
 | **H4-R11** | A wanted language unavailable for an item MUST be reported as missing, and the tool MUST NOT substitute a different language. |
-| **H4-R12** | A household member MUST be able to flag a placed subtitle as wrong so it can be re-fetched. |
-| **H4-R13** | Removing a library item MUST NOT leave orphaned subtitle files that misrepresent the library. |
+| **H4-R12** | A household member MUST be able to flag a placed subtitle as wrong so it can be re-fetched, from their own session and with nothing technical shown to them; the flag MUST act only on a title that member may see. |
+| **H4-R13** | Removing a library item MUST NOT leave orphaned subtitle files that misrepresent the library: when the curator deletes an item, lemonfiber MUST remove the subtitles placed for it. |
 | **H4-R14** | Triggering a fetch, listing missing languages, and running the wiring proof MUST each be reachable non-interactively. |
 
 ## Related

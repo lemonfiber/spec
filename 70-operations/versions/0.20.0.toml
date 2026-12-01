@@ -11,7 +11,7 @@
 # catalogue browsed from the Plugins panel, so `lemonfiber-web` is searched, by the
 # maintainer's decision of 2026-11-26.
 #
-# 97 goals, seeded from the roadmap milestone this version serves;
+# 103 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -127,6 +127,12 @@ goals   = [
     "F14-R31",
     "D11-R20",
     "B2-R23",
+    "ARCH-R476",
+    "ARCH-R477",
+    "ARCH-R478",
+    "ARCH-R479",
+    "ARCH-R480",
+    "ARCH-R481",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.0 touches and no version locked.
@@ -143,5 +149,10 @@ goals   = [
 # change that brings running services up again, a substitution among them, wait for each
 # service it starts or recreates to be healthy and to answer. Both are the core's, by the
 # maintainer's decisions of 2026-12-01 (OPS-R31).
+
+# `ARCH-R476` to `ARCH-R481` are how quality-profile sync proves itself: the catalogue's
+# side read from the sync, the curator's custom formats read through `library.curate`, the
+# diff, the read-back, the score explained and the web API's side of them. They serve `H3`,
+# which this version holds, by the maintainer's decisions of 2026-12-01 (OPS-R31).
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
