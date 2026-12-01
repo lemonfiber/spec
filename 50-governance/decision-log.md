@@ -726,6 +726,13 @@ Decisions about a repository outside this organisation, such as
 | A version tag whose own run cannot build it is built by a maintainer's dispatch of `release.yml` from `main` naming the tag: the tagged commit's tree is built unchanged, only each target's runner comes from `main`, and the run refuses where the targets, the artifacts or the `cargo-dist` version differ; each artifact carries a second signed attestation naming the tag, the tagged commit, `main`'s commit and the run; any version tag with no published release may be built, an unpublished draft of it replaced, and a published release never; one pipeline for both triggers, patched into the generated workflow; no tag is created, moved or deleted, and a person publishes the draft. The user chose the new machinery | [ADR-0066](../00-overview/decisions/0066-a-tag-its-own-run-cannot-build-is-built-by-mains-pipeline.md), [OPS-R1, OPS-R97](../70-operations/releasing.md) |
 | A browser's live stream is renewed by `stream` alone: the core keeps of its pass only the name a renewal knows it by, which opens nothing, holds that same pass good for as long again, and answers when it now lapses without `transcoded`, the browser playing on at the location it holds. The user chose this over the browser handing the pass back with `stream` and over the core keeping the pass | [ARCH-R473](../20-architecture/contracts/web-api.md), [D11-R18](../10-functional/features/d-content/d11-watching-what-the-house-holds.md) |
 
+## 2026-12-01
+
+| Decision | Where it lives |
+|---|---|
+| When a grant lapses or a member is removed, the core ends only the sessions it signed in itself: it keeps, per member, the device ids it opened sessions under for a grant or a browser's play, ends those, and forgets an id once its session is confirmed ended and every id of a member who leaves; it no longer ends every session the media server lists for the member. The user chose this over device ids made with a key the core can check and over accepting the residual | [D11-R20](../10-functional/features/d-content/d11-watching-what-the-house-holds.md) |
+| A change the core writes to the project and brings running services up again for, a substitution chosen with `wiring fill` among them, waits within a bound for each service it starts or the engine created again to be healthy and, through the adapter in front of it, to answer, and names each one that did not; an adapter's `ready` answers only once its upstream answers. The user chose both the core's wait and truthful adapters over either alone | [B2-R23](../10-functional/features/b-running/b2-lifecycle.md), [ARCH-R205](../20-architecture/contracts/capability-contracts.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)

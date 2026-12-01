@@ -47,6 +47,14 @@ member's client spoke to the core, so a phone in use keeps playing and one left 
 drawer stops. The core ends it when it lapses and at once when the member is removed
 from the household.
 
+The core keeps, for each member, the device ids it signed sessions in under for them,
+for a grant and for a browser's play, and those are the sessions it ends: never one
+because the media server lists it as the member's. A member who signs in to the media
+server's own app, under whatever device id, keeps that session when their grant lapses,
+and nobody can have the core end a session it did not open. An id is forgotten once
+the media server confirms its session ended, and every id of a member who leaves is
+forgotten with them.
+
 ### The front door guards every byte
 
 The media server answers its byte endpoints — a stream, a segment, a subtitle,
@@ -242,6 +250,7 @@ refused on the tuner's own stream.
 | **D11-R17** | The core MUST answer a member a guide: for each channel `D11-R11` answers them, the programmes on it from now across the guide window, each with its title, certificate, start and end, leaving out each programme outside the member's limits as a gap, and the end of the last programme the media server's guide holds inside the window, whether or not it is outside the member's limits, so a window longer than the guide reaches no further than the guide does; the window MUST be the whole number of hours from 1 to 168 the core setting `LEMONFIBER_GUIDE_HOURS` holds, 12 where none is recorded, which only the operator sets, and a value of that setting outside that range or that is not a whole number MUST be refused naming the setting. |
 | **D11-R18** | The core MUST answer a member's browser, for one channel, only where both questions of `D11-R11` allow it, the location of the live stream's transcoded playlist at the stack's front door and never the tuner's own stream, with a pass for that live stream and that member alone that lapses as `D11-R12` says and seals a session on the member's own account, opened for that browser as a grant is (`D11-R1`), so that the session's token is readable only with the key the pass is made with; the core MUST NOT keep the token, MUST renew the pass, holding that same pass good for as long again, only after asking both questions of `D11-R11` again, and MUST close the live stream and end the session when the pass lapses unrenewed, when the browser says it stopped, or when the member is removed (`D6-R8`). |
 | **D11-R19** | The guard MUST accept a browser's live-stream pass only on the media server's transcoding routes, for exactly the live stream named in the one query parameter the media server declares for it, asked of the pass service on every request, and MUST ask its item question with the session the pass service hands it and present that session to the media server as it does a session a client presents; it MUST refuse the pass on the tuner's own stream, on an item's byte route and for another live stream, and where it is lapsed, altered or not confirmed or the pass service does not answer, and MUST log neither the pass nor the session. |
+| **D11-R20** | The core MUST keep, for each member, every device id it opened a session under on that member's own account for a grant or a browser's play (`D11-R1`, `D11-R14`), and when that member's grant lapses or they are removed MUST end the sessions under those ids and no other, never a session because the media server lists it as the member's, so that no member can have the core end a session it did not open, their own or anybody else's; it MUST forget an id once the media server confirms its session ended, MUST keep one it could not end so that the next run asks again, and MUST forget every id of a member who is removed (`D6-R8`). |
 
 ## Related
 
