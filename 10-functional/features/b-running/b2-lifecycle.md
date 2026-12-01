@@ -38,6 +38,13 @@ Starting therefore waits for each service to report **healthy**, and reports
 progress per service. An operator told "started" who then gets connection refused
 has been lied to.
 
+The same holds where the core brings services up again after a change it wrote to the
+project, as choosing a substitute with `wiring fill` and changing a setting do: each
+service it starts, and each the engine created again, is waited on until it is healthy
+and, where an adapter stands in front of it, until that adapter says its upstream
+answers. One that does not within the bound is named, with why, rather than reported
+brought up, so whatever asks it next is not the first to find out.
+
 ### Progress reaches every surface, and says whose it is
 
 A terminal shows what the container engine writes while it pulls and while it
@@ -208,6 +215,7 @@ Per form: `inactive`, `partial` (some services healthy), `active` (all healthy),
 | **B2-R20** | A start that did not complete MUST report the state of every service it addressed and of the services those depend on, read once when it ends and without waiting for any of them to settle, and MUST NOT report that no service fell short (`B2-R3`, `N16-R6`). |
 | **B2-R21** | A container a start created and that never ran MUST be reported as `failed`, not `stopped`, and a form holding it MUST go on counting as brought (`B2-R10`). |
 | **B2-R22** | Where the container engine's output for a start, a fetch or a one-off run the core makes, a plugin's install and update among them, says a registry refused an image for its rate limit (`error from registry: retry-after:`), the core MUST run that command again, at most three more times, waiting before each 30, 60 and then 120 seconds or the longer wait the registry named, never more than 300 seconds, and MUST say each wait to the operator as it starts it, naming the rate limit, how long and which try follows; it MUST NOT run a command again for any other failure. Where the last try is refused for the rate limit too, a start, fetch or run MUST be refused as `LIFE-16`, naming the engine's line and the number of tries, a plugin's install MUST carry `LIFE-16` as the cause beneath its own refusal, and a plugin's update MUST name `LIFE-16` and the rate limit in why it stopped. |
+| **B2-R23** | Where the core brings running services up again after a change it wrote to the project, a substitution chosen with `wiring fill` and a changed setting among them, it MUST wait, within a bounded period, for each service it starts and each the engine created again to become healthy and, where an adapter stands in front of it, for that adapter's `ready` to answer that its upstream answers, before it reports the change applied, and MUST name each one that did not, with why, rather than report it brought up (`B2-R1`, `B2-R8`). |
 
 ## Related
 

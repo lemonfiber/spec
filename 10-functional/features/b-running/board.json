@@ -34,7 +34,7 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": ["M6", "M9", "M14", "M16"],
+      "milestones": ["M6", "M9", "M14", "M16", "M11"],
       "milestone": "M6",
       "priority": null,
       "labels": ["cli"],
@@ -44,6 +44,7 @@
         {"version": "0.15.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
         {"version": "0.19.0", "status": "planned"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.8.0", "status": "released"}
       ],
       "path": "b-running/b2-lifecycle.md"

@@ -11,7 +11,7 @@
 # catalogue browsed from the Plugins panel, so `lemonfiber-web` is searched, by the
 # maintainer's decision of 2026-11-26.
 #
-# 94 goals, seeded from the roadmap milestone this version serves;
+# 96 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -121,6 +121,8 @@ goals   = [
     "ARCH-R459",
     "G11-R27",
     "F14-R31",
+    "D11-R20",
+    "B2-R23",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.0 touches and no version locked.
@@ -131,5 +133,11 @@ goals   = [
 # `F14-R31` proves every capability `F14-R14` and `F14-R32` do not name by a substitute of
 # its own, end to end; moved here from 0.19.0 by the maintainer's
 # decision of 2026-11-29 (OPS-R31).
+
+# `D11-R20` has the core end, when a grant lapses or a member is removed, only the
+# sessions it signed in itself, by the device ids it keeps for each member. `B2-R23` has a
+# change that brings running services up again, a substitution among them, wait for each
+# service it starts or recreates to be healthy and to answer. Both are the core's, by the
+# maintainer's decisions of 2026-12-01 (OPS-R31).
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
