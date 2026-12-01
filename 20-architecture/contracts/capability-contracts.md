@@ -127,7 +127,7 @@ asks the adapter, and its report names the upstream (`ARCH-R335`).
 | Operation | What it is for |
 |---|---|
 | `GET /lemonfiber/adapter/v1/about` | Which contracts and majors it speaks, the upstream it fronts, and the upstream releases it supports, each with the digest its recordings were taken from (`F14-R13`) |
-| `GET /lemonfiber/adapter/v1/ready` | Whether its upstream answers, for health |
+| `GET /lemonfiber/adapter/v1/ready` | Whether its upstream answers, for health; for an upstream that serves no address its adapter can ask, whether the upstream's configuration directory is there |
 
 ## The capabilities
 
