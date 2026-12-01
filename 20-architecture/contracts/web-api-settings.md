@@ -56,6 +56,7 @@ each read back as the core's:
 | `LEMONFIBER_LOCALE` | The house's language and region as one `language-REGION` tag, published to every service as `locale`, `en-US` where none is recorded (`A2-R19`) |
 | `PLEX_LINK_MODE` | How the request service is linked to Plex: `managed`, `owner` or `fronted`, `managed` where none is recorded (`C6-R26`) |
 | `LEMONFIBER_MEMBER_HISTORY` | `off` to keep no viewing history per member and answer none, `on` where none is recorded (`H8-R16`) |
+| `LEMONFIBER_QUALITY_PRUNE` | `on` to have a quality sync remove each custom format a curator holds that the household's preset does not name, every one listed first, `off` where none is recorded (`H3-R7`, `ARCH-R478`) |
 
 Every other `LEMONFIBER_*` key is `lemonfiber config`'s, read by `GET /api/config`. Each
 command refuses the other's names, naming the command that takes the name, so one name
