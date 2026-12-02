@@ -7,11 +7,15 @@
 # release target: the core's `Cargo.toml` names the four it builds. This version is
 # where Windows becomes one, and the three ship with it.
 #
+# `B6-R13` and `B6-R14` reach an `ssh://` engine through the system `ssh` client running
+# `docker system dial-stdio`, on every platform, so the Windows binary reaches a remote
+# engine as the others do, by the maintainer's decision of 2026-12-02.
+#
 # `G11-R27` is the web console's side of `ARCH-R153` and `ARCH-R452`, the verified plugin
 # catalogue browsed from the Plugins panel, so `lemonfiber-web` is searched, by the
 # maintainer's decision of 2026-11-26.
 #
-# 110 goals, seeded from the roadmap milestone this version serves;
+# 112 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -90,6 +94,8 @@ goals   = [
     "ARCH-R30",
     "ARCH-R475",
     "ARCH-R34",
+    "B6-R13",
+    "B6-R14",
     "ARCH-R153",
     "ARCH-R450",
     "ARCH-R451",
