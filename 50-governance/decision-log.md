@@ -749,6 +749,12 @@ Decisions about a repository outside this organisation, such as
 | The subtitle language profile is written as ISO 639-1 codes, comma-separated in preference order, in `LEMONFIBER_SUBTITLE_LANGUAGES`. Hearing-impaired and forced variants are not part of the profile; they are a setting of their own. The user chose ISO 639-1 over ISO 639-2/B | [H4-R3](../10-functional/features/h-glue/h4-subtitles.md), [ARCH-R484](../20-architecture/contracts/capability-contracts.md) |
 | Windows support is built in 0.20: a Windows binary and the PowerShell installer ship with each release, the installer unsigned until a decision on signing it. The user chose this as recommended | [L1-R1, L1-R4](../10-functional/features/l-release/l1-release-engineering.md), [security](../40-quality/security.md) |
 
+## 2026-12-02
+
+| Decision | Where it lives |
+|---|---|
+| `lemonfiber plugin record` keeps a request's answer only once it has settled: it asks again within the request's existing 30 seconds until two answers in a row are alike under the places the request declares varying, keeps that settled answer, and refuses a request whose answers never settle, naming it and what kept changing. One rule for every plugin whose service fills in its answers as it starts, with the comparison as strict as before; chosen over a health probe kind that waits for a named answer to settle and over a fixed delay after health | [ARCH-R295](../20-architecture/contracts/plugin-manifest.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)
