@@ -56,7 +56,9 @@ tool queries the \*arr API and asserts that the specific custom formats and prof
 now **exist** and carry the **expected scores**, reading back the effect rather than
 trusting the acknowledgement. The read goes to the instance itself, through the
 contract lemonfiber speaks to it, and not through the tool that wrote. A sync whose read-back does not match the intended
-state is reported as failed, even if every write returned success.
+state is reported as failed, even if every write returned success. An instance the read-back
+could not read, because it did not answer or refused, is reported unreached: nothing is
+proven either way, so `failed` always means a mismatch the read-back proved.
 
 ### It verifies the wiring and the source
 
@@ -86,7 +88,7 @@ non-interactively, so the catalogue can be reconciled on a schedule.
 | `drift` | Instance diverges from the selection; a preview is available |
 | `previewed` | A dry run computed a diff that has not been applied |
 | `waiting` | lemonfiber wrote the selection and the tool has not run against the instance since; nothing is proven either way yet |
-| `failed` | A sync applied but read-back did not confirm the expected formats or scores |
+| `failed` | A sync applied and the read-back read the instance and proved formats or scores differ from those expected |
 | `unreached` | The instance did not answer the read-back, or refused it, so its formats and scores could not be read; nothing is proven either way |
 | `conflict` | A read-back diverged after one that confirmed the selection, with no write by lemonfiber between: something else writes the instance |
 | `source-unavailable` | The community catalogue source is unreachable |
@@ -101,7 +103,7 @@ non-interactively, so the catalogue can be reconciled on a schedule.
 | Catalogue updated upstream since last sync | Show the changed formats and scores in the diff so the operator sees what moved before applying. |
 | Write accepted but format absent on read-back | Report `failed`; an accepted write is not proof the format exists. |
 | Score written but read back different | Report `failed` with the expected and observed scores, not success. |
-| Instance does not answer the read-back | Report `unreached` with why, proven nothing; an instance that could not be read is neither `failed` nor `in-sync`. |
+| Instance does not answer the read-back, or refuses it (credential refused, an answer it cannot read) | Report `unreached` with why, proven nothing; an instance that could not be read is neither `failed` nor `in-sync`. |
 | Instance credential invalid | Fail the credential check before any write; never write with an unverified credential. |
 | Profile references a custom format the instance lacks | Create the format before the profile that depends on it, or report the unmet dependency; never leave a profile referencing a missing format. |
 | Two instances (Sonarr and Radarr) with divergent catalogues | Reconcile each to its own selection independently; a failure on one must not block the other. |
@@ -115,7 +117,7 @@ non-interactively, so the catalogue can be reconciled on a schedule.
 | **H3-R2** | The tool MUST wire each \*arr instance via its API and reconcile it declaratively to the custom formats and profiles the community catalogue gives the household quality preset ([D2](../d-content/d2-quality-presets.md)) chosen for what the instance files; the preset is the operator's selection. |
 | **H3-R3** | The tool MUST present a preview diff — creates, updates, and (if enabled) removals with score changes — before applying, and a dry run MUST apply nothing. |
 | **H3-R4** | After a sync, the tool MUST query the \*arr API, through the contract lemonfiber speaks to the instance and not through the tool that wrote, and assert that the intended custom formats and profiles exist and carry the expected scores; it MUST NOT treat an accepted write as proof. |
-| **H3-R5** | A sync whose read-back does not confirm the expected formats and scores MUST be reported as failed, even if every write returned success. |
+| **H3-R5** | A sync whose read-back does not confirm the expected formats and scores MUST be reported as failed, even if every write returned success; a read-back that could not read the instance, because it did not answer or refused, MUST be reported `unreached`, proven nothing, and never failed or in-sync. |
 | **H3-R6** | The tool MUST verify each instance's reachability and accepted credential, and the catalogue source's reachability, before reconciling. |
 | **H3-R7** | The tool MUST NOT prune unmanaged custom formats unless pruning is explicitly enabled, by a setting the operator turns on that is off until they do, and when enabled MUST list every item that would be removed in the preview. |
 | **H3-R8** | If the catalogue source is unreachable, the tool MUST leave the instance untouched and MUST NOT apply a partial or empty catalogue. |
