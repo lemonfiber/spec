@@ -60,7 +60,9 @@ configuration for that curator, the curator is waiting for it, proven nothing ei
 the read says when the sync last ran. Once it has, the curator is `in-sync` where every format is present and every profile gives
 each the score the catalogue does, and `failed` otherwise, naming each format absent, each
 profile referencing a format the curator lacks, and each score with what was expected and
-what was read (`H3-R5`, `H3-R9`). A read-back that diverges after one that confirmed the
+what was read (`H3-R5`, `H3-R9`). A curator whose custom formats the read-back could not read,
+because it did not answer or refused, is `unreached`, with why: proven nothing either way, and
+never `failed`, which is kept for scores that did not stick. A read-back that diverges after one that confirmed the
 selection, with no write by lemonfiber between, is a `conflict`: something else writes the
 curator. The core reports it, names what moved, and writes nothing on its own until the
 operator applies again (`H3-R10`).

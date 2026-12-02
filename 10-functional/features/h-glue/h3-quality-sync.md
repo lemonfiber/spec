@@ -87,6 +87,7 @@ non-interactively, so the catalogue can be reconciled on a schedule.
 | `previewed` | A dry run computed a diff that has not been applied |
 | `waiting` | lemonfiber wrote the selection and the tool has not run against the instance since; nothing is proven either way yet |
 | `failed` | A sync applied but read-back did not confirm the expected formats or scores |
+| `unreached` | The instance did not answer the read-back, or refused it, so its formats and scores could not be read; nothing is proven either way |
 | `conflict` | A read-back diverged after one that confirmed the selection, with no write by lemonfiber between: something else writes the instance |
 | `source-unavailable` | The community catalogue source is unreachable |
 
@@ -100,6 +101,7 @@ non-interactively, so the catalogue can be reconciled on a schedule.
 | Catalogue updated upstream since last sync | Show the changed formats and scores in the diff so the operator sees what moved before applying. |
 | Write accepted but format absent on read-back | Report `failed`; an accepted write is not proof the format exists. |
 | Score written but read back different | Report `failed` with the expected and observed scores, not success. |
+| Instance does not answer the read-back | Report `unreached` with why, proven nothing; an instance that could not be read is neither `failed` nor `in-sync`. |
 | Instance credential invalid | Fail the credential check before any write; never write with an unverified credential. |
 | Profile references a custom format the instance lacks | Create the format before the profile that depends on it, or report the unmet dependency; never leave a profile referencing a missing format. |
 | Two instances (Sonarr and Radarr) with divergent catalogues | Reconcile each to its own selection independently; a failure on one must not block the other. |
