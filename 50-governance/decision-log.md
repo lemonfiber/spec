@@ -744,6 +744,8 @@ Decisions about a repository outside this organisation, such as
 | The item a subtitle test fetch proves the wiring with is picked by the core from the library. The user chose the core picking it over the operator naming it | [H4-R5](../10-functional/features/h-glue/h4-subtitles.md) |
 | A member flags a wrong subtitle from their own session, with nothing technical shown, and the flag acts only on a title that member may see. The user chose a member action | [H4-R12](../10-functional/features/h-glue/h4-subtitles.md) |
 | When the curator deletes an item, the core removes the subtitles placed for it. The user chose the core acting on the curator's delete over leaving it to the subtitle service | [H4-R13](../10-functional/features/h-glue/h4-subtitles.md) |
+| Which subtitle providers need no paid tier is the subtitle plugin's declaration, answered by `providers`, and the core keeps no list of its own; the providers needing an account that the operator opts into are a core setting, `LEMONFIBER_SUBTITLE_PROVIDERS`. Built as recommended while the user's answer on where the allow-list is declared is open | [H4-R1](../10-functional/features/h-glue/h4-subtitles.md), [ARCH-R484](../20-architecture/contracts/capability-contracts.md) |
+| The subtitle language profile is written as ISO 639-1 codes, comma-separated in preference order, in `LEMONFIBER_SUBTITLE_LANGUAGES`. Built as recommended while the user's answer on the code format is open | [H4-R3](../10-functional/features/h-glue/h4-subtitles.md), [ARCH-R484](../20-architecture/contracts/capability-contracts.md) |
 
 ## Related
 
