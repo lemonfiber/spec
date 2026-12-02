@@ -11,7 +11,7 @@
 # catalogue browsed from the Plugins panel, so `lemonfiber-web` is searched, by the
 # maintainer's decision of 2026-11-26.
 #
-# 103 goals, seeded from the roadmap milestone this version serves;
+# 110 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -133,6 +133,13 @@ goals   = [
     "ARCH-R479",
     "ARCH-R480",
     "ARCH-R481",
+    "ARCH-R482",
+    "ARCH-R483",
+    "ARCH-R484",
+    "ARCH-R485",
+    "ARCH-R486",
+    "ARCH-R487",
+    "ARCH-R488",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.0 touches and no version locked.
@@ -154,5 +161,11 @@ goals   = [
 # side read from the sync, the curator's custom formats read through `library.curate`, the
 # diff, the read-back, the score explained and the web API's side of them. They serve `H3`,
 # which this version holds, by the maintainer's decisions of 2026-12-01 (OPS-R31).
+
+# `ARCH-R482` to `ARCH-R488` are how subtitles are fetched and proved: the language profile
+# and the providers handed to the finder, a fetch, what was placed, a flag and an orphan's
+# removal, the wiring proof with a test fetch the core picks, and the web API's side of
+# them, the member's flag among them. They serve `H4`, which this version holds, by the
+# maintainer's decisions of 2026-12-01 (OPS-R31).
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
