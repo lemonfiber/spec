@@ -60,6 +60,8 @@ implying otherwise.
 |--------|--------|------------|
 | **S**poofing | Something impersonates the web UI on the LAN | Loopback by default; LAN binding refused without auth (`C6-R4`); plain HTTP stated honestly (`C6-R6`) |
 | **T**ampering | Config or manifest altered out of band | Drift detection surfaces it (`C9`); manifest validation refuses malformed forks (`F1-R9`) |
+| **T**ampering | An engine endpoint (`DOCKER_HOST` or a Docker context) carries text `ssh` would read as an option or a remote command | The system `ssh` is run with each argument passed apart and no shell; the destination is parsed into user, host and port, each held to what an ssh destination allows, and passed after `--`; the remote command is the fixed `docker system dial-stdio`; an endpoint with a password, path, query or fragment is refused before anything runs (`B6-R13`, `B6-R14`) |
+| **S**poofing | Something impersonates the remote engine's host | `ssh` runs in batch mode with the operator's own known hosts and configuration; lemonfiber never weakens host-key checking and handles no SSH key or password (`B6-R13`) |
 | **R**epudiation | "I didn't change that" | Every change journaled with actor and prior value (`E4-R1`) |
 | **I**nfo disclosure | Secret in a log / bundle / error | Allow-list redaction, fails closed (`C4-R5`); secrets never in output (`A7-R3`); enforced by test (`Q-R26`) |
 | **D**enial of service | Web UI flooded | Rate-limited auth (`C6-R11`); local-only surface limits exposure |

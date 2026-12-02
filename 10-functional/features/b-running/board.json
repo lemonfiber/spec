@@ -118,16 +118,17 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.15.0",
-      "milestones": ["M9"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M9", "M11"],
       "milestone": "M9",
       "priority": null,
       "labels": ["cli", "network"],
       "requires": [],
       "relates": ["B2", "C6", "G1"],
       "versions": [
-        {"version": "0.15.0", "status": "released"}
+        {"version": "0.15.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "b-running/b6-remote-stack.md"
     },

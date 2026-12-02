@@ -754,6 +754,7 @@ Decisions about a repository outside this organisation, such as
 | Decision | Where it lives |
 |---|---|
 | `lemonfiber plugin record` keeps a request's answer only once it has settled: it asks again within the request's existing 30 seconds until two answers in a row are alike under the places the request declares varying, keeps that settled answer, and refuses a request whose answers never settle, naming it and what kept changing. One rule for every plugin whose service fills in its answers as it starts, with the comparison as strict as before; chosen over a health probe kind that waits for a named answer to settle and over a fixed delay after health | [ARCH-R295](../20-architecture/contracts/plugin-manifest.md) |
+| An engine at an `ssh://` endpoint is reached on every platform through the system `ssh` client running `docker system dial-stdio` on the remote host, bridged into the Engine API client as the Docker command line does; the client library's own SSH transport is no longer used. The user chose this over a Unix-only SSH transport with Windows refusing `ssh://` engines, and over dropping the Windows target until such a route exists | [B6-R13, B6-R14](../10-functional/features/b-running/b6-remote-stack.md), [security](../40-quality/security.md) |
 
 ## Related
 

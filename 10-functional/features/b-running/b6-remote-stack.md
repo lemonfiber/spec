@@ -5,8 +5,7 @@ kind: feature
 area: B
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.15.0
+maturity: building
 labels: [cli, network]
 relates: [B2, C6, G1]
 ---
@@ -58,7 +57,22 @@ including ones the operator doesn't administer.
 
 For operators who prefer the CLI, lemonfiber honours Docker's own remote-host
 mechanisms — `DOCKER_HOST`, or a named Docker context, typically over SSH. No new
-transport, no new credentials: it reuses SSH keys the operator already has.
+credentials: it reuses SSH keys the operator already has.
+
+An engine at an `ssh://` endpoint is reached the way the Docker command line
+reaches one, on every platform: lemonfiber runs the system `ssh` client (the
+OpenSSH client that ships with Windows, found on `PATH`), which runs
+`docker system dial-stdio` on the remote host, and speaks the Engine API over that
+program's standard input and output. The program and each argument are passed
+apart, never through a shell. The destination is the endpoint's user, host and
+port, given as `-l` and `-p` and after `--`, and the remote command is that fixed
+one: nothing else from the endpoint reaches the command line. `ssh` runs in batch
+mode, so it never prompts, and with the operator's own configuration, agent and
+known hosts: lemonfiber handles no key or password, and host-key checking stays
+whatever the operator's configuration makes it. An endpoint carrying a password, a
+path, a query or a fragment, or a user or host that an ssh destination cannot be,
+is refused naming the endpoint before anything runs, as is a machine with no `ssh`
+program; a connection that fails carries what `ssh` wrote on its standard error.
 
 ### The remote-path trap, handled explicitly
 
@@ -102,6 +116,9 @@ on one host; this feature is about *reaching* it.
 | Remote context set unnoticed | Every command's output names the target host. |
 | Server hostname unresolvable from the laptop | Report a name-resolution failure distinctly from a connection refusal. |
 | SSH key not accepted | Report it as an SSH authentication failure with the host named — not as "Docker unavailable". |
+| Remote host key unknown or changed | `ssh` refuses in batch mode and its own words are reported; lemonfiber never accepts a host key on the operator's behalf. |
+| `ssh://` endpoint with a path, query, fragment or password, or a host beginning with `-` | Refuse before running anything, naming the endpoint (credentials withheld). |
+| No `ssh` program on this machine | Refuse, naming `ssh`. |
 | Docker API version mismatch between hosts | Detect at connect and report both versions. |
 | Two operators using the web UI at once | Serialise lifecycle operations; show that another operation is in progress. |
 | Session over an unencrypted LAN connection | State plainly that traffic is unencrypted HTTP on the local network, and that credentials traverse it. Do not imply TLS where there is none. |
@@ -125,6 +142,8 @@ on one host; this feature is about *reaching* it.
 | **B6-R10** | lemonfiber MUST NOT orchestrate services across more than one host. |
 | **B6-R11** | Docker API version mismatch MUST be detected at connection and MUST report both versions. |
 | **B6-R12** | Client disconnection MUST NOT abort a server-side operation already in progress. |
+| **B6-R13** | An engine at an `ssh://` endpoint MUST be reached on every platform by running the system `ssh` client, in batch mode and with the operator's own configuration, with `docker system dial-stdio` as the remote command and the Engine API spoken over its standard input and output; the program and each argument MUST be passed apart and never through a shell, the destination's user, host and port MUST be passed as `-l`, `-p` and after `--`, and lemonfiber MUST NOT handle an SSH key or password or weaken host-key checking. |
+| **B6-R14** | An `ssh://` endpoint carrying a password, a path, a query or a fragment, a host or user that begins with `-` or holds whitespace, a control character or anything else an ssh destination does not allow, or a port that is not a number, MUST be refused naming the endpoint before anything runs; a machine with no `ssh` program MUST be refused naming it; a connection that fails MUST carry what `ssh` wrote on its standard error, withheld like any other output, and the `ssh` process MUST be ended and reaped on every path. |
 
 ## Related
 
