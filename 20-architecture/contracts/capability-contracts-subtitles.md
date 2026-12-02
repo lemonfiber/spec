@@ -15,7 +15,7 @@ the operator sets it (`H4-R3`): the wanted languages as ISO 639-1 codes, comma-s
 preference order. The core reads it, refuses a code that is not one, and hands the list to
 the finder through `languages`, of `subtitles.fetch@1` from minor `1`, which holds the finder
 to seek exactly those languages in that order, or none where the profile is unset, and
-answers the list it held before. While the profile is unset the core asks no fetch and
+answers the list it held before. `held_languages` answers the list the finder holds now and writes nothing, so a rehearsal shows what the finder holds beside what it would be handed; a finder answering it `unsupported` is shown as `not told`. While the profile is unset the core asks no fetch and
 reports `no-profile` (`H4-R4`).
 
 `providers` answers each provider the finder offers: its name, whether it needs a paid tier,
@@ -27,7 +27,7 @@ use and switches every other off. The core hands it every provider that needs no
 and no account, and of those that need an account only the ones the operator named in
 `LEMONFIBER_SUBTITLE_PROVIDERS`, comma-separated, with the account held as a secret; a
 provider that needs a paid tier is never handed over (`H4-R1`). A `refused` provider is
-skipped until a later `providers` answers it `working` again, and a `rate-limited` one is
+skipped, and so switched off, until the wiring proof hands it to the finder once more and it answers `working`, and a `rate-limited` one is
 reported as such and asked nothing until the instant it names (`H4-R7`, `H4-R8`, `H4-R9`).
 
 ## Fetching, and what was placed
