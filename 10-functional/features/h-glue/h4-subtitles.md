@@ -100,7 +100,7 @@ reachable non-interactively.
 | Provider credentials invalid | Fail the provider's credential check loudly and skip it until re-proven; never treat an unauthenticated provider as working. |
 | Duplicate subtitles from multiple providers | Keep the preferred one per language and avoid piling redundant files beside the media. |
 | Library item removed after subtitles fetched | Do not leave orphaned subtitle files misrepresenting the library's state. |
-| The curator answers an empty or partial library for a moment, as while it restarts | Forget nothing on a read that holds no item at all, and forget an item only once two reads at least an hour apart both lack it. |
+| The curator answers an empty or partial library for a moment, as while it restarts | Forget nothing on a read that holds no item at all, and forget an item only once two reads at least the settle interval apart both lack it; the interval is the operator's setting, an hour by default. |
 | Household member requests a language outside the profile | Treat the profile as the source of truth; a one-off request is a profile change, surfaced as such. |
 
 ## Acceptance criteria

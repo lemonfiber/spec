@@ -68,16 +68,18 @@ being looked for, or that none was placed for it, with nothing technical in eith
 
 ## An orphaned subtitle
 
-The core reads the library of each curator the finder watches at a pace of its own, once an
-hour, and never within a seed pass: a seed pass is asked for by the operator or by a setting
+The core reads the library of each curator the finder watches at a pace of its own, once per
+settle interval, and never within a seed pass: a seed pass is asked for by the operator or by a setting
 changing, so two of them can come seconds apart and prove nothing about whether an item is
 gone, and the item ids are only the finder's to forget where the finder answers `watching` at
-that curator's address. An item is forgotten only once two of those reads at least an hour
-apart, after one that held it, have each answered without it; the core then asks `forget` for
+that curator's address. An item is forgotten only once two of those reads at least a settle
+interval apart, after one that held it, have each answered without it; the core then asks `forget` for
 it, so no subtitle is left beside media the library no longer has (`H4-R13`). A read that
 failed, or that answered no item at all, as a curator restarting may, changes nothing; an item
 a later read holds again starts over, so a partial read forgets nothing; and a `forget` that
-failed is asked again at a later read.
+failed is asked again at a later read. The settle interval is the operator's setting,
+`LEMONFIBER_SUBTITLE_SETTLE_MINUTES`: a whole number of minutes from 15 to 10080, an hour where
+none is recorded; a value outside that is refused with a message naming the setting.
 
 ## Related
 
