@@ -100,7 +100,7 @@ below as a part's is.
 |---|---|
 | `plugin.toml` | The manifest: the part's service, its claims, asks and proofs |
 | `config/<id>/` | The part's starting files, written into its configuration directory ([ARCH-R271](../20-architecture/contracts/plugin-manifest.md)) |
-| `recordings/<id>/` | The recordings its claims and proofs name, each taken from the pinned image |
+| `recordings/<id>/` | The recordings its claims and proofs name, each taken from the pinned image, and under `files/` what a scheduled part's runs leave, which its adapter's cases are recorded over ([ARCH-R490](../20-architecture/contracts/plugin-manifest.md)) |
 | `conformance/` | Where the plugin speaks a contract, the cases it is held to |
 | `targets.toml` | The core release, or the core commit on `main`, it is validated and proved against (`OPS-R89`) |
 
