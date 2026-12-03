@@ -83,6 +83,11 @@ Concretely, a maintainer does **three things**; CI does the rest:
    job is on (`L1-R3`), then publish.
    Publishing fires `release-finalize`, which records what shipped, pins every
    submodule commit the release embedded, and regenerates the public roadmap.
+   Once it is published, run the README's PowerShell one-liner on a Windows machine
+   and run the binary it places. CI runs that installer only against an archive
+   served from the runner itself, and `release-installer` reads the published one
+   without running it, so this is the one run of the published installer against
+   the published release.
 
 Everything between step 2 and step 3 is `cargo-dist` and `git-cliff`. A draft is
 published by a person on purpose: it is the one step that reaches the outside
