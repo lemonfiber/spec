@@ -5,7 +5,7 @@ kind: feature
 area: B
 audience: operator
 status: accepted
-maturity: building
+maturity: built
 labels: [cli, network]
 relates: [B2, C6, G1]
 ---
