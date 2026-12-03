@@ -58,6 +58,7 @@ each read back as the core's:
 | `LEMONFIBER_MEMBER_HISTORY` | `off` to keep no viewing history per member and answer none, `on` where none is recorded (`H8-R16`) |
 | `LEMONFIBER_SUBTITLE_LANGUAGES` | The household's subtitle language profile: ISO 639-1 codes, comma-separated, in preference order; none where none is recorded, and no subtitle is fetched until one is (`H4-R3`, `ARCH-R484`) |
 | `LEMONFIBER_SUBTITLE_PROVIDERS` | The subtitle providers needing an account that the operator opts into, by name, comma-separated; none where none is recorded (`H4-R1`, `ARCH-R484`) |
+| `LEMONFIBER_SUBTITLE_SETTLE_MINUTES` | How many minutes apart the libraries a subtitle finder watches are read, and how long an item stays missing before its subtitles are removed: a whole number from 15 to 10080, 60 where none is recorded (`H4-R13`, `ARCH-R486`) |
 | `LEMONFIBER_QUALITY_PRUNE` | `on` to have a quality sync remove each custom format a curator holds that the household's preset does not name, every one listed first, `off` where none is recorded (`H3-R7`, `ARCH-R478`) |
 
 Every other `LEMONFIBER_*` key is `lemonfiber config`'s, read by `GET /api/config`. Each
