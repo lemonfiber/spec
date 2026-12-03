@@ -125,7 +125,7 @@ has gone.
 | `capabilities[].name` | The core name. Unique, and never reused. |
 | `capabilities[].summary` | One line, in the terms `F2-R1` asks of a bundled service |
 | `capabilities[].contract` | What a service claiming it undertakes to do. The prose a plugin author is held to. |
-| `capabilities[].declared_by` | Every bundled service declaring it. **Generated from the stack manifest**, not written here — see below. |
+| `capabilities[].declared_by` | Every bundled service declaring it: each service of the stack manifest, and each service of a part the bundle pins `installed` as its copy declares it. **Generated from the stack manifest and those copies**, not written here — see below. |
 | `capabilities[].probes` | What must be demonstrated. At least one. |
 | `removed` | Names a published generation carried and this one does not, each with the generation it went in. |
 
@@ -134,11 +134,15 @@ has gone.
 `F9-R3` refuses a capability into the vocabulary that no bundled service
 declares, because *an untested contract is worse than an absent one — a plugin
 author will trust it.* That rule needs somebody to hold it, and a hand-written
-list of claimants would be a second statement of a fact the stack manifest
-already makes.
+list of claimants would be a second statement of a fact the stack manifest and
+the parts' copies already make.
 
-So `declared_by` is read out of the pinned stack manifest at generation time, and
-a capability nothing declares **fails generation**. The rule is enforced by the
+So `declared_by` is read out of the pinned stack manifest and out of the copy of
+each part the bundle pins `installed` at generation time, and a capability nothing
+declares **fails generation**. A part the bundle installs declares what it provides
+in its copy, proved by its own claims (`ARCH-R109`), and the stack's own service that
+stands in for it until it moves may declare nothing, as a run-and-exit service does
+(`ARCH-R431`), so the copy is where its declaration is read. The rule is enforced by the
 artefact refusing to be built rather than by a reviewer noticing.
 
 A capability whose contract the build already speaks, and that no bundled service
@@ -148,7 +152,7 @@ plugin may provide it, and the authoring commands take its recordings, while the
 vocabulary still does not carry it and a third-party plugin is refused it
 (`ARCH-R393`).
 
-It follows that moving the stack pin can move this file, which is the intended
+It follows that moving the stack pin or a part's pin can move this file, which is the intended
 behaviour: a bundled service that stops declaring a capability changes what
 lemonfiber publishes, and a change nobody meant shows up as a diff in a generated
 artefact rather than as a plugin that stopped wiring six months later.
@@ -371,7 +375,7 @@ answer from the binary they already have (`F10-R8`).
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R106** | The core capability vocabulary MUST be published as one machine-readable artefact generated from the types lemonfiber reads it with, MUST carry its own generation, and regenerating it MUST produce no diff, with CI failing if it does. |
-| **ARCH-R107** | The set of bundled services declaring each capability MUST be generated from the stack manifest rather than restated, and generating a vocabulary carrying a capability no bundled service declares MUST fail. |
+| **ARCH-R107** | The set of bundled services declaring each capability MUST be generated from the stack manifest and from the `provides` of each service of every part the bundle pins `installed`, as its copy declares it, rather than restated, and generating a vocabulary carrying a capability no bundled service declares MUST fail. |
 | **ARCH-R108** | The capability vocabulary, the extension points and the generated manifest schema MUST each be attached to every release under a stable name, and MUST each be readable from the binary with no network, no catalogue and no running stack, stating the generation reported. |
 | **ARCH-R109** | A service claiming a core capability MUST bind every probe that capability declares to a request on itself, or to a run of its own image's program where the probe is a run (`ARCH-R309`), an expectation the probe permits and a recorded response; a claim leaving one unbound, naming one the capability does not declare, or carrying an expectation weaker than the probe requires MUST be refused by naming the probe rather than by parse failure. |
 | **ARCH-R110** | A bundled service MUST declare the capabilities it provides in the stack manifest, in this vocabulary, and a name the vocabulary does not carry MUST be refused by name. |
