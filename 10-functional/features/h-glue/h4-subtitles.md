@@ -81,6 +81,7 @@ reachable non-interactively.
 |-------|---------|
 | `unconfigured` | No providers wired, or Sonarr/Radarr not linked |
 | `no-profile` | Linked, but no language profile is set, so nothing is sought |
+| `unproven` | Providers, library links, and language profile set, but no test fetch has placed a subtitle in a wanted language yet |
 | `ready` | Providers, library links, and language profile proven; fetching can run |
 | `fetching` | A subtitle pass is in progress |
 | `complete` | Wanted languages present for tracked items |
@@ -99,6 +100,7 @@ reachable non-interactively.
 | Provider credentials invalid | Fail the provider's credential check loudly and skip it until re-proven; never treat an unauthenticated provider as working. |
 | Duplicate subtitles from multiple providers | Keep the preferred one per language and avoid piling redundant files beside the media. |
 | Library item removed after subtitles fetched | Do not leave orphaned subtitle files misrepresenting the library's state. |
+| The curator answers an empty or partial library for a moment, as while it restarts | Forget nothing on a read that holds no item at all, and forget an item only once two reads at least an hour apart both lack it. |
 | Household member requests a language outside the profile | Treat the profile as the source of truth; a one-off request is a profile change, surfaced as such. |
 
 ## Acceptance criteria

@@ -53,8 +53,9 @@ a wanted language the finder has not placed, asks `fetch` for it, and holds the 
 subtitle placed in a wanted language; the operator names no item (`H4-R5`). The finder is
 `unconfigured` while no provider is in use or a curator is not watched, `no-profile` while
 the profile is unset, `degraded` while a provider in use is `refused`, `rate-limited` or
-`unavailable`, and `ready` only once the test fetch placed one; a test fetch that placed
-nothing leaves the wiring unproven, never `ready` (`H4-R6`).
+`unavailable`, `unproven` while no test fetch has placed a subtitle in a wanted language,
+whether none has run or the last placed nothing, and `ready` only once the test fetch placed
+one; a finder that cannot complete a test fetch is never `ready` (`H4-R6`).
 
 ## A member flags a subtitle
 
@@ -67,9 +68,16 @@ being looked for, or that none was placed for it, with nothing technical in eith
 
 ## An orphaned subtitle
 
-When a curator no longer holds an item the finder placed subtitles for, read from the
-curator's own library as each run reads it, the core asks `forget` for that item, so no
-subtitle is left beside media the library no longer has (`H4-R13`).
+The core reads the library of each curator the finder watches at a pace of its own, once an
+hour, and never within a seed pass: a seed pass is asked for by the operator or by a setting
+changing, so two of them can come seconds apart and prove nothing about whether an item is
+gone, and the item ids are only the finder's to forget where the finder answers `watching` at
+that curator's address. An item is forgotten only once two of those reads at least an hour
+apart, after one that held it, have each answered without it; the core then asks `forget` for
+it, so no subtitle is left beside media the library no longer has (`H4-R13`). A read that
+failed, or that answered no item at all, as a curator restarting may, changes nothing; an item
+a later read holds again starts over, so a partial read forgets nothing; and a `forget` that
+failed is asked again at a later read.
 
 ## Related
 
