@@ -33,7 +33,11 @@ reported as such and asked nothing until the instant it names (`H4-R7`, `H4-R8`,
 ## Fetching, and what was placed
 
 An item is one title a curator files, named by the kind it files it as and the curator's
-own id for it. `fetch` takes one item and fetches its wanted languages now, answering each
+own id for it, and, from minor `2`, where it is one episode of a series, that episode's
+season and episode numbers. `fetch`, `placed`, `flag` and `forget` given an item naming an
+episode act on that episode alone; a finder built before minor `2`, or one that cannot act on
+one episode, answers such an item `unsupported` and never acts on the whole series
+(`ARCH-R494`). `fetch` takes one item and fetches its wanted languages now, answering each
 subtitle it placed, by language, provider and the file beside the media, and each wanted
 language it found none for, with why; it never places a language the profile does not name
 (`H4-R11`). `missing` answers each item the finder tracks that lacks a wanted language, and
@@ -61,8 +65,10 @@ one; a finder that cannot complete a test fetch is never `ready` (`H4-R6`).
 
 A household member flags a subtitle from their own session: the title as their shelf names
 it, and the language, in household words. The core resolves the title through that
-member's own shelf, refuses a title the member's shelf does not hold, asks `placed` for it
-and `flag` for the placement in that language, and answers the member that a new one is
+member's own shelf, refuses a title the member's shelf does not hold, finds the curator's
+item by catalogue reference, an episode naming its season and episode numbers in the item,
+asks `placed` for it and `flag` for the placement in that language, refusing where the finder
+answers that item `unsupported`, and answers the member that a new one is
 being looked for, or that none was placed for it, with nothing technical in either answer
 (`H4-R12`). A member never names a placement, a provider or a file.
 
