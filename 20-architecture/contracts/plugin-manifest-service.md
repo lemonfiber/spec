@@ -389,6 +389,32 @@ Any plugin may ship them, first-party or not: a substitute that needs a starting
 stands in for a part that has one on the same terms. They live in the plugin, not in the
 core, because a second home for what describes a part drifts from its manifest.
 
+#### What a scheduled service leaves behind, for a recording
+
+A service that runs only at the times its `schedule` names is never started while its
+adapter's cases are recorded: the adapter is asked over the throwaway copy of the
+service's starting files alone (`ARCH-R296`). What its runs leave in its directory, a
+quality sync's clone of the community guides among them, is then not there, and a case
+whose answer is read from it records only that it is missing. A plugin ships those files
+under `recordings/<service id>/files/`, at the paths a run leaves them, and
+`lemonfiber plugin record` writes them into that copy before it starts the adapter
+(`ARCH-R490`):
+
+```
+plugin-configarr/
+└── recordings/
+    └── configarr/
+        └── files/
+            └── repos/trash-guides/docs/json/…   what Configarr's run clones
+```
+
+- **For the recording alone.** Nothing installs them, no run proof sees them, and a
+  bundle does not carry them: on a stack the service's own runs write them.
+- **Only under a scheduled service.** A service that runs as long as the stack does is
+  started for its recording and writes its own files.
+- **Bounded, and with no symbolic link.** At most 1024 files and 8 MiB in all per service,
+  since what a run leaves is larger than what a service starts with.
+
 #### A secret in a starting file
 
 An upstream that reads its key from its own settings file is given it there. A starting
