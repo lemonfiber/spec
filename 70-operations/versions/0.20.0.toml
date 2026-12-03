@@ -15,7 +15,7 @@
 # catalogue browsed from the Plugins panel, so `lemonfiber-web` is searched, by the
 # maintainer's decision of 2026-11-26.
 #
-# 117 goals, seeded from the roadmap milestone this version serves;
+# 118 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -151,6 +151,7 @@ goals   = [
     "ARCH-R491",
     "ARCH-R492",
     "ARCH-R493",
+    "ARCH-R494",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.0 touches and no version locked.
@@ -179,6 +180,8 @@ goals   = [
 # `ARCH-R492` and `ARCH-R493` have the media server and a curator answer a title's catalogue
 # reference, so a member's flag `ARCH-R488` finds the curator's item by reference alone;
 # they serve `H4`, by the maintainer's decisions of 2026-12-03 (OPS-R31).
+# `ARCH-R494` has a subtitle finder's item name one episode, so that flag acts on an episode
+# alone; it serves `H4`, by the maintainer's decision of 2026-12-04 (OPS-R31).
 
 # `ARCH-R482` to `ARCH-R489` are how subtitles are fetched and proved: the language profile
 # and the providers handed to the finder, the profile it holds read back for a rehearsal, a fetch, what was placed, a flag and an orphan's
