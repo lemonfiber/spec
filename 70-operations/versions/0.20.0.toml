@@ -15,7 +15,7 @@
 # catalogue browsed from the Plugins panel, so `lemonfiber-web` is searched, by the
 # maintainer's decision of 2026-11-26.
 #
-# 119 goals, seeded from the roadmap milestone this version serves;
+# 120 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -127,6 +127,7 @@ goals   = [
     "N2-R25",
     "N2-R26",
     "N2-R27",
+    "N2-R43",
     "ARCH-R458",
     "ARCH-R459",
     "G11-R27",
@@ -159,6 +160,9 @@ goals   = [
 # A version touching a feature with a requirement no version locks is refused
 # (OPS-R54), so they are locked here, the version after, by the maintainer's decision
 # of 2026-10-11. They are the companion's, so `lemonfiber-companion` is searched.
+# `N2-R43` is the companion's side of `ARCH-R475`: each privileged shape a start, switch or
+# update would take is shown and approved apart from the offer, by the maintainer's
+# decision of 2026-12-05 (OPS-R31).
 
 # `F14-R31` proves every capability `F14-R14` and `F14-R32` do not name by a substitute of
 # its own, end to end; moved here from 0.19.0 by the maintainer's
