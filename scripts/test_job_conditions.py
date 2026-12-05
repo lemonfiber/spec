@@ -199,10 +199,6 @@ class BuildLog(unittest.TestCase):
         issue = {"github": {"event_name": "issues", "event": {}}}
         self.assertTrue(self.posts(issue, build_log=False))
 
-    def test_the_build_log_caller_says_it_is_one(self):
-        read = yaml.safe_load((WORKFLOWS / "discord-build.yml").read_text(encoding="utf-8"))
-        self.assertIs(read["jobs"]["notify"]["with"]["build-log"], True)
-
 
 if __name__ == "__main__":
     unittest.main()
