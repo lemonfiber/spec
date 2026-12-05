@@ -176,6 +176,15 @@ takes no such agreement for a start over the web API, the app offers no yes for 
 start that names an install and says it is agreed at the terminal; a start naming
 an install that could not be read offers no yes either, and says why.
 
+### A privileged shape is approved on its own
+
+Where a start, a switch or an update would have a service take a privileged shape,
+the egress guard's or `render`, its rehearsal names each such service and what the
+shape gives (`ARCH-R475`). The operator approves each apart from the offer, as a
+plugin's install asks it (`N25-R11`): agreeing to the offer approves none of them.
+A start whose install was not approved is refused, and a move that was not approved
+stays on offer, each saying which service and why it needs the shape (`N2-R43`).
+
 ### A start says which services run without the render devices
 
 A service taking `render` is written with the host's render devices and the group
@@ -321,6 +330,7 @@ and a note beside it says a preview cannot ask.
 | **N2-R40** | A member MUST NOT be shown a run-and-exit service, any of its runs, its log or an offer to run it, and the operator's preview of the member's side (`N2-R25`) MUST NOT show them either. |
 | **N2-R41** | The operator MUST be able to run a run-and-exit service now (`ARCH-R443`). The app MUST ask for one explicit confirmation naming the service before it sends `run` with `now`, and MUST then show what the stack answered: how the run ended, with its exit code and last lines where it failed (`N2-R39`), or, where nothing ran, the stack's reason in its own words. It MUST NOT show the service as run, or its health as changed, before the stack answers. |
 | **N2-R42** | Before an action that takes `wait` is agreed to, the app MUST name each download still coming down inside what that action would stop, with how far along it is and the kind of client holding it, as the stack answers (`ARCH-R447`). These actions are a stop, by form or by service; an update; and a configuration change. The app MUST offer letting the downloads finish first, beside going ahead now, and going ahead MUST say that they will be interrupted (`A6-R11`). Where the stack names nothing, the app MUST add nothing. Where the stack cannot be asked, the app MUST say it could not find out and MUST still offer the action. |
+| **N2-R43** | Where the rehearsal of a start, a switch or an update states `taking[]`, the app MUST show each service that takes a privileged shape with what the shape gives; the operator MUST approve each one apart from the offer, agreeing to the offer MUST approve none of them, and the yes MUST send `<shape>@<service>` in `approved` for exactly the services approved. A start whose install was not approved is refused and a move that was not approved stays on offer, and the app MUST say which service was not approved and why it needs the shape (`ARCH-R475`, `N25-R11`). |
 
 ## Notes
 
