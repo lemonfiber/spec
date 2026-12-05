@@ -64,7 +64,9 @@ one; a finder that cannot complete a test fetch is never `ready` (`H4-R6`).
 ## A member flags a subtitle
 
 A household member flags a subtitle from their own session: the title as their shelf names
-it, and the language, in household words. The core resolves the title through that
+it, and the language, in household words: the household's subtitle languages by name alone,
+as `GET /api/subtitles/languages` answers them to the member, the operator's profile staying
+the source of truth (`ARCH-R495`). The core resolves the title through that
 member's own shelf, refuses a title the member's shelf does not hold, finds the curator's
 item by catalogue reference, an episode naming its season and episode numbers in the item,
 asks `placed` for it and `flag` for the placement in that language, refusing where the finder
