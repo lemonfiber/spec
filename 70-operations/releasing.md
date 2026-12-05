@@ -176,8 +176,8 @@ It is generated *after* the build, onto the draft the pipeline leaves, because
 the pipeline is generated code: `cargo-dist` owns `release.yml` and rewrites it
 whole, so the changelog cannot live inside it. The release body ends up as the
 changelog first and `cargo-dist`'s install instructions second — the install
-half is the same every time, and the announcement that fires on publish is the
-body, so what changed is what a reader meets first.
+half is the same every time, and the version's announcement carries the body, so
+what changed is what a reader meets first.
 
 ## Pre-1.0 versioning
 
