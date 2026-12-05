@@ -6,9 +6,15 @@ How the project talks to two audiences without anyone doing it by hand: the
 **public** (releases and build activity, in the community server) and the
 **maintainers** (the queue of things that need a human decision).
 
-Everything here runs on Discord **incoming webhooks** — no bot to host — and every
-integration is **dormant until its webhook secret exists**, so a fork or a fresh
-clone never fails for lacking one.
+Everything here posts through Discord **incoming webhooks** — no bot to host.
+Releases, the build log and the pull requests awaiting a maintainer are announced
+by [herald](https://github.com/nightworksio/herald), NightWorksIO's announcer,
+from one config: `herald/herald.toml` in `lemonfiber/.github`, which that
+repository's `herald` workflow polls every thirty minutes. Every other
+maintainer notice — triage, a stalled train, a pin fan-out that went wrong —
+posts through the reusable `discord-notify.yml`. Every integration is **dormant
+until the secrets it reads exist**, so a fork or a fresh clone never fails for
+lacking one.
 
 ---
 
@@ -16,20 +22,28 @@ clone never fails for lacking one.
 
 | Channel | Audience | Posts | Secret |
 |---------|----------|-------|--------|
-| `#releases` | public | A published release, with notes and install line | `DISCORD_ANNOUNCE_WEBHOOK` |
-| `#build-log` | public | Every run on `main`, a tag, a schedule or a dispatch, and every pull request run that failed, on completion | `DISCORD_BUILD_WEBHOOK` |
+| `#releases` | public | A version the train released: one post naming every repository tagged with it, with the core's notes | `DISCORD_ANNOUNCE_WEBHOOK` |
+| `#build-log` | public | Every run for a push to `main`, a tag, a release, a schedule or a dispatch, every pull request run that failed, and each version of an image the organisation publishes | `DISCORD_BUILD_WEBHOOK` |
 | `#awaiting-maintainer-action` | maintainers (private) | Items needing a decision: triage, review, main-branch breakage | `DISCORD_MAINTAINERS_WEBHOOK` |
 
-Release pings an **opt-in role** rather than `@everyone`: if the org variable
-`DISCORD_RELEASE_ROLE_ID` is set, the announcement mentions it; otherwise it posts
-silently. People who want release notifications self-assign the role.
+Release pings an **opt-in role** rather than `@everyone`: the role's id is
+written in `herald/herald.toml`, and the announcement mentions it and nobody
+else. People who want release notifications self-assign the role.
+
+A version is one post, not one per repository. The train tags its services and
+plugins before the core (`OPS-R86`), so herald gathers every repository's
+release of one version and posts them together when the core's Release is
+published, or after two days where it never is; a repository that tags the
+version after the post is edited into it. A tag of the core waits up to a day
+for its Release, which cargo-dist publishes once its build finishes, so the post
+carries the Release's notes. A pre-release (`OPS-R61`) is told by its version
+alone and goes to the maintainer channel instead (`OPS-R63`).
 
 `#releases` is a **Forum** channel, so each release is its own thread — the
 announcement opens it (role ping and link on that first post), and a long
 changelog continues as replies inside the same thread rather than flooding the
 channel. That also makes each release a place to discuss it. `#build-log` and
-`#awaiting-maintainer-action` stay plain text channels; they pass no thread name
-and post normally.
+`#awaiting-maintainer-action` stay plain text channels and post normally.
 
 ## The public address
 
@@ -63,24 +77,30 @@ often than `main` moves, so posting them buries the runs a reader comes to the
 channel for. A run cancelled
 because a newer push replaced it is not a failure and is not posted either.
 
-Whether a run is posted is read from the `workflow_run` event itself — its
-event and its conclusion — in a job-level `if:` in the reusable notifier, so a
-run that will not be posted is skipped before a runner is assigned rather than
-started to say nothing.
+herald reads the runs of every repository `30-repos/repos.toml` lists on each
+poll, and posts a run by what started it and how it ended: one poll's runner
+answers for every run of the organisation, and no run starts a runner of its own
+to be posted. An image's version is posted by its version tag; the moving tags
+`latest`, `main-<commit>` (`OPS-R90`) and `sha256-…` are never posted.
 
 ## Secrets, safety, and forks
 
 The webhook URLs are org-level secrets (`--visibility all`). Two rules keep them
 safe, both checkable:
 
-1. **No secret reaches fork-PR code.** Notifiers trigger on `workflow_run` or on
-   base-repo events (`issues`, `pull_request_review`, `push`, release) — never on
-   `pull_request` from a fork, where a contributor's code could read the secret.
+1. **No secret reaches fork-PR code.** Notifiers trigger on `workflow_run`, on
+   base-repo events (`issues`, `pull_request_review`, `push`, release) or on a
+   schedule — never on `pull_request` from a fork, where a contributor's code
+   could read the secret.
 2. **No injection.** Every dynamic value (issue title, branch, commit message)
-   is passed through `env:` into `jq --arg`, never interpolated into a shell line.
+   is passed through `env:` into `jq --arg`, or read by herald from the forge's
+   API, never interpolated into a shell line.
 
-Both live in the single reusable `discord-notify.yml`, so there is one place to
-audit, not one per repo.
+They live in two places to audit: the reusable `discord-notify.yml`, and the
+`herald` workflow with the config it reads in `lemonfiber/.github`. herald keeps
+what it has posted on that repository's `herald-state` branch, each record
+sealed with `HERALD_STORE_KEY`, so a record nobody sealed with it reads as
+corrupt rather than as something already posted.
 
 ## The maintainer queue
 
@@ -119,6 +139,16 @@ label-filtered history reads as though that work shipped unreviewed, and
 reopening restores a flag that no longer describes the PR's state. The label
 therefore clears on closure as well as on review, merged or not.
 
+The label is the decision and the post follows it. herald watches the open pull
+requests carrying `awaiting-maintainer` and posts each to
+`#awaiting-maintainer-action` at the first poll that finds it flagged, and again
+once it has waited a day and three days with nobody acting on it. The same
+channel takes herald's other private posts: a pre-release, a milestone of the
+core closed, the train's release view turning ready (read once a day at 09:00
+Europe/Amsterdam over the open `v*` milestones), and a new version of an upstream
+image a service builds on (`caddy`, `linuxserver/sonarr`) or of an SDK on its
+registry.
+
 ## Assignment
 
 Assignment reads the [maintainers registry](maintainers.md) — no second source:
@@ -136,13 +166,13 @@ and both review-routing and issue-assignment follow it.
 
 | ID | Requirement |
 |----|-------------|
-| **OPS-R23** | A published release MUST announce to the public announcement channel, mentioning the opt-in role when `DISCORD_RELEASE_ROLE_ID` is set and never `@everyone`. |
-| **OPS-R24** | A workflow run for a push to a protected branch, a tag, a release, a schedule or a manual dispatch MUST post its completion status to the public build-log channel, and so MUST a pull request's run that failed, timed out or could not start. A pull request's run that succeeded, was cancelled or was skipped MUST NOT be posted, and whether to post MUST be decided without starting a runner. |
+| **OPS-R23** | A published release MUST announce to the public announcement channel, mentioning the opt-in role and never `@everyone`. The releases of one train version MUST be announced as one post. |
+| **OPS-R24** | A workflow run for a push to a protected branch, a tag, a release, a schedule or a manual dispatch MUST post its completion status to the public build-log channel by the announcer's next poll, which runs every thirty minutes, and so MUST a pull request's run that failed, timed out or could not start. A pull request's run that succeeded, was cancelled or was skipped MUST NOT be posted, and a run MUST NOT start a runner of its own to be posted. |
 | **OPS-R25** | A newly opened issue MUST be labelled `needs-triage` and assigned the covering maintainer from the generated CODEOWNERS. |
 | **OPS-R26** | A PR on which *every* status check the base branch requires has concluded successfully, without an approving review, MUST be labelled `awaiting-maintainer`, unless its author is a maintainer or a maintainer pushed its head; the label MUST be removed once the PR is reviewed or closed. The flag MUST NOT be raised while a required check is pending or failing, nor before every workflow that supplies one has run. |
-| **OPS-R27** | Items needing maintainer action MUST post to the private maintainer channel when its webhook is configured. |
-| **OPS-R28** | Every Discord integration MUST be gated on its webhook secret's presence, MUST NOT run in fork-PR context with the secret available, and MUST pass all event-derived text through the environment rather than a shell interpolation. |
-| **OPS-R53** | A notification body over Discord's embed limit MUST be split at line boundaries rather than truncated; where the channel is a Forum, the overflow MUST post as replies within one thread and the role ping MUST ride only the opening message. |
+| **OPS-R27** | Items needing maintainer action MUST post to the private maintainer channel when its webhook is configured. A pull request flagged under `OPS-R26` MUST post there at the first poll that finds it flagged, and again once it has waited a day and three days with nobody acting on it. |
+| **OPS-R28** | Every Discord integration MUST be gated on the presence of the secrets it reads, MUST NOT run in fork-PR context with a secret available, and MUST NOT interpolate event-derived text into a shell line. |
+| **OPS-R53** | A notification body over Discord's embed limit MUST be split at block or line boundaries rather than truncated, a single line longer than the limit at a word; where the channel is a Forum, the overflow MUST post as replies within one thread and the role ping MUST ride only the opening message. |
 | **OPS-R56** | Every published reference to the community server — documentation, repository metadata, site data, and issue-template contact links — MUST address it as `https://discord.nightworks.io`, and MUST NOT publish an invite code. CI MUST reject a tracked file containing one. |
 
 ## Related

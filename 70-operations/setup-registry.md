@@ -28,7 +28,8 @@ project should be operable from one page.
 | 3 | **Uninstall** the **Renovate** GitHub App from the org | GitHub → Org → Settings → GitHub Apps | It is installed, has never opened a pull request, and is no longer read ([ADR-0016](../00-overview/decisions/0016-dependabot-over-renovate.md)) |
 | 4 | Create the org's **SonarQube Cloud** org, linked to GitHub | sonarcloud.io | Code quality + coverage |
 | 4a | Require a sign-off on web-based commits (`web_commit_signoff_required`) | GitHub → Org → Settings | A squash merge carries the merger's sign-off (`GOV-R29`) |
-| 5 | Add org secrets `DISCORD_ANNOUNCE_WEBHOOK`, `DISCORD_BUILD_WEBHOOK`, `DISCORD_MAINTAINERS_WEBHOOK` and org variable `DISCORD_RELEASE_ROLE_ID` (visibility: all) | GitHub → Org → Secrets/Variables → Actions | Release, build-log, and maintainer [notifications](notifications.md) |
+| 5 | Add org secrets `DISCORD_ANNOUNCE_WEBHOOK`, `DISCORD_BUILD_WEBHOOK`, `DISCORD_MAINTAINERS_WEBHOOK` (visibility: all) | GitHub → Org → Secrets → Actions | Release, build-log, and maintainer [notifications](notifications.md) |
+| 5a | Add repository secrets `HERALD_STORE_KEY` (a random key, such as `openssl rand -base64 32` prints) and `HERALD_PACKAGES_TOKEN` (a classic token holding `read:packages` alone, which GitHub asks for to list the organisation's images) to `lemonfiber/.github` | GitHub → `lemonfiber/.github` → Settings → Secrets → Actions | herald's [notifications](notifications.md), which do not poll until both exist |
 
 ### Per-repo (once each)
 
