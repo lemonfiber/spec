@@ -9,7 +9,7 @@ maturity: planned
 priority: P3
 labels: [mobile, verification, observability, stats, ux]
 requires: [N1, H1, H2, H3, H6, H8, K1]
-relates: [N2, N3, N4, N8, N11, N12, N16, N24]
+relates: [N2, N3, N4, N8, N11, N12, N16, N24, H4]
 ---
 
 # N26 — What the glue is doing
@@ -127,6 +127,22 @@ could not reach says where it begins (`N11-R1`).
 What somebody watched is never in a notification and never drawn behind the
 lock.
 
+### Subtitles: the finder's own answer, and nothing the household sees
+
+The subtitle finder ([H4](../h-glue/h4-subtitles.md)) proves its wiring the same
+way, and the operator sees it as the stack answers it (`ARCH-R487`): the finder
+the stack names, its state, the languages the household wants, each provider with
+its state, and the proof. A provider that is rate-limited says until when, and one
+unavailable or refused says why. Each item missing a wanted language is listed with
+the languages it misses, and a stack missing none says so. Fetching now, for every
+item or for one, and running the proof are offered from here, and a fetch shows what
+it came to per item: what was placed, in which language and from which provider,
+what was not found and why, or that the finder did not answer. An item is never
+shown as having its subtitles where nothing was placed.
+
+All of it is the operator's. A member is never shown the finder, a provider or a
+fetch.
+
 ### Metrics: the pipeline's proof is shown here; the dashboards are not
 
 The metrics pipeline proves three things: each target is up in the collector,
@@ -201,15 +217,21 @@ one.
 | **N26-R20** | The operator MUST have one screen, *What the automation is doing*, listing the automations the stack runs (`ARCH-R459`) and no other, each with its proof and each opening its own detail; an automation the stack does not run MUST NOT be shown, not even as off. |
 | **N26-R21** | A member MUST be shown their own viewing history in plain words — what they watched, when, and how far through — with nothing technical, and MUST be offered hiding it and showing it again (`H8-R15`, `H8-R17`, `ARCH-R460`). |
 | **N26-R22** | The operator MUST be shown whether the playback statistics work and MUST NOT be shown what any member watched (`H8-R15`), and MUST be offered turning members' viewing history off, saying that while it is off no member's history is kept or shown (`H8-R16`); where it is off, a member MUST be told so in plain words. |
+| **N26-R23** | The operator MUST be shown the subtitle finder as `GET /api/subtitles` answers it (`ARCH-R487`): the finder the stack names, its state (not set up, no language profile, not yet proven, ready, fetching, complete or degraded), the languages wanted, each provider with its state, whether it is in use, paid and needs an account, a rate-limited provider with until when and an unavailable or refused one with why, and the wiring's proof as `N26-R1` shows it; the finder MUST NOT be shown as working where its proof has not held (`ARCH-R458`). |
+| **N26-R24** | Each item missing a wanted language MUST be shown, as the stack names it, with the languages it misses, and a stack missing none MUST be said to miss none (`ARCH-R487`). |
+| **N26-R25** | The app MUST offer fetching subtitles now, for every item missing a language and for one item, and running the wiring proof (`ARCH-R485`, `ARCH-R487`); a fetch MUST be shown per item as what was placed, with its language and provider, what was not found, with why, or that the finder did not answer, with why, and an item MUST NOT be shown as having its subtitles where nothing was placed. |
+| **N26-R26** | The subtitle finder's screen and its acts MUST be the operator's alone: no member screen reaches them, and no member is shown a finder, a provider or a fetch (`ARCH-R487`). |
 
 ## Notes
 
-**The contract serves none of this.** Every feature on this page is planned, and
-no envelope the stack publishes is about any of them: nothing names a cross-seed
-match, an announce channel, a profile sync, a cleanup candidate, a playback or a
-metric. `ARCH-R458` to `ARCH-R460` give the proof's one shape, the list of what a
-stack runs and a member's own history, and no read serves them. Every row here waits on the contract, and `N1-R17` stops the work until
-it carries what the row needs. Nearby envelopes are not substitutes:
+**The contract serves part of this.** `GET /api/automations` lists what a stack
+runs, each with its proof in one shape (`ARCH-R458`, `ARCH-R459`); `GET /api/quality`
+and `quality-sync` serve the quality sync (`ARCH-R481`); and `GET /api/subtitles`,
+`subtitles-fetch` and `subtitles-prove` serve the subtitle finder (`ARCH-R487`).
+Nothing names a cross-seed match, an announce channel, a cleanup candidate, a
+playback or a metric. Every row that needs one of those waits on the contract, and
+`N1-R17` stops the work until it carries what the row needs. Nearby envelopes are
+not substitutes:
 
 | Feature | Nearest envelope | Why it does not answer |
 |---|---|---|

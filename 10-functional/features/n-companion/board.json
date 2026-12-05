@@ -497,7 +497,7 @@
       "priority": "P3",
       "labels": ["mobile", "verification", "observability", "stats", "ux"],
       "requires": ["N1", "H1", "H2", "H3", "H6", "H8", "K1"],
-      "relates": ["N2", "N3", "N4", "N8", "N11", "N12", "N16", "N24"],
+      "relates": ["N2", "N3", "N4", "N8", "N11", "N12", "N16", "N24", "H4"],
       "versions": [],
       "path": "n-companion/n26-what-the-glue-is-doing.md"
     },
