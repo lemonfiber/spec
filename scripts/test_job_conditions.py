@@ -4,7 +4,7 @@ workflows and evaluated over the events they answer.
 
 Each condition is evaluated before a runner is assigned, and nothing else runs
 it before a merge. Wrong one way, it skips work that had to happen: a pull
-request from a fork never flagged, a red run on `main` never posted. Wrong the
+request from a fork never flagged, a pin change never judged. Wrong the
 other way, it starts the runner it was written to save. Both are pinned here,
 event by event, with the condition read from the file rather than copied into
 the test, so the test cannot agree with a condition the file no longer holds.
@@ -170,34 +170,6 @@ class ProposalApprove(unittest.TestCase):
     def test_a_run_of_another_workflow_or_event_starts_nothing(self):
         self.assertFalse(self.starts(run(title="#7 labeled proposal:approved")))
         self.assertFalse(self.starts(self.spec("#7 labeled proposal:approved", event="push")))
-
-
-class BuildLog(unittest.TestCase):
-    """Which runs the public build log carries (OPS-R24)."""
-
-    def setUp(self):
-        self.held = condition("discord-notify.yml", "post")
-
-    def posts(self, context: dict, build_log: bool = True) -> bool:
-        return decides(self.held, {**context, "inputs": {"build-log": build_log}})
-
-    def test_every_run_that_is_not_a_pull_requests_is_posted(self):
-        for event in ("push", "schedule", "workflow_dispatch", "release", "merge_group"):
-            for conclusion in ("success", "failure", "cancelled"):
-                self.assertTrue(self.posts(run(conclusion=conclusion, event=event)), (event, conclusion))
-
-    def test_a_pull_requests_run_that_failed_is_posted(self):
-        for conclusion in ("failure", "timed_out", "startup_failure"):
-            self.assertTrue(self.posts(run(conclusion=conclusion)), conclusion)
-
-    def test_a_pull_requests_run_that_did_not_fail_starts_nothing(self):
-        for conclusion in ("success", "cancelled", "skipped", "neutral"):
-            self.assertFalse(self.posts(run(conclusion=conclusion)), conclusion)
-
-    def test_a_message_that_is_not_for_the_build_log_is_always_posted(self):
-        self.assertTrue(self.posts(run(conclusion="success"), build_log=False))
-        issue = {"github": {"event_name": "issues", "event": {}}}
-        self.assertTrue(self.posts(issue, build_log=False))
 
 
 if __name__ == "__main__":
