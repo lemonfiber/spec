@@ -13,9 +13,9 @@ from one config: `herald/herald.toml` in `lemonfiber/.github`, which that
 repository's `herald` workflow polls every thirty minutes. Where that
 repository's variable `HERALD_HOST` is `worker`, the workflow starts nothing and
 a Cloudflare Worker deployed from the same config, by its `herald-worker`
-workflow, polls on the same minutes instead. Every other
-maintainer notice — triage, a stalled train, a pin fan-out that went wrong —
-posts through the reusable `discord-notify.yml`. Every integration is **dormant
+workflow, polls on the same minutes instead. Every other maintainer notice — a
+stalled train, a pin fan-out that went wrong — posts through the reusable
+`discord-notify.yml`. Every integration is **dormant
 until the secrets it reads exist**, so a fork or a fresh clone never fails for
 lacking one.
 
@@ -26,7 +26,7 @@ lacking one.
 | Channel | Audience | Posts | Secret |
 |---------|----------|-------|--------|
 | `#releases` | public | A version the train released: one post naming every repository tagged with it, with the core's notes | `DISCORD_ANNOUNCE_WEBHOOK` |
-| `#build-log` | public | Every run for a push to `main`, a tag, a release, a schedule or a dispatch, every pull request run that failed, and each version of an image the organisation publishes | `DISCORD_BUILD_WEBHOOK` |
+| `#build-log` | public | The runs the build log's scope takes ([below](#what-the-build-log-carries)), and each version of an image the organisation publishes | `DISCORD_BUILD_WEBHOOK` |
 | `#awaiting-maintainer-action` | maintainers (private) | Items needing a decision: triage, review, main-branch breakage | `DISCORD_MAINTAINERS_WEBHOOK` |
 
 Release pings an **opt-in role** rather than `@everyone`: the role's id is
@@ -79,6 +79,18 @@ answer is already on the pull request, and pull requests are pushed far more
 often than `main` moves, so posting them buries the runs a reader comes to the
 channel for. A run cancelled
 because a newer push replaced it is not a failure and is not posted either.
+
+Which runs it carries is one setting, `scope` in `herald/build-log.toml` of
+`lemonfiber/.github`, and `quiet` where the file does not set it:
+
+| `scope` | Runs for a push to `main`, a tag, a release, a schedule or a dispatch | Pull request runs that failed, timed out or could not start |
+|---------|-----------------------------------------------------------------------|--------------------------------------------------------------|
+| `quiet` | every one, except those of a workflow `leave_out` names | every one, except those of a workflow `leave_out` names |
+| `every-run` | every one | every one |
+| `failures-and-releases` | those that failed, timed out or could not start, and every finished run of a workflow `releases` names | every one |
+
+`leave_out` names `codeql`, `stale`, `scorecard` and `sonar`, and `releases`
+names `release`, where the file names none.
 
 herald reads the runs of every repository `30-repos/repos.toml` lists on each
 poll, and posts a run by what started it and how it ended: one poll's runner
@@ -149,7 +161,8 @@ The label is the decision and the post follows it. herald watches the open pull
 requests carrying `awaiting-maintainer` and posts each to
 `#awaiting-maintainer-action` at the first poll that finds it flagged, and again
 once it has waited a day and three days with nobody acting on it. The same
-channel takes herald's other private posts: a pre-release, a milestone of the
+channel takes herald's other private posts: an issue newly opened in any
+repository `30-repos/repos.toml` lists, a pre-release, a milestone of the
 core closed, the train's release view turning ready (read once a day at 09:00
 Europe/Amsterdam over the open `v*` milestones), and a new version of an upstream
 image a service builds on (`caddy`, `linuxserver/sonarr`) or of an SDK on its
@@ -173,7 +186,7 @@ and both review-routing and issue-assignment follow it.
 | ID | Requirement |
 |----|-------------|
 | **OPS-R23** | A published release MUST announce to the public announcement channel, mentioning the opt-in role and never `@everyone`. The releases of one train version MUST be announced as one post. |
-| **OPS-R24** | A workflow run for a push to a protected branch, a tag, a release, a schedule or a manual dispatch MUST post its completion status to the public build-log channel by the announcer's next poll, which runs every thirty minutes, and so MUST a pull request's run that failed, timed out or could not start. A pull request's run that succeeded, was cancelled or was skipped MUST NOT be posted, and a run MUST NOT start a runner of its own to be posted. |
+| **OPS-R24** | The build log's scope MUST be one setting of the announcer's config, `quiet` where it is not set. A workflow run for a push to a protected branch, a tag, a release, a schedule or a manual dispatch MUST post its completion status to the public build-log channel: under `every-run` each one; under `quiet` each one but those of the workflows the setting leaves out; under `failures-and-releases` each one that failed, timed out or could not start, and each finished run of a workflow the setting names as a release. So MUST a pull request's run that failed, timed out or could not start, except under `quiet` one of a workflow left out. A pull request's run that succeeded, was cancelled or was skipped MUST NOT be posted. A run MUST post by the announcer's next poll, which runs every thirty minutes, and MUST NOT start a runner of its own to be posted. |
 | **OPS-R25** | A newly opened issue MUST be labelled `needs-triage` and assigned the covering maintainer from the generated CODEOWNERS. |
 | **OPS-R26** | A PR on which *every* status check the base branch requires has concluded successfully, without an approving review, MUST be labelled `awaiting-maintainer`, unless its author is a maintainer or a maintainer pushed its head; the label MUST be removed once the PR is reviewed or closed. The flag MUST NOT be raised while a required check is pending or failing, nor before every workflow that supplies one has run. |
 | **OPS-R27** | Items needing maintainer action MUST post to the private maintainer channel when its webhook is configured. A pull request flagged under `OPS-R26` MUST post there at the first poll that finds it flagged, and again once it has waited a day and three days with nobody acting on it. |
