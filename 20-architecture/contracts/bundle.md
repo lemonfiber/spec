@@ -66,6 +66,7 @@ schema = 2
 [[plugin]]   # one per part of the stack, ordered by id
 [[offered]]  # one per first-party plugin the stack does not ship, ordered by id
 [fence]      # the image a fenced service runs behind
+[egress]     # the image a service declaring egress is carried out by
 ```
 
 `schema` names the format generation. `schema = 1` is the bundle of plugins alone,
@@ -262,6 +263,25 @@ what runs is a real build held to its digest. The release train tags `lemonfiber
 first, and `bundle-image-pin` moves the table to the image that tag published, in the
 same release; the core's release tag is refused while the table names a commit, or any
 release but the one being cut (`OPS-R94`).
+
+## `[egress]` — the image a service declaring `egress` is carried out by
+
+```toml
+[egress]
+image  = "ghcr.io/lemonfiber/egress"
+tag    = "0.20.0"
+digest = "sha256:4f1a…"
+```
+
+A service declaring [`egress`](plugin-manifest-service.md#reaching-out-through-an-egress--egress)
+reaches outside the machine only through an egress service lemonfiber writes beside it
+(`ARCH-R498`), and this is the image that egress service runs. It is pinned here for the
+reason the fence is: no plugin declares it, and lemonfiber writes one for each service
+that needs one. Its fields are the fence's. The table is required where any pinned plugin
+declares a service with `egress`, and the bundle's validation refuses its absence, naming
+the plugin. It is built by [`lemonfiber-egress`](../../30-repos/lemonfiber-egress.md),
+pinned at a commit image between releases and at the image the train's tag published in
+a release, moved by `bundle-image-pin` on a rolling pull request of its own (`OPS-R98`).
 
 ## `[[plugin]]` — each part, pinned
 

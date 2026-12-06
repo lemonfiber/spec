@@ -118,7 +118,7 @@
       "status": "accepted",
       "maturity": "shipped",
       "shipped": "0.18.0",
-      "milestones": ["M7", "M14"],
+      "milestones": ["M7", "M14", "M11"],
       "milestone": "M7",
       "priority": null,
       "labels": ["security", "web"],
@@ -128,6 +128,7 @@
         {"version": "0.10.0", "status": "released"},
         {"version": "0.17.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.9.0", "status": "released"}
       ],
       "path": "c-trust/c6-web-security.md"

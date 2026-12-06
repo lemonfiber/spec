@@ -200,6 +200,16 @@ note = "The fence a fenced service runs behind, refusing every private address i
 service = "fence"
 
 [[repo]]
+name = "lemonfiber-egress"
+node = "egressimage"
+group = "impl"
+label = "lemonfiber-egress<br/>the egress"
+spec = ["lemonfiber-egress.md"]
+lang = "Rust"
+note = "The one way out of a service with no route off the host, tunnelling to the hosts its manifest names alone; the bundle pins its image"
+service = "egress"
+
+[[repo]]
 name = "lemonfiber-plugins"
 node = "plugins"
 group = "impl"
