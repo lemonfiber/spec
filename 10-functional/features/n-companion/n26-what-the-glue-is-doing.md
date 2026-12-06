@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: both
 status: accepted
-maturity: planned
+maturity: building
 priority: P3
 labels: [mobile, verification, observability, stats, ux]
 requires: [N1, H1, H2, H3, H6, H8, K1]
