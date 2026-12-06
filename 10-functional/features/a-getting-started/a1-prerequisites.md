@@ -5,8 +5,7 @@ kind: feature
 area: A
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.2.0
+maturity: building
 labels: [verification, ux]
 relates: [A2, A3, C8, G2]
 ---
