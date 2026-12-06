@@ -5,7 +5,8 @@ kind: feature
 area: C
 audience: operator
 status: accepted
-maturity: building
+maturity: shipped
+shipped: 0.18.0
 labels: [security, web]
 relates: [A7, B6, C1, D6]
 ---
