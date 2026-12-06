@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""The maintainer flag, shown refusing to announce (OPS-R26, OPS-R27).
+"""The maintainer flag, shown refusing to go up (OPS-R26, OPS-R27).
 
-`awaiting-maintainer.yml` labels a pull request and tells the private maintainer
-channel it is ready. It used to do that on one workflow's conclusion — the one
-called `ci` — and say "Passed CI with no review". In lemonfiber `ci` supplies
-eleven of the nineteen checks `main` requires, so the sentence was false whenever
-`build`, `codeql`, `sonar` or `release-workflow` was still running or had already
-failed. A claim nobody has watched fail is a claim nobody knows works, so this
-puts the gate in front of each of those states and checks that it declines.
+`awaiting-maintainer.yml` labels a pull request a maintainer needs to act on, and
+herald posts each labelled pull request to the private maintainer channel. In
+lemonfiber `ci` supplies eleven of the nineteen checks `main` requires, so one
+workflow's conclusion says nothing while `build`, `codeql`, `sonar` or
+`release-workflow` is still running or has failed. A gate nobody has watched
+decline is a gate nobody knows works, so this puts it in front of each of those
+states and checks that it declines.
 
 It drives the step as CI drives it: the shell is read out of the committed YAML
 through a YAML parser, so it is the literal text that runs, and `gh` is replaced
 on a PATH prefix by a stub that answers with a chosen set of workflow runs and a
 chosen set of required checks. What is asserted is the label call that was or was
-not made and the `flagged` output the notify job rides on — the announcement
-itself, not a proxy for it.
+not made — the flag itself, not a proxy for it.
 
 The case that matters most is the one an obvious fix would get wrong. "No pending
 and no failing checks" is also true in the gap between a push and the creation of
@@ -230,8 +229,6 @@ class Gate(unittest.TestCase):
         gh.chmod(0o755)
         self.stubs = stubs
         self.log = self.tmp / "gh.log"
-        self.output = self.tmp / "github_output"
-        self.output.write_text("", encoding="utf-8")
 
     def file(self, name: str, text: str) -> str:
         path = self.tmp / name
@@ -277,7 +274,6 @@ class Gate(unittest.TestCase):
             ),
             "DEFAULT_BRANCH": "main",
             "LABEL": LABEL,
-            "GITHUB_OUTPUT": str(self.output),
             "GH_LOG": str(self.log),
             "GH_PR": pr,
             "GH_ASSOC": assoc,
@@ -312,14 +308,15 @@ class Gate(unittest.TestCase):
     def asked(self) -> str:
         return self.log.read_text(encoding="utf-8") if self.log.exists() else ""
 
-    def flagged(self) -> str:
-        return self.output.read_text(encoding="utf-8")
+    def assertFlagged(self, code, out, pr="41"):
+        """The gate put the label on, which is what herald posts."""
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"pr edit {pr} --add-label {LABEL}", self.asked())
 
-    def assertNotAnnounced(self, code, out):
-        """The gate declined: no label went on, and notify has nothing to ride."""
+    def assertNotFlagged(self, code, out):
+        """The gate declined: no label went on, so herald has nothing to post."""
         self.assertEqual(code, 0, out)
         self.assertNotIn("--add-label", self.asked())
-        self.assertNotIn("flagged=true", self.flagged())
 
     # --- the fixtures have to be saying something ---------------------------
 
@@ -338,13 +335,9 @@ class Gate(unittest.TestCase):
 
     # --- the green path, so the refusals below are refusals ------------------
 
-    def test_everything_green_flags_and_announces(self):
+    def test_everything_green_flags(self):
         code, out = self.run_step()
-        self.assertEqual(code, 0, out)
-        self.assertIn(f"pr edit 41 --add-label {LABEL}", self.asked())
-        self.assertIn("flagged=true", self.flagged())
-        self.assertIn("pr=41", self.flagged())
-        self.assertIn("checks=7", self.flagged())
+        self.assertFlagged(code, out)
         self.assertIn("7 required checks green", out)
         self.assertIn("CLEAN on the merge box", out)
 
@@ -353,21 +346,21 @@ class Gate(unittest.TestCase):
     def test_a_merge_box_that_is_not_clean_holds(self):
         """`gh pr checks --required` returns the required checks that *reported*.
         Twelve green of fifteen required read as twelve, all green — and this
-        step announced exactly that, with a link, on 2026-09-13. The forge is
+        step flagged a pull request on exactly that on 2026-09-13. The forge is
         asked instead, because knowing about a context that never arrived is
         `mergeStateStatus`'s whole job."""
         for state in ("BLOCKED", "BEHIND", "DIRTY", "DRAFT", "UNKNOWN"):
             with self.subTest(merge=state):
                 self.setUp()
                 code, out = self.run_step(merge=state)
-                self.assertNotAnnounced(code, out)
+                self.assertNotFlagged(code, out)
                 self.assertIn(f"GitHub says {state}", out)
 
     def test_a_merge_box_with_nothing_in_it_holds(self):
         """`gh pr view` failing leaves the answer empty, and an empty answer is
         not a clean one."""
         code, out = self.run_step(merge="")
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("GitHub says nothing", out)
 
     def test_the_merge_states_that_still_flag(self):
@@ -379,8 +372,7 @@ class Gate(unittest.TestCase):
             with self.subTest(merge=state):
                 self.setUp()
                 code, out = self.run_step(merge=state)
-                self.assertEqual(code, 0, out)
-                self.assertIn("flagged=true", self.flagged())
+                self.assertFlagged(code, out)
 
     def test_it_asks_the_forge_about_the_pull_request_it_would_flag(self):
         """A `mergeStateStatus` read of some other pull request answers nothing
@@ -421,13 +413,11 @@ class Gate(unittest.TestCase):
         """The control. A refusal that fires on the correct case is worse than
         no refusal, because it blocks every repository at once."""
         code, out = self.run_step(workflows=("ci", "build", "codeql", "sonar", "release-workflow", "docs"))
-        self.assertEqual(code, 0, out)
-        self.assertIn("flagged=true", self.flagged())
+        self.assertFlagged(code, out)
 
     def test_a_skipped_required_check_is_not_held_against_the_pull_request(self):
         code, out = self.run_step(checks_json=checks(**{"check": "pass", "deny": "skipping"}))
-        self.assertEqual(code, 0, out)
-        self.assertIn("flagged=true", self.flagged())
+        self.assertFlagged(code, out)
 
     # --- the refusals, which are the whole reason the gate exists ------------
 
@@ -436,7 +426,7 @@ class Gate(unittest.TestCase):
             checks_json=checks(**{"check": "pending", "deny": "pass"}),
             checks_rc=8,
         )
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("Holding #41: check (pending)", out)
 
     def test_a_failing_required_check_holds(self):
@@ -444,16 +434,16 @@ class Gate(unittest.TestCase):
             checks_json=checks(**{"check": "fail", "deny": "pass"}),
             checks_rc=1,
         )
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("Holding #41: check (fail)", out)
 
     def test_a_cancelled_required_check_holds(self):
         code, out = self.run_step(checks_json=checks(**{"check": "cancel"}))
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("check (cancel)", out)
 
     def test_a_workflow_with_no_run_yet_holds(self):
-        """The window an obvious fix announces in.
+        """The window an obvious fix flags in.
 
         Every check that has reported is green and none is pending, because the
         other workflows have not created their runs. Checks alone cannot tell
@@ -463,7 +453,7 @@ class Gate(unittest.TestCase):
             runs_json=runs(ci="success"),
             checks_json=checks(**{"spec-check / spec-check": "pass"}),
         )
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("build(no run at this commit yet)", out)
         self.assertIn("codeql(no run at this commit yet)", out)
         self.assertIn("sonar(no run at this commit yet)", out)
@@ -479,7 +469,7 @@ class Gate(unittest.TestCase):
                 **{"release-workflow": "success"},
             )
         )
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("build(still running)", out)
 
     def test_a_workflow_that_failed_holds(self):
@@ -492,45 +482,45 @@ class Gate(unittest.TestCase):
                 **{"release-workflow": "success"},
             )
         )
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("build(failure)", out)
 
     def test_no_required_check_reported_holds(self):
         """gh answers "no checks reported" with an error and no JSON."""
         code, out = self.run_step(checks_json="", checks_rc=1, checks_err="no checks reported\n")
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("No required check has reported on #41 yet", out)
         self.assertIn("no checks reported", out)
 
     def test_an_empty_required_check_list_holds(self):
         code, out = self.run_step(checks_json="[]")
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("No required check has reported on #41 yet", out)
 
     def test_the_triggering_run_having_failed_holds(self):
         code, out = self.run_step(conclusion="failure")
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("concluded failure", out)
 
     def test_a_maintainer_authored_pull_request_is_never_flagged(self):
         code, out = self.run_step(assoc="MEMBER")
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("maintainer-authored", out)
 
     def test_an_approved_pull_request_is_never_flagged(self):
         code, out = self.run_step(approved="1")
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("already approved", out)
 
     def test_an_approval_a_fork_s_review_could_not_clear_is_cleared_here(self):
         code, out = self.run_step(approved="1", labels=[LABEL, "size/s"])
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn(f"pr edit 41 --remove-label {LABEL}", self.asked())
         self.assertIn(f"took {LABEL} down", out)
 
     def test_an_approved_pull_request_without_the_label_is_left_alone(self):
         code, out = self.run_step(approved="1", labels=["size/s"])
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertNotIn("--remove-label", self.asked())
 
     def test_a_review_whose_token_cannot_write_says_so(self):
@@ -543,21 +533,20 @@ class Gate(unittest.TestCase):
 
     def test_a_commit_on_no_pull_request_is_never_flagged(self):
         code, out = self.run_step(pr="")
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("No pull request at", out)
 
-    # --- run once per finishing workflow, announce once ----------------------
+    # --- run once per finishing workflow, flag once --------------------------
 
-    def test_a_label_already_there_announces_nothing(self):
+    def test_a_label_already_there_does_nothing(self):
         """Five workflows trigger this per commit, and re-runs bring it back."""
         code, out = self.run_step(labels=[LABEL, "size/s"])
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("already carries", out)
 
     def test_another_label_is_not_mistaken_for_this_one(self):
         code, out = self.run_step(labels=["awaiting-maintainer-x", "needs-triage"])
-        self.assertEqual(code, 0, out)
-        self.assertIn("flagged=true", self.flagged())
+        self.assertFlagged(code, out)
 
     # --- what it does when it cannot tell ------------------------------------
 
@@ -579,10 +568,10 @@ class Gate(unittest.TestCase):
         self.assertIn("names no workflow to wait for", out)
         self.assertNotIn("--add-label", self.asked())
 
-    def test_a_label_that_will_not_attach_is_not_announced(self):
+    def test_a_label_that_will_not_attach_fails_the_run(self):
         code, out = self.run_step(edit_rc=1)
         self.assertEqual(code, 1, out)
-        self.assertNotIn("flagged=true", self.flagged())
+        self.assertNotIn("Flagged.", out)
 
     # --- it has to be asking the right thing ---------------------------------
 
@@ -594,7 +583,7 @@ class Gate(unittest.TestCase):
         """
         short = CALLER.replace("[ci, build, codeql, sonar, release-workflow]", "[ci, build]")
         code, out = self.run_step(caller=short, runs_json=runs(ci="success"))
-        self.assertNotAnnounced(code, out)
+        self.assertNotFlagged(code, out)
         self.assertIn("build(no run at this commit yet)", out)
         self.assertNotIn("sonar(", out)
 

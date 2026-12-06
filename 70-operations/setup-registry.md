@@ -30,6 +30,7 @@ project should be operable from one page.
 | 4a | Require a sign-off on web-based commits (`web_commit_signoff_required`) | GitHub → Org → Settings | A squash merge carries the merger's sign-off (`GOV-R29`) |
 | 5 | Add org secrets `DISCORD_ANNOUNCE_WEBHOOK`, `DISCORD_BUILD_WEBHOOK`, `DISCORD_MAINTAINERS_WEBHOOK` (visibility: all) | GitHub → Org → Secrets → Actions | Release, build-log, and maintainer [notifications](notifications.md) |
 | 5a | Add repository secrets `HERALD_STORE_KEY` (a random key, such as `openssl rand -base64 32` prints) and `HERALD_PACKAGES_TOKEN` (a classic token holding `read:packages` alone, which GitHub asks for to list the organisation's images) to `lemonfiber/.github` | GitHub → `lemonfiber/.github` → Settings → Secrets → Actions | herald's [notifications](notifications.md), which do not poll until both exist |
+| 5b | Move herald to its Cloudflare Worker: run `wrangler d1 create lemonfiber-herald` and set its id as the variable `HERALD_D1_DATABASE_ID`; add the secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit and D1 Edit) and `HERALD_WORKER_GITHUB_TOKEN` (read access to every repository); add `lemonfiber/.github` to the repositories the org secret `CLOUDFLARE_ACCOUNT_ID` is shared with; then set the variable `HERALD_HOST` to `worker` | GitHub → `lemonfiber/.github` → Settings → Secrets and variables → Actions; Cloudflare | herald polls from the Worker in place of the `herald` workflow ([notifications](notifications.md)) |
 
 ### Per-repo (once each)
 

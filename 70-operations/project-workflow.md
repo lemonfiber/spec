@@ -90,7 +90,8 @@ what each version serves, and the manifest names which.
 | **Auto-labeler** | Labels PRs by changed path | reusable, in `spec` |
 | **Label sync** | Upserts the canonical label set into every repo | one scheduled sweep in `spec`, over every repository |
 | **Triage** | Labels new issues `needs-triage` and assigns the covering maintainer | per repo → reusable |
-| **Discord notify** | Release, build-log, and maintainer-queue posts | reusable, in `spec` |
+| **Discord notify** | Maintainer notices: triage, a stalled train, a pin fan-out that went wrong | reusable, in `spec` |
+| **herald** | Release, build-log and awaiting-maintainer posts | one scheduled poll in `lemonfiber/.github`, over every repository |
 
 Release announcements, public build logging, and the maintainer action queue are
 specified in [notifications.md](notifications.md).

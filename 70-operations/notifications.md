@@ -10,7 +10,10 @@ Everything here posts through Discord **incoming webhooks** — no bot to host.
 Releases, the build log and the pull requests awaiting a maintainer are announced
 by [herald](https://github.com/nightworksio/herald), NightWorksIO's announcer,
 from one config: `herald/herald.toml` in `lemonfiber/.github`, which that
-repository's `herald` workflow polls every thirty minutes. Every other
+repository's `herald` workflow polls every thirty minutes. Where that
+repository's variable `HERALD_HOST` is `worker`, the workflow starts nothing and
+a Cloudflare Worker deployed from the same config, by its `herald-worker`
+workflow, polls on the same minutes instead. Every other
 maintainer notice — triage, a stalled train, a pin fan-out that went wrong —
 posts through the reusable `discord-notify.yml`. Every integration is **dormant
 until the secrets it reads exist**, so a fork or a fresh clone never fails for
@@ -97,10 +100,13 @@ safe, both checkable:
    API, never interpolated into a shell line.
 
 They live in two places to audit: the reusable `discord-notify.yml`, and the
-`herald` workflow with the config it reads in `lemonfiber/.github`. herald keeps
-what it has posted on that repository's `herald-state` branch, each record
-sealed with `HERALD_STORE_KEY`, so a record nobody sealed with it reads as
-corrupt rather than as something already posted.
+`herald` and `herald-worker` workflows with the config they read in
+`lemonfiber/.github`. herald keeps
+what it has posted on that repository's `herald-state` branch, or in the
+Worker's D1 database where it runs there, each record sealed with
+`HERALD_STORE_KEY`, so a record nobody sealed with it reads as corrupt rather
+than as something already posted. The Worker is deployed only once its
+Cloudflare secrets and database exist.
 
 ## The maintainer queue
 
