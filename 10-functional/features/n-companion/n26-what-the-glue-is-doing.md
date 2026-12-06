@@ -93,6 +93,12 @@ instance by instance: a write the service accepted and the read-back did not
 find is a failure, and another tool rewriting the same instance is a conflict,
 not a reason to apply again.
 
+Why a release scores as it does is asked by its title and whether it is a series
+or a film. The answer is the curator's own: each custom format the release
+matches with what its quality profile gives it, their total, and where that total
+stands against the profile's minimum and cutoff. A release no profile scores is
+said to be unscored, never scored zero.
+
 ### Library cleanup: the evidence travels with the candidate
 
 A cleanup candidate is chosen from what the household watched and asked for, and
@@ -221,12 +227,14 @@ one.
 | **N26-R24** | Each item missing a wanted language MUST be shown, as the stack names it, with the languages it misses, and a stack missing none MUST be said to miss none (`ARCH-R487`). |
 | **N26-R25** | The app MUST offer fetching subtitles now, for every item missing a language and for one item, and running the wiring proof (`ARCH-R485`, `ARCH-R487`); a fetch MUST be shown per item as what was placed, with its language and provider, what was not found, with why, or that the finder did not answer, with why, and an item MUST NOT be shown as having its subtitles where nothing was placed. |
 | **N26-R26** | The subtitle finder's screen and its acts MUST be the operator's alone: no member screen reaches them, and no member is shown a finder, a provider or a fetch (`ARCH-R487`). |
+| **N26-R27** | The operator MUST be offered entering a release's title and choosing a series or a film, and MUST be shown that release's score as `GET /api/quality` explains it (`ARCH-R480`, `ARCH-R481`): the curator and the quality profile that score it, each custom format it matches with the score the profile gives it, their total, the profile's minimum and cutoff, and whether the total is below the minimum, taken, or at the cutoff. A release no profile scores, or one the curator could not be asked about, MUST be said to be so, with why where the stack says why, and its total MUST NOT be shown as though it were scored. The explanation MUST be the operator's alone: no member screen reaches it. |
 
 ## Notes
 
 **The contract serves part of this.** `GET /api/automations` lists what a stack
 runs, each with its proof in one shape (`ARCH-R458`, `ARCH-R459`); `GET /api/quality`
-and `quality-sync` serve the quality sync (`ARCH-R481`); and `GET /api/subtitles`,
+and `quality-sync` serve the quality sync, and `GET /api/quality` asked with a release
+and a media type explains that release's score (`ARCH-R480`, `ARCH-R481`); and `GET /api/subtitles`,
 `subtitles-fetch` and `subtitles-prove` serve the subtitle finder (`ARCH-R487`).
 Nothing names a cross-seed match, an announce channel, a cleanup candidate, a
 playback or a metric. Every row that needs one of those waits on the contract, and

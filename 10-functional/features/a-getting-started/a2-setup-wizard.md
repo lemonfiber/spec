@@ -5,7 +5,8 @@ kind: feature
 area: A
 audience: operator
 status: accepted
-maturity: building
+maturity: shipped
+shipped: 0.18.0
 labels: [ux, wiring]
 requires: []
 relates: [A1, A3, A4, G1, G4]

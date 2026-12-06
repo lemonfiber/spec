@@ -134,7 +134,7 @@ AWAITING_A_VERSION = {
     ),
     "N26": (
         "N26 requires N1, whose app side 1.0.0 completes, H1, H2, H3 and H4, locked by 0.20.0, H6 and H8, locked by 0.21.0, and K1, locked by 0.23.0",
-        [f"N26-R{n}" for n in range(1, 27)],
+        [f"N26-R{n}" for n in range(1, 28)],
     ),
     "N28": (
         "N28 requires N1, whose app side 1.0.0 completes, N2, whose app side no version schedules, and N27; what N1 and N2 require is locked by 0.11.0 at the latest, released",

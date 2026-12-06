@@ -97,6 +97,18 @@ rather than discovered at the next attempt. Whether a source can still be reache
 asked when the operator lists what is installed or runs the doctor, and never in the
 background; a local path that is no longer there cannot be reached.
 
+### Who signs a plugin's images is vouched for with it
+
+A catalogue entry names who signs its plugin's images: a key, more than one, or none
+where the publisher signs nothing. A key is either a P-256 public key in SPKI PEM or a
+Sigstore keyless identity, an OIDC issuer and the certificate subject it issued to. The
+keys travel inside the index the catalogue signs, so they are trusted exactly as far as
+the index is: they reach a machine only through an index whose signature verified, never
+from the plugin's own repository or its manifest, which are what the keys vouch for and
+so cannot vouch for themselves. The default bundle pins each of its parts the same way,
+and each pin carries its part's keys. What an install does with them is
+[F3](f3-stack-manifests.md)'s.
+
 ### The catalogue is not a single point of failure
 
 Nothing about the design requires the catalogue to exist for lemonfiber to work, or for a
@@ -146,6 +158,8 @@ something they remember is answered rather than told it does not exist.
 | A plugin's source disappears after installation | Keep it running, mark it unupdatable, and say so rather than failing at the next update attempt. |
 | A plugin installed from a local path whose directory is gone | The same: it cannot be reached, so it is unupdatable. |
 | An install by name finds an index whose signature does not verify, or none | Refuse the install and resolve nothing through that index. Installing from a named source is unaffected. |
+| A catalogue entry names a key that is neither a PEM public key nor an issuer and subject | Refuse the entry in the catalogue's CI, naming the entry and the key. A key lemonfiber cannot read would check nothing, and an entry carrying it would read as vouched for. |
+| A catalogue entry names no key | Allowed. Its publisher has signed nothing, so its images are installed as unproven (`F3-R37`). |
 | An install by name finds a verified index older than one this machine has already verified | Refuse the install and resolve nothing through it. A release the catalogue has replaced is not served again by anyone able to repeat an old answer. |
 | A catalogue contribution's proofs fail in CI | Refuse the contribution before merge. The catalogue never serves a plugin whose proofs did not pass. |
 | A contribution's proof fails on a recording its manifest declares it fails on | Accept it on that proof, and name it as failing as declared with its reason, never as passed (`F5-R13`, `F10-R13`). |
@@ -170,6 +184,8 @@ something they remember is answered rather than told it does not exist.
 | **F5-R13** | The catalogue's CI MUST validate every manifest against the published schema and run every declared proof, and MUST refuse a contribution any of whose proofs is neither passed nor failing as declared ([`F10-R13`](f10-authoring.md)). A proof failing as declared MUST be named as such and MUST NOT be counted as passed. |
 | **F5-R14** | An install by name MUST resolve the name only through a catalogue index whose signature verified against the key lemonfiber carries, and MUST install the revision that index names. |
 | **F5-R15** | An install by name MUST refuse a verified index whose serial is lower than the highest serial this machine has verified, and MUST resolve nothing through it. |
+| **F5-R16** | A catalogue entry MUST name the keys its plugin's pinned images are signed with, or none where its publisher signs nothing, each either a P-256 public key in SPKI PEM or a Sigstore keyless identity stated as an OIDC issuer and a certificate subject, and the catalogue's CI MUST refuse an entry naming a key that is neither, naming the entry and the key. |
+| **F5-R17** | The keys an entry names MUST be carried inside the index the catalogue signs, and the default bundle's pin of each part MUST carry that part's keys; lemonfiber MUST trust a catalogue plugin's keys only from an index whose signature verified (`F5-R14`), never from the plugin's repository or its manifest. |
 
 ## Related
 

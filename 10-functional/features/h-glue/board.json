@@ -98,7 +98,7 @@
       "requires": [],
       "relates": ["C7"],
       "versions": [
-        {"version": "0.19.0", "status": "planned"}
+        {"version": "0.19.0", "status": "staged"}
       ],
       "path": "h-glue/h5-queue-selfheal.md"
     },

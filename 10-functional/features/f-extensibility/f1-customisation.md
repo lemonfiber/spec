@@ -5,7 +5,7 @@ kind: feature
 area: F
 audience: operator
 status: accepted
-maturity: building
+maturity: built
 labels: [extensibility]
 relates: [C9, F2]
 ---

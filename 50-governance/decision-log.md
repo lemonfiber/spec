@@ -766,6 +766,12 @@ Decisions about a repository outside this organisation, such as
 | The interval the core settles a removed item over, how far apart the libraries a subtitle finder watches are read and how long an item stays missing before its subtitles are removed, is an operator setting, `LEMONFIBER_SUBTITLE_SETTLE_MINUTES`, a whole number of minutes from 15 to 10080 with one hour as its default. The user chose a setting with an hour as its default over a fixed hour | [H4-R13](../10-functional/features/h-glue/h4-subtitles.md), [Capability contracts](../20-architecture/contracts/capability-contracts.md) (`ARCH-R486`), [Settings](../20-architecture/contracts/web-api-settings.md) |
 | A member flagging a wrong subtitle is offered the household's subtitle languages by name alone, through a read of its own that a member may make, `GET /api/subtitles/languages`; the operator's language profile stays the source of truth and the member is shown nothing technical. The user chose a new member-readable read of the names. | [H4-R12](../10-functional/features/h-glue/h4-subtitles.md), [Web API](../20-architecture/contracts/web-api.md) (`ARCH-R495`, `ARCH-R488`), [the subtitles contract](../20-architecture/contracts/capability-contracts-subtitles.md) |
 
+## 2026-12-06
+
+| Decision | Where it lives |
+|---|---|
+| Installing or updating a plugin, a bundled part among them, verifies each pinned image's signatures against the keys its catalogue entry or bundle pin names, carried inside the signed index or the bundle; a key is a P-256 SPKI PEM public key, checked with no call to Sigstore, or a Sigstore keyless identity, an issuer and a subject checked against the transparency log. A signature that verifies against no named key refuses the install; no signature offered, a registry that cannot be reached and an entry naming no key are each unproven, installed and never reported as verified; keys the operator names apply to the operator's own sources alone. The user chose keys named by the catalogue over keys the operator names for every plugin, which would make the operator the trust root for plugins the catalogue reviewed, and over leaving the check to `lemonfiber plugin provenance` alone, which an install never applied. | [F3-R25, F3-R36 to F3-R38](../10-functional/features/f-extensibility/f3-stack-manifests.md), [F5-R16, F5-R17](../10-functional/features/f-extensibility/f5-plugin-catalogue.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)
