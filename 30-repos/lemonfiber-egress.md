@@ -22,6 +22,16 @@ TLS through that tunnel, so it reads nothing it carries. Every other request is 
 without a connection being opened. It refuses to start where `EGRESS_HOSTS` is unset,
 names no host, or names anything but a lowercase DNS name of at least two labels.
 
+A listed host is resolved before its tunnel is opened, and the tunnel is refused with
+`403`, naming the address, where any address the host stands for is inside the machine
+or a network of its own: loopback, private, shared, link-local, unique-local,
+unspecified, multicast, broadcast, reserved, documentation or benchmarking, or an IPv6
+address carrying an IPv4 address that is one. A public address beside such an address
+does not pass. The tunnel connects to the addresses just checked, never to the name, so
+an answer that changes in between cannot carry the service inside. The ranges are read
+from the core's `lemonfiber-outward`, so the egress, the fence and the core's own check
+on a name refuse the same ones (`ARCH-R496`).
+
 The service it carries has no route off the host, so this is its only way out. The hosts
 it is handed are the manifest's, the ones always reached and those a setting or the Plex
 link's mode opens, which lemonfiber computes on every apply (`ARCH-R496`).
@@ -31,7 +41,7 @@ link's mode opens, which lemonfiber computes on every apply (`ARCH-R496`).
 | Holds | Does not hold |
 |---|---|
 | One Rust binary crate, with the core's lints, deny policy and coverage floor | Any plugin's manifest, or the hosts any service reaches, which are its manifest's |
-| Tests that start it and prove a listed host tunnelled and every other request refused unforwarded | Any credential, configuration directory or mount |
+| Tests that start it and prove a listed host tunnelled, a listed host standing for an address inside refused, and every other request refused unforwarded | Any credential, configuration directory or mount |
 | One Dockerfile, ending on a distroless static base as a non-root user | Code shared with the services it carries |
 
 ## Releasing
