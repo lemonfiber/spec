@@ -1,6 +1,6 @@
-# New issues: label needs-triage, assign the covering maintainer from the
-# generated CODEOWNERS, and post to the private maintainer channel.
-# OPS-R25, OPS-R27.
+# New issues: label needs-triage and assign the covering maintainer from the
+# generated CODEOWNERS. herald posts each newly opened issue to the private
+# maintainer channel. OPS-R25, OPS-R27.
 #
 # Spec runs it on its own issues, and every other repository calls it from a
 # workflow that declares the trigger, which a reusable cannot declare for it:
@@ -14,8 +14,6 @@
 #         contents: read
 #         issues: write
 #       uses: lemonfiber/spec/.github/workflows/triage.yml@<sha> # vX.Y.Z
-#       secrets:
-#         DISCORD_MAINTAINERS_WEBHOOK: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
 name: triage
 on:
   issues:
@@ -23,7 +21,7 @@ on:
   workflow_call:
     secrets:
       DISCORD_MAINTAINERS_WEBHOOK:
-        description: "The private maintainer channel's webhook. Without it the post is skipped."
+        description: "Read by nothing. Callers still pass it, and a caller passing a secret its reusable does not declare is refused."
         required: false
 permissions:
   contents: read
@@ -47,13 +45,3 @@ jobs:
           gh issue edit "$NUM" --add-label needs-triage || true
           owners=$(awk '/^\* /{for (i=2; i<=NF; i++) print $i}' .github/CODEOWNERS | tr -d '@' | paste -sd, -)
           if [ -n "$owners" ]; then gh issue edit "$NUM" --add-assignee "$owners" || true; fi
-  notify:
-    needs: triage
-    uses: ./.github/workflows/discord-notify.yml
-    with:
-      title: "📥 Needs triage · ${{ github.event.repository.name }} #${{ github.event.issue.number }}"
-      body: ${{ github.event.issue.title }}
-      url: ${{ github.event.issue.html_url }}
-      color: "15105570"
-    secrets:
-      webhook: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
