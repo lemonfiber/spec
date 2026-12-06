@@ -193,6 +193,30 @@ far better outcome than a plugin that installs and silently does none of what it
 declared. The riskiest mechanism still arrives last; what arrives now is the
 ability to read one before it can be run.
 
+### An install checks each image against who is named as signing it
+
+Pinning an image by digest says which image; it does not say whose. So installing or
+updating a plugin, a part of the default bundle among them, asks the registry for each
+pinned image's signatures and checks them against the keys named for that plugin: those
+its catalogue entry or bundle pin carries ([F5](f5-plugin-catalogue.md)), and for a
+plugin from a source the operator names, the keys the operator names. A PEM key is
+checked by its signature alone, with no call to Sigstore. A keyless identity is checked
+by its certificate, issued by Sigstore's certificate authority to that issuer and
+subject, and by the signature's entry in Sigstore's transparency log, both against the
+Sigstore trust root lemonfiber carries.
+
+Three answers and never two. A signature that verifies against a named key is
+**signed**, by that key. A signature offered that verifies against none of them refuses
+the install, naming the service, the image and why. Every way of establishing nothing is
+**unproven**: a registry offering no signature, a registry that cannot be reached, and a
+plugin for which no key is named. An unproven image is installed, recorded as unproven
+with the install and said so, and never reported as verified.
+
+The operator's keys are for the operator's own sources. A catalogue plugin is vouched
+for by the catalogue that reviewed it, and a key typed at install widening what is
+trusted for it would let anybody holding the operator's terminal for a moment vouch for
+an image the catalogue never named.
+
 ### It validates before anything happens
 
 Every manifest is checked against the published schema before lemonfiber acts on it, and a
@@ -234,6 +258,8 @@ subcommands with meaningful exit statuses. Adding a plugin never requires the wi
 | A service names `api` | Refuse, naming `service <id>.api` as a field the format does not have (`ARCH-R272`). |
 | A referenced image is unsigned | Report it as unproven and say so. A publisher who never signed anything has made no claim, which is a different fact from a claim that did not check out, and an operator deciding whether to proceed needs to tell them apart. |
 | A referenced image claims a signature that does not verify | Refuse. A claimed-and-invalid signature is worse than none and is treated as worse. |
+| An install cannot reach the registry an image is pinned at | Install, and record and report that image as unproven. A registry outage establishes nothing about an image, and refusing on it would make every install wait on a service lemonfiber does not run. |
+| The operator names a key while installing a plugin by name from the catalogue | The key is not applied. The catalogue vouches for its own plugins; the operator's keys are for the sources they name. |
 | A manifest asks for a mount, a device, a kernel capability or a network of its own | Refuse, naming the field and listing what may be declared. There is no field for it, so this is a malformed manifest rather than a permission being withheld. |
 | A manifest names an image by tag alone | Refuse. A tag is a name its publisher can repoint, so the reviewed version and the running version can differ with nothing in the manifest changing. A digest can always be obtained, so its absence is a fault in the manifest rather than a limitation of the registry — which is why this is refused where a missing signature is only unproven. |
 | A service genuinely needs more than a plugin can describe | Say so plainly and name the fork route. The shape is not widened for one plugin; widening it is a change made once, for everybody. |
@@ -335,6 +361,9 @@ can reach is unchanged.
 | **F3-R33** | A plugin's contributions MUST be declared in its manifest, each naming the published extension point it is made at and carrying exactly the row that point declares, and a row missing a required field or carrying one outside the point's set MUST be refused naming the field and the point. |
 | **F3-R34** | Every contributed check MUST carry at least one contributed remedy, and one declared without a remedy MUST be refused naming the check. |
 | **F3-R35** | A recipe MUST be declarable in the manifest and statically checkable without being run, and a manifest declaring one MUST require the capability that runs it by name, so that a lemonfiber which cannot run recipes refuses the manifest by naming that capability rather than by ignoring the block. |
+| **F3-R36** | Installing or updating a plugin, a part of the default bundle among them, MUST ask the registry for each pinned image's signatures and verify them against the keys named for the plugin — a PEM public key by its signature alone, with no call to Sigstore, and a keyless identity by its certificate's issuer and subject and the signature's entry in the Sigstore transparency log — and where keys are named, an image whose offered signature verifies against none of them MUST refuse the install, naming the service, the image and why. |
+| **F3-R37** | An image whose registry offers no signature, whose registry cannot be reached, or of a plugin for which no key is named MUST be installed as unproven, recorded so with the install (`F5-R7`) and readable afterwards, and MUST NOT be reported as verified. |
+| **F3-R38** | Keys the operator names MUST be added to those checked for a plugin installed from a source they name (`F5-R4`), and MUST NOT be applied to a plugin installed by name from the catalogue or to a part of the default bundle. |
 
 ## Related
 
