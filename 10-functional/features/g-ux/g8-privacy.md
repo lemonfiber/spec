@@ -52,8 +52,8 @@ listed:
 | Update check | Determine if a newer lemonfiber exists | Yes — disableable |
 | IP echo service | Verify VPN egress ([C2](../c-trust/c2-vpn-verification.md)) | Yes — disables leak detection |
 | TRaSH guide source | Sync quality profiles | Yes — disables preset sync |
-| An indexer the operator names | Prove the indexer key with one search, at setup | Yes — the key is recorded unverified |
-| A Usenet provider the operator names | Prove the Usenet login over TLS, at setup | Yes — the login is recorded unverified |
+| An indexer the operator names | Prove the indexer key with one search, at setup | Yes — the indexer is then left unset, because a key is kept only once proven |
+| A Usenet provider the operator names | Prove the Usenet login over TLS, at setup | Yes — the provider is then left unset, because a login is kept only once proven |
 | Pushover or Pushbullet | Carry the reason a request was declined to the member who asked, where they told the request service to reach them ([D4](../d-content/d4-request-flow.md)) | Yes — passing the reason on is the operator's to do by hand |
 | The catalogue's poster address, or a cover's host | Fetch the poster of a title a member's search found, from beneath the one address this build names, or the cover of music or a book from the public https host its curator names, each such host listed, so the member's own device never reaches either ([D11](../d-content/d11-watching-what-the-house-holds.md), [D4](../d-content/d4-request-flow.md)) | Yes — a search shows titles without pictures |
 | A notification back-end the operator configured: ntfy, gotify, a webhook or an Apprise URL | Deliver what the stack decided is worth telling, and prove the back-end with a test ([B9](../b-running/b9-notification-backends.md)) | Yes — each kind has its own switch, and alerts still reach the stream and the phones that listen |
