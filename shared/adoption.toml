@@ -75,6 +75,11 @@ gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
+name = "lemonfiber-egress"
+gates = ["no_open_codeql_alert.py"]
+hooks = ["commit-msg", "pre-push"]
+
+[[repo]]
 name = "lemonfiber-door"
 gates = []
 hooks = ["commit-msg", "pre-push"]

@@ -38,6 +38,7 @@ flowchart TD
         dashyimage["lemonfiber-dashy<br/>the offered dashboard's image"]
         medusaimage["lemonfiber-medusa<br/>the offered television curator's image"]
         fenceimage["lemonfiber-fence<br/>the fence"]
+        egressimage["lemonfiber-egress<br/>the egress"]
         plugins["lemonfiber-plugins<br/>the reviewed catalogue"]
         servarrkit["adapter-kit-servarr<br/>what the Servarr adapters share"]
         musickit["adapter-kit-music<br/>what the music curators' adapters share"]
@@ -101,6 +102,7 @@ flowchart TD
 | `lemonfiber-dashy` | [lemonfiber-dashy.md](lemonfiber-dashy.md) | Dockerfile | Dashy with its outbound endpoints held to the addresses its page names and its ping removed; plugin-dashy runs it as its upstream and pins it |
 | `lemonfiber-medusa` | [lemonfiber-medusa.md](lemonfiber-medusa.md) | Dockerfile | Medusa fetching the NZB of what it grabs itself and handing its download client the file; plugin-medusa runs it as its upstream and pins it |
 | `lemonfiber-fence` | [lemonfiber-fence.md](lemonfiber-fence.md) | Dockerfile | The fence a fenced service runs behind, refusing every private address it opens; the bundle pins its image |
+| `lemonfiber-egress` | [lemonfiber-egress.md](lemonfiber-egress.md) | Rust | The one way out of a service with no route off the host, tunnelling to the hosts its manifest names alone; the bundle pins its image |
 | `lemonfiber-plugins` | [lemonfiber-plugins.md](lemonfiber-plugins.md) | TOML | Reviewed and signed, and never a runtime dependency |
 | `plugin-jellyfin` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's media server: an adapter image in front of Jellyfin, so the train tags it |
 | `plugin-prowlarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the indexer manager, Prowlarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
@@ -145,7 +147,7 @@ flowchart TD
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those sixty are the repositories this specification governs, which is not the
+Those sixty-one are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))

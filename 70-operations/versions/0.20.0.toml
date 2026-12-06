@@ -15,7 +15,14 @@
 # catalogue browsed from the Plugins panel, so `lemonfiber-web` is searched, by the
 # maintainer's decision of 2026-11-26.
 #
-# 125 goals, seeded from the roadmap milestone this version serves;
+# `C6-R31` to `C6-R34` take the request service off every route off the host: it reaches
+# TheMovieDB, and plex.tv in `owner` mode, through an egress lemonfiber writes beside it,
+# and each feature reaching further is an operator setting, off by default. `ARCH-R496`
+# to `ARCH-R498` and `OPS-R98` are the egress that carries it, now lemonfiber's own image,
+# which the request gate's plex.tv read moves to, by the maintainer's decision of
+# 2026-12-06.
+#
+# 133 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -31,8 +38,8 @@ version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
-repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "plugin-jellyfin", "plugin-caddy", "plugin-prowlarr", "plugin-sabnzbd", "plugin-qbittorrent", "plugin-sonarr", "plugin-radarr", "plugin-lidarr", "plugin-bazarr", "plugin-seerr", "plugin-nzbhydra2", "plugin-bindery", "plugin-audiobookshelf", "plugin-emby", "plugin-medusa", "plugin-plex", "plugin-transmission", "plugin-nzbget", "plugin-byparr", "plugin-dashy", "plugin-traefik", "plugin-flaresolverr", "plugin-gluetun", "plugin-recyclarr", "plugin-unpackerr", "plugin-calibre-web-automated", "plugin-navidrome", "plugin-homepage", "plugin-configarr", "plugin-uptime-kuma"]
-satisfied_in = ["lemonfiber", "plugin-jellyfin", "lemonfiber-companion", "lemonfiber-web", "lemonfiber-plugins"]
+repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "plugin-jellyfin", "plugin-caddy", "plugin-prowlarr", "plugin-sabnzbd", "plugin-qbittorrent", "plugin-sonarr", "plugin-radarr", "plugin-lidarr", "plugin-bazarr", "plugin-seerr", "plugin-nzbhydra2", "plugin-bindery", "plugin-audiobookshelf", "plugin-emby", "plugin-medusa", "plugin-plex", "plugin-transmission", "plugin-nzbget", "plugin-byparr", "plugin-dashy", "plugin-traefik", "plugin-flaresolverr", "plugin-gluetun", "plugin-recyclarr", "plugin-unpackerr", "plugin-calibre-web-automated", "plugin-navidrome", "plugin-homepage", "plugin-configarr", "plugin-uptime-kuma"]
+satisfied_in = ["lemonfiber", "plugin-jellyfin", "lemonfiber-companion", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "plugin-seerr", "lemonfiber-request-gate"]
 goals   = [
     "H1-R1",
     "H1-R2",
@@ -159,6 +166,14 @@ goals   = [
     "F3-R36",
     "F3-R37",
     "F3-R38",
+    "C6-R31",
+    "C6-R32",
+    "C6-R33",
+    "C6-R34",
+    "ARCH-R496",
+    "ARCH-R497",
+    "ARCH-R498",
+    "OPS-R98",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.0 touches and no version locked.

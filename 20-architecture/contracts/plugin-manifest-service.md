@@ -122,7 +122,8 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `posture` | enum | | `standard` \| `confined`. How tightly the container is held, as declared. Default `standard`. `confined` only where the plugin's own CI runs the image under it. |
 | `memory_mib` | integer | | The memory it expects to need, in MiB. An estimate, summed into a form's footprint (`B1-R18`) and never written as a limit. |
 | `mem_limit_mib` | integer | | The most memory the container may hold, in MiB, written as its limit. |
-| `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks — see [`network.internal`](#held-inside-the-stack--networkinternal). One of `via`, `fenced` and `internal`, never two. `{ egress_for = "<id>" }`: it carries another service of its own plugin out of the machine, and nothing else — see [`network.egress_for`](#carrying-a-sibling-out--networkegress_for). |
+| `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks — see [`network.internal`](#held-inside-the-stack--networkinternal). One of `via`, `fenced` and `internal`, never two. |
+| `egress` | table | | The hosts outside the machine it reaches, and the only ones: lemonfiber writes an egress service beside it that carries it to those hosts and nowhere else, and gives it no route off the host of its own. `hosts` (✔), those it reaches whenever it runs; `opens`, those it reaches only while one setting or the Plex link's mode opens them; and `read_at`, the version of it they were read from — see [`egress`](#reaching-out-through-an-egress--egress) (`ARCH-R498`, `ARCH-R496`). Not beside `via`, `fenced` or `internal`. |
 | `listens` | integer | ✔ if `speaks`, or where it answers on a port other than `port` | The port it answers on inside the container: where `port` is published to, and where the services that ask and the proxy reach it, and lemonfiber where it declares no `contract`. Default `port`. |
 | `contract` | integer | | Only where it `speaks`: the port it speaks its contracts on inside the container, published on the loopback interface alone and reached by lemonfiber and nothing else. Default `listens`. Declared apart from `listens` where the service also answers the household or another service, so neither reaches its contract routes (`ARCH-R343`). |
 | `speaks` | array | | Each capability contract the service answers as an adapter, written `capability@major` from `contract/capabilities/index.json` (`ARCH-R200`). A service that speaks a contract is asked over it, and no other way. See [capability-contracts.md](capability-contracts.md). |
@@ -849,27 +850,47 @@ to the engine; the service keeps its published port and the networks its asks de
 nothing else in the stack changes for it; and the rules are the ones `network.fenced`
 already proves. A service may be only one of `via`, `fenced` and `internal`.
 
-### Carrying a sibling out — `network.egress_for`
+### Reaching out through an egress — `egress`
 
 ```toml
-network = { egress_for = "request-gate" }
+[[service]]
+id = "seerr"
+# …
+
+[service.egress]
+read_at = "v3.5.2"
+hosts   = [{ host = "api.themoviedb.org", read_from = ["server/api/themoviedb/index.ts:186"] }]
+
+[[service.egress.opens]]
+name      = "Plex sign-in"
+plex_link = "owner"
+hosts     = [{ host = "plex.tv", read_from = ["server/routes/auth.ts:90"] }]
 ```
 
-A confined service holding another service's credential has no route off the host. Where
-one call it makes must still reach a host outside the machine, a second service of the
-same plugin carries it there, holding nothing (`ARCH-R422`):
+A service that holds what others must not reach, or that the household reaches, keeps no
+route off the host. Where it must still reach some hosts outside the machine, it names
+them, and lemonfiber writes an egress service beside it that carries it there and nowhere
+else (`ARCH-R498`):
 
-- **It is the only one that reaches out.** It is on a network of its own that translates
-  addresses off the host, and on one network shared with the service it names and nothing
-  else. The service it names keeps no route off the host.
-- **It holds nothing worth taking.** It is confined, and declares no secret, no
-  configuration directory, no mount, no data, no published port, no contract, no ask and no
-  capability. Each is refused naming `service <id>.network.egress_for`, and so is an
-  `egress_for` naming no other service of its plugin, `via`, `fenced` and `internal`
-  beside it.
-- **What it carries is its own program's to limit.** The request gate's egress service
-  answers only a tunnel to plex.tv's port 443, and the gate's TLS runs through it to
-  plex.tv, so it reads nothing it carries (`C6-R22`).
+- **It is the only way out.** The service declaring `egress` has no route off the host,
+  whatever its posture and ports. Its egress service, `<service>-egress`, alone translates
+  addresses off the host, and shares one network with that service and nothing else.
+- **It is lemonfiber's own program.** The egress service runs the `egress` image the
+  bundle pins, built by `lemonfiber-egress`, not an image a manifest names. It answers
+  nothing but a tunnel to port 443 of a host it was handed, and the service it carries runs
+  its own TLS through that tunnel, so it reads nothing it carries.
+- **It holds nothing worth taking.** It is confined, with no secret, configuration, mount,
+  data, published port or contract. Its hosts arrive as `EGRESS_HOSTS`, computed on every
+  apply, so a setting or the Plex link's mode changes what it carries at the next start.
+
+| Field | Type | Required | Notes |
+|-------|------|----------|-------|
+| `hosts` | array of tables | ✔ | The hosts it always reaches: each `host` (✔), a lowercase DNS name of at least two labels, and `read_from` (✔), one or more `path:line` places in the service's source where that host is reached. May be empty where every host is opened. |
+| `opens` | array of tables | | Each set of hosts it reaches only while one condition holds: `name` (✔), the feature in the terms the operator reads; `hosts` (✔), as above; and exactly one of `settings`, one or more settings of the plugin's own, open where the operator set every one of them to `on` and closed where any is unset or anything else, and `plex_link`, a Plex link mode (`managed`, `owner` or `fronted`), open while the stack's Plex link is in that mode (`C6-R26`). |
+| `read_at` | string | | The version of the service whose source the hosts were read from. Where declared it equals the service's `tag`, so moving its pin without reading its hosts again is refused. |
+
+The doctor names each `opens` that is closed, by its `name`, and the setting or mode that
+opens it, as information and not as a fault (`ARCH-R496`).
 
 ### Shapes — the only route to a device or a privilege
 

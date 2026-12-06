@@ -135,6 +135,34 @@ There is no other exception. Homepage does not hold the Jellyfin key: a dashboar
 widget is not one operation that must answer at any hour, so Jellyfin's widget
 shows no numbers.
 
+### The request service reaches outside only through its egress
+
+The request service faces the household, and with the request gate between it and the
+curators and the media server, a compromise of it is bounded by what it can reach. Its
+catalogue still needs the world: it lists titles from TheMovieDB, and in `owner` mode it
+signs members in at plex.tv. So it has no route off the host of its own. It reaches
+outside only through an egress service beside it, which answers nothing but a tunnel to
+port 443 of a host its list names and carries the request service's own TLS, so it reads
+nothing it carries. By default the list names `api.themoviedb.org`, and `plex.tv` while
+the Plex link is in `owner` mode; in `fronted` mode plex.tv resolves to the gate
+(`C6-R28`) and the list does not name it.
+
+The request service's features that reach further, metadata from TheTVDB, ratings, the
+Plex watchlist, the anime list and its own cache of artwork, are each an operator
+setting, off by default, and opening one adds exactly that feature's hosts to the list;
+the artwork TheTVDB serves is fetched only where both TheTVDB and the artwork cache are
+open. The doctor names each feature that is closed and the setting that opens it, so a
+missing rating reads as a choice and not a fault. Each host is read from the request
+service's source at the version the stack pins, naming the file and line it was read
+from, and moving that pin without reading them again fails the plugin's checks.
+
+The request service is told through its adapter to reach those hosts through its egress
+and the stack's own services directly, and which hosts its egress carries, so it fetches
+artwork itself only where the artwork cache is open. It is told on every apply where what
+it holds differs from what it would be told. Each such write is rehearsed and journalled
+as the adapter's other writes are, and the request service is restarted after one that
+changed anything, since it reads its proxy only as it starts.
+
 ### Jellyfin answers one origin
 
 Jellyfin allows cross-origin requests from any origin by default, and an empty
@@ -209,7 +237,7 @@ listening, not what was intended.
 | **C6-R19** | Replacing a certificate a companion may have pinned MUST be announced before it is replaced, naming re-pairing as the consequence; where renewal is performed by something lemonfiber does not control, that MUST be stated when the pairing material is produced rather than discovered at the next renewal ([ADR-0025](../../../00-overview/decisions/0025-nothing-leaves-this-machine-unpinned.md)). |
 | **C6-R20** | A household-tier service MAY hold a credential that is administrative on another service only where one operation must be answerable at household reach at any hour. It MUST then hold that credential alone, MUST perform only that operation through a fixed set of calls, and MUST be confined: no data mount, a read-only root, no kernel capabilities, and no network reach beyond the service it acts on and the port it publishes. No other household-tier service MAY hold such a credential or an administrator's session on another service, save the request service holding a token of the Plex media server owner's own account where the operator opted in to it as `C6-R26` allows, and one that acts on another service's API MUST do so only through the request gate ([ADR-0032](../../../00-overview/decisions/0032-the-request-service-reaches-the-arrs-through-a-gate.md)). |
 | **C6-R21** | Jellyfin's cross-origin allow-list MUST name the household front door's origin and nothing else, MUST follow a change of that address, and MUST NOT be written empty or as a wildcard. |
-| **C6-R22** | The request gate MUST publish no port but its `request.gate` contract port, on the loopback interface alone and reached by lemonfiber alone with the key it holds (`ARCH-R243`), and every call on a route it answers the request service on MUST present that route's token, save the calls ADR-0032 lists as answering to a member's own credential or to nobody's. Its network peers MUST be exactly the request service and what it reaches: the media server, the adapter of each curator filing series or films, and its egress service; never a curator. The request service MUST have no network path to any curator or any curator's adapter, and none toward the media server but to the media server's adapter, for its `identity.source` ask alone. The gate MUST be confined: no data mount, no engine socket, a read-only root, no kernel capabilities, no route off the host, and no egress but plex.tv's `/users/account.json`, reached only as `C6-R27` and `C6-R28` name and only through the request gate's egress service, which MUST answer nothing but a tunnel to plex.tv's port 443, the gate's own TLS to plex.tv running through it (`ARCH-R422`) ([ADR-0032](../../../00-overview/decisions/0032-the-request-service-reaches-the-arrs-through-a-gate.md), [ADR-0060](../../../00-overview/decisions/0060-the-request-gate-asks-a-curator-over-its-contract.md)). |
+| **C6-R22** | The request gate MUST publish no port but its `request.gate` contract port, on the loopback interface alone and reached by lemonfiber alone with the key it holds (`ARCH-R243`), and every call on a route it answers the request service on MUST present that route's token, save the calls ADR-0032 lists as answering to a member's own credential or to nobody's. Its network peers MUST be exactly the request service and what it reaches: the media server, the adapter of each curator filing series or films, and its egress service; never a curator. The request service MUST have no network path to any curator or any curator's adapter, and none toward the media server but to the media server's adapter, for its `identity.source` ask alone. The gate MUST be confined: no data mount, no engine socket, a read-only root, no kernel capabilities, no route off the host, and no egress but plex.tv's `/users/account.json`, reached only as `C6-R27` and `C6-R28` name and only through the request gate's egress service, which MUST answer nothing but a tunnel to plex.tv's port 443, the gate's own TLS to plex.tv running through it (`ARCH-R498`) ([ADR-0032](../../../00-overview/decisions/0032-the-request-service-reaches-the-arrs-through-a-gate.md), [ADR-0060](../../../00-overview/decisions/0060-the-request-gate-asks-a-curator-over-its-contract.md)). |
 | **C6-R23** | The request gate MUST answer only the calls ADR-0032 and ADR-0060 list, by method and path, MUST build every upstream request itself from the parameters and body fields those lists name, checking each write's body against what the upstream holds, MUST refuse every other call without forwarding it, and MUST NOT pass an upstream administrator's session to the request service. |
 | **C6-R24** | The request gate MUST hold the upstream credentials itself, holding for each curator only the request key `ARCH-R386` names and never the curator's own key, and MUST give the request service only tokens lemonfiber minted, one per upstream, save on the Plex route, where it admits what `C6-R27` names, kept by the gate only as hashes and by lemonfiber nowhere; each token MUST be rotatable, proven before the one it replaces is revoked, and revocable alone. |
 | **C6-R25** | The request gate MUST record every call it refuses and every removal it forwards, with its time, route, method and path and never a token, a query string or a body, and a diagnostic check MUST report each since it last read the record. |
@@ -218,6 +246,10 @@ listening, not what was intended.
 | **C6-R28** | In `fronted` mode the request service MUST resolve `plex.tv` and `discover.provider.plex.tv` to the request gate and MUST trust a certificate authority the core makes for the gate alone, whose certificate names only those hosts. The gate MUST answer the plex.tv calls ADR-0057 lists from what the core applies to it, giving each account it answers the address `<plex.tv id>@plex.invalid` and never one the household holds, MUST forward to plex.tv only `/users/account.json` presenting a token that is not its own, unchanged, as its only egress, and MUST refuse every other call unforwarded. |
 | **C6-R29** | The request gate MUST answer the request service's Sonarr- and Radarr-shaped calls on a route named by the media type a curator files, `/tv` or `/movies`, by asking that curator's adapter the `library.curate` request operations (`ARCH-R385`) under its request key, as [ADR-0060](../../../00-overview/decisions/0060-the-request-gate-asks-a-curator-over-its-contract.md) maps each call: it MUST answer the system status, the tags, the episode list and the refresh of download tracking itself, MUST refuse a language profile read and an episode monitor write, MUST answer `404` for a title the curator does not hold, and MUST answer `503` naming the media type where the adapter answers a request operation `unsupported`. |
 | **C6-R30** | Where the media server declares `native = "emby"`, the request gate MUST answer an Emby route under `/emby` in Emby's own API, on the call list and terms ADR-0032 sets for the Jellyfin route, with its key on Emby minted over `media.serve`, forwarding only to the majors of Emby the stack supports ([ADR-0060](../../../00-overview/decisions/0060-the-request-gate-asks-a-curator-over-its-contract.md)). |
+| **C6-R31** | The request service MUST have no route off the host, whatever its posture and the ports it publishes, and MUST reach outside the machine only through its egress service (`ARCH-R498`), which MUST answer nothing but a tunnel to port 443 of a host its list names, the request service's own TLS running through it. The list MUST name `api.themoviedb.org`, MUST name `plex.tv` exactly while the Plex link is in `owner` mode (`C6-R26`), MUST name the hosts of each feature the operator opened under `C6-R32`, and MUST name nothing else. |
+| **C6-R32** | Each feature of the request service that reaches a host outside the machine beyond its catalogue, metadata from TheTVDB, ratings, the Plex watchlist, the anime list and its own cache of artwork, MUST be one operator setting, off by default, whose opening adds exactly that feature's hosts to its egress service's list and whose closing takes them away (`ARCH-R496`); a host only two features together reach, the artwork TheTVDB serves, MUST be on the list only while both are open. The request service MUST fetch artwork itself only while the artwork cache is open. The doctor MUST name, as information and not as a fault, each such feature that is closed and the setting that opens it. |
+| **C6-R33** | Each host of the request service's egress list MUST be read from the request service's source at the version the stack pins it at, naming each file and line it was read from, and the list MUST name that version; the plugin's checks MUST fail where the request service's pin names another version than the list was read at. |
+| **C6-R34** | lemonfiber MUST tell the request service, through its adapter, to reach the hosts of its egress list through its egress service and every service of the stack it reaches directly, `plex.tv` and `discover.provider.plex.tv` among them in `fronted` mode, and which hosts its egress carries, on every apply where what the request service holds differs from what it would be told; each such write MUST be rehearsed (`F13-R4`) and journalled (`E4-R1`), and the request service MUST be restarted after a write that changed what it holds (`ARCH-R497`). |
 
 **Affected repos** (`GOV-R7`): `lemonfiber` writes every Compose entry
 (`ARCH-R224`), so it publishes the household tier on a configurable address; it
@@ -228,7 +260,11 @@ declares, gives Homepage no Jellyfin key, mints the service's key and does not p
 `JELLYFIN_API_KEY`. Under `C6-R21`, `lemonfiber` writes and checks Jellyfin's
 allow-list. Under `C6-R22`–`C6-R25`, `lemonfiber-request-gate` builds its confined
 image, and `lemonfiber` runs it as its manifest declares with Seerr off the default
-network, mints the gate's tokens and writes its files.
+network, mints the gate's tokens and writes its files. Under `C6-R31`–`C6-R34`,
+`lemonfiber-egress` builds the egress image the gate and Seerr are carried out by,
+`plugin-seerr` declares the hosts Seerr reaches and its features' settings and writes
+Seerr's proxy, and `lemonfiber` writes the list, keeps Seerr off every route off
+the host, tells Seerr its proxy and restarts it, and names each closed feature.
 
 ## Related
 
