@@ -18,7 +18,8 @@ for `C6-R29`, `C6-R30`, `ARCH-R386` and `ARCH-R387`. Its place in the organisati
 ## What this repo is
 
 The source of `ghcr.io/lemonfiber/request-gate`, which the stack runs as the
-service `request-gate`. It publishes no port, answers only Seerr, and builds each
+service `request-gate`. It publishes only its `request.gate` contract port, on loopback
+for lemonfiber, answers only Seerr on its routes, and builds each
 call on its fixed list itself rather than forwarding what it was sent. It asks each
 curator's adapter over `library.curate` with a request key the core mints for it, and
 holds the media server's credential: a Jellyfin or an Emby key, or the request
