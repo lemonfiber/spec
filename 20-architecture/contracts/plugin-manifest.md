@@ -211,7 +211,7 @@ Every line comes from one place:
 | `tmpfs` | `tmpfs` |
 | `command` | `args`, each a literal (`ARCH-R407`) |
 | `hostname` | `container_hostname`, a literal (`ARCH-R427`) |
-| `extra_hosts` | `host.docker.internal` as the engine's host gateway, for a service speaking a capability contract, which tells the core what happened there (`ARCH-R409`) |
+| `extra_hosts` | `host.docker.internal` as the engine's host gateway, for a service speaking a capability whose contract has an `events` operation (`library.curate`, `media.serve`), which tells the core what happened there, and for no other service (`ARCH-R409`) |
 | `security_opt`, `cap_drop`, `cap_add`, `pids_limit`, `read_only` | `posture`, with what the shape adds |
 | `mem_limit` | `mem_limit_mib` |
 | `devices`, `group_add` | `shape` |

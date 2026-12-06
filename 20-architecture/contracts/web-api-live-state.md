@@ -95,8 +95,8 @@ sends crosses no connection in clear and reaches nothing but this core. The surf
 that name at this door and at no other. `LEMONFIBER_EVENTS_ADDRESS`, an `https` address the
 web surface is reached at, takes the place of `host.docker.internal` and its port, with the
 same certificate pinned. Where neither exists, seed asks no filler and says why. On an engine
-that does not resolve `host.docker.internal` by itself, each adapter is told it is the
-engine's host gateway (`ARCH-R409`).
+that does not resolve `host.docker.internal` by itself, each adapter asked for `events` is
+told it is the engine's host gateway, and no other service is (`ARCH-R409`).
 
 The core delivers each alert worth telling to every back-end that is not held, each on its own,
 so one that fails costs the others nothing (`B9-R7`). It speaks each kind itself: ntfy, gotify,
