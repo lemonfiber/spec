@@ -5,8 +5,7 @@ kind: feature
 area: E
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.17.0
+maturity: building
 labels: [updates]
 relates: [A5, C9, E2, E3, E4]
 ---
