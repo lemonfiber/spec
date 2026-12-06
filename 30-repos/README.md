@@ -95,7 +95,7 @@ flowchart TD
 | `integration-home-assistant` | [integration-home-assistant.md](integration-home-assistant.md) | Python | The first program to hold an integration key rather than a person's credential |
 | `integration-mcp` | [integration-mcp.md](integration-mcp.md) | Python | Every tool generated from the contract, so an assistant can do nothing the web API does not offer |
 | `lemonfiber-decline` | [lemonfiber-decline.md](lemonfiber-decline.md) | Rust | An image the stack runs, declared in a plugin.toml of its own; holds one Jellyfin key and answers the household |
-| `lemonfiber-request-gate` | [lemonfiber-request-gate.md](lemonfiber-request-gate.md) | Rust | An image the stack runs, declared in a plugin.toml of its own; holds the \*arr keys and publishes no port |
+| `lemonfiber-request-gate` | [lemonfiber-request-gate.md](lemonfiber-request-gate.md) | Rust | An image the stack runs, declared in a plugin.toml of its own; holds the \*arr keys and publishes only its contract port, on loopback |
 | `lemonfiber-caddy` | [lemonfiber-caddy.md](lemonfiber-caddy.md) | Dockerfile | Caddy rebuilt without its file capability, listening on 8080 and 8443; plugin-caddy runs it as its upstream and pins it |
 | `lemonfiber-door` | [lemonfiber-door.md](lemonfiber-door.md) | Rust | The guard on every byte the media server serves, speaking stream.guard itself; plugin-door runs its image and pins it |
 | `lemonfiber-dashy` | [lemonfiber-dashy.md](lemonfiber-dashy.md) | Dockerfile | Dashy with its outbound endpoints held to the addresses its page names and its ping removed; plugin-dashy runs it as its upstream and pins it |
@@ -250,7 +250,8 @@ it pins.
 Why a repository per image:
 
 - **Each image is a trust boundary of its own.** The decline service faces the household
-  and holds one media-server key; the request gate publishes no port and holds the
+  and holds one media-server key; the request gate publishes only its contract port, on
+  loopback for lemonfiber, and holds the
   \*arr keys. A compromise of either is bounded by what that one holds, and keeping their
   source apart keeps that boundary where an auditor can see it: each credential's code
   lives in one repository, and a review, an audit or a CVE response reads exactly that.

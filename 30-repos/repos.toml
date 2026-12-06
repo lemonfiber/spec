@@ -146,7 +146,7 @@ group = "impl"
 label = "lemonfiber-request-gate<br/>the request gate"
 spec = ["lemonfiber-request-gate.md"]
 lang = "Rust"
-note = "An image the stack runs, declared in a plugin.toml of its own; holds the \\*arr keys and publishes no port"
+note = "An image the stack runs, declared in a plugin.toml of its own; holds the \\*arr keys and publishes only its contract port, on loopback"
 service = "request-gate"
 
 [[repo]]
