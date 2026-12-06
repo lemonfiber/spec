@@ -89,6 +89,17 @@ reports the generic failure without speculating.
 Port-forwarding validation only applies where the provider supports it at all —
 see [C2](../c-trust/c2-vpn-verification.md#providers-are-described-by-capability-not-by-name).
 
+### A credential that is not proven is not kept
+
+A `rejected` or `unreachable` credential is never stored: not by setup, not in the
+progress setup saves between answers, and not as a replacement for one in force.
+There is no confirmation that keeps it anyway, on any surface. The refusal says
+what to do instead: correct a rejected credential, or try again once the service
+answers. A replacement that is refused leaves the credential in force where it is.
+
+A `degraded` credential is proven: the service accepted it, and what cannot do the
+job is the account behind it. It is kept, and the limit is reported as its own state.
+
 ### Re-validation is available on demand
 
 Credentials rot. Accounts lapse, keys get rotated, plans change. Validation is
@@ -125,7 +136,8 @@ Per credential:
 | VPN tunnel comes up but no forwarded port | Report `degraded`, and name the NAT-PMP-at-generation cause first. |
 | Tunnel connects to an unexpected country | Report it. Not an error, but it's frequently not what the operator intended. |
 | Usenet account valid but has zero remaining data | `degraded` — hand off to [C8](../c-trust/c8-provider-health.md). |
-| Operator wants to proceed with an unvalidated credential | Permitted with explicit confirmation. It's their machine. Record that it was unvalidated so later diagnostics can point at it. |
+| Operator wants to proceed with an unvalidated credential | Refused, on every surface. Nothing is kept; a credential already in force stays. The refusal says to correct a rejected credential, or to try again once the service answers. |
+| A credential an earlier version kept unproven | Left where it is and reported as unproven by the diagnostics until it is proven or replaced. Never deleted. |
 | Network unavailable entirely | Detect once and say so, rather than reporting every credential as individually unreachable. |
 | Self-signed certificate on a private indexer | Report the specific TLS failure and require an explicit opt-in to proceed. Never silently skip verification. |
 
@@ -133,7 +145,7 @@ Per credential:
 
 | ID | Requirement |
 |----|-------------|
-| **A3-R1** | No credential MAY be persisted before a validation attempt has completed. |
+| **A3-R1** | No credential MAY be persisted before validating successfully. |
 | **A3-R2** | Validation MUST test against the live service, not merely check format. |
 | **A3-R3** | Validation results MUST report an observed capability, not only pass/fail. |
 | **A3-R4** | `rejected`, `unreachable`, and `degraded` MUST be distinguished, each with its own remedy. |
@@ -147,7 +159,7 @@ Per credential:
 | **A3-R10** | Validation MUST be re-runnable on demand and MUST participate in [C1 diagnostics](../c-trust/c1-diagnostics.md). |
 | **A3-R11** | Total loss of network connectivity MUST be reported once, not once per credential. |
 | **A3-R12** | TLS verification MUST NOT be skipped without explicit per-host opt-in. |
-| **A3-R13** | Proceeding with an unvalidated credential MUST be possible, MUST require confirmation, and MUST be recorded. |
+| **A3-R13** | Proceeding with a credential that has not validated successfully MUST be refused on every surface, MUST leave any credential already in force in place, and the refusal MUST say what to do: correct a rejected credential, or retry once the service answers. |
 
 ## Related
 
