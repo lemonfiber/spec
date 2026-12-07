@@ -206,8 +206,13 @@ checked against lemonfiber's release identity, and an upstream image beside them
 its own publisher's keys, or against nothing where none is named. A PEM key is
 checked by its signature alone, with no call to Sigstore. A keyless identity is checked
 by its certificate, issued by Sigstore's certificate authority to that issuer and
-subject, and by the signature's entry in Sigstore's transparency log, both against the
-Sigstore trust root lemonfiber carries.
+subject for a build of that source repository, and by the signature's entry in
+Sigstore's transparency log, both against the Sigstore trust root lemonfiber carries.
+The repository is part of the identity because the subject alone does not say who
+built the image: where the build runs a shared workflow, the subject names that
+workflow, and any repository calling it is issued a certificate with the same subject.
+The certificate's source repository extension names the repository the build ran in,
+so a match on all three is a build of the named repository and no other.
 
 Three answers and never two. A signature that verifies against a named key is
 **signed**, by that key. A signature offered that verifies against none of them refuses
@@ -365,7 +370,7 @@ can reach is unchanged.
 | **F3-R33** | A plugin's contributions MUST be declared in its manifest, each naming the published extension point it is made at and carrying exactly the row that point declares, and a row missing a required field or carrying one outside the point's set MUST be refused naming the field and the point. |
 | **F3-R34** | Every contributed check MUST carry at least one contributed remedy, and one declared without a remedy MUST be refused naming the check. |
 | **F3-R35** | A recipe MUST be declarable in the manifest and statically checkable without being run, and a manifest declaring one MUST require the capability that runs it by name, so that a lemonfiber which cannot run recipes refuses the manifest by naming that capability rather than by ignoring the block. |
-| **F3-R36** | Installing or updating a plugin, a part of the default bundle among them, MUST ask the registry for each pinned image's signatures and verify them against the keys named for that image, by the service it runs as — a PEM public key by its signature alone, with no call to Sigstore, and a keyless identity by its certificate's issuer and subject, each equal to the one named and never matched by pattern or prefix, and the signature's entry in the Sigstore transparency log, a GitHub attestation of the image verified so counting as a signature by that identity — and where keys are named for an image, one whose offered signature verifies against none of them MUST refuse the install, naming the service, the image and why. A key named for a service the plugin does not declare MUST refuse the install, naming the key and the service. |
+| **F3-R36** | Installing or updating a plugin, a part of the default bundle among them, MUST ask the registry for each pinned image's signatures and verify them against the keys named for that image, by the service it runs as — a PEM public key by its signature alone, with no call to Sigstore, and a keyless identity by its certificate's issuer, subject and source repository, each equal to the one named and never matched by pattern or prefix, and the signature's entry in the Sigstore transparency log, a GitHub attestation of the image verified so counting as a signature by that identity — and where keys are named for an image, one whose offered signature verifies against none of them MUST refuse the install, naming the service, the image and why. A key named for a service the plugin does not declare MUST refuse the install, naming the key and the service. |
 | **F3-R37** | An image whose registry offers no signature, whose registry cannot be reached, or for which no key is named MUST be installed as unproven, recorded so with the install (`F5-R7`) and readable afterwards, and MUST NOT be reported as verified. |
 | **F3-R38** | Keys the operator names MUST be added to those checked for a plugin installed from a source they name (`F5-R4`), and MUST NOT be applied to a plugin installed by name from the catalogue or to a part of the default bundle. |
 
