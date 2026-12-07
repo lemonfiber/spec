@@ -250,7 +250,7 @@ subcommands with meaningful exit statuses. Adding a plugin never requires the wi
 | `proofs-failing` | The declared proofs ran and did not pass; the plugin is not installed |
 | `proofs-unrunnable` | A declared proof could not be run; reported as unproven, never as passed |
 | `image-unpinned` | A referenced image is named by tag rather than digest; refused, because a digest can always be obtained |
-| `image-unproven` | A referenced image is pinned, and its registry offers no signature; installed and reported as unproven, never as verified |
+| `image-unproven` | A referenced image is pinned, and its registry offers no signature or no key is named for it; installed and reported as unproven, never as verified |
 | `contribution-declared` | The manifest declares a check or a remedy at a published extension point |
 | `contribution-unrun` | A declared contribution could not be run or rendered; reported as unrun, never as passed and never omitted |
 | `contribution-shadowing` | A contribution would take the identity of a bundled check or remedy; refused |
@@ -266,7 +266,7 @@ subcommands with meaningful exit statuses. Adding a plugin never requires the wi
 | A declared proof cannot be run at all | Report it as unproven. An unrunnable check is not a satisfied one. |
 | A service names `api` | Refuse, naming `service <id>.api` as a field the format does not have (`ARCH-R272`). |
 | A referenced image is unsigned | Report it as unproven and say so. A publisher who never signed anything has made no claim, which is a different fact from a claim that did not check out, and an operator deciding whether to proceed needs to tell them apart. |
-| A referenced image claims a signature that does not verify | Refuse. A claimed-and-invalid signature is worse than none and is treated as worse. |
+| A referenced image claims a signature that verifies against none of the keys named for it | Refuse. A claimed-and-invalid signature is worse than none and is treated as worse. |
 | An install cannot reach the registry an image is pinned at | Install, and record and report that image as unproven. A registry outage establishes nothing about an image, and refusing on it would make every install wait on a service lemonfiber does not run. |
 | The operator names a key while installing a plugin by name from the catalogue | The key is not applied. The catalogue vouches for its own plugins; the operator's keys are for the sources they name. |
 | A manifest asks for a mount, a device, a kernel capability or a network of its own | Refuse, naming the field and listing what may be declared. There is no field for it, so this is a malformed manifest rather than a permission being withheld. |
@@ -343,7 +343,7 @@ can reach is unchanged.
 | **F3-R6** | Contributed code MUST NOT be executed, and no opt-in, sandbox or capability grant may make it executable. |
 | **F3-R7** | Arbitrary native plugins MUST NOT be a supported extension mechanism. |
 | **F3-R8** | A referenced image MUST be named by an immutable digest, and one named by tag alone MUST be refused. |
-| **F3-R25** | Where a registry offers a signature for a referenced image it MUST be verified, and one that does not verify MUST be refused. Where none is offered the image MUST be reported as unproven, and an unproven image MUST NOT be reported as verified. |
+| **F3-R25** | Where keys are named for a referenced image, a signature its registry offers MUST be verified against them, and one that verifies against none of them MUST be refused. Where no key is named for the image, or its registry offers no signature, the image MUST be reported as unproven, never trusted on an offered signature alone, and an unproven image MUST NOT be reported as verified. |
 | **F3-R9** | The manifest schema MUST be validated in the catalogue's CI so malformed contributions are caught before merge. |
 | **F3-R10** | A manifest MUST review as a readable diff, with no opaque or obfuscated content required to understand what it does. |
 | **F3-R11** | A plugin MUST NOT reach beyond what its manifest declares, and one that over-reaches MUST be rejected rather than confined. |
