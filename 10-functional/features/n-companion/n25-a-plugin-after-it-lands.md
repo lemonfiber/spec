@@ -197,16 +197,16 @@ update or a run.
 An install checks each image a plugin pins against the keys named for it, and for a
 plugin from a source the operator names, those are the keys the operator names
 ([F3](../f-extensibility/f3-stack-manifests.md)). Where the operator types the source
-of an install, or updates a plugin installed from one they typed, the app offers
-naming them: a P-256 public key pasted whole, or a keyless identity as the issuer and
-the subject its certificate names. The rehearsal and the yes carry exactly the keys
-named. A plugin chosen from the catalogue, or a part of the default bundle, is vouched
-for by the catalogue that reviewed it, and the app offers no key for it. Which source
-a typed one is, a name, a directory or a repository, is the stack's to tell: the
-rehearsal shows what each image would be vouched for, so a typed name the catalogue
-vouches for shows the catalogue's key rather than the operator's. An image whose
-signature verifies against none of the keys, or a key the stack cannot read, refuses
-the install, and the app says so in the stack's words.
+of an install, the app offers naming them: a P-256 public key pasted whole, or a
+keyless identity as F3 states one. An update offers the same, unless the plugin's
+record says the catalogue signed it. The rehearsal and the yes carry exactly the keys
+named. A plugin chosen from the catalogue, or a part of the default bundle chosen to
+install, is vouched for by the catalogue that reviewed it, and the app offers no key
+for it. Which source a typed one is, a name, a directory or a repository, is the
+stack's to tell: the rehearsal shows what each image would be vouched for, so a typed
+name or an update the catalogue or the bundle vouches for shows their key rather than
+the operator's. An image whose signature verifies against none of the keys, or a key
+the stack cannot read, refuses the install, and the app says so in the stack's words.
 
 Every installed plugin says what each image it pins was vouched for when it was
 installed: signed, by the key it verified against, or unproven, with what stopped it
@@ -293,7 +293,7 @@ every appearance.
 | **N25-R33** | Where an install or update writes a starting file naming a secret by a placeholder, the rehearsal MUST show each placeholder in that file, the secret it names by its id and the form its value is written in, and MUST NOT show a value (`ARCH-R316`). |
 | **N25-R34** | The rehearsal of an update MUST name each starting file whose placeholders the new version changes, with the placeholders the installed version shipped and those the new one ships, and MUST say the file on the machine is left as it is (`ARCH-R316`). |
 | **N25-R35** | Where one of a plugin's recipes captures a secret's value, the app MUST say so beside that secret wherever the plugin's secrets are listed (`N25-R13`). |
-| **N25-R36** | Where the operator types the source of an install, or updates a plugin installed from a source they typed, the app MUST offer naming the keys the plugin's images are signed with, each a P-256 public key in SPKI PEM pasted whole or a keyless identity as an OIDC issuer and a certificate subject, and the rehearsal and the yes MUST carry exactly the keys named. The app MUST NOT offer a key for a plugin chosen from the catalogue or for a part of the default bundle. The rehearsal of an install or update MUST show what each image the plugin pins would be vouched for, signed by which key, or unproven or refused with the stack's reason, so a typed name the catalogue vouches for shows the catalogue's key rather than the operator's (`F3-R36`, `F3-R38`). A refusal for an image no named key signed, or for a key the stack cannot read, MUST be drawn in the stack's words. |
+| **N25-R36** | Where the operator types the source of an install, the app MUST offer naming the keys the plugin's images are signed with, each a P-256 public key in SPKI PEM pasted whole or a keyless identity as `F3-R36` states one, and the rehearsal and the yes MUST carry exactly the keys named. On an update, the app MUST offer the same unless the plugin's record says the catalogue signed it. The app MUST NOT offer a key for a plugin chosen from the catalogue, for a part of the default bundle chosen to install, or on the update of a plugin the catalogue signed. The rehearsal of an install or update MUST show what each image the plugin pins would be vouched for, signed by which key, or unproven or refused with the stack's reason, so a typed name or an update the catalogue or the bundle vouches for shows their key rather than the operator's (`F3-R36`, `F3-R38`). A refusal for an image no named key signed, or for a key the stack cannot read, MUST be drawn in the stack's words. |
 | **N25-R37** | Each installed plugin MUST show, for each image it pins, the service and the image and what vouched for it when it was installed: signed, with the key it verified against, or unproven or refused, with the stack's reason; an unproven image MUST NOT be shown as verified (`F3-R37`). This MUST be shown to the operator alone and MUST NOT appear anywhere a member is shown. |
 
 ## Notes
@@ -325,7 +325,7 @@ its `offer` (`ARCH-R145`, `ARCH-R146`). A record that cannot be read is refused 
 | `N25-R33` | `install.changes[].placeholders`: `secret`, `form`; the same under `update.install` | — |
 | `N25-R34` | `update.reshipped[]`: `path`, `was`, `becomes` | — |
 | `N25-R35` | `installed[].declared.secrets[].captured` | — |
-| `N25-R36` | `plugin-install` and `plugin-update` take `signers`, each `{pem}` or `{issuer, subject}`; `install.would.images[]`: `service`, `image`, `digest`, `provenance` (`signed` with `by`, `unproven` or `refused` with `why`), the same under `update.install`; `PLUGIN-54` where an image's signature verifies against none of them, `PLUGIN-55` where a key is neither | — |
+| `N25-R36` | `plugin-install` and `plugin-update` take `signers`, each a PEM key or a keyless identity; `installed[].signed`, filled where the catalogue signed the plugin; `install.would.images[]`: `service`, `image`, `digest`, `provenance` (`signed` with `by`, `unproven` or `refused` with `why`), the same under `update.install`; `PLUGIN-54` where an image's signature verifies against none of them, `PLUGIN-55` where a key is neither | — |
 | `N25-R37` | `installed[].images[]`: `service`, `image`, `digest`, `provenance` (`signed` with `by`, `unproven` or `refused` with `why`) | — |
 
 ## Related
