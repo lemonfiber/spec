@@ -295,19 +295,11 @@ every appearance.
 
 ## Notes
 
-**None of this can be answered while nothing serves it.** The `plugins`
-envelope is published and generated into the SDK, and no HTTP route produces it:
-the action route accepts no plugin verb, and the read table serves no plugin read
-([the register](../../../90-appendix/what-the-companion-does-not-read.md) records
-this). `N5-R10` and `N5-R11` wait on the same read. The rows stand as written,
-because the envelope already describes what they need.
-
-The core's side is required and scheduled. `F6-R14` requires what is installed
-to be a read of the web API, `F6-R15` requires installing, updating and removing
-to be actions of it, and `F6-R16` requires each to be rehearsable there; `0.18.0`
-locks all three. `F6-R14` also requires a record that cannot be read to be refused
-rather than answered with an empty list, which is the distinction `N25-R10` asks
-for and the envelope alone does not carry.
+**What `plugins` carries for each row.** `GET /api/plugins` answers what is
+installed, and `plugin-install`, `plugin-update`, `plugin-remove`, `plugin-run` and
+`plugin-prove` answer what each came to, each rehearsed with `dry_run` and agreed by
+its `offer` (`ARCH-R145`, `ARCH-R146`). A record that cannot be read is refused as
+`PLUGIN-4` rather than answered with an empty list (`ARCH-R145`).
 
 | Row | What `plugins` carries | Not carried |
 |---|---|---|
@@ -320,7 +312,7 @@ for and the envelope alone does not carry.
 | `N25-R7` | `removal.removed` and `removal.went_back`, apart | — |
 | `N25-R8` | `installed[]`: `from`, `version`, `revision`, `signed`, `declared.reviewed`, `declared.upstream`; `sources`, whether each source can still be fetched (`F5-R11`) | — |
 | `N25-R9` | `install.recorded`, `removal.removed`, and `proofs[].came_to` absent on a rehearsal | A single flag saying a run was a rehearsal |
-| `N25-R10` | — | Whether the record was read: `installed` is a list, and an empty one is the only answer the envelope gives |
+| `N25-R10` | `PLUGIN-4` where the record of what is installed cannot be read, never an empty `installed` (`ARCH-R145`) | — |
 | `N25-R11` | `install.taking[]`: `service`, `shape`, `grants`, `devices`, `grouped`, `approval`; the same under `update.install`; `PLUGIN-26` where an approval is missing | — |
 | `N25-R21` | `install.would.granted[]`: `credential`, `of`, `for`; the same under `update.install`; `PLUGIN-46` where a crossing secret names no capability | The line the yes approves for each grant: a pair and a privileged shape carry their `approval`, and a grant carries none |
 | `N25-R22` | `installed[].granted[]`: `credential`, `of`, `for`, `at` | — |
