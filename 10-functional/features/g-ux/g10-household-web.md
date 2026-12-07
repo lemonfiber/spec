@@ -5,7 +5,7 @@ kind: feature
 area: G
 audience: household
 status: accepted
-maturity: built
+maturity: building
 priority: P2
 labels: [web, household, ux]
 requires: [D4, D6, G1]
@@ -198,6 +198,8 @@ and the household member is the one who finds out.
 | **G10-R19** | Where `GET /api/channels` lists channels for the member (`ARCH-R420`), the surface MUST show each with the programme on it now and MUST offer the guide from them; where it lists none, the surface MUST NOT show live TV at all, neither an empty list nor a way to it. |
 | **G10-R20** | The guide MUST show every channel `GET /api/guide` answers (`ARCH-R437`) with its programmes in the order they start, each programme the read leaves out shown as a gap and nothing shown past `guide_until`, and MUST NOT widen, narrow or filter the window itself (`D11-R17`). |
 | **G10-R21** | The player MUST play a channel from the transcoded playlist the core answers for it at the stack's front door with the pass in it (`D11-R18`), unchanged, MUST ask the core to renew that pass before it lapses and tell the core it stopped when the member leaves the channel, MUST say in household words why where the core refuses to play it or to renew its pass and play nothing more, and MUST NOT hold a media server session or token of the member's. |
+| **G10-R22** | Where the core can approve a code a device shows for the member (`ARCH-R500`), the surface MUST offer watching on another device: one field for the code that device shows, sent with `device-approve`, and in household words that the device may play now or why not. It MUST NOT show a token, a session, the media server's name or any step at the media server, and MUST NOT offer it where the core cannot approve a code. |
+| **G10-R23** | While browser waking is on (`ARCH-R504`), the surface MUST offer the member to be told on this device when something they asked for is ready, registering this browser as their own endpoint with the stack's public key (`ARCH-R503`) and waking it as `G11-R40` says, and MUST NOT show a push service, an endpoint or a key; while it is off the surface MUST NOT offer it. |
 
 ## Related
 

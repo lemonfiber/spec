@@ -201,9 +201,9 @@
       "audience": "household",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
+      "maturity": "building",
       "shipped": null,
-      "milestones": ["M14", "M16", "M13"],
+      "milestones": ["M14", "M16", "M11", "M13"],
       "milestone": "M14",
       "priority": "P2",
       "labels": ["web", "household", "ux"],
@@ -212,6 +212,7 @@
       "versions": [
         {"version": "0.18.0", "status": "released"},
         {"version": "0.19.0", "status": "staged"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.23.0", "status": "planned"}
       ],
       "path": "g-ux/g10-household-web.md"

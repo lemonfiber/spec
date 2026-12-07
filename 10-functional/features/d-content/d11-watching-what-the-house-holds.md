@@ -5,7 +5,7 @@ kind: feature
 area: D
 audience: household
 status: accepted
-maturity: built
+maturity: building
 priority: P2
 labels: [household, security, network]
 requires: [D6, D8, G5]
@@ -251,6 +251,8 @@ refused on the tuner's own stream.
 | **D11-R18** | The core MUST answer a member's browser, for one channel, only where both questions of `D11-R11` allow it, the location of the live stream's transcoded playlist at the stack's front door and never the tuner's own stream, with a pass for that live stream and that member alone that lapses as `D11-R12` says and seals a session on the member's own account, opened for that browser as a grant is (`D11-R1`), so that the session's token is readable only with the key the pass is made with; the core MUST NOT keep the token, MUST renew the pass, holding that same pass good for as long again, only after asking both questions of `D11-R11` again, and MUST close the live stream and end the session when the pass lapses unrenewed, when the browser says it stopped, or when the member is removed (`D6-R8`). |
 | **D11-R19** | The guard MUST accept a browser's live-stream pass only on the media server's transcoding routes, for exactly the live stream named in the one query parameter the media server declares for it, asked of the pass service on every request, and MUST ask its item question with the session the pass service hands it and present that session to the media server as it does a session a client presents; it MUST refuse the pass on the tuner's own stream, on an item's byte route and for another live stream, and where it is lapsed, altered or not confirmed or the pass service does not answer, and MUST log neither the pass nor the session. |
 | **D11-R20** | The core MUST keep, for each member, every device id it opened a session under on that member's own account for a grant or a browser's play (`D11-R1`, `D11-R14`), and when that member's grant lapses or they are removed MUST end the sessions under those ids and no other, never a session because the media server lists it as the member's, so that no member can have the core end a session it did not open, their own or anybody else's; it MUST forget an id once the media server confirms its session ended, MUST keep one it could not end so that the next run asks again, and MUST forget every id of a member who is removed (`D6-R8`). |
+| **D11-R21** | A member MUST be able to let a device of theirs play on their own media-server account by typing, on a surface their own session holds, the code that device's media-server app shows. The core MUST approve that code at the media server for the asking member's own account alone (`ARCH-R499`), so the session opened is the member's, with the member's limits, and ends when their access is revoked (`D6-R8`); it MUST NOT approve a code for any other account, and MUST NOT learn, answer, log or keep the session's token, which the media server hands the device itself. Where the media server's filler cannot approve a code a device shows, the core MUST refuse with a code of its own, and a member's surface MUST NOT offer it. Every approval MUST be journaled naming the member, never the code. |
+| **D11-R22** | The core MUST limit the codes one member asks to approve to `LEMONFIBER_SIGN_IN_CODES_PER_PERIOD` within `LEMONFIBER_SIGN_IN_CODES_PERIOD`, refusing past it with `429` and how long is left (`ARCH-R138`), and MUST refuse a code the media server does not hold, has let lapse or has approved already with one code, telling none of those apart. |
 
 ## Related
 

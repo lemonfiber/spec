@@ -170,6 +170,7 @@ class ImageReposTests(Workspace):
             built,
             {
                 "lemonfiber-decline": "decline",
+                "lemonfiber-egress": "egress",
                 "lemonfiber-fence": "fence",
                 "lemonfiber-request-gate": "request-gate",
             },
@@ -309,6 +310,7 @@ class PluginReposTests(Workspace):
             manifest_repos.train_plugins(registry),
             {
                 "lemonfiber-decline": "decline",
+                "lemonfiber-egress": "egress",
                 "lemonfiber-fence": "fence",
                 "lemonfiber-request-gate": "request-gate",
                 **{f"plugin-{plugin}": plugin for plugin in built},
