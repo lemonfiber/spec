@@ -184,7 +184,7 @@ something they remember is answered rather than told it does not exist.
 | **F5-R14** | An install by name MUST resolve the name only through a catalogue index whose signature verified against the key lemonfiber carries, and MUST install the revision that index names. |
 | **F5-R15** | An install by name MUST refuse a verified index whose serial is lower than the highest serial this machine has verified, and MUST resolve nothing through it. |
 | **F5-R16** | A catalogue entry MUST name the keys its plugin's pinned images are signed with, or none where its publisher signs nothing, each either a P-256 public key in SPKI PEM or a Sigstore keyless identity stated as an OIDC issuer and a certificate subject, and the catalogue's CI MUST refuse an entry naming a key that is neither, naming the entry and the key. |
-| **F5-R17** | The keys an entry names MUST be carried inside the index the catalogue signs, and the default bundle's pin of each part MUST carry that part's keys; lemonfiber MUST trust a catalogue plugin's keys only from an index whose signature verified (`F5-R14`), never from the plugin's repository or its manifest. |
+| **F5-R17** | The keys an entry names MUST be carried inside the index the catalogue signs, and the default bundle's pin of each part MUST carry that part's keys, a first-party part's keyless identity written by the release train from the release workflow ref in the tree the pin's review covered; lemonfiber MUST trust a catalogue plugin's keys only from an index whose signature verified (`F5-R14`), never from the plugin's repository or its manifest. |
 
 ## Related
 
