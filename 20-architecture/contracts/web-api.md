@@ -575,8 +575,8 @@ The eight writes take what their commands take ([ADR-0031](../../00-overview/dec
 
 | Action | Arguments | Answers |
 |--------|-----------|---------|
-| `plugin-install` | `source`, `inputs`, `dry_run`, `offer`, `approved` | a job, then `plugins` |
-| `plugin-update` | `plugin`, `source`, `inputs`, `dry_run`, `offer`, `approved` | a job, then `plugins` |
+| `plugin-install` | `source`, `signers`, `inputs`, `dry_run`, `offer`, `approved` | a job, then `plugins` |
+| `plugin-update` | `plugin`, `source`, `signers`, `inputs`, `dry_run`, `offer`, `approved` | a job, then `plugins` |
 | `plugin-remove` | `plugin`, `dry_run`, `offer` | a job, then `plugins` |
 | `plugin-run` | `plugin`, `recipe`, `inputs`, `dry_run`, `offer`, `approved` | a job, then `plugins` |
 | `plugin-prove` | `plugin`, `dry_run`, `offer` | a job, then `plugins` |
