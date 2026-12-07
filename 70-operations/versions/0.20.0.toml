@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 133 goals, seeded from the roadmap milestone this version serves;
+# 155 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -174,6 +174,28 @@ goals   = [
     "ARCH-R497",
     "ARCH-R498",
     "OPS-R98",
+    "D11-R21",
+    "D11-R22",
+    "C10-R35",
+    "C10-R36",
+    "C10-R37",
+    "C10-R38",
+    "C6-R35",
+    "G10-R22",
+    "G10-R23",
+    "G11-R38",
+    "G11-R39",
+    "G11-R40",
+    "G11-R41",
+    "ARCH-R499",
+    "ARCH-R500",
+    "ARCH-R501",
+    "ARCH-R502",
+    "ARCH-R503",
+    "ARCH-R504",
+    "ARCH-R505",
+    "ARCH-R506",
+    "ARCH-R507",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.0 touches and no version locked.
@@ -221,5 +243,16 @@ goals   = [
 # removal, the wiring proof with a test fetch the core picks, and the web API's side of
 # them, the member's flag among them. They serve `H4`, which this version holds, by the
 # maintainer's decisions of 2026-12-01 (OPS-R31).
+
+# `D11-R21`, `D11-R22`, `ARCH-R499`, `ARCH-R500` and `G10-R22` let a member approve the
+# code a device's media-server app shows, on their own account, where the media server's
+# filler can approve one, so the page never holds a token. `C10-R35` to `C10-R38`,
+# `ARCH-R501`, `ARCH-R502` and `G11-R38` register a browser's device-bound, attested,
+# user-verified key as a device key with a phone key's power, a synced passkey refused.
+# `ARCH-R503` to `ARCH-R506`, `G10-R23`, `G11-R39` and `G11-R40` wake a browser through its
+# vendor's push service, off by default and an operator setting, with a fixed VAPID
+# subject naming no household. `C6-R35`, `ARCH-R507` and `G11-R41` replace the certificate
+# phones pin from any operator session, read first, with the operator password on the
+# yes. All by the maintainer's decisions of 2026-12-07 (OPS-R31).
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.

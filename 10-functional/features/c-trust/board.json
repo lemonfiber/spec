@@ -205,14 +205,15 @@
       "status": "accepted",
       "maturity": "shipped",
       "shipped": "0.18.0",
-      "milestones": ["M14"],
+      "milestones": ["M14", "M11"],
       "milestone": "M14",
       "priority": null,
       "labels": ["security", "web"],
       "requires": [],
       "relates": ["C6", "D10", "F12", "F13", "G1", "B5", "N29"],
       "versions": [
-        {"version": "0.18.0", "status": "released"}
+        {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "c-trust/c10-integration-keys.md"
     }

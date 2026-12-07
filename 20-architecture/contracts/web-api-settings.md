@@ -44,6 +44,7 @@ each read back as the core's:
 | Core setting | What it holds |
 |--------------|---------------|
 | `LEMONFIBER_DEVICE_KEY_APPS` | The identities of the operator's own builds a device key may come from, none where none is recorded (`ARCH-R262`) |
+| `LEMONFIBER_DEVICE_KEY_AUTHENTICATORS` | The authenticator models (AAGUIDs) a browser's device key may come from, comma-separated, none where none is recorded (`C10-R36`) |
 | `LEMONFIBER_DASHBOARD_SEARCH` | The address the dashboard's web search box sends a search to, the terms appended to it: an absolute `https` or `http` address, `https://duckduckgo.com/?q=` where none is recorded (`ARCH-R308`) |
 | `LEMONFIBER_GUIDE_HOURS` | How many hours from now the live TV guide answers each channel's programmes across: a whole number from 1 to 168, 12 where none is recorded (`D11-R17`) |
 | `LEMONFIBER_SIGN_IN_CODES_WAITING` | How many codes to sign a member in by one source may have waiting at once: a whole number from 1 to 100, 3 where none is recorded (`ARCH-R441`) |
@@ -56,6 +57,7 @@ each read back as the core's:
 | `LEMONFIBER_LOCALE` | The house's language and region as one `language-REGION` tag, published to every service as `locale`, `en-US` where none is recorded (`A2-R19`) |
 | `PLEX_LINK_MODE` | How the request service is linked to Plex: `managed`, `owner` or `fronted`, `managed` where none is recorded (`C6-R26`) |
 | `LEMONFIBER_MEMBER_HISTORY` | `off` to keep no viewing history per member and answer none, `on` where none is recorded (`H8-R16`) |
+| `LEMONFIBER_BROWSER_PUSH` | `on` to let browsers register to be woken through their vendor's push service, which leaves the self-hosted posture through that vendor, `off` where none is recorded (`ARCH-R504`) |
 | `LEMONFIBER_SUBTITLE_LANGUAGES` | The household's subtitle language profile: ISO 639-1 codes, comma-separated, in preference order; none where none is recorded, and no subtitle is fetched until one is (`H4-R3`, `ARCH-R484`) |
 | `LEMONFIBER_SUBTITLE_PROVIDERS` | The subtitle providers needing an account that the operator opts into, by name, comma-separated; none where none is recorded (`H4-R1`, `ARCH-R484`) |
 | `LEMONFIBER_SUBTITLE_SETTLE_MINUTES` | How many minutes apart the libraries a subtitle finder watches are read, and how long an item stays missing before its subtitles are removed: a whole number from 15 to 10080, 60 where none is recorded (`H4-R13`, `ARCH-R486`) |
