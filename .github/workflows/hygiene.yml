@@ -485,10 +485,20 @@ jobs:
               fi
             done < "$listed"
           done
+      # A host that does not answer at all is retried rather than failed: lychee
+      # retries a timeout, each attempt waits up to its default 20 seconds, and
+      # the waits between attempts double from `--retry-wait-time`. Five retries
+      # from four seconds ride out a host that is silent for about four minutes
+      # (six attempts and 124 seconds of waiting). Three from three gave up after
+      # about 100: the Scorecard badge timed out on lemonfiber#1511 for that long
+      # on a pull request that touched only a lock file, and answers in a tenth
+      # of a second otherwise. A link that is wrong still fails on its first
+      # answer, since a 404 or 410 is not retried. Like `--accept`, these beat a
+      # caller's `lychee.toml`.
       - name: lychee link check
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: "--no-progress --max-retries 3 --retry-wait-time 3 --accept 200,206,429,500..=599 ."
+          args: "--no-progress --max-retries 5 --retry-wait-time 4 --accept 200,206,429,500..=599 ."
           fail: true
 
   invite:
