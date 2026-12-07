@@ -120,8 +120,7 @@ to it, the sync's state (`H3`): `in-sync`, `drift`, `previewed`, `waiting`, `fai
 `lemonfiber quality explain` takes them, it answers that release's score explained as well
 (`ARCH-R480`). `POST /api/actions/quality-sync` is `lemonfiber quality sync`: with `dry_run` it
 answers each curator's diff and writes nothing, and without it it records the diff and applies
-it (`ARCH-R481`). Both are the operator's: a member session and a key scoped to a member are
-refused.
+it (`ARCH-R481`). Both are the operator's, refused to a member session and a member's key.
 
 `/api/credentials` takes none, and it is half a word on purpose. What it answers with is
 every credential the stack holds — what each is, what authenticates with it, where the value
@@ -728,7 +727,7 @@ sentence to show somebody:
 | `available` | This stack can do it, and this credential may | offers it |
 | `unconfigured` | The stack has it; something must be set up first | offers it, and says what is missing |
 | `unpermitted` | The stack has it; this credential may not | says it is not theirs to do, not that it is broken |
-| *absent* | This stack does not have it | says the stack is too old, naming what would provide it |
+| *absent* | This stack does not have it, or the part filling what it needs does not declare the operation it asks (`ARCH-R511`) | says the stack is too old, naming what would provide it |
 
 **Absence is the answer for a stack that is too old**, and it needs no coordination: a stack
 that has never heard of a capability cannot name it, so a client meeting an older stack sees
@@ -921,6 +920,7 @@ again, the payload's type and how an instant is written — are on
 | **ARCH-R258** | `POST /api/device-keys` MUST take `name`, `public_key` (a P-256 SubjectPublicKeyInfo in base64url), `attestation` (an object tagged by `platform`: `{"platform": "android", "chain": […]}`, the key attestation chain as each certificate's DER in base64url, the key's own certificate first, or `{"platform": "ios", "object": …}`, the App Attest attestation object's CBOR in base64url, attested with the SHA-256 of exactly the bytes `public_key` decodes to as its client data hash, hashed once) and `password` from an operator session, and MUST answer the `device-key` envelope with the name, the public half's fingerprint, its `backing` (`strongbox`, `enclave` or `tee`) and the registration time; a missing attestation, one that does not verify, one placing the key in software and one naming an app the core does not trust MUST each be refused with a code of its own listed among the artefact's refusals (`C10-R23`). |
 | **ARCH-R259** | `GET /api/device-keys` MUST answer `device-keys`, listing each device key by name, fingerprint, backing, registration time and last use, and `DELETE /api/device-keys/{name}` MUST revoke one; both MUST be refused to a member session and to a key (`C10-R26`). |
 | **ARCH-R260** | `POST /api/device-keys/{name}/challenge` MUST answer `device-challenge` with a fresh `challenge` and when it `expires`, from an operator session for a registered device key (`C10-R24`). |
+| **ARCH-R511** | An action MAY name one operation its request needs that a contract major gained after minor `0`, and `GET /api/capabilities` MUST leave an action naming one out unless the service filling that capability declares a minor at or above the operation's (`ARCH-R508`, `ARCH-R509`), whatever the credential; `device-approve` MUST name `media.serve` `approve_code` (`ARCH-R499`). An action naming no operation MUST be listed as `ARCH-R78` holds. |
 | **ARCH-R501** | `POST /api/device-keys/challenge` MUST answer an operator session `device-challenge` with a fresh registration challenge and when it `expires` (`C10-R35`). `POST /api/device-keys` MUST also take an `attestation` tagged `{"platform": "webauthn", "attestation_object": …, "client_data": …}`, each in base64url, with that challenge, `name` and `password`, reading the public half from the attestation rather than from `public_key`, and MUST answer `device-key` with `backing` `security-key` or `platform`; each refusal `C10-R36` names MUST be listed among the artefact's refusals. |
 | **ARCH-R502** | A mint proved by a browser's device key MUST carry, in place of the signature a phone's device key sends, `assertion`: `authenticator_data`, `client_data` and `signature`, each in base64url, read as `C10-R37` says, and the contract MUST publish the form the client data's challenge takes. |
 | **ARCH-R261** | `POST /api/keys` MUST accept `device`, `challenge` and `signature` in place of `password`, the signature being ECDSA P-256 over SHA-256 of the line-feed-ended UTF-8 lines `lemonfiber-mint/1`, the challenge, the name, the scope, the purpose and `claim` or `key`, in base64url; the artefact MUST publish that form, and the refusals of `C10-R25` MUST each carry a code of its own listed among the artefact's refusals. |

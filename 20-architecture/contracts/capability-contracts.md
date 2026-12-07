@@ -126,7 +126,7 @@ asks the adapter, and its report names the upstream (`ARCH-R335`).
 
 | Operation | What it is for |
 |---|---|
-| `GET /lemonfiber/adapter/v1/about` | Which contracts and majors it speaks, the upstream it fronts, and the upstream releases it supports, each with the digest its recordings were taken from (`F14-R13`) |
+| `GET /lemonfiber/adapter/v1/about` | Which contracts and majors it speaks, each with the minor it declares where it declares one and exactly as its manifest names them (`ARCH-R508`), the upstream it fronts, and the upstream releases it supports, each with the digest its recordings were taken from (`F14-R13`) |
 | `GET /lemonfiber/adapter/v1/ready` | Whether its upstream answers, for health; for an upstream that serves no address its adapter can ask, whether the upstream's configuration directory is there |
 
 ## The capabilities
@@ -825,6 +825,19 @@ operation answers it `unsupported` too, since the adapter kit answers an operati
 not know, of a capability and major it speaks, `unsupported` rather than
 `unknown-operation` (`ARCH-R375`).
 
+**A speaker may name the minor it speaks.** A service writes a contract as
+`capability@major.minor`, as `media.serve@1.9`, to say it answers every operation of that
+major up to that minor, and its adapter's `about` names it the same way. `capability@major`
+is read as minor `0`. Every first-party manifest names its contracts as `capability@major`,
+and a release before the one that reads a minor refuses any other form (`ARCH-R200`), so a
+plugin names a minor only once the lemonfiber it pins reads one. The core keeps the minor
+with the contract when it installs the plugin. At run time a minor gates only an action
+that names the operation it needs, which the web API lists only where the filler's minor
+reaches it (`ARCH-R511`); the core still asks a speaker every operation its contract holds
+and reads `unsupported` as it always has, and a speaker that names a minor and cannot do
+one of that minor's operations still answers it `unsupported` (`ARCH-R508`, `ARCH-R509`,
+`ARCH-R510`).
+
 **Each release commits the index it published.** `contract/capabilities/released.json` names,
 for every capability, each major the release listed and the operations each held. The version
 bump rewrites it from the index the release publishes, and refuses to where a major it already
@@ -960,6 +973,9 @@ the first stays spoken until it is deprecated by announcement and then removed, 
 | **ARCH-R492** | `holdings` and `title` of `media.serve@1` MUST, from minor `8`, answer with each item the catalogue reference the server holds for it: a film its TMDB id, a series its TheTVDB id, and an episode its series' TheTVDB id with its season and episode numbers; and MAY leave out any of them the server does not hold. The core MUST read an item answered without one as not told, so an answer of an adapter built before minor `8` is read as it was. |
 | **ARCH-R493** | `library` and `find_items` of `library.curate@1` MUST, from minor `8`, answer with each item the catalogue reference the curator holds for it, a series its TheTVDB id and a film its TMDB id, as `ARCH-R385` names a title, and MAY leave it out where the curator holds none; the core MUST read an item answered without it as not told. |
 | **ARCH-R494** | An item of `subtitles.fetch@1` MUST, from minor `2`, take an optional `episode`, its season and episode numbers, naming one episode of a series the curator files; `fetch`, `placed`, `flag` and `forget` given an item naming an episode MUST act on that episode alone, a finder that cannot act on one episode MUST answer such an item `unsupported`, and a finder built before minor `2` refuses it as a field it does not read; a finder MUST NOT act on the whole series for it. The core MUST refuse a member's flag of an episode (`ARCH-R488`) where the finder answers such an item `unsupported` or refuses it, flagging nothing. |
+| **ARCH-R508** | A service MAY write a contract it speaks as `capability@major.minor`, naming a minor no higher than the highest minor that major's operations carry in `contract/capabilities/index.json`, and the core MUST read `capability@major` as minor `0`; a manifest naming a higher minor, or naming one contract at two minors, MUST be refused by name. The adapter's `about` MUST name each contract exactly as its manifest does, minor included, and an install MUST refuse an adapter whose `about` names them otherwise. |
+| **ARCH-R509** | The core MUST keep, for every installed service that speaks a contract, the minor it declares for it, read as minor `0` where it names none and for a record kept before minors were, and MUST match a contract by capability and major whatever minor is named. |
+| **ARCH-R510** | Conformance MUST hold a speaker that names a minor to a recording for every case of every operation at or below that minor, and MUST NOT pass a case of such an operation as answered `unsupported` for being newer than the speaker's recordings (`ARCH-R375`). |
 | **ARCH-R499** | `media.serve@1` MUST declare `approve_code` from minor `9`, taking a member's account and a code a device's media-server app shows, approving that code at the media server for that account alone as the media server's administrator may, and answering whether it was approved, never a token or a session; a code the server does not hold, has let lapse or has approved already MUST be answered as not approved, and a server that cannot approve a code another device shows MUST answer `unsupported`. Over Jellyfin it is Quick Connect's authorisation for that account, recorded on every supported major ([ADR-0028](../../00-overview/decisions/0028-a-supported-major-is-data-proved-by-its-own-recordings.md)). |
 | **ARCH-R362** | Every capability contract MUST declare, generated from its types and published as `holds.json` beside its other documents, each kind of thing a filler of it holds that lemonfiber does not seed, each with a stable id, the words a rehearsal names it in, and whether an operation of the contract carries it from one filler to another; and the rehearsal of a substitution MUST name, for the part it stops, each kind every capability that part fills declares held, less each kind the substituted capability's contract carries where the part and its replacement both speak that contract, read from those declarations and from no list kept per part. |
 
