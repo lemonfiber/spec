@@ -5,11 +5,11 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 priority: P3
 labels: [mobile, extensibility, ux]
 requires: [N1, N5, F5, F6]
-relates: [N6, N11, N20, F14]
+relates: [N6, N11, N20, F3, F14]
 ---
 
 # N25 — A plugin after it lands
@@ -192,6 +192,26 @@ what it asks for, and the app says it is run at the web console or the terminal:
 a recipe asks for may be a secret, and the app takes no such value for an install, an
 update or a run.
 
+### Who signed its images is the operator's to name, for a source they name
+
+An install checks each image a plugin pins against the keys named for it, and for a
+plugin from a source the operator names, those are the keys the operator names
+([F3](../f-extensibility/f3-stack-manifests.md)). Where the operator types the source
+of an install, the app offers naming them: a P-256 public key pasted whole, or a
+keyless identity as F3 states one. An update offers the same, unless the plugin's
+record says the catalogue signed it. The rehearsal and the yes carry exactly the keys
+named. A plugin chosen from the catalogue, or a part of the default bundle chosen to
+install, is vouched for by the catalogue that reviewed it, and the app offers no key
+for it. Which source a typed one is, a name, a directory or a repository, is the
+stack's to tell: the rehearsal shows what each image would be vouched for, so a typed
+name or an update the catalogue or the bundle vouches for shows their key rather than
+the operator's. An image whose signature verifies against none of the keys, or a key
+the stack cannot read, refuses the install, and the app says so in the stack's words.
+
+Every installed plugin says what each image it pins was vouched for when it was
+installed: signed, by the key it verified against, or unproven, with what stopped it
+being established. Unproven is never shown as verified.
+
 ### Where it came from, and whether anybody read it, stays on it
 
 Every installed plugin carries the source the operator named, its version, and
@@ -273,22 +293,16 @@ every appearance.
 | **N25-R33** | Where an install or update writes a starting file naming a secret by a placeholder, the rehearsal MUST show each placeholder in that file, the secret it names by its id and the form its value is written in, and MUST NOT show a value (`ARCH-R316`). |
 | **N25-R34** | The rehearsal of an update MUST name each starting file whose placeholders the new version changes, with the placeholders the installed version shipped and those the new one ships, and MUST say the file on the machine is left as it is (`ARCH-R316`). |
 | **N25-R35** | Where one of a plugin's recipes captures a secret's value, the app MUST say so beside that secret wherever the plugin's secrets are listed (`N25-R13`). |
+| **N25-R36** | Where the operator types the source of an install, the app MUST offer naming the keys the plugin's images are signed with, each a P-256 public key in SPKI PEM pasted whole or a keyless identity as `F3-R36` states one, and the rehearsal and the yes MUST carry exactly the keys named. On an update, the app MUST offer the same unless the plugin's record says the catalogue signed it. The app MUST NOT offer a key for a plugin chosen from the catalogue, for a part of the default bundle chosen to install, or on the update of a plugin the catalogue signed. The rehearsal of an install or update MUST show what each image the plugin pins would be vouched for, signed by which key, or unproven or refused with the stack's reason, so a typed name or an update the catalogue or the bundle vouches for shows their key rather than the operator's (`F3-R36`, `F3-R38`). A refusal for an image no named key signed, or for a key the stack cannot read, MUST be drawn in the stack's words. |
+| **N25-R37** | Each installed plugin MUST show, for each image it pins, the service and the image and what vouched for it when it was installed: signed, with the key it verified against, or unproven or refused, with the stack's reason; an unproven image MUST NOT be shown as verified (`F3-R37`). This MUST be shown to the operator alone and MUST NOT appear anywhere a member is shown. |
 
 ## Notes
 
-**None of this can be answered while nothing serves it.** The `plugins`
-envelope is published and generated into the SDK, and no HTTP route produces it:
-the action route accepts no plugin verb, and the read table serves no plugin read
-([the register](../../../90-appendix/what-the-companion-does-not-read.md) records
-this). `N5-R10` and `N5-R11` wait on the same read. The rows stand as written,
-because the envelope already describes what they need.
-
-The core's side is required and scheduled. `F6-R14` requires what is installed
-to be a read of the web API, `F6-R15` requires installing, updating and removing
-to be actions of it, and `F6-R16` requires each to be rehearsable there; `0.18.0`
-locks all three. `F6-R14` also requires a record that cannot be read to be refused
-rather than answered with an empty list, which is the distinction `N25-R10` asks
-for and the envelope alone does not carry.
+**What `plugins` carries for each row.** `GET /api/plugins` answers what is
+installed, and `plugin-install`, `plugin-update`, `plugin-remove`, `plugin-run` and
+`plugin-prove` answer what each came to, each rehearsed with `dry_run` and agreed by
+its `offer` (`ARCH-R145`, `ARCH-R146`). A record that cannot be read is refused as
+`PLUGIN-4` rather than answered with an empty list (`ARCH-R145`).
 
 | Row | What `plugins` carries | Not carried |
 |---|---|---|
@@ -299,9 +313,9 @@ for and the envelope alone does not carry.
 | `N25-R5` | `update`: `from`, `to`, `interrupts`, `install`, `stopped`, `restored`, `went_back` | — |
 | `N25-R6` | `removal`: `interrupts`, `leaves` | — |
 | `N25-R7` | `removal.removed` and `removal.went_back`, apart | — |
-| `N25-R8` | `installed[]`: `from`, `version`, `declared.reviewed`, `declared.upstream` | The revision the source was at and what signed it (`F5-R7`). Whether an origin can still be fetched (`F5-R11`) |
+| `N25-R8` | `installed[]`: `from`, `version`, `revision`, `signed`, `declared.reviewed`, `declared.upstream`; `sources`, whether each source can still be fetched (`F5-R11`) | — |
 | `N25-R9` | `install.recorded`, `removal.removed`, and `proofs[].came_to` absent on a rehearsal | A single flag saying a run was a rehearsal |
-| `N25-R10` | — | Whether the record was read: `installed` is a list, and an empty one is the only answer the envelope gives |
+| `N25-R10` | `PLUGIN-4` where the record of what is installed cannot be read, never an empty `installed` (`ARCH-R145`) | — |
 | `N25-R11` | `install.taking[]`: `service`, `shape`, `grants`, `devices`, `grouped`, `approval`; the same under `update.install`; `PLUGIN-26` where an approval is missing | — |
 | `N25-R21` | `install.would.granted[]`: `credential`, `of`, `for`; the same under `update.install`; `PLUGIN-46` where a crossing secret names no capability | The line the yes approves for each grant: a pair and a privileged shape carry their `approval`, and a grant carries none |
 | `N25-R22` | `installed[].granted[]`: `credential`, `of`, `for`, `at` | — |
@@ -311,6 +325,8 @@ for and the envelope alone does not carry.
 | `N25-R33` | `install.changes[].placeholders`: `secret`, `form`; the same under `update.install` | — |
 | `N25-R34` | `update.reshipped[]`: `path`, `was`, `becomes` | — |
 | `N25-R35` | `installed[].declared.secrets[].captured` | — |
+| `N25-R36` | `plugin-install` and `plugin-update` take `signers`, each a PEM key or a keyless identity; `installed[].signed`, filled where the catalogue signed the plugin; `install.would.images[]`: `service`, `image`, `digest`, `provenance` (`signed` with `by`, `unproven` or `refused` with `why`), the same under `update.install`; `PLUGIN-54` where an image's signature verifies against none of them, `PLUGIN-55` where a key is neither | — |
+| `N25-R37` | `installed[].images[]`: `service`, `image`, `digest`, `provenance` (`signed` with `by`, `unproven` or `refused` with `why`) | — |
 
 ## Related
 
@@ -319,6 +335,7 @@ for and the envelope alone does not carry.
 - [N20](n20-what-a-plugin-may-send.md) — what a plugin may send, and may never run
 - [N6](n6-taking-a-copy.md) — what a reversal owes, and a rehearsal's label
 - [N11](n11-the-record.md) — the record every change is journalled in
+- [F3](../f-extensibility/f3-stack-manifests.md) — who is named as signing a plugin's images
 - [F5](../f-extensibility/f5-plugin-catalogue.md) — the catalogue and what vouches for a plugin
 - [F6](../f-extensibility/f6-plugin-lifecycle.md) — the plugin lifecycle
 - [F14](../f-extensibility/f14-every-part-is-a-plugin.md) — the one privileged shape, and approving it

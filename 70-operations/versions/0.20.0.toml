@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 159 goals, seeded from the roadmap milestone this version serves;
+# 161 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -166,6 +166,8 @@ goals   = [
     "F3-R36",
     "F3-R37",
     "F3-R38",
+    "N25-R36",
+    "N25-R37",
     "C6-R31",
     "C6-R32",
     "C6-R33",
@@ -241,6 +243,9 @@ goals   = [
 # and an install or update check each pinned image against them, so `F3-R25` holds at
 # install; the catalogue's side is `lemonfiber-plugins`, so it is searched, by the
 # maintainer's decisions of 2026-12-06 and 2026-12-07 (OPS-R31).
+# `N25-R36` and `N25-R37` are the companion's side of them: keys offered for a source the
+# operator names, and what each installed image was vouched for, by the maintainer's
+# decision of 2026-12-07 (OPS-R31).
 
 # `ARCH-R482` to `ARCH-R489` are how subtitles are fetched and proved: the language profile
 # and the providers handed to the finder, the profile it holds read back for a rehearsal, a fetch, what was placed, a flag and an orphan's
