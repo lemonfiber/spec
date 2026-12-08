@@ -229,35 +229,6 @@ over is the only form `--out` can take on a screen. The name is resolved beneath
 directory rather than followed, so one carrying a path, or climbing out of that directory, is
 refused by name.
 
-### What became of the last restart
-
-```
-GET /api/boot
-```
-
-The `boot` envelope `lemonfiber boot --json` prints: when this machine last started, the
-post-boot verification kept against that start and the newest kept against any, why a run
-against it started nothing, and since when and for how many starts the stack has not come back
-(`B8-R16`). It takes no parameter, because the restart worth reading about is the last one. A
-verification against an earlier start is answered beside the latest start rather than as it, so
-a surface can tell "passed" from "not run since the restart".
-
-### What the outside watcher sees
-
-```
-GET /api/watcher
-```
-
-The `watcher` envelope `lemonfiber watcher --json` prints: which plugin fills `status.watch`,
-whether its monitor answers and why not, when it was asked, every monitor it holds with what it
-sees, and every critical service and household entry point no active monitor covers (`K2-R16`).
-A monitor is paired with the service, entry point or job it covers by the record of what
-lemonfiber provisioned, never by its name or its target, so an operator's own monitor carries no
-`covers`. Its state is `expected-down` where the stack was stopped on purpose and
-`not-reporting` where it holds no reading newer than its interval and grace. A watcher that does
-not answer, or nothing filling `status.watch`, is answered `reachable: false` with everything it
-should cover uncovered, never as nothing wrong. It takes no parameter.
-
 ### What the queue holds
 
 ```
@@ -282,7 +253,7 @@ GET /api/in-flight?…    GET /api/served
 ```
 
 Two reads answer the operator about the machine itself rather than about the media: what stopping would interrupt (`ARCH-R447`) and how the surface is served, certificate included (`ARCH-R448`).
-Both are on [their own page](web-api-the-machine.md), with what the `config` read lists: the decisions setup made (`ARCH-R449`) and the areas declared unmanaged (`ARCH-R453`).
+Both are on [their own page](web-api-the-machine.md), with what the `config` read lists: the decisions setup made (`ARCH-R449`) and the areas declared unmanaged (`ARCH-R453`), and with what became of the last restart (`GET /api/boot`) and what the outside watcher sees (`GET /api/watcher`).
 
 ### What is playing
 

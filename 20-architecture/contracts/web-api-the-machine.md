@@ -4,7 +4,8 @@
 
 Part of the [web API contract](web-api.md): what answers the operator about the machine
 itself, namely what a stop would interrupt, how the surface is served, what setup
-decided, and what the operator said to leave alone. The requirements it describes are listed with the rest of the contract's, under
+decided, what the operator said to leave alone, what became of the last restart and what
+the outside watcher sees. The requirements it describes are listed with the rest of the contract's, under
 [Requirements](web-api.md#requirements).
 
 ## What a stop would interrupt
@@ -151,6 +152,35 @@ written so that it cannot change how it is shown:
 The field is read off the configuration as it stands and changes nothing. It is answered and
 refused as the read is without it, and a change to the setting is asked through `config-set`
 as every change is, whose answer carries the list as it would stand.
+
+## What became of the last restart
+
+```
+GET /api/boot
+```
+
+The `boot` envelope `lemonfiber boot --json` prints: when this machine last started, the
+post-boot verification kept against that start and the newest kept against any, why a run
+against it started nothing, and since when and for how many starts the stack has not come back
+(`B8-R16`). It takes no parameter, because the restart worth reading about is the last one. A
+verification against an earlier start is answered beside the latest start rather than as it, so
+a surface can tell "passed" from "not run since the restart".
+
+## What the outside watcher sees
+
+```
+GET /api/watcher
+```
+
+The `watcher` envelope `lemonfiber watcher --json` prints: which plugin fills `status.watch`,
+whether its monitor answers and why not, when it was asked, every monitor it holds with what it
+sees, and every critical service and household entry point no active monitor covers (`K2-R16`).
+A monitor is paired with the service, entry point or job it covers by the record of what
+lemonfiber provisioned, never by its name or its target, so an operator's own monitor carries no
+`covers`. Its state is `expected-down` where the stack was stopped on purpose and
+`not-reporting` where it holds no reading newer than its interval and grace. A watcher that does
+not answer, or nothing filling `status.watch`, is answered `reachable: false` with everything it
+should cover uncovered, never as nothing wrong. It takes no parameter.
 
 ## Related
 
