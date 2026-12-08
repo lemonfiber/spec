@@ -673,7 +673,7 @@ written readable by the operator's uid alone, and is `uid` (`F14-R27`, `ARCH-R23
 | `posture` | Written as |
 |-----------|------------|
 | `standard` | No privilege gained after start; every kernel capability dropped but `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `SETGID`, `SETUID` and `KILL`, the six an image needs to start as root, give its files to the operator and drop to them, and what its shape adds; at most 1024 processes |
-| `confined` | All of `standard`, with a read-only root, no kernel capability at all, `user_mode = "uid"` and no shape. Its own network translates no address off the host (`ARCH-R243`). |
+| `confined` | All of `standard`, with a read-only root, no kernel capability at all, `user_mode = "uid"` and no shape. Its own network translates no address off the host, and where it publishes a port it runs behind a fence holding the rules of a service held inside the stack (`ARCH-R243`). |
 
 `standard` is every service's, the stack's own and every plugin's, first-party and
 third-party alike, and it is what lemonfiber already writes for a plugin's service
