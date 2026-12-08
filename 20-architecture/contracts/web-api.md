@@ -229,35 +229,6 @@ over is the only form `--out` can take on a screen. The name is resolved beneath
 directory rather than followed, so one carrying a path, or climbing out of that directory, is
 refused by name.
 
-### What became of the last restart
-
-```
-GET /api/boot
-```
-
-The `boot` envelope `lemonfiber boot --json` prints: when this machine last started, the
-post-boot verification kept against that start and the newest kept against any, why a run
-against it started nothing, and since when and for how many starts the stack has not come back
-(`B8-R16`). It takes no parameter, because the restart worth reading about is the last one. A
-verification against an earlier start is answered beside the latest start rather than as it, so
-a surface can tell "passed" from "not run since the restart".
-
-### What the outside watcher sees
-
-```
-GET /api/watcher
-```
-
-The `watcher` envelope `lemonfiber watcher --json` prints: which plugin fills `status.watch`,
-whether its monitor answers and why not, when it was asked, every monitor it holds with what it
-sees, and every critical service and household entry point no active monitor covers (`K2-R16`).
-A monitor is paired with the service, entry point or job it covers by the record of what
-lemonfiber provisioned, never by its name or its target, so an operator's own monitor carries no
-`covers`. Its state is `expected-down` where the stack was stopped on purpose and
-`not-reporting` where it holds no reading newer than its interval and grace. A watcher that does
-not answer, or nothing filling `status.watch`, is answered `reachable: false` with everything it
-should cover uncovered, never as nothing wrong. It takes no parameter.
-
 ### What the queue holds
 
 ```
@@ -282,7 +253,7 @@ GET /api/in-flight?…    GET /api/served
 ```
 
 Two reads answer the operator about the machine itself rather than about the media: what stopping would interrupt (`ARCH-R447`) and how the surface is served, certificate included (`ARCH-R448`).
-Both are on [their own page](web-api-the-machine.md), with what the `config` read lists: the decisions setup made (`ARCH-R449`) and the areas declared unmanaged (`ARCH-R453`).
+Both are on [their own page](web-api-the-machine.md), with what the `config` read lists: the decisions setup made (`ARCH-R449`) and the areas declared unmanaged (`ARCH-R453`), and with what became of the last restart (`GET /api/boot`) and what the outside watcher sees (`GET /api/watcher`).
 
 ### What is playing
 
@@ -934,6 +905,8 @@ again, the payload's type and how an instant is written — are on
 | **ARCH-R281** | A stream opened with `Last-Event-ID` MUST be sent, before anything said after it opened and in the order said among what `ARCH-R455` sends again, every `alert` event raised after that id, from the last 24 hours and at most the last 200, these being kept for the run alone; where the id is from another run, one the run has not reached or cannot be read, it MUST be sent every one kept. Before all of it, it MUST be sent one `replay` event carrying no id, whose `alerts` is `partial` where an alert raised after that id is no longer kept or the id is one of those, and `whole` otherwise; a `replay` event MUST NOT take a place in the run or be sent again. A stream opened without one MUST be sent no past alert and no `replay` event (`ARCH-R162`). |
 | **ARCH-R282** | An operator session MUST be able to register a UnifiedPush endpoint for one device with `POST /api/push-endpoints`, taking `name`, an `https` `endpoint`, and the WebPush `p256dh` key and `auth` secret, and to list them with `GET /api/push-endpoints` and remove one with `DELETE /api/push-endpoints/{name}`; the command line MUST list and remove them too. Every answer about an endpoint, a registration's, a listing's and a removal's, on every surface, MUST name its address by `host`, the address's host alone, and `fingerprint`, the first 16 lower-case hexadecimal digits of the SHA-256 of the whole address, and MUST NOT carry the whole address. On every alert's onset and resolution the core MUST send each registered endpoint a WebPush message encrypted under RFC 8291 whose content says only that the stack has something to say and carries the wake's id, MUST record a distributor's `404` or `410` as a failed delivery and keep the endpoint, and MUST refuse an endpoint that is not `https` or whose name another holds, naming it. A member session MAY register, list and remove endpoints of its own, held under that member and woken only for `ready` alerts addressed to them; it MUST NOT see or remove another's. A key MUST NOT register, list or remove endpoints. Every registration and removal MUST be journaled. |
 | **ARCH-R507** | `POST /api/actions/companion-certificate` MUST answer an operator session alone and refuse a member session and every key: asked without `offer`, or with `dry_run`, it MUST answer the reading `C6-R35` names and replace nothing; asked with `offer` and `password`, it MUST replace the certificate and answer the new pairing material's address, fingerprint and stack id (`N1-R62`). |
+| **ARCH-R512** | `GET /api/walkthrough/offer` MUST answer an operator session and a key that reads with the `walkthrough-offer` envelope the command line's offer is drawn from: the shape of walk worth offering this stack (`D3-R1`, `D3-R9`), or the reason a walk would stop at first, saying what is missing before one is worth offering. It MUST start nothing, and MUST refuse a member session. |
+| **ARCH-R513** | `POST /api/actions/logs-export` MUST take from an operator session `form`, `service` and `tail` as `GET /api/logs` takes them, and the `severity` and `text` a viewer filters by (`B4-R2`), read the lines they select itself rather than taking them from the request, redact them as a support bundle is redacted (`B4-R10`), and write them to a file the core names beneath the stack's directory, answering the `logs-exported` envelope with that file's path. Asked with `dry_run`, it MUST write nothing and answer the path it would write. It MUST refuse a member session and every key, and MUST refuse with the support bundle's codes an export it cannot redact or write. |
 | **ARCH-R288** | A finding a read leaves `unverified` because checking it disturbs something MUST carry `disruptive`: what checking it disturbs, in the stack's words; `bounded` (whole seconds the disturbance is bounded to, or absent where the stack bounds none); and `only` (the check or group a `diagnose` action takes to run it); and the `diagnose` action MUST accept that `only` as given. |
 | **ARCH-R289** | The `space` action MUST accept `only`, a list of categories the offer it answers names as costing nothing, and with the offer's name MUST reclaim those categories alone; a category the offer does not name MUST be refused, naming it, with nothing removed. |
 | **ARCH-R290** | A `trace` that stopped at `monitored` where asking the indexers would tell nothing at the quality from nothing at all MUST carry `searchable`: what the search spends, in the stack's words, and that it covers the curator's wanted list at the quality in force; a trace that would spend no search MUST NOT carry it. The `search` action MUST accept `disruptive` absent or `true`, and the artefact MUST NOT publish a default it refuses. |

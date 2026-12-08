@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 164 goals, seeded from the roadmap milestone this version serves;
+# 166 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -202,6 +202,8 @@ goals   = [
     "ARCH-R509",
     "ARCH-R510",
     "ARCH-R511",
+    "ARCH-R512",
+    "ARCH-R513",
     "N3-R46",
     "G3-R16",
     "G3-R17",
@@ -271,6 +273,10 @@ goals   = [
 # where it names none, and list an action needing a newer operation only where its filler
 # declares that operation's minor, so `device-approve` is offered only where the media
 # server's filler can approve a code. By the maintainer's decision of 2026-12-07 (OPS-R31).
+
+# `ARCH-R512` serves the walkthrough offer and `ARCH-R513` the log viewer's export, so
+# the web surface can read and make both: they close what `G1-R1`, which 0.9.0 locked,
+# still leaves unbuilt on the web.
 
 # `N3-R46` is the companion's side of `D11-R21` and `G10-R22`: Profile offers a member one
 # field for the code a device shows, only where capabilities lists `device-approve`, so
