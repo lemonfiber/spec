@@ -150,6 +150,11 @@ class Board(Train):
         )
         self.commit("lemonfiber", "reference/changelog/README.md", "not a release")
         self.commit(
+            "lemonfiber",
+            "reference/changelog/0.1.0.requirements.json",
+            json.dumps({"A1-R1": {"feature": "a1", "url": "a1-first-run"}}),
+        )
+        self.commit(
             "core",
             "status.toml",
             '[[requirement]]\nid = "A1-R1"\nstate = "done"\nevidence = ["README"]\nlanded = "abc1234"\n',

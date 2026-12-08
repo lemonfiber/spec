@@ -54,7 +54,7 @@
       "status": "accepted",
       "maturity": "building",
       "shipped": null,
-      "milestones": ["M7"],
+      "milestones": ["M7", "M11"],
       "milestone": "M7",
       "priority": null,
       "labels": ["ux"],
@@ -62,6 +62,7 @@
       "relates": ["B3", "B4", "G1", "G4"],
       "versions": [
         {"version": "0.10.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.9.0", "status": "released"}
       ],
       "path": "g-ux/g3-accessibility.md"
