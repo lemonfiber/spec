@@ -372,7 +372,7 @@ class Command(unittest.TestCase):
 
 
 class Workflow(unittest.TestCase):
-    """The jobs around the script: both read main, and the pull request is never armed."""
+    """The jobs around the script: both read main, and the pull request is armed only where clean."""
 
     JOBS = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
 
@@ -381,10 +381,10 @@ class Workflow(unittest.TestCase):
             with self.subTest(job=job):
                 self.assertEqual(self.JOBS[job]["steps"][0]["with"]["ref"], "main")
 
-    def test_the_pull_request_is_disarmed_where_it_is_not_clean_and_never_armed(self):
+    def test_a_clean_pin_is_armed_and_any_other_disarmed(self):
         called = self.JOBS["pull-request"]["with"]
+        self.assertEqual(called["auto-merge"], "${{ needs.commit.outputs.clean == 'yes' }}")
         self.assertEqual(called["disarm"], "${{ needs.commit.outputs.clean != 'yes' }}")
-        self.assertNotIn("auto-merge", called)
 
     def test_the_manifest_moved_is_the_repository_named_or_this_one_and_written_there_alone(self):
         pinned = "${{ inputs.repository != '' && format('{0}/{1}', github.repository_owner, inputs.repository) || github.repository }}"
