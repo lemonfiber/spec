@@ -35,9 +35,9 @@
 # or written through a link, and the plugin is checked out beside the job's own
 # scratch space rather than around it.
 #
-# Nothing here arms the pull request to merge. One that left a recording naming
-# the image it replaces, or a release it could not move with certainty, is
-# disarmed, naming each (OPS-R87).
+# The pull request is armed to merge where the pin came out clean. One that left
+# a recording naming the image it replaces, or a release it could not move with
+# certainty, is disarmed, naming each (OPS-R87, OPS-R91).
 #
 # Called after the image is published, by `first-party-image` and by
 # `rust-service-release` where the repository declares itself in a plugin.toml.
@@ -315,8 +315,8 @@ jobs:
             --slug "$REPO" --branch "$BRANCH" --message "$SCRATCH/message.txt")"
           echo "head=${head}" >> "$GITHUB_OUTPUT"
 
-  # Opened, or the open one edited, only where it is this pin's own (OPS-R87), and
-  # disarmed where the pin did not come out clean.
+  # Opened, or the open one edited, only where it is this pin's own (OPS-R87), armed
+  # where the pin came out clean and disarmed where it did not.
   pull-request:
     needs: commit
     if: needs.commit.outputs.head != ''
@@ -328,6 +328,7 @@ jobs:
       head: ${{ needs.commit.outputs.head }}
       title: ${{ needs.commit.outputs.title }}
       body: ${{ needs.commit.outputs.body }}
+      auto-merge: ${{ needs.commit.outputs.clean == 'yes' }}
       disarm: ${{ needs.commit.outputs.clean != 'yes' }}
       repository: ${{ inputs.repository }}
     secrets:
