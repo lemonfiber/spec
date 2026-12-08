@@ -789,6 +789,12 @@ Decisions about a repository outside this organisation, such as
 | A keyless identity names an OIDC issuer, a certificate subject and the source repository, and an install matches all three exactly, the repository against the certificate's source repository extension (OID 1.3.6.1.4.1.57264.1.12); the release train writes the repository of each lemonfiber image as the repository that builds it. The user chose this over matching the repository's owner alone and over issuer and subject alone, which any repository calling the same shared workflow would satisfy | [F3-R36](../10-functional/features/f-extensibility/f3-stack-manifests.md), [F5-R16, F5-R17](../10-functional/features/f-extensibility/f5-plugin-catalogue.md) |
 | A signature a registry offers for a referenced image is verified against the keys named for that image, and one verifying against none of them is refused; an image with no key named is reported unproven, never trusted on an offered signature alone | [F3-R25](../10-functional/features/f-extensibility/f3-stack-manifests.md) |
 
+## 2026-12-08
+
+| Decision | Where it lives |
+|---|---|
+| Nothing of a service declaring egress is published on the host: its `port` and `bind` name only where the stack's proxy reaches it, over a network of the stack's own, it has no network of its own, and declaring `speaks` or `bind = "loopback"` beside `egress` is refused. A host under a special-use name (`localhost`, `local`, `internal`, `lan`, `localdomain`, `home.arpa`, `test`, `invalid`, `example`, `onion`, `arpa`) is refused in the manifest, and the egress is handed the engine's host addresses and refuses a host standing for one. The user chose each over leaving a service declaring egress a way out beside it | [C6-R31](../10-functional/features/c-trust/c6-web-security.md), [ARCH-R243](../20-architecture/contracts/plugin-manifest.md), [ARCH-R496](../20-architecture/contracts/plugin-manifest.md), [ARCH-R498](../20-architecture/contracts/plugin-manifest.md), [lemonfiber-egress](../30-repos/lemonfiber-egress.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)

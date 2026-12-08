@@ -25,9 +25,10 @@ names no host, or names anything but a lowercase DNS name of at least two labels
 A listed host is resolved before its tunnel is opened, and the tunnel is refused with
 `403`, naming the address, where any address the host stands for is inside the machine
 or a network of its own: loopback, private, shared, link-local, unique-local,
-unspecified, multicast, broadcast, reserved, documentation or benchmarking, or an IPv6
-address carrying an IPv4 address that is one. A public address beside such an address
-does not pass. The tunnel connects to the addresses just checked, never to the name, so
+unspecified, multicast, broadcast, reserved, documentation or benchmarking, an IPv6
+address carrying an IPv4 address that is one, or an address of the engine's host, which
+lemonfiber hands it as `EGRESS_HOST_ADDRESSES` and without which it refuses to start. A
+public address beside such an address does not pass. The tunnel connects to the addresses just checked, never to the name, so
 an answer that changes in between cannot carry the service inside. The ranges are read
 from the core's `lemonfiber-outward`, so the egress, the fence and the core's own check
 on a name refuse the same ones (`ARCH-R496`).
