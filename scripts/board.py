@@ -57,8 +57,11 @@ from patterns import CITE, REQ_DEF_ROW, SPEC_TRAILER, ordered
 #: The shape of `board.json`. A field removed, renamed or given another meaning
 #: raises it; a field added does not.
 FORMAT = 2
-#: Where the core keeps one JSON file per release.
+#: Where the core keeps its release record: `<version>.json` per release, beside the
+#: index of the requirements it cites (`OPS-R100`), which the board does not read.
 CHANGELOG = "reference/changelog"
+#: A release's own file in the record: its version, and nothing else.
+RELEASE_FILE = re.compile(r"^\d+\.\d+\.\d+\.json$")
 #: The developer command line, and the file at its root listing every command.
 TOOL = "tool-lfdev"
 COMMANDS = "commands.json"
@@ -317,7 +320,7 @@ def releases(reading: goals.Reading, ref: str) -> list[dict]:
     listed = goals.git(path, "ls-tree", "--name-only", f"{ref}:{CHANGELOG}")
     out = []
     for name in listed.stdout.split():
-        if not name.endswith(".json"):
+        if not RELEASE_FILE.match(name):
             continue
         shown = goals.git(path, "show", f"{ref}:{CHANGELOG}/{name}").stdout
         try:
