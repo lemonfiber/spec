@@ -145,6 +145,13 @@ default sound, and one with no subtitles in it plays with none: subtitles in a
 language nobody asked for are a screen covered in words they cannot read. It is
 never refused for either.
 
+**A device of theirs is let in from the phone.** Where the house can approve the
+code a device's own app shows, Profile offers watching on another device: one
+field for that code, and the answer in household words, that the device may play
+now or why not. Where the house cannot approve one, Profile does not offer it.
+Nothing on it names a token, a session or the media server
+([D11](../d-content/d11-watching-what-the-house-holds.md)).
+
 ### Live TV, where the house offers it
 
 Where the house lets a member watch live TV, Home carries a *Live TV* shelf after
@@ -256,6 +263,7 @@ does not hold a second copy of them.
 | **N3-R43** | A refused password MUST be shown with the way to sign in by a code beside it, saying that some houses sign in with a code instead. A code asked of a house that signs in with a password MUST be answered with the house's sentence and the password way. Neither MUST name a service. |
 | **N3-R44** | Signing in by a code MUST show the code as the core answers it, with a way to copy it; the place to approve it as a button that opens it and as a QR code drawn from it (`ARCH-R220`); and when it lapses. While that screen is shown, and only then, the app MUST ask the core every three seconds whether the code was approved, and MUST land on Home once the core answers a session. A lapsed code, or a code the core no longer waits on, MUST be shown in the core's household sentence with a way to ask for a new code, and asking too soon MUST say how long to wait (`ARCH-R138`). The handle the core answers MUST be kept in memory only, never stored, logged or put in an address, and nothing on the screen MUST name a service. |
 | **N3-R45** | A title MUST play through the grant the core gave this device, at the location the core states for it ([ADR-0027](../../../00-overview/decisions/0027-a-member-plays-what-the-core-authorised.md)), and MUST NOT play on a pass carried in an address: the app MUST NOT send `play`, which answers a browser such a pass (`ARCH-R420`). |
+| **N3-R46** | Where `GET /api/capabilities` lists `device-approve` for the member (`ARCH-R511`), Profile MUST offer watching on another device: one field for the code that device's own app shows, sent with `device-approve` (`D11-R21`), and in household words that the device may play now or, in the core's sentence, why not; asking too often MUST say how long to wait (`D11-R22`). It MUST NOT show a token, a session, the media server's name or any step at the media server, and MUST NOT offer it where capabilities does not list `device-approve`. |
 
 ## Related
 
