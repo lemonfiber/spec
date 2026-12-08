@@ -64,17 +64,6 @@ DOCUMENT_STATUS = re.compile(r"^\*\*Status:\*\*\s*(\w+)", re.MULTILINE)
 # requirement is a decision about what ships when, and a gate is the wrong place
 # to make one.
 AWAITING_A_VERSION = {
-    # The one entry here that was locked and came back. 0.15.0 shipped without it,
-    # by a lane that never ran the gate, and the manifest records why. It closes on
-    # a hand-run with a real VPN provider on the owner's own hardware — not on a
-    # decision, and not on anything a runner can reach.
-    # The companion keeps these two and takes no release of its own.
-    # Its tests/Templates/EveryTargetIsBigEnoughToHitTest.php holds G3-R16, and
-    # app-modules/operator/tests/View/Components/ScreenClosesTest.php holds G3-R17.
-    "G3": (
-        "the companion keeps G3-R16 and G3-R17 and takes no release; the rest of G3 is split across 0.9.0 and 0.10.0, both released",
-        ["G3-R16", "G3-R17"],
-    ),
     "N11": (
         "N11 requires N1, whose app side 1.0.0 completes, and E4, locked by 0.14.0, released",
         [f"N11-R{n}" for n in range(1, 11)],
