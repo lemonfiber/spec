@@ -124,10 +124,11 @@ DESCRIPTION = 140
 #: How a verdict is posted: as a commit status, or as a check run.
 POSTS = ("status", "check")
 
-#: What a verdict's title says, by whether it passed.
+#: What a verdict's title says, by the verdict's exit code.
 TITLES = {
-    True: "Only spec's pins move, or a maintainer approved the change",
-    False: "A change to the checks, not approved",
+    0: "Only spec's pins move, or a maintainer approved the change",
+    1: "A change to the checks, not approved",
+    2: "The pull request could not be read, so it was not judged",
 }
 
 #: One call to the forge's REST API through `gh`: the arguments, and the answer
@@ -558,7 +559,7 @@ def posted(args: argparse.Namespace, code: int, text: str, api: Api) -> int:
         fields = {
             "state": "success" if passed else "failure",
             "context": args.check,
-            "description": TITLES[passed][:DESCRIPTION],
+            "description": TITLES[code][:DESCRIPTION],
         }
         if args.details:
             fields["target_url"] = args.details
@@ -571,7 +572,7 @@ def posted(args: argparse.Namespace, code: int, text: str, api: Api) -> int:
             "head_sha": args.head,
             "status": "completed",
             "conclusion": "success" if passed else "failure",
-            "output[title]": TITLES[passed],
+            "output[title]": TITLES[code],
             "output[summary]": "\n\n".join(lines)[:SUMMARY] or "Nothing was said.",
         }
         if args.details:

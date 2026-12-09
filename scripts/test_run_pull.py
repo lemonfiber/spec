@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 import pathlib
 import subprocess
@@ -325,7 +326,7 @@ class PostsTheVerdict(unittest.TestCase):
             (posted["context"], posted["state"], posted["target_url"]),
             ("pin-only / pin-only", "success", "https://example.test/run/1"),
         )
-        self.assertEqual(posted["description"], pin_only.TITLES[True])
+        self.assertEqual(posted["description"], pin_only.TITLES[0])
         self.assertLessEqual(len(posted["description"]), pin_only.DESCRIPTION)
         self.assertIn(f"Posted `pin-only / pin-only` as a status, success, on {HEAD}.", said)
 
@@ -334,8 +335,22 @@ class PostsTheVerdict(unittest.TestCase):
         code, said = judged(forge, "--check", "pin-only / pin-only")
         self.assertEqual(code, 0, said)
         [posted] = forge.posted
-        self.assertEqual((posted["state"], posted["description"]), ("failure", pin_only.TITLES[False]))
+        self.assertEqual((posted["state"], posted["description"]), ("failure", pin_only.TITLES[1]))
         self.assertNotIn("target_url", posted)
+
+    def test_a_pull_request_that_could_not_be_read_is_posted_as_unread_not_as_unapproved(self):
+        class Truncated(Verdicts):
+            def __call__(self, args: list[str], raw: bool):
+                if raw:
+                    raise json.JSONDecodeError("unexpected end of JSON input", "", 0)
+                return super().__call__(args, raw)
+
+        forge = Truncated({CI: (caller(), caller() + "x")})
+        code, said = judged(forge, "--check", "pin-only / pin-only")
+        self.assertEqual(code, 0, said)
+        [posted] = forge.posted
+        self.assertEqual((posted["state"], posted["description"]), ("failure", pin_only.TITLES[2]))
+        self.assertIn("could not be read", said)
 
     def test_a_status_the_forge_will_not_take_fails_the_run(self):
         forge = Verdicts({CI: (caller(), caller())}, refuse_post=True)
