@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 166 goals, seeded from the roadmap milestone this version serves;
+# 168 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -182,6 +182,7 @@ goals   = [
     "C10-R36",
     "C10-R37",
     "C10-R38",
+    "C10-R39",
     "C6-R35",
     "G10-R22",
     "G10-R23",
@@ -198,6 +199,7 @@ goals   = [
     "ARCH-R505",
     "ARCH-R506",
     "ARCH-R507",
+    "ARCH-R519",
     "ARCH-R508",
     "ARCH-R509",
     "ARCH-R510",
@@ -268,6 +270,11 @@ goals   = [
 # subject naming no household. `C6-R35`, `ARCH-R507` and `G11-R41` replace the certificate
 # phones pin from any operator session, read first, with the operator password on the
 # yes. All by the maintainer's decisions of 2026-12-07 (OPS-R31).
+
+# `C10-R39` and `ARCH-R519` read a browser key's model, its attestation roots and its
+# backing from the FIDO Metadata Service file the operator downloads and imports, verified
+# against GlobalSign Root R46, which no build carries because FIDO's terms forbid passing it
+# on. By the maintainer's decision of 2026-12-10 (OPS-R31).
 
 # `ARCH-R508` to `ARCH-R511` let a speaker name the minor it speaks, read as minor `0`
 # where it names none, and list an action needing a newer operation only where its filler
