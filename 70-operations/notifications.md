@@ -31,7 +31,7 @@ lacking one.
 |---------|----------|-------|--------|
 | `#releases` | public | A version the train released: one post naming every repository tagged with it, with the core's notes | `DISCORD_ANNOUNCE_WEBHOOK` |
 | `#build-log` | public | The runs the build log's scope takes ([below](#what-the-build-log-carries)), and each version of an image the organisation publishes | `DISCORD_BUILD_WEBHOOK` |
-| `#awaiting-maintainer-action` | maintainers (private) | Items needing a decision: triage, review, main-branch breakage, and each code scanning or Dependabot alert raised or reopened in a repository | `DISCORD_MAINTAINERS_WEBHOOK` |
+| `#awaiting-maintainer-action` | maintainers (private) | Items needing a decision: triage, review, main-branch breakage, and each code scanning, Dependabot or secret scanning alert raised or reopened in a repository | `DISCORD_MAINTAINERS_WEBHOOK` |
 
 Release pings an **opt-in role** rather than `@everyone`: the role's id is
 written in `herald/herald.toml`, and the announcement mentions it and nobody
