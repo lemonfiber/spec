@@ -237,14 +237,16 @@ jobs:
   told:
     needs: publish-pin-tag
     if: failure()
-    uses: ./.github/workflows/discord-notify.yml
+    uses: ./.github/workflows/herald-notice.yml
     with:
+      kind: notice
+      id: "publish-pin-tag/${{ github.run_id }}/${{ github.run_attempt }}"
       title: "🏷️ publish-pin-tag failed"
       body: >-
         No number was cut. Until it is, every repository pinning these workflows
         has nothing newer to bump to and no way to notice — the run page says
         which of the two it is.
-      url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-      color: "15158332"
+      attributes: '{"workflow": "publish-pin-tag"}'
+      links: '{"run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
     secrets:
-      webhook: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
+      HERALD_NOTICE_APP_KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}

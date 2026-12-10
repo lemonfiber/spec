@@ -74,18 +74,20 @@ jobs:
   say:
     needs: look
     if: needs.look.outputs.stalled == 'true'
-    uses: ./.github/workflows/discord-notify.yml
+    uses: ./.github/workflows/herald-notice.yml
     with:
+      kind: notice
+      id: "train-stalled/${{ github.run_id }}/${{ github.run_attempt }}"
       title: "The release train is stopped"
       body: ${{ needs.look.outputs.summary }}
-      # Red: this is not an announcement, it is something being blocked.
-      color: "15158332"
+      attributes: '{"workflow": "train-stalled"}'
+      links: '{"run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
     secrets:
-      webhook: ${{ secrets.DISCORD_WEBHOOK }}
+      HERALD_NOTICE_APP_KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}
 
-  # Red on the Actions tab as well as in Discord, because the webhook is optional
-  # and a signal that exists only where a secret is configured is a signal that
-  # can quietly not exist.
+  # Red on the Actions tab as well as in Discord, because the notice App's key
+  # is optional and a signal that exists only where a secret is configured is a
+  # signal that can quietly not exist.
   fail:
     needs: look
     if: needs.look.outputs.stalled == 'true'

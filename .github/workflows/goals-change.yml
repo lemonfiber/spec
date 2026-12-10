@@ -7,9 +7,12 @@
 # nothing moved it passes at once. It runs again when a label is added or taken
 # off, which is how putting `goals-change` on turns it green.
 #
-# `told` runs once a labelled change merges, and on dispatch for a merged pull
-# request that was not told at the time. It sends what moved, one line per
-# version, and sends nothing when no frozen goal moved.
+# A labelled change that merges dispatches this workflow on `main` for its
+# pull request (`tell-merged`), and `told` runs on that dispatch, as on one for
+# a merged pull request that was not told at the time. It sends what moved, one
+# line per version, to herald (`herald-notice`), and sends nothing when no
+# frozen goal moved. The dispatch is what tells: a pull request's own run
+# reaches no other repository.
 name: goals-change
 on:
   pull_request:
@@ -69,11 +72,24 @@ jobs:
           else
             python3 scripts/check_goals_change.py --base "$PR_BASE" --head "$PR_HEAD" --labels "$PR_LABELS"
           fi
-  summary:
+  tell-merged:
     if: >-
-      (github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged
-      && contains(github.event.pull_request.labels.*.name, 'goals-change'))
-      || github.event_name == 'workflow_dispatch'
+      github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged
+      && contains(github.event.pull_request.labels.*.name, 'goals-change')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch this workflow on main for the merged pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: gh workflow run goals-change.yml --ref "$BASE" -f pr="$NUMBER"
+  summary:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -94,7 +110,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+          NUMBER: ${{ inputs.pr }}
         run: |
           merge="$(gh pr view "$NUMBER" --json mergeCommit --jq '.mergeCommit.oid // empty')"
           if [ -z "$merge" ]; then
@@ -121,11 +137,13 @@ jobs:
   told:
     needs: summary
     if: needs.summary.outputs.moved != ''
-    uses: ./.github/workflows/discord-notify.yml
+    uses: ./.github/workflows/herald-notice.yml
     with:
-      title: "🎯 Goals changed · spec #${{ needs.summary.outputs.number }}"
-      body: "${{ needs.summary.outputs.title }}\n${{ needs.summary.outputs.moved }}"
-      url: ${{ needs.summary.outputs.url }}
-      color: "15105570"
+      kind: goals-change
+      id: "goals-change/${{ needs.summary.outputs.number }}"
+      title: ${{ needs.summary.outputs.title }}
+      body: ${{ needs.summary.outputs.moved }}
+      attributes: '{"number": ${{ needs.summary.outputs.number }}}'
+      links: '{"pull_request": "${{ needs.summary.outputs.url }}"}'
     secrets:
-      webhook: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
+      HERALD_NOTICE_APP_KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}

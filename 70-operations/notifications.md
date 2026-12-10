@@ -14,8 +14,11 @@ repository's `herald` workflow polls every thirty minutes. Where that
 repository's variable `HERALD_HOST` is `worker`, the workflow starts nothing and
 a Cloudflare Worker deployed from the same config, by its `herald-worker`
 workflow, polls on the same minutes instead. Every other maintainer notice — a
-stalled train, a pin fan-out that went wrong — posts through the reusable
-`discord-notify.yml`. Every integration is **dormant
+stalled train, a pin fan-out that went wrong, a version staged or releasable —
+is an event the shared workflow that finds it sends herald: the reusable
+`herald-notice.yml` dispatches that repository's `herald-event` workflow with
+the event, and herald announces it from the same config. No workflow posts to
+a webhook itself. Every integration is **dormant
 until the secrets it reads exist**, so a fork or a fresh clone never fails for
 lacking one.
 
@@ -111,9 +114,12 @@ safe, both checkable:
    is passed through `env:` into `jq --arg`, or read by herald from the forge's
    API, never interpolated into a shell line.
 
-They live in two places to audit: the reusable `discord-notify.yml`, and the
-`herald` and `herald-worker` workflows with the config they read in
-`lemonfiber/.github`. herald keeps
+They live in one place to audit: the `herald`, `herald-event` and
+`herald-worker` workflows with the config they read in `lemonfiber/.github`. A
+shared workflow holds no webhook. It starts `herald-event` with a token of the
+notice App, which is installed on `lemonfiber/.github` alone and holds Actions:
+write alone; `herald-notice` mints it for that repository only, and only for a
+run of the default branch that a pull request did not start. herald keeps
 what it has posted on that repository's `herald-state` branch, or in the
 Worker's D1 database where it runs there, each record sealed with
 `HERALD_STORE_KEY`, so a record nobody sealed with it reads as corrupt rather
@@ -166,7 +172,22 @@ repository `30-repos/repos.toml` lists, a pre-release, a milestone of the
 core closed, the train's release view turning ready (read once a day at 09:00
 Europe/Amsterdam over the open `v*` milestones), and a new version of an upstream
 image a service builds on (`caddy`, `linuxserver/sonarr`) or of an SDK on its
-registry.
+registry (npm, Packagist, PyPI and crates.io, each waiting for its first
+version).
+
+The shared workflows' notices reach the same channel as herald events of
+three kinds `herald/herald.toml` declares for the app `spec`:
+
+| Kind | Sent by | Says |
+|------|---------|------|
+| `notice` | `train-stalled`, `required-checks`, `publish-pin-tag`, `fan-out-pins`, `gitleaks-history` | what stopped or went wrong, with the run that found it |
+| `version-stage` | `stage-version`, `state` | a version staged with its goals locked, or releasable |
+| `goals-change` | `goals-change` | a merged pull request that moved a staged or released version's goals, one line per version |
+
+Each event carries an id, the same for the same notice, so herald posts it
+once however often it is sent. A merged `goals-change` pull request is told
+from a dispatch of `goals-change` on `main` for it, since a pull request's own
+run tells nobody.
 
 ## Assignment
 
@@ -189,7 +210,7 @@ and both review-routing and issue-assignment follow it.
 | **OPS-R24** | The build log's scope MUST be one setting of the announcer's config, `quiet` where it is not set. A workflow run for a push to a protected branch, a tag, a release, a schedule or a manual dispatch MUST post its completion status to the public build-log channel: under `every-run` each one; under `quiet` each one but those of the workflows the setting leaves out; under `failures-and-releases` each one that failed, timed out or could not start, and each finished run of a workflow the setting names as a release. So MUST a pull request's run that failed, timed out or could not start, except under `quiet` one of a workflow left out. A pull request's run that succeeded, was cancelled or was skipped MUST NOT be posted. A run MUST post by the announcer's next poll, which runs every thirty minutes, and MUST NOT start a runner of its own to be posted. |
 | **OPS-R25** | A newly opened issue MUST be labelled `needs-triage` and assigned the covering maintainer from the generated CODEOWNERS. |
 | **OPS-R26** | A PR on which *every* status check the base branch requires has concluded successfully, without an approving review, MUST be labelled `awaiting-maintainer`, unless its author is a maintainer or a maintainer pushed its head; the label MUST be removed once the PR is reviewed or closed. The flag MUST NOT be raised while a required check is pending or failing, nor before every workflow that supplies one has run. |
-| **OPS-R27** | Items needing maintainer action MUST post to the private maintainer channel when its webhook is configured. A pull request flagged under `OPS-R26` MUST post there at the first poll that finds it flagged, and again once it has waited a day and three days with nobody acting on it. |
+| **OPS-R27** | Items needing maintainer action MUST post to the private maintainer channel when its webhook is configured, and only through the announcer: a shared workflow MUST send its notice to herald as an event, and MUST NOT post to a webhook itself. A pull request flagged under `OPS-R26` MUST post there at the first poll that finds it flagged, and again once it has waited a day and three days with nobody acting on it. |
 | **OPS-R28** | Every Discord integration MUST be gated on the presence of the secrets it reads, MUST NOT run in fork-PR context with a secret available, and MUST NOT interpolate event-derived text into a shell line. |
 | **OPS-R53** | A notification body over Discord's embed limit MUST be split at block or line boundaries rather than truncated, a single line longer than the limit at a word; where the channel is a Forum, the overflow MUST post as replies within one thread and the role ping MUST ride only the opening message. |
 | **OPS-R56** | Every published reference to the community server — documentation, repository metadata, site data, and issue-template contact links — MUST address it as `https://discord.nightworks.io`, and MUST NOT publish an invite code. CI MUST reject a tracked file containing one. |

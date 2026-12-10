@@ -249,7 +249,8 @@ class History(unittest.TestCase):
         told = self.read["jobs"]["told"]
         self.assertEqual(told["needs"], "history")
         self.assertEqual(told["if"], "always() && needs.history.result == 'failure'")
-        self.assertEqual(told["uses"], "./.github/workflows/discord-notify.yml")
+        self.assertEqual(told["uses"], "./.github/workflows/herald-notice.yml")
+        self.assertEqual(told["with"]["kind"], "notice")
 
 
 class Sweep(unittest.TestCase):

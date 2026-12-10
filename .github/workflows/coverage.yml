@@ -243,6 +243,12 @@ jobs:
       # and that one repository not told fails the run (Q-R66).
       - name: The notifier is shown telling everyone, and failing over a silence
         run: python3 scripts/test_tell.py
+      # Not a coverage suite: it runs the herald notice's own event step out of
+      # the committed workflow, and checks that every maintainer notice goes to
+      # herald with the notice App alone and that no workflow posts to Discord
+      # itself (Q-R66).
+      - name: Every maintainer notice is shown going to herald
+        run: python3 scripts/test_herald_notice.py
       # Not a coverage suite: it runs the first-party plugin workflow's own steps
       # out of the committed workflow, and checks that only a change the verdict
       # reads is judged again and that a plugin carrying its own reader is refused

@@ -110,15 +110,17 @@ jobs:
   told:
     needs: history
     if: always() && needs.history.result == 'failure'
-    uses: ./.github/workflows/discord-notify.yml
+    uses: ./.github/workflows/herald-notice.yml
     with:
+      kind: notice
+      id: "gitleaks-history/${{ github.run_id }}/${{ github.run_attempt }}"
       title: "🔑 a repository's history was not read clean"
       body: >-
         A commit on a branch or tag reads as a secret to gitleaks, or a history
         could not be read. A real secret is revoked first; a fixture goes in
         that repository's `.gitleaksignore`. The run page names the repository,
         the commit and the rule, with the value redacted.
-      url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-      color: "15158332"
+      attributes: '{"workflow": "gitleaks-history"}'
+      links: '{"run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
     secrets:
-      webhook: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
+      HERALD_NOTICE_APP_KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}

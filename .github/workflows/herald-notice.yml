@@ -1,0 +1,167 @@
+# Tell the maintainers something through herald (OPS-R27, OPS-R28). The
+# notice is one event in herald's event JSON, of a kind `lemonfiber/.github`'s
+# `herald/herald.toml` declares for the app `spec`: `notice`, `version-stage`
+# or `goals-change`. It dispatches that repository's `herald-event` workflow
+# with the event, and herald announces it to the routes that take its kind,
+# keeping what it announced so an event sent twice posts once.
+#
+# Every value reaches the event through the environment and `json.dumps`, never
+# a shell line. The dispatch is made with a token of the notice App, installed
+# on `lemonfiber/.github` alone with Actions: write alone, minted for that
+# repository only, and only for a run of the caller's default branch that a
+# pull request did not start. Until `HERALD_NOTICE_APP_KEY` is passed, it says
+# so and tells nothing.
+#
+#   jobs:
+#     told:
+#       uses: ./.github/workflows/herald-notice.yml
+#       with:
+#         kind: notice
+#         id: "<workflow>/${{ github.run_id }}/${{ github.run_attempt }}"
+#         title: "🌱 fan-out-pins failed"
+#         body: "What a maintainer does about it."
+#         attributes: '{"workflow": "fan-out-pins"}'
+#         links: '{"run": "<the run page>"}'
+#       secrets:
+#         HERALD_NOTICE_APP_KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}
+name: herald-notice
+
+on:
+  workflow_call:
+    inputs:
+      kind:
+        description: "The event's kind, as herald/herald.toml declares it: notice, version-stage or goals-change."
+        type: string
+        required: true
+      id:
+        description: "The event's id, the same for the same notice, so herald posts it once."
+        type: string
+        required: true
+      title:
+        description: "The event's title, on one line."
+        type: string
+        required: true
+      body:
+        description: "The event's body, in Markdown."
+        type: string
+        default: ""
+      attributes:
+        description: "The event's attributes, as a JSON object its kind declares."
+        type: string
+        default: "{}"
+      links:
+        description: "The event's links, as a JSON object of a link's name to its URL."
+        type: string
+        default: "{}"
+    secrets:
+      HERALD_NOTICE_APP_KEY:
+        description: "Private key of the notice App, which may start workflows in lemonfiber/.github and nothing else."
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  event:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      inputs: ${{ steps.event.outputs.inputs }}
+    steps:
+      - name: The event
+        id: event
+        env:
+          KIND: ${{ inputs.kind }}
+          ID: ${{ inputs.id }}
+          REPOSITORY: ${{ github.repository }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          ATTRIBUTES: ${{ inputs.attributes }}
+          LINKS: ${{ inputs.links }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, sys
+
+          def refuse(said):
+              print(f"::error::{said}")
+              sys.exit(1)
+
+          def read(name):
+              try:
+                  value = json.loads(os.environ[name])
+              except ValueError:
+                  refuse(f"{name.lower()} is not JSON.")
+              if not isinstance(value, dict):
+                  refuse(f"{name.lower()} is not a JSON object.")
+              return value
+
+          event = {
+              "id": os.environ["ID"],
+              "project": os.environ["REPOSITORY"].partition("/")[2],
+              "kind": os.environ["KIND"],
+              "title": os.environ["TITLE"],
+          }
+          if os.environ["BODY"]:
+              event["body"] = os.environ["BODY"]
+          for field, name in (("attributes", "ATTRIBUTES"), ("links", "LINKS")):
+              value = read(name)
+              if value:
+                  event[field] = value
+          if not all(event[field] for field in ("id", "project", "kind", "title")):
+              refuse("an event names its id, project, kind and title.")
+          told = json.dumps({"event": json.dumps(event, ensure_ascii=False)}, ensure_ascii=False)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("inputs<<EVENT\n" + told + "\nEVENT\n")
+          PY
+
+  dispatch:
+    needs: event
+    if: ${{ !startsWith(github.event_name, 'pull_request') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Only the default branch tells herald, once the notice App's key is passed
+        id: may
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEY" ]; then
+            echo "::notice title=herald-notice::HERALD_NOTICE_APP_KEY is not passed, so herald was told nothing."
+            exit 0
+          fi
+          default=$(gh api "repos/${REPO}" --jq .default_branch)
+          if [ "$REF" != "refs/heads/${default}" ]; then
+            echo "::error::${REF} is not ${default}, so nothing is told from it."
+            exit 1
+          fi
+          echo "told=true" >> "$GITHUB_OUTPUT"
+
+      - name: Mint a token that can start a workflow in lemonfiber/.github
+        id: app
+        if: steps.may.outputs.told == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.HERALD_NOTICE_CLIENT_ID }}
+          private-key: ${{ secrets.HERALD_NOTICE_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: .github
+          permission-actions: write
+
+      - name: Dispatch herald-event with the event
+        if: steps.may.outputs.told == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          OWNER: ${{ github.repository_owner }}
+          INPUTS: ${{ needs.event.outputs.inputs }}
+        run: |
+          set -euo pipefail
+          default=$(gh api "repos/${OWNER}/.github" --jq .default_branch)
+          python3 -I -c 'import json, os, sys; json.dump({"ref": sys.argv[1], "inputs": json.loads(os.environ["INPUTS"])}, open(sys.argv[2], "w"))' \
+            "$default" "${RUNNER_TEMP}/dispatch.json"
+          gh api --method POST "repos/${OWNER}/.github/actions/workflows/herald-event.yml/dispatches" \
+            --input "${RUNNER_TEMP}/dispatch.json" > /dev/null
+          echo "herald-event in ${OWNER}/.github is dispatched with the event."
