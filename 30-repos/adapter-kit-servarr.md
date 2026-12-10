@@ -81,4 +81,3 @@ reuses the shared workflows exactly as every other repository does (`Q-R56`).
 
 - [first-party plugins](first-party-plugins.md) — the four repositories that take it
 - [bundle](../20-architecture/contracts/bundle.md) — how a part is assembled, then moved in place once its adapter ships
-- [website-kit](website-kit.md) — the same shape for what the sites share

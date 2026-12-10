@@ -3,7 +3,7 @@
 #
 # Reads every repository a version is satisfied in at its default branch, and
 # every open pull request in them, and writes the report (STATE.md for a person,
-# state.json for a script) and the board snapshot the frontpage renders
+# state.json for a script) and the board snapshot lemonfiber.app renders
 # (board.json, in the shape 70-operations/board-format.md documents). Each run
 # replaces the assets of the `board` release with them, so the newest is always
 # at one address that needs no credentials, and uploads them as the run's
@@ -11,8 +11,7 @@
 # commit an hour would run every check this repository has, every hour.
 #
 # A repository that cannot be cloned or read is named in both files, its goals
-# read unknown, and the rest is still published. The frontpage is asked to
-# rebuild only when the snapshot's content changed since the one published.
+# read unknown, and the rest is still published.
 #
 # Each run then asks the release gate about the version in flight and moves it
 # to `releasable` once every goal it locks is met and its manifest lists no
@@ -62,7 +61,6 @@ jobs:
     permissions:
       contents: write
     outputs:
-      changed: ${{ steps.publish.outputs.changed }}
       became_releasable: ${{ steps.judge.outputs.became_releasable }}
       version: ${{ steps.judge.outputs.version }}
     steps:
@@ -112,11 +110,8 @@ jobs:
           while read -r r; do [ -n "$r" ] && args+=(--checkout "${r}=checkouts/${r}"); done < cloned.txt
           python3 scripts/goals.py --spec . "${args[@]}" --ref HEAD --prs prs.json \
             --markdown STATE.md --json state.json
-          # The hash the newest published snapshot carries, where there is one.
-          gh release download board --pattern board.sha256 --output published.sha256 --clobber \
-            || rm -f published.sha256
           python3 scripts/board.py "${args[@]}" --ref HEAD --prs prs.json --issues issues.json \
-            --tools tool-lfdev --json board.json --hash board.sha256 --previous published.sha256 --changed changed.txt
+            --tools tool-lfdev --json board.json --hash board.sha256
           cat STATE.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish it as the board release
@@ -131,7 +126,6 @@ jobs:
               --notes "The newest board snapshot and report, replaced on every run of the state workflow. Not a release of the specification; see 70-operations/board-format.md."
           fi
           gh release upload board board.json board.sha256 state.json STATE.md --clobber
-          echo "changed=$(cat changed.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Keep this generation
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -215,13 +209,3 @@ jobs:
     secrets:
       webhook: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
 
-  rebuild:
-    needs: report
-    if: needs.report.outputs.changed == 'true'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/rebuild-site.yml
-    with:
-      because: "the board snapshot changed"
-    secrets:
-      RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}

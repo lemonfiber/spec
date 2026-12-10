@@ -362,10 +362,7 @@ new image and writes `proofs.json` from them in a job holding no secret, commits
 them with the pin through `pin_bump.py`, and arms the pull request to merge where it
 came out clean, as `upstream-pin` does.
 `rust-coverage` holds a crate to 100% line coverage, naming each line no test ran
-where it falls short, and gates it on zero SonarCloud issues. The sites have theirs: `site-pins` holds the revisions a site
-renders to the sources its pages read, `site-links` fetches every address a
-built site sends a reader to, and `site-deploy` publishes the one build to
-GitHub Pages and Cloudflare. A first-party plugin that carries no code of its own
+where it falls short, and gates it on zero SonarCloud issues. A first-party plugin that carries no code of its own
 calls `first-party-plugin`, which runs plugin-template's reader at a pinned commit
 over the plugin as one job, skipped where nothing it reads changed (**Q-R76**), so
 the plugin's repository holds no Python. A first-party plugin that builds an image

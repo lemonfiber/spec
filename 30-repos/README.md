@@ -43,10 +43,7 @@ flowchart TD
         servarrkit["adapter-kit-servarr<br/>what the Servarr adapters share"]
         musickit["adapter-kit-music<br/>what the music curators' adapters share"]
         tap["homebrew-tap<br/>generated formula"]
-        site["website-lemonfiber.app<br/>the public frontpage"]
-        docs["website-docs.lemonfiber.app<br/>the documentation site"]
-        contribute["website-contribute.lemonfiber.app<br/>the contributor site"]
-        kit["website-kit<br/>what both sites run"]
+        docs["website-docs.lemonfiber.app<br/>the documentation text"]
         lfdev["tool-lfdev<br/>the developer command line"]
         brand["brand<br/>design tokens"]
         parts["plugin-*<br/>thirty-two first-party plugins"]
@@ -69,16 +66,9 @@ flowchart TD
     plugins -->|submodule, pinned; the bundle embedded| lemonfiber
     plugins -->|bundle pins a revision and its tree| parts
     lemonfiber -->|release CI generates| tap
-    brand -->|values mirrored| site
-    lemonfiber -->|docs submodule, pinned| docs
-    brand -->|docs submodule, pinned| docs
-    spec -->|board snapshot, specification| site
     spec -->|board snapshot| lfdev
-    lemonfiber -->|docs submodule, pinned| contribute
     servarrkit -->|taken by commit by the Servarr adapters| parts
     musickit -->|taken by commit by the music curators' adapters| parts
-    kit -->|taken by commit| docs
-    kit -->|taken by commit| contribute
     gh -.->|inherited by| impl
     spec -.->|governs all| impl
 ```
@@ -139,15 +129,12 @@ flowchart TD
 | `adapter-kit-servarr` | [adapter-kit-servarr.md](adapter-kit-servarr.md) | Rust | One copy of the Servarr client, taken by each Servarr adapter at a commit |
 | `adapter-kit-music` | [adapter-kit-music.md](adapter-kit-music.md) | Rust | One copy of music.curate as a music curator answers it, taken by each music curator's adapter at a commit |
 | `homebrew-tap` | [homebrew-tap.md](homebrew-tap.md) | Ruby | Generated; exists so `brew` works |
-| `website-lemonfiber.app` | [website-lemonfiber.md](website-lemonfiber.md) | Astro | The org is the motor; roadmap read, not written |
-| `website-docs.lemonfiber.app` | [website-docs.md](website-docs.md) | Astro | It renders; it does not own — every page pinned to the repo that wrote it |
-| `website-contribute.lemonfiber.app` | [website-contribute.md](website-contribute.md) | Astro | How to change the code; links to the rules on the frontpage rather than rendering them |
-| `website-kit` | [website-kit.md](website-kit.md) | TypeScript | One copy of the mirror machinery, taken by each site at a commit |
+| `website-docs.lemonfiber.app` | [website-docs.md](website-docs.md) | Markdown | The documentation's own pages, rendered at lemonfiber.app/docs; nothing here builds a site |
 | `tool-lfdev` | [tool-lfdev.md](tool-lfdev.md) | Python | Every write is a pull request under the person's own credentials |
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those sixty-one are the repositories this specification governs, which is not the
+Those fifty-eight are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))
@@ -302,25 +289,20 @@ the pin says exactly which stack a given binary ships.
 formula once the Homebrew publish job is enabled at `1.0.0` (`L1-R3`). The tap is
 downstream of every `lemonfiber` release and is otherwise inert.
 
-**The documented repos → `website-docs.lemonfiber.app` (submodules).** The
-documentation site shows the `.docs/`, README and policy files of `lemonfiber`,
-`lemonfiber-web`, `lemonfiber-companion`, `sdk-ts`, `sdk-php`, `lemonfiber-plugins`,
-`brand`, `homebrew-tap`, `.github` and `plugin-template`, each pinned to an exact
-revision and rendered rather than copied
-([ADR-0015](../00-overview/decisions/0015-docs-site-renders-what-it-does-not-own.md)).
-The specification is not among them: it is rendered on the frontpage, at the revision
-the board snapshot read
-([ADR-0040](../00-overview/decisions/0040-three-sites-each-with-one-reader.md)).
+**The repositories → lemonfiber.app (read on GitHub).** The site in
+`nightworksio/lemonfiber-euclid`, a project outside this organisation, renders
+lemonfiber.app from what these repositories publish. The documentation at `/docs`
+is `website-docs.lemonfiber.app`'s text, with the pages `lemonfiber`, the SDKs,
+the integrations, `lemonfiber-plugins` and `plugin-template` write about
+themselves; the specification at `/docs/spec` is this repository; the contributor
+pages are `.github`'s policies, `brand`'s and `lemonfiber`'s `.docs/`, and the
+READMEs of `lemonfiber`, its two other surfaces, the three SDKs, `brand` and
+`homebrew-tap`; and the roadmap is the board snapshot
+([board snapshot](../70-operations/board-format.md)). Nothing is copied: a wrong
+sentence is fixed in the repository that holds it.
 
-**The repositories a contributor works in → `website-contribute.lemonfiber.app`
-(submodules).** The contributor site renders each repository's `README.md` and
-`AGENTS.md`, the core's architecture notes and the developer command line's guide, pinned
-the same way, and links to the specification's rules on the frontpage.
-
-**`spec` → `website-lemonfiber.app` and `tool-lfdev` (the board snapshot).** The report
-publishes one snapshot of where every version stands; the frontpage renders it and the
-specification at the revision it read, and `lfdev` answers from the same file
-([board snapshot](../70-operations/board-format.md)).
+**`spec` → `tool-lfdev` (the board snapshot).** `lfdev` answers from the same
+snapshot the roadmap renders.
 
 **Everything ← `spec` (governance).** No change to any of them lands without
 citing this repository ([50-governance](../50-governance/)).
@@ -339,12 +321,8 @@ and hand-write only behaviour ([ADR-0014](../00-overview/decisions/0014-one-gene
 - **`homebrew-tap`** — nobody writes it by hand. It holds a placeholder until the
   publish job turns it into generated output, and exists only because Homebrew
   requires a repo of that name.
-- **`website-lemonfiber.app`** — the org is the motor. Roadmap and status are
-  read from the org at build time, never hand-authored, so the page cannot
-  drift from reality.
-- **`website-docs.lemonfiber.app`** — it renders; it does not own. Every page is
-  another repo's file at a revision the site names, so a wrong sentence is fixed
-  where it was written.
+- **`website-docs.lemonfiber.app`** — text, not a site. It holds the
+  documentation's own pages and nothing that builds or publishes them.
 
 ## Related
 

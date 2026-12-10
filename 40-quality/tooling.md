@@ -45,10 +45,9 @@ Every tool below was chosen to work within that constraint.
 | **Task runner** | **just** | OSS | the Rust, spec, stack, brand and site repos; the npm and Composer repos use their own script runner |
 | **Changelog** | **git-cliff** | OSS | lemonfiber, sdk-ts, sdk-php |
 | **Release binaries** | **cargo-dist** | OSS | lemonfiber |
-| **Docs site** | **Astro Starlight** | OSS | website-docs.lemonfiber.app |
 | **Web lint** | **ESLint** (`typescript-eslint`) | OSS | lemonfiber-web, sdk-ts |
 | **Web format** | **Prettier** | OSS | lemonfiber-web, sdk-ts |
-| **Web accessibility** | **axe-core**, driven by Playwright | OSS | lemonfiber-web, website-docs.lemonfiber.app |
+| **Web accessibility** | **axe-core**, driven by Playwright | OSS | lemonfiber-web |
 
 ## Why these, specifically
 
@@ -108,7 +107,7 @@ are now watched again, by the two different means below; the rest is not.
 | `osv-scanner` version | `.github/workflows/security.yml` — the `google/osv-scanner-action/osv-scanner-action` pin | **Dependabot**, under `github-actions` | Done. The action is a container action, so the `uses:` pin is what fixes the scanner version |
 | `python-version:` written inline in workflows | nine sites, all `"3.12"` — seven here, one in `lemonfiber`, one in `brand` | **Nobody**, until 3.12 leaves support in Oct 2028 | No Dependabot manager reads it; a scheduled check, or `.python-version` + a linter that reads it |
 | `node-version:` written inline in workflows | **nowhere** — every repo uses `node-version-file: .nvmrc` | n/a | The manager watched nothing; it can simply go |
-| `.nvmrc` | four repos — `lemonfiber-web`, `sdk-ts`, `website-docs.lemonfiber.app`, `website-lemonfiber.app` | **Nobody.** `engines: node >=26` in `package.json` is a floor, not a bump | No Dependabot manager reads `.nvmrc` |
+| `.nvmrc` | two repos — `lemonfiber-web` and `sdk-ts` | **Nobody.** `engines: node >=26` in `package.json` is a floor, not a bump | No Dependabot manager reads `.nvmrc` |
 | Lockfile maintenance (a weekly refresh with no manifest change) | n/a | **Nobody.** Transitive dependencies drift until a direct bump moves them | No equivalent; `npm update` / `cargo update` on a schedule |
 | Semver ranges pinned to exact versions (`:pinAllExceptPeerDependencies`) | n/a | n/a | No equivalent. Dependabot updates within a range and widens it; it does not pin |
 | The dependency dashboard | n/a | n/a | No equivalent. The closest thing is each repo's Dependabot alerts tab |
@@ -213,16 +212,16 @@ repository driving its gate through npm or Composer keeps the steps there and pu
 the sentence in a justfile beside it, because `package.json` has no slot for one
 and npm prints none.
 
-### Astro Starlight — one docs site for the whole org
+### The published documentation — rendered outside the organisation
 
 [Roadmap M10](../00-overview/roadmap.md#m10--release-engineering) calls for a published
-docs site. It is `website-docs.lemonfiber.app`, and it renders this specification
-alongside each repo's own documentation rather than restating either
-([ADR-0015](../00-overview/decisions/0015-docs-site-renders-what-it-does-not-own.md)).
-Starlight (Astro, OSS) builds it to a static site served from a Cloudflare Worker's
-static assets, with Pagefind search that runs in the browser and no third-party origin.
-`lychee` and `starlight-links-validator` check every link, authored and mirrored, so
-the published site never ships a broken one.
+docs site. It is [lemonfiber.app/docs](https://lemonfiber.app/docs), rendered by the
+site in `nightworksio/lemonfiber-euclid`, a project outside this organisation, from
+[`website-docs.lemonfiber.app`](../30-repos/website-docs.md)'s text and each
+repository's own documentation, read on GitHub rather than restated; this
+specification is rendered at [lemonfiber.app/docs/spec](https://lemonfiber.app/docs/spec).
+No repository here builds or deploys a site. `lychee` checks every link the text
+carries out of the documentation, in the shared hygiene gate.
 
 ### git-cliff — changelog from history
 
@@ -397,7 +396,7 @@ Anti-drift above covers what the tooling copies. It does not cover what a
 repository pins on purpose, and most of the arrows between these repos are exactly
 that: the stack and the web surface reach `lemonfiber` as submodules at a revision,
 `lemonfiber-web` reaches `lemonfiber` through a client it takes at a revision,
-every repo reaches the docs site the same way, and every `uses:` in every workflow
+and every `uses:` in every workflow
 names a SHA ([ADR-0009](../00-overview/decisions/0009-action-pinning.md)). An exact
 revision is immutable, which is the point of it and also the failure: nothing about
 a pin changes because the thing it names moved on.
@@ -541,7 +540,7 @@ All are one-time and free. Everything else runs from committed config.
 | **Q-R55** | A dependency-update bot's pull requests MUST pass `spec-check` unattended; where the bot cannot emit the trailer, the gate MUST supply `GOV-R12` for it, keyed on the pull request's author and on nothing the pull request carries. |
 | **Q-R56** | Shared CI MUST be reusable workflows sourced from the spec repo, not copied per repo. |
 | **Q-R57** | Pre-commit hooks MUST mirror CI and MUST NOT enforce anything CI does not. |
-| **Q-R58** | The docs site MUST render the specification from a pinned revision of `spec`, MUST link-check every page it publishes, authored and mirrored, and MUST be the only published rendering of the specification. |
+| **Q-R58** | *Withdrawn: the specification is rendered at lemonfiber.app/docs/spec by a site outside this organisation, and no repository here builds or publishes a rendering of it. The number is not reused.* |
 | **Q-R59** | A public supply-chain posture check (OpenSSF Scorecard) MUST run on each repo's default branch. |
 | **Q-R60** | Any tool requiring a secret or external app MUST be documented as a one-time manual setup step. |
 | **Q-R68** | Where a repository depends on another repository in this org at an exact revision, an automated check MUST run on every pull request, MUST fail where the pin has not taken a commit that changed something the repository reads from that dependency and has been on its default branch for longer than 24 hours, naming the commits it has not taken, and MUST be a required status check on the default branch. A check MAY fail sooner; one that lets a commit wait MUST read that window from a single named constant. |

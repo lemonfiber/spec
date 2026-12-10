@@ -4,15 +4,15 @@
 
 The report of [where every version stands](staging.md#where-every-version-stands)
 publishes two files a script reads. `state.json` holds the verdict on every goal and
-nothing else. `board.json`, described here, holds everything the frontpage's roadmap
-and board render (`REPO-R39`): the catalogue of features and requirements, every
+nothing else. `board.json`, described here, holds everything the roadmap at
+[lemonfiber.app](https://lemonfiber.app/roadmap) renders: the catalogue of features and requirements, every
 version manifest with the verdict on each goal, every repository's tracker, every
 open pull request and what it cites, the repositories, the releases and the
 proposals. It is a reading of git at the revisions it names, and nothing in it is
 kept anywhere else.
 
-**Satisfies:** `OPS-R80`, `OPS-R81`, `OPS-R82`; read by
-[`website-lemonfiber.app`](../30-repos/website-lemonfiber.md).
+**Satisfies:** `OPS-R80`, `OPS-R81`, `OPS-R82`; read by the site that renders
+lemonfiber.app, in `nightworksio/lemonfiber-euclid`, and by `tool-lfdev`.
 
 ---
 
@@ -34,10 +34,8 @@ tracker changed on its default branch; when a release is published; and hourly, 
 the backstop for anything no event announced (`OPS-R82`). A scheduled run is not
 relied on to happen on time.
 
-The frontpage is asked to rebuild only when the snapshot's content changed: the run
-hashes `board.json` with `generated_at` removed and compares it with the
-`board.sha256` the `board` release holds. A release with no hash yet counts as a
-change.
+A reader tells whether the content changed from `board.sha256`, the hash of
+`board.json` with `generated_at` removed.
 
 ## A repository it cannot read
 
@@ -89,4 +87,4 @@ from the gate's.
 |----|-------------|
 | **OPS-R80** | The report from `OPS-R76` MUST also publish a board snapshot holding the catalogue (every feature, and every requirement with its text and status), every version manifest with the verdict on each goal, every tracker row, every open pull request with its citations, author, draft state and dates, the repositories and the releases, with the commit of every source, in a documented shape whose `format` rises when a field is removed, renamed or given another meaning. |
 | **OPS-R81** | The newest board snapshot MUST be downloadable without credentials at one fixed address. |
-| **OPS-R82** | The report MUST run when a version manifest, the catalogue or a repository's tracker changes on its default branch, when a release is published, and on a schedule; it MUST ask the frontpage to rebuild only when the board snapshot's content changed. |
+| **OPS-R82** | The report MUST run when a version manifest, the catalogue or a repository's tracker changes on its default branch, when a release is published, and on a schedule. |
