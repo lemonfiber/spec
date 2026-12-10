@@ -79,6 +79,7 @@ that revisiting the decision later starts from evidence rather than from scratch
 | [0064](0064-no-workflow-runs-on-pull-request-target.md) | No workflow runs on `pull_request_target` | Accepted |
 | [0065](0065-a-partial-share-holds-a-requirement-open.md) | A partial share holds a requirement open | Accepted |
 | [0066](0066-a-tag-its-own-run-cannot-build-is-built-by-mains-pipeline.md) | A tag its own run cannot build is built by `main`'s pipeline | Accepted |
+| [0067](0067-first-party-plugins-live-in-an-organisation-of-their-own.md) | First-party plugins live in an organisation of their own, named by their service | Accepted |
 
 > **Not here:** licensing. It's a project-governance choice, not an
 > architectural one — no component's design depends on it. See
