@@ -45,7 +45,7 @@ gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "lemonfiber-companion"
+name = "lemonfiber-native"
 gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 

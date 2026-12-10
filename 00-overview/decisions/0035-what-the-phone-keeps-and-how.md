@@ -37,7 +37,7 @@ hold on both.
 **The app is modular, and one store would not stay small.** Every module that decides
 something about a stack would add its tables, queries and migrations to whichever
 module held the store, until that module held everything
-([`30-repos/lemonfiber-companion.md`](../../30-repos/lemonfiber-companion.md), *How
+([`30-repos/lemonfiber-native.md`](../../30-repos/lemonfiber-native.md), *How
 it is laid out*).
 
 **More and more will be kept.** Readings, preferences and markers are the first
@@ -202,4 +202,4 @@ screen to that.
 - [N4](../../10-functional/features/n-companion/n4-native-integration.md) — `N4-R5`, `N4-R6`, `N4-R19`: secure storage and the lock period
 - [ADR-0019](0019-a-screen-paints-before-it-reaches-the-stack.md) — a screen paints what it knows first
 - [ADR-0020](0020-an-action-the-stack-did-not-receive-did-not-happen.md) — why an undelivered action is never kept
-- [`30-repos/lemonfiber-companion.md`](../../30-repos/lemonfiber-companion.md) — the modules and their kinds
+- [`30-repos/lemonfiber-native.md`](../../30-repos/lemonfiber-native.md) — the modules and their kinds

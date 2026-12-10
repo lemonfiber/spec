@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What the repository table, diagram and count are generated from.
 
-The table and the sentence counting it drifted once already: `lemonfiber-companion`
+The table and the sentence counting it drifted once already: `lemonfiber-native`
 had a page under `30-repos/` and a row in nothing, while the sentence went on
 saying "Those eleven" through the day a twelfth repository was created. These
 pin the properties that stop it happening again — above all that generating

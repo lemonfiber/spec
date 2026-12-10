@@ -67,11 +67,11 @@ lang = "TypeScript"
 note = "Two surfaces, one component library; draws the API, implements nothing"
 
 [[repo]]
-name = "lemonfiber-companion"
+name = "lemonfiber-native"
 node = "companion"
 group = "impl"
-label = "lemonfiber-companion<br/>the phone surface"
-spec = ["lemonfiber-companion.md"]
+label = "lemonfiber-native<br/>the phone surface"
+spec = ["lemonfiber-native.md"]
 lang = "PHP"
 note = "The fourth surface, and the first that does not run on the machine it operates"
 
@@ -597,7 +597,7 @@ to = "sdk-php"
 label = "contract artefact"
 
 [[edge]]
-from = "lemonfiber-companion"
+from = "lemonfiber-native"
 to = "sdk-php"
 label = "pinned; every call goes through it"
 
