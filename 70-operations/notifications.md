@@ -13,7 +13,8 @@ from one config: `herald/herald.toml` in `lemonfiber/.github`, which that
 repository's `herald` workflow polls every thirty minutes. Where that
 repository's variable `HERALD_HOST` is `worker`, the workflow starts nothing and
 a Cloudflare Worker deployed from the same config, by its `herald-worker`
-workflow, polls on the same minutes instead. Every other maintainer notice — a
+workflow, polls on the same minutes instead, and answers at
+`herald.lemonfiber.app`. Every other maintainer notice — a
 stalled train, a pin fan-out that went wrong, a version staged or releasable —
 is an event the shared workflow that finds it sends herald: the reusable
 `herald-notice.yml` dispatches that repository's `herald-event` workflow with
@@ -30,7 +31,7 @@ lacking one.
 |---------|----------|-------|--------|
 | `#releases` | public | A version the train released: one post naming every repository tagged with it, with the core's notes | `DISCORD_ANNOUNCE_WEBHOOK` |
 | `#build-log` | public | The runs the build log's scope takes ([below](#what-the-build-log-carries)), and each version of an image the organisation publishes | `DISCORD_BUILD_WEBHOOK` |
-| `#awaiting-maintainer-action` | maintainers (private) | Items needing a decision: triage, review, main-branch breakage | `DISCORD_MAINTAINERS_WEBHOOK` |
+| `#awaiting-maintainer-action` | maintainers (private) | Items needing a decision: triage, review, main-branch breakage, and each code scanning or Dependabot alert raised or reopened in a repository | `DISCORD_MAINTAINERS_WEBHOOK` |
 
 Release pings an **opt-in role** rather than `@everyone`: the role's id is
 written in `herald/herald.toml`, and the announcement mentions it and nobody
@@ -120,6 +121,11 @@ shared workflow holds no webhook. It starts `herald-event` with a token of the
 notice App, which is installed on `lemonfiber/.github` alone and holds Actions:
 write alone; `herald-notice` mints it for that repository only, and only for a
 run of the default branch that a pull request did not start. herald keeps
+herald reads the organisation's repositories as the GitHub App
+`lemonfiber-herald`, which holds read permissions alone and is installed on
+every repository; its private key is `lemonfiber/.github`'s secret
+`HERALD_APP_KEY`, and herald keeps each installation token it mints sealed in
+its store for the hour the token is good. herald keeps
 what it has posted on that repository's `herald-state` branch, or in the
 Worker's D1 database where it runs there, each record sealed with
 `HERALD_STORE_KEY`, so a record nobody sealed with it reads as corrupt rather
