@@ -5,7 +5,7 @@ kind: feature
 area: F
 audience: operator
 status: accepted
-maturity: building
+maturity: built
 priority: P1
 labels: [extensibility, verification, wiring]
 requires: [F1, F2, C1, G4]

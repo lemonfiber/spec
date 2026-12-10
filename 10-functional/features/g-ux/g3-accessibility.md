@@ -5,7 +5,7 @@ kind: feature
 area: G
 audience: both
 status: accepted
-maturity: building
+maturity: built
 labels: [ux]
 relates: [B3, B4, G1, G4]
 ---
