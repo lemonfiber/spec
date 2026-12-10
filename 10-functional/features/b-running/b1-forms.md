@@ -73,8 +73,8 @@ profile.
 | `music` | hunt + music | 7 | Automated music |
 | `books` | hunt + books | 7 | Automated books & audiobooks |
 | `auto` | hunt + tv, movies, music, books, subs, tuning | 12 | Everything automated, nothing served |
-| `library` | media | 4 | Serve what exists. **Requires no third-party accounts.** |
-| `full` | all except proxy | 18 | The lot |
+| `library` | media, proxy | 5 | Serve what exists. **Requires no third-party accounts.** |
+| `full` | all | 19 | The lot |
 | `proxy` | proxy | 1 | Friendly hostnames — composable |
 
 ### Forms compose
@@ -223,6 +223,7 @@ operator would notice is a form of their own the app does not believe exists.
 | **B1-R19** | Where a form is active, the condition status reports for the whole stack MUST be worked out over the services the active forms hold and those present, and MUST NOT count a service that is neither. |
 | **B1-R20** | Status MUST NOT list among its services a service an active form's closure filtered out while that service is not present; it is reported as filtered (`B1-R17`). |
 | **B1-R21** | A form's introspection MUST name, among the services it would start, those already running, and MUST NOT present one of them as a service that starting the form would bring up; where what is running could not be read, it MUST say so rather than present every service as one that would start. |
+| **B1-R22** | A form whose closure holds a service declaring `egress` at the `lan` or `proxied` tier MUST hold the profile of the bundle's `proxy.front` filler too, since the stack's proxy is the one way the household reaches that service, and reading the bundle MUST refuse a form that does not, naming the form and the service ([`ARCH-R498`](../../../20-architecture/contracts/plugin-manifest.md), [`ARCH-R520`](../../../20-architecture/contracts/plugin-manifest.md)). |
 
 ## Related
 

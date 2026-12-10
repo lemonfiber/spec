@@ -320,7 +320,7 @@ weaker expectation — it is one of the two cases where the status *is* the body
 The other is a redirect to HTTPS, and for the same reason: a port proxy does not send a
 caller elsewhere, and only a server that routes by name answers plain HTTP with `301` or
 `308`. `proxy.front`'s probe is that redirect, because it is all its bundled filler
-answers over plain HTTP, whatever the name and path, with an empty body
+answers over plain HTTP on its own port, whatever the name and path, with an empty body
 ([ADR-0051](../../00-overview/decisions/0051-a-fresh-claimant-answers-its-probe-and-the-core-asks-what-nothing-else-does.md)).
 A probe constraining only its status is a refusal or a redirect to HTTPS, and nothing
 else.
