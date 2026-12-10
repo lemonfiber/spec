@@ -11,7 +11,7 @@
       "status": "accepted",
       "maturity": "shipped",
       "shipped": "0.18.0",
-      "milestones": ["M2", "M6", "M14"],
+      "milestones": ["M2", "M6", "M14", "M11"],
       "milestone": "M2",
       "priority": null,
       "labels": ["cli", "wiring"],
@@ -21,6 +21,7 @@
         {"version": "0.1.0", "status": "released"},
         {"version": "0.17.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.8.0", "status": "released"}
       ],
       "path": "b-running/b1-forms.md"
