@@ -61,7 +61,6 @@ SCOPED = {
     "check_binding_order.py": "FEATURES",
     "check_goal_coverage.py": "FEATURES",
     "check_order.py": "FEATURES",
-    "gen_redirects.py": "SECTIONS",
 }
 
 

@@ -24,7 +24,6 @@ default:
 #                                          not taken
 #   CodeQL, gitleaks, osv-scanner,         forge-side, and none of them decides
 #   sonar, label, the reference comment    anything about a document here
-#   the redirect site                      `just docs`
 #
 # Everything the `integrity` job decides, plus the hooks — not CI.
 ci: hooks integrity shared services check-meta ordering generated lint typos links lines invite local
@@ -196,10 +195,6 @@ lines:
 # No tracked file carries a Discord invite code, read by the script the `invite` job runs.
 invite:
     python3 scripts/check_invite.py --root .
-
-# Build the redirect site that stands where the book stood.
-docs:
-    rm -rf redirect && python3 scripts/gen_redirects.py redirect
 
 # Self-test the governance gate against a sample citation.
 check-gate text:

@@ -17,8 +17,8 @@ It contains **no code**. Every change to the code cites a requirement written
 here first.
 
 **Looking for how to install or use lemonfiber?** That is
-[docs.lemonfiber.app](https://docs.lemonfiber.app), which also renders this
-specification, searchable, at [docs.lemonfiber.app/spec](https://docs.lemonfiber.app/spec/).
+[lemonfiber.app/docs](https://lemonfiber.app/docs), which also renders this
+specification, searchable, at [lemonfiber.app/docs/spec](https://lemonfiber.app/docs/spec).
 
 <p align="center">
   <a href="https://github.com/lemonfiber/spec/actions/workflows/integrity.yml"><img alt="integrity" src="https://github.com/lemonfiber/spec/actions/workflows/integrity.yml/badge.svg"></a>

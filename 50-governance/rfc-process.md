@@ -51,10 +51,9 @@ flowchart TD
 1. **Propose.** A contributor opens the proposal pull request: from the website's
    propose or gap form, with `lfdev propose` or `lfdev gap`, or by adding the file
    by hand.
-2. **Discuss.** The proposal is refined on the pull request. The frontpage's
-   [proposals page](../30-repos/website-lemonfiber.md) renders open proposal pull
-   requests, open `rfc` issues and the specification's `Draft` items as the
-   pre-approval feed, so the community can see what is being considered.
+2. **Discuss.** The proposal is refined on the pull request. The
+   [roadmap on lemonfiber.app](https://lemonfiber.app/roadmap?state=considering)
+   lists what is being considered, so the community can see it.
 3. **Decide.** A **maintainer** labels the pull request `proposal:approved`, or
    closes it unmerged to decline. The automation verifies the approver has write
    access before it does anything, so the label is a real gate.
@@ -94,5 +93,4 @@ for human review — it never executes a field's contents.
 - [issue-routing.md](issue-routing.md) — how issues are triaged
 - [contributing.md](contributing.md) — the contributor's path
 - [canonical-spec.md](canonical-spec.md) — the `GOV-R` namespace
-- [../30-repos/website-lemonfiber.md](../30-repos/website-lemonfiber.md) — where the pre-approval feed is rendered
 - [working-in-the-repositories.md](working-in-the-repositories.md) — the developer command line and the website's part

@@ -57,7 +57,7 @@ flowchart TD
     rel --> log[git-cliff: changelog from commits]
     log --> body["Release body: the changelog, then the installers"]
     body --> pub["A maintainer publishes"]
-    pub --> docs[Docs site rebuilds on main]
+    pub --> docs[lemonfiber.app reads the release's command reference]
 ```
 
 Concretely, a maintainer does **three things**; CI does the rest:

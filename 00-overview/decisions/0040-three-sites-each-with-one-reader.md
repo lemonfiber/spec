@@ -98,7 +98,5 @@ to the page that replaced it.
 ## Related
 
 - [ADR-0015](0015-docs-site-renders-what-it-does-not-own.md), the decision this supersedes in part
-- [website-lemonfiber.app](../../30-repos/website-lemonfiber.md),
-  [website-docs.lemonfiber.app](../../30-repos/website-docs.md),
-  [website-contribute.lemonfiber.app](../../30-repos/website-contribute.md)
+- [website-docs.lemonfiber.app](../../30-repos/website-docs.md)
 - [The board snapshot](../../70-operations/board-format.md)

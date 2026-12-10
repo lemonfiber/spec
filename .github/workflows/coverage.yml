@@ -56,7 +56,6 @@ jobs:
           coverage run --append scripts/test_release_trackers.py
           coverage run --append scripts/test_release_images.py
           coverage run --append scripts/test_train_step.py
-          coverage run --append scripts/test_redirects.py
           coverage run --append scripts/test_status_lint.py
           coverage run --append scripts/test_no_stubs.py
           coverage run --append scripts/test_manifest_comments.py
@@ -244,12 +243,6 @@ jobs:
       # and that one repository not told fails the run (Q-R66).
       - name: The notifier is shown telling everyone, and failing over a silence
         run: python3 scripts/test_tell.py
-      # Not a coverage suite: it runs the site deploy's own steps out of the
-      # committed workflow, and checks that only the default branch publishes and
-      # that wrangler is handed a configuration written from closed inputs, with
-      # nothing in it wrangler would run (Q-R66).
-      - name: A site is shown publishing only from its default branch
-        run: python3 scripts/test_site_deploy.py
       # Not a coverage suite: it runs the first-party plugin workflow's own steps
       # out of the committed workflow, and checks that only a change the verdict
       # reads is judged again and that a plugin carrying its own reader is refused

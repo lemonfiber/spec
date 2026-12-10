@@ -77,9 +77,7 @@ class Generated:
         return [*self.paths, *found]
 
 
-# Every file in this repository that a script writes. `gen_redirects.py` is not
-# here: it writes a site into a build directory rather than a file in the tree,
-# so there is nothing committed for a diff to compare.
+# Every file in this repository that a script writes.
 GENERATED = (
     Generated(
         generator="scripts/gen_roadmap_table.py",

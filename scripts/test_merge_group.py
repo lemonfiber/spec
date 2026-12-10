@@ -39,7 +39,6 @@ REQUIRED_FROM = (
     "commitlint",
     "coverage",
     "dco",
-    "docs",
     "goals-change",
     "hygiene",
     "integrity",

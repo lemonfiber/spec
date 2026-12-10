@@ -531,9 +531,7 @@ jobs:
           #
           # It is said and not gated, deliberately. Failing the moment a shared
           # workflow lands would redden nine repositories on every change here,
-          # which is the check people route around. `website-docs` draws the
-          # same line between how far a pin is behind and what it is behind
-          # *on*, and reports both rather than gating either (Q-R68).
+          # which is the check people route around (Q-R68).
           runs=$(printf "%s" "$pairs" | grep -F "@${pin}" | cut -d@ -f1 | sort -u || true)
           touched=""
           for name in $runs; do

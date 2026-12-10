@@ -11,7 +11,7 @@ opened to merged, and what is asked of the maintainer.
 ## Where to start
 
 Start at where every goal of every unreleased version stands: the
-[roadmap and board on lemonfiber.app](../30-repos/website-lemonfiber.md), rendered
+[roadmap on lemonfiber.app](https://lemonfiber.app/roadmap), rendered
 from the snapshot the `state` workflow publishes, or `just goals <version>` from
 local checkouts. They say what is met, what is built but not marked, what an open
 pull request is working on, and what nobody has started. Pick work from it.

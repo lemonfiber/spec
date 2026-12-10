@@ -41,4 +41,3 @@ snapshot, the same file the frontpage renders, so the two cannot disagree.
 
 - [Working in the repositories](../50-governance/working-in-the-repositories.md)
 - [The board snapshot](../70-operations/board-format.md)
-- [website-contribute.lemonfiber.app](website-contribute.md) — renders its guide

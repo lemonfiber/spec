@@ -534,40 +534,13 @@ lang = "Ruby"
 note = "Generated; exists so `brew` works"
 
 [[repo]]
-name = "website-lemonfiber.app"
-node = "site"
-group = "impl"
-label = "website-lemonfiber.app<br/>the public frontpage"
-spec = ["website-lemonfiber.md"]
-lang = "Astro"
-note = "The org is the motor; roadmap read, not written"
-
-[[repo]]
 name = "website-docs.lemonfiber.app"
 node = "docs"
 group = "impl"
-label = "website-docs.lemonfiber.app<br/>the documentation site"
+label = "website-docs.lemonfiber.app<br/>the documentation text"
 spec = ["website-docs.md"]
-lang = "Astro"
-note = "It renders; it does not own — every page pinned to the repo that wrote it"
-
-[[repo]]
-name = "website-contribute.lemonfiber.app"
-node = "contribute"
-group = "impl"
-label = "website-contribute.lemonfiber.app<br/>the contributor site"
-spec = ["website-contribute.md"]
-lang = "Astro"
-note = "How to change the code; links to the rules on the frontpage rather than rendering them"
-
-[[repo]]
-name = "website-kit"
-node = "kit"
-group = "impl"
-label = "website-kit<br/>what both sites run"
-spec = ["website-kit.md"]
-lang = "TypeScript"
-note = "One copy of the mirror machinery, taken by each site at a commit"
+lang = "Markdown"
+note = "The documentation's own pages, rendered at lemonfiber.app/docs; nothing here builds a site"
 
 [[repo]]
 name = "tool-lfdev"
@@ -689,34 +662,9 @@ to = "homebrew-tap"
 label = "release CI generates"
 
 [[edge]]
-from = "brand"
-to = "website-lemonfiber.app"
-label = "values mirrored"
-
-[[edge]]
-from = "lemonfiber"
-to = "website-docs.lemonfiber.app"
-label = "docs submodule, pinned"
-
-[[edge]]
-from = "brand"
-to = "website-docs.lemonfiber.app"
-label = "docs submodule, pinned"
-
-[[edge]]
-from = "spec"
-to = "website-lemonfiber.app"
-label = "board snapshot, specification"
-
-[[edge]]
 from = "spec"
 to = "tool-lfdev"
 label = "board snapshot"
-
-[[edge]]
-from = "lemonfiber"
-to = "website-contribute.lemonfiber.app"
-label = "docs submodule, pinned"
 
 [[edge]]
 from = "adapter-kit-servarr"
@@ -727,16 +675,6 @@ label = "taken by commit by the Servarr adapters"
 from = "adapter-kit-music"
 to = "parts"
 label = "taken by commit by the music curators' adapters"
-
-[[edge]]
-from = "website-kit"
-to = "website-docs.lemonfiber.app"
-label = "taken by commit"
-
-[[edge]]
-from = "website-kit"
-to = "website-contribute.lemonfiber.app"
-label = "taken by commit"
 
 [[edge]]
 from = ".github"

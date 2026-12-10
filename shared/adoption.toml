@@ -131,22 +131,7 @@ gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "website-lemonfiber.app"
-gates = ["no_open_codeql_alert.py"]
-hooks = ["commit-msg", "pre-push"]
-
-[[repo]]
 name = "website-docs.lemonfiber.app"
-gates = ["no_open_codeql_alert.py"]
-hooks = ["commit-msg", "pre-push"]
-
-[[repo]]
-name = "website-kit"
-gates = ["no_open_codeql_alert.py"]
-hooks = ["commit-msg", "pre-push"]
-
-[[repo]]
-name = "website-contribute.lemonfiber.app"
 gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 

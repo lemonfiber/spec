@@ -281,8 +281,8 @@ The reusable workflows this repository's own pull requests also run directly
 cannot carry the block: a group declared in one is evaluated in each caller's
 context, where it is the caller's own. They are covered by `cancel-superseded`,
 which cancels this pull request's runs on the heads a push replaced through the
-API. `homebrew-tap`, `website-docs.lemonfiber.app` and `website-lemonfiber.app`
-are reported by the check rather than refused, and are named in it.
+API. `homebrew-tap` and `website-docs.lemonfiber.app` are reported by the check
+rather than refused, and are named in it.
 
 ## A runner is spent on assurance
 
