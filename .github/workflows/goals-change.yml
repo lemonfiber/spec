@@ -12,7 +12,8 @@
 # a merged pull request that was not told at the time. It sends what moved, one
 # line per version, to herald (`herald-notice`), and sends nothing when no
 # frozen goal moved. The dispatch is what tells: a pull request's own run
-# reaches no other repository.
+# reaches no other repository. A fork's token may not dispatch, so a merged
+# fork's change is told by dispatching `goals-change` with its number by hand.
 name: goals-change
 on:
   pull_request:
@@ -76,6 +77,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.merged
       && contains(github.event.pull_request.labels.*.name, 'goals-change')
+      && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
