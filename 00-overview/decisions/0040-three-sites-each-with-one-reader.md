@@ -1,6 +1,6 @@
 # ADR-0040: Three sites, each for one reader, and the specification on the frontpage
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0068](0068-lemonfiber-app-is-rendered-outside-the-organisation.md)
 **Date:** 2026-10-07
 **Decided:** 2026-10-07, by the maintainer, Wessel Verheij: the roadmap, the board and
 everything else about where the project stands are on `lemonfiber.app`; contributor

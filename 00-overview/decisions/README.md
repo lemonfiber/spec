@@ -31,7 +31,7 @@ that revisiting the decision later starts from evidence rather than from scratch
 | [0012](0012-web-assets-embedded-at-build-time.md) | The web surface ships inside the binary, as a pinned submodule | Proposed |
 | [0013](0013-an-sdk-owns-the-api-client.md) | The API gets an SDK, and the SDK gets its own repo | Proposed |
 | [0014](0014-one-generated-contract-for-every-sdk.md) | Every SDK generates its types from one artefact the server emits | Proposed |
-| [0015](0015-docs-site-renders-what-it-does-not-own.md) | The documentation site renders content it does not own | Proposed |
+| [0015](0015-docs-site-renders-what-it-does-not-own.md) | The documentation site renders content it does not own | Superseded by [0068](0068-lemonfiber-app-is-rendered-outside-the-organisation.md) |
 | [0016](0016-dependabot-over-renovate.md) | Dependabot updates the dependencies, and the gate cites for it | Proposed |
 | [0017](0017-the-companion-app-as-a-fourth-surface.md) | The companion app is a fourth surface, reached over the network | Accepted |
 | [0018](0018-trusting-a-stack-over-the-local-network.md) | A paired fingerprint decides which machine the app will talk to | Accepted |
@@ -55,7 +55,7 @@ that revisiting the decision later starts from evidence rather than from scratch
 | [0037](0037-an-integration-key-is-minted-where-the-operator-proves-themself.md) | An integration key is a credential the web API may mint, where the operator proves themself again | Accepted |
 | [0038](0038-lemonfiber-ships-as-an-image-that-holds-the-hosts-docker.md) | lemonfiber ships as an image that holds the host's Docker | Accepted |
 | [0039](0039-each-repository-records-what-it-built.md) | Each repository records what it built, one row per requirement | Accepted |
-| [0040](0040-three-sites-each-with-one-reader.md) | Three sites, each for one reader, and the specification on the frontpage | Accepted |
+| [0040](0040-three-sites-each-with-one-reader.md) | Three sites, each for one reader, and the specification on the frontpage | Superseded by [0068](0068-lemonfiber-app-is-rendered-outside-the-organisation.md) |
 | [0041](0041-every-part-is-a-plugin-and-the-core-speaks-contracts.md) | Every part is a plugin, and the core speaks contracts | Accepted |
 | [0043](0043-the-core-writes-every-compose-entry-from-one-typed-service-model.md) | The core writes every Compose entry from one typed service model | Accepted |
 | [0044](0044-a-phone-proves-the-operator-with-a-device-key.md) | A phone proves the operator with a device key, so it never holds the password | Accepted |
@@ -80,6 +80,7 @@ that revisiting the decision later starts from evidence rather than from scratch
 | [0065](0065-a-partial-share-holds-a-requirement-open.md) | A partial share holds a requirement open | Accepted |
 | [0066](0066-a-tag-its-own-run-cannot-build-is-built-by-mains-pipeline.md) | A tag its own run cannot build is built by `main`'s pipeline | Accepted |
 | [0067](0067-first-party-plugins-live-in-an-organisation-of-their-own.md) | First-party plugins live in an organisation of their own, named by their service | Accepted |
+| [0068](0068-lemonfiber-app-is-rendered-outside-the-organisation.md) | `lemonfiber.app` is rendered outside the organisation, from its repositories | Accepted |
 
 > **Not here:** licensing. It's a project-governance choice, not an
 > architectural one — no component's design depends on it. See
