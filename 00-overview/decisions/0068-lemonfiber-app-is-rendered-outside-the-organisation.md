@@ -29,8 +29,11 @@ written and reviewed:
 | `lemonfiber.app/docs/contribute` and `lemonfiber.app/contribute` | `lemonfiber`'s architecture notes, `brand`'s guides, the community files in `.github`, and the READMEs of the repositories a contributor works in |
 | `lemonfiber.app/roadmap` | the board snapshot `spec` publishes |
 
-The sites this organisation built render the same text a second time, from other
-revisions, under other addresses.
+The sites this organisation built rendered the same text a second time, from other
+revisions, under other addresses. `website-lemonfiber.app`,
+`website-contribute.lemonfiber.app` and `website-kit` are deleted,
+`website-docs.lemonfiber.app` publishes no site, and `docs.lemonfiber.app`,
+`contribute.lemonfiber.app` and `www.lemonfiber.app` no longer resolve.
 
 ## Decision
 
