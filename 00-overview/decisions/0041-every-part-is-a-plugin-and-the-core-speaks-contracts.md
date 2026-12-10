@@ -26,6 +26,8 @@
 
 **Amended** by [ADR-0053](0053-a-part-claimed-first-is-claimed-over-a-contract-and-an-indexer-source-is-pulled-over-its-own.md): §10. A facet the core asks of every provider is proved by its speakers' conformance, and has no substitute.
 
+**Amended** by [ADR-0067](0067-first-party-plugins-live-in-an-organisation-of-their-own.md): §4. Each bundled part's repository is `lemonfiber-plugins/<id>`, in an organisation of the plugins' own, and its image is `ghcr.io/lemonfiber-plugins/<id>`.
+
 **Supersedes** [ADR-0024](0024-what-opens-and-what-never-does.md) where it holds the
 adapter set closed: behaviour no longer lives in lemonfiber's process at all.
 **Amends**:
