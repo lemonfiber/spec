@@ -127,10 +127,20 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
+      - name: Mint the release App token for the plugins' organisation
+        id: plugins-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          owner: lemonfiber-plugins
+          permission-contents: write
+
       - name: Read the manifest and clone its repos
         id: read
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
+          PLUGINS_TOKEN: ${{ steps.plugins-token.outputs.token }}
           OWNER: ${{ github.repository_owner }}
           VERSION: ${{ inputs.version }}
           TAG: ${{ steps.tag.outputs.tag }}
@@ -165,8 +175,11 @@ jobs:
           sort -u repos.txt searched.txt > needed.txt
           while read -r r; do
             [ -n "$r" ] || continue
+            full="$(python3 scripts/orgs.py home --core "$OWNER" "$r")"
+            token="$GH_TOKEN"
+            [[ "$full" != lemonfiber-plugins/* ]] || token="$PLUGINS_TOKEN"
             git clone --quiet --filter=blob:none \
-              "https://x-access-token:${GH_TOKEN}@github.com/${OWNER}/${r}.git" "checkouts/${r}"
+              "https://x-access-token:${token}@github.com/${full}.git" "checkouts/${r}"
           done < needed.txt
 
       - name: Hold the core at the commit its plugins were proved with (OPS-R68)
@@ -374,6 +387,7 @@ jobs:
         if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
+          PLUGINS_TOKEN: ${{ steps.plugins-token.outputs.token }}
           OWNER: ${{ github.repository_owner }}
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
@@ -387,7 +401,10 @@ jobs:
             # tag cut twice is two artefacts answering to one name. The lookup lists
             # matching refs, which answers an empty list where there is no tag, so a
             # failed call stops the run rather than reading as a tag held elsewhere.
-            held=$(gh api "repos/${OWNER}/${r}/git/matching-refs/tags/${TAG}" \
+            full="$(python3 scripts/orgs.py home --core "$OWNER" "$r")"
+            token="$GH_TOKEN"
+            [[ "$full" != lemonfiber-plugins/* ]] || token="$PLUGINS_TOKEN"
+            held=$(GH_TOKEN="$token" gh api "repos/${full}/git/matching-refs/tags/${TAG}" \
               --jq ".[] | select(.ref == \"refs/tags/${TAG}\") | .object.sha")
             if [ "$held" = "$sha" ]; then
               echo "${r} already carries ${TAG} @ ${sha:0:8}."
@@ -397,7 +414,7 @@ jobs:
               echo "::error::${r} carries ${TAG} at ${held:0:8}, not ${sha:0:8}"
               exit 1
             fi
-            gh api --method POST "repos/${OWNER}/${r}/git/refs" \
+            GH_TOKEN="$token" gh api --method POST "repos/${full}/git/refs" \
               -f ref="refs/tags/${TAG}" -f sha="${sha}"
             echo "tagged ${r} @ ${sha:0:8} as ${TAG}"
           done < tagging.txt

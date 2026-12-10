@@ -13,7 +13,8 @@
 # (OPS-R90). Either way each platform is built on a runner of its own
 # architecture and pushed by digest; the two are joined under one multi-architecture
 # index at the image the manifest's adapter service names,
-# `ghcr.io/lemonfiber/<crate>:<tag>`, which carries BuildKit's SBOM and provenance, and
+# `ghcr.io/lemonfiber-plugins/<repository>:<tag>`, named after the plugin's repository and
+# not its crate (REPO-R112), which carries BuildKit's SBOM and provenance, and
 # gets a build-provenance attestation and an SBOM attestation per platform from GitHub.
 # A tag already published is kept, never moved.
 #
@@ -61,13 +62,12 @@ permissions:
   contents: read
 
 env:
-  REGISTRY: ghcr.io/lemonfiber
   BUILDKIT: moby/buildkit:v0.33.1@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea
   SBOM_SCANNER: docker/buildkit-syft-scanner:1.12.0@sha256:ae4f3b554449e7e25548e7d8ccc029d17357348e30c6e3df01b92bc93654d6a9
 
 jobs:
   settle:
-    if: github.event_name == 'push' && github.repository_owner == 'lemonfiber'
+    if: github.event_name == 'push' && github.repository_owner == 'lemonfiber-plugins'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -93,9 +93,13 @@ jobs:
           REF: ${{ github.ref }}
           NAME: ${{ github.ref_name }}
           BEFORE: ${{ github.event.before }}
+          REPOSITORY: ${{ github.repository }}
           TOOLING: ${{ github.workspace }}/.spec-tooling
         run: |
           set -euo pipefail
+          IMAGE="$(python3 -I "$TOOLING/scripts/orgs.py" image "$REPOSITORY")"
+          [[ "$IMAGE" == ghcr.io/lemonfiber-plugins/* ]] \
+            || { echo "::error::${REPOSITORY} is not a plugin's repository in lemonfiber-plugins, where an adapter is built (REPO-R112)"; exit 1; }
           PUBLISH=yes
           if [ "$KIND" = branch ]; then
             [ "$REF" = refs/heads/main ] || { echo "::error::${REF} is not main, and no other branch publishes"; exit 1; }
@@ -119,14 +123,13 @@ jobs:
             fi
           fi
 
-          python3 -I - "$TAG" "$REGISTRY" "$KIND" "$PUBLISH" <<'PY'
+          python3 -I - "$TAG" "$IMAGE" "$KIND" "$PUBLISH" <<'PY'
           import os, sys, tomllib
-          tag, registry, kind, publish = sys.argv[1:5]
+          tag, image, kind, publish = sys.argv[1:5]
           crate = tomllib.load(open("Cargo.toml", "rb"))["package"]
           tagged = kind == "tag"
           if tagged and f"v{crate['version']}" != tag:
               sys.exit(f"::error::the crate declares {crate['version']}, so it is not tagged {tag}")
-          image = f"{registry}/{crate['name']}"
           manifest = tomllib.load(open("plugin.toml", "rb"))
           adapters = [one for one in manifest.get("service", []) if one.get("speaks")]
           if adapters:

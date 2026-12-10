@@ -18,7 +18,7 @@
 # A moved digest leaves every recording that names the old one refused
 # (ARCH-R121), so the recordings move in the same commit. `lemonfiber plugin
 # record`, at the lemonfiber the plugin's targets.toml names and built the way
-# plugin-template's reader builds it, records every recording the manifest
+# the template's reader builds it, records every recording the manifest
 # names again from a fresh container of the new image, and the reader then
 # writes `proofs.json` from them, as the plugin's own check does (ARCH-R285,
 # OPS-R91).
@@ -41,10 +41,10 @@
 #
 # Called after the image is published, by `first-party-image` and by
 # `rust-service-release` where the repository declares itself in a plugin.toml.
-# `repository` names the plugin's repository, under the calling one's owner, where the
-# image is built apart from the plugin that runs it as its upstream: its manifest is
-# moved there, the token is that repository's alone, and the pull request is opened
-# there (OPS-R90).
+# `repository` names the plugin's repository as `<owner>/<name>`, where the image is
+# built apart from the plugin that runs it as its upstream: its manifest is moved
+# there, the token is that repository's alone, minted in its own organisation, and
+# the pull request is opened there (OPS-R90).
 # Neither publishes from a push to main that changes nothing but a pin, so
 # merging this pull request starts no other:
 #
@@ -52,7 +52,7 @@
 #     needs: publish
 #     uses: ./.github/workflows/manifest-pin.yml
 #     with:
-#       image: ghcr.io/lemonfiber/<name>
+#       image: ghcr.io/<owner>/<name>
 #       tag: <the tag published>
 #       digest: <its index digest>
 #     secrets:
@@ -62,7 +62,7 @@ on:
   workflow_call:
     inputs:
       image:
-        description: "The image published, as ghcr.io/lemonfiber/<name>."
+        description: "The image published, as ghcr.io/<owner>/<name>."
         type: string
         required: true
       tag:
@@ -79,7 +79,7 @@ on:
         required: false
         default: "."
       repository:
-        description: "The repository, under the calling one's owner, whose plugin.toml runs the image. The calling repository where empty."
+        description: "The repository, as owner/name, whose plugin.toml runs the image, in either organisation the release App is installed in. The calling repository where empty."
         type: string
         required: false
         default: ""
@@ -112,7 +112,7 @@ env:
   # One run moves one pin, so what `record` hands on has one name.
   ARTIFACT: manifest-pin
   # The repository whose manifest is moved, as owner/name.
-  PINNED: ${{ inputs.repository != '' && format('{0}/{1}', github.repository_owner, inputs.repository) || github.repository }}
+  PINNED: ${{ inputs.repository || github.repository }}
 
 jobs:
   record:
@@ -172,7 +172,7 @@ jobs:
         run: |
           python3 .spec-tooling/scripts/pin_bump.py reader \
             --workflow .spec-tooling/.github/workflows/first-party-plugin.yml >> "$GITHUB_OUTPUT"
-      - name: The reader, from plugin-template
+      - name: The reader, from the template
         if: steps.move.outputs.moved == 'yes'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -219,7 +219,7 @@ jobs:
       contents: read
     concurrency:
       # Two runs would each move the same branch under the other.
-      group: manifest-pin-${{ inputs.repository != '' && format('{0}/{1}', github.repository_owner, inputs.repository) || github.repository }}-${{ inputs.pin }}-${{ github.ref_type }}
+      group: manifest-pin-${{ inputs.repository || github.repository }}-${{ inputs.pin }}-${{ github.ref_type }}
       cancel-in-progress: false
     outputs:
       branch: ${{ steps.admit.outputs.branch }}
@@ -286,10 +286,11 @@ jobs:
         env:
           REPOSITORY: ${{ inputs.repository }}
         run: |
-          if [ -n "$REPOSITORY" ] && [[ ! "$REPOSITORY" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
-            echo "::error::'${REPOSITORY}' is not a repository name: lowercase words joined by '-'"
+          if [ -n "$REPOSITORY" ] && [[ ! "$REPOSITORY" =~ ^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+            echo "::error::'${REPOSITORY}' is not owner/name, each lowercase words joined by '-'"
             exit 1
           fi
+          echo "owner=${PINNED%%/*}" >> "$GITHUB_OUTPUT"
           echo "name=${PINNED#*/}" >> "$GITHUB_OUTPUT"
       # `main` takes signed commits only, and a commit GitHub makes for the App is
       # signed. The token is this repository's alone and can write contents and nothing
@@ -300,7 +301,7 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_KEY }}
-          owner: ${{ github.repository_owner }}
+          owner: ${{ steps.here.outputs.owner }}
           repositories: ${{ steps.here.outputs.name }}
           permission-contents: write
       - name: Put the change on the branch, signed

@@ -37,7 +37,7 @@ of the second kind:
 | `api/php-sdk`, `api/python-sdk`, `api/typescript-sdk` | each SDK's `docs/guide.md` |
 | `commands/every-command`, `commands/reference` | `lemonfiber`, `reference/commands.md` and `reference/commands/`, at its newest release |
 | `plugins/the-catalogue` | `lemonfiber-plugins`, `README.md` |
-| `plugins/the-template` | `plugin-template`, `docs/development.md` |
+| `plugins/the-template` | `lemonfiber-plugins/template`, `docs/development.md` |
 
 A wrong sentence on one of them is fixed in the repository it is read from
 (`REPO-R45`).

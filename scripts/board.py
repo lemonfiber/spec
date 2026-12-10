@@ -41,6 +41,7 @@ import tomllib
 
 import gen_board
 import goals
+import orgs
 import status_check
 from catalogue import FEATURES_README
 from catalogue import areas as area_names
@@ -298,6 +299,7 @@ def repos(listed: list[dict], read: set[str], trackers_: list[dict], unread: dic
         out.append(
             {
                 "name": repo["name"],
+                "org": repo.get("org", orgs.CORE_ORG),
                 "group": repo.get("group"),
                 "lang": repo.get("lang"),
                 "note": repo.get("note"),

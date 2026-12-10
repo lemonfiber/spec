@@ -33,8 +33,8 @@ namespaced capability is inert until something asks for it, and nothing asks.
 So both plugins installed a container, passed their proofs, and **wired
 nothing**. They could be read and they could not be useful, and the reason was
 one missing artefact rather than anything either author did. Once it existed,
-`plugin-komga` claimed the core `media.serve` in place of `komga:comics-serve`,
-with a `[[claim]]` binding its probes; `plugin-uptime-kuma` still claims only
+`lemonfiber-plugins/komga` claimed the core `media.serve` in place of `komga:comics-serve`,
+with a `[[claim]]` binding its probes; `lemonfiber-plugins/uptime-kuma` still claims only
 names of its own, and those stay inert.
 
 This is that artefact. It is a single file, generated from the types lemonfiber

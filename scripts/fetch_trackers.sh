@@ -4,7 +4,8 @@
 #
 #   scripts/fetch_trackers.sh <directory>
 #
-# Clones each repository some version is satisfied in into <directory>/<repo>,
+# Clones each repository some version is satisfied in, from the organisation that
+# holds it (ADR-0067), into <directory>/<repo>,
 # checking out its tracker alone — status.toml or status/ — and the binary's
 # Markdown page while its tracker is still in the milestone shape and is read
 # through it. Then prints the arguments maturity.py takes, one to a line.
@@ -24,7 +25,7 @@ while read -r repo; do
   # The tracker alone, at the default branch: status.toml, or status/ where the
   # repository splits it by feature.
   git clone --quiet --depth 1 --filter=blob:none --sparse \
-    "https://github.com/lemonfiber/${repo}.git" "${dir}/${repo}"
+    "https://github.com/$(python3 scripts/orgs.py home --core lemonfiber "$repo").git" "${dir}/${repo}"
   git -C "${dir}/${repo}" sparse-checkout set --no-cone /status.toml /status/ /IMPLEMENTATION-STATUS.md
   if [[ ! -f "${dir}/${repo}/status.toml" && ! -d "${dir}/${repo}/status" ]]; then
     echo "::error::${repo} keeps no tracker at its default branch (OPS-R74)" >&2

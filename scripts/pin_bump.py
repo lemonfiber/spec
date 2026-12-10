@@ -18,7 +18,7 @@ what the first wrote. What both do alike is here; how each works its move out is
 `reader` prints `repository=` and `revision=` lines for `$GITHUB_OUTPUT`, read from the
 workflow that runs the reader everywhere else, so the revision is written once.
 
-`record` puts that reader, checked out from plugin-template, into the plugin, refusing a
+`record` puts that reader, checked out from the template, into the plugin, refusing a
 plugin that carries one of its own. It pulls every image the manifest pins, by digest,
 since lemonfiber records only from an image the engine already holds and pulls none.
 It asks `lemonfiber plugin record`, at the lemonfiber `targets.toml` names, for every
@@ -312,7 +312,7 @@ def pulled(manifest: dict) -> None:
 
 def recorded(root: pathlib.Path, taken: pathlib.Path) -> None:
     """Every recording the manifest at `root` names, taken again by the reader `taken`
-    from plugin-template from the images it pins, pulled first, and `proofs.json`
+    from the template from the images it pins, pulled first, and `proofs.json`
     written from them; the reader and the lemonfiber it fetched or built are removed
     after.
 

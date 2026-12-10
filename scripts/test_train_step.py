@@ -80,37 +80,37 @@ class TrainStepTests(TrainImages):
     def test_a_plugin_is_tagged_in_the_first_step_beside_the_images(self):
         pathlib.Path("30-repos/repos.toml").write_text(
             '[[repo]]\nname = "lf"\n\n[[repo]]\nname = "lemonfiber-decline"\nservice = "decline"\n\n'
-            '[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n',
+            '[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n',
             encoding="utf-8",
         )
         pathlib.Path("70-operations/versions/0.2.0.toml").write_text(
-            'version = "0.2.0"\nrepos = ["lemonfiber-decline", "lf", "plugin-jellyfin"]\n', encoding="utf-8"
+            'version = "0.2.0"\nrepos = ["lemonfiber-decline", "lf", "jellyfin"]\n', encoding="utf-8"
         )
         self.stream("lemonfiber-decline", tagged=("v0.2.0",))
-        self.stream("plugin-jellyfin")
+        self.stream("jellyfin")
         self.stream("lf")
         code, _, output, tagging, declaring = self.step()
-        self.assertEqual((code, output, tagging), (0, "step=images\n", "plugin-jellyfin\n"))
-        self.assertEqual(declaring, "plugin-jellyfin\nlf\n")
+        self.assertEqual((code, output, tagging), (0, "step=images\n", "jellyfin\n"))
+        self.assertEqual(declaring, "jellyfin\nlf\n")
 
     def test_a_pre_release_holds_every_plugin_back(self):
         pathlib.Path("30-repos/repos.toml").write_text(
             '[[repo]]\nname = "lf"\n\n[[repo]]\nname = "lemonfiber-decline"\nservice = "decline"\n\n'
-            '[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n',
+            '[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n',
             encoding="utf-8",
         )
         pathlib.Path("70-operations/versions/0.2.0.toml").write_text(
-            'version = "0.2.0"\nrepos = ["lemonfiber-decline", "lf", "plugin-jellyfin"]\n', encoding="utf-8"
+            'version = "0.2.0"\nrepos = ["lemonfiber-decline", "lf", "jellyfin"]\n', encoding="utf-8"
         )
         self.stream("lemonfiber-decline")
-        self.stream("plugin-jellyfin")
+        self.stream("jellyfin")
         self.stream("lf")
         code, _, output, tagging, declaring = self.step(tag="v0.2.0-pre.1")
         self.assertEqual((code, output, tagging, declaring), (0, "step=streams\n", "lf\n", "lf\n"))
 
     def test_a_version_cutting_the_core_without_its_plugin_settles_no_step(self):
         pathlib.Path("30-repos/repos.toml").write_text(
-            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n',
+            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n',
             encoding="utf-8",
         )
         pathlib.Path("70-operations/versions/0.2.0.toml").write_text(
@@ -118,7 +118,7 @@ class TrainStepTests(TrainImages):
         )
         code, said = run_main(train_step, ["--version", "0.2.0", "--tag", "v0.2.0"])
         self.assertEqual(code, 1)
-        self.assertIn("cuts lemonfiber and not plugin-jellyfin", said)
+        self.assertIn("cuts lemonfiber and not jellyfin", said)
 
     def test_a_version_cutting_no_image_is_one_step(self):
         self.stream("lf")

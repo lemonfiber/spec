@@ -32,7 +32,7 @@ import paths
 #: The schema this reads.
 SCHEMA = 1
 #: An origin it asks: a first-party plugin's repository, and nothing else.
-ORIGIN = re.compile(r"\Ahttps://github\.com/lemonfiber/plugin-[a-z0-9]+(-[a-z0-9]+)*\Z")
+ORIGIN = re.compile(r"\Ahttps://github\.com/lemonfiber-plugins/[a-z0-9]+(-[a-z0-9]+)*\Z")
 #: A commit as git names it in full.
 COMMIT = re.compile(r"\A[0-9a-f]{40}\Z")
 #: A `revision` line, with what it holds and anything after it.

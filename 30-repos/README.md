@@ -46,7 +46,7 @@ flowchart TD
         docs["website-docs.lemonfiber.app<br/>the documentation text"]
         lfdev["tool-lfdev<br/>the developer command line"]
         brand["brand<br/>design tokens"]
-        parts["plugin-*<br/>thirty-two first-party plugins"]
+        parts["lemonfiber-plugins/*<br/>thirty-two first-party plugins"]
     end
 
     web -->|submodule, pinned| lemonfiber
@@ -59,10 +59,10 @@ flowchart TD
     lemonfiber -->|pinned by commit; the substitute proof drives a stack through it| sdkrs
     homeassistant -->|vendored at a pinned commit| sdkpy
     mcp -->|vendored at a pinned commit| sdkpy
-    caddyimage -->|image pinned by plugin-caddy| parts
-    doorimage -->|image pinned by plugin-door| parts
-    dashyimage -->|image pinned by plugin-dashy| parts
-    medusaimage -->|image pinned by plugin-medusa| parts
+    caddyimage -->|image pinned by the caddy plugin| parts
+    doorimage -->|image pinned by the door plugin| parts
+    dashyimage -->|image pinned by the dashy plugin| parts
+    medusaimage -->|image pinned by the medusa plugin| parts
     plugins -->|submodule, pinned; the bundle embedded| lemonfiber
     plugins -->|bundle pins a revision and its tree| parts
     lemonfiber -->|release CI generates| tap
@@ -87,45 +87,45 @@ flowchart TD
 | `integration-mcp` | [integration-mcp.md](integration-mcp.md) | Python | Every tool generated from the contract, so an assistant can do nothing the web API does not offer |
 | `lemonfiber-decline` | [lemonfiber-decline.md](lemonfiber-decline.md) | Rust | An image the stack runs, declared in a plugin.toml of its own; holds one Jellyfin key and answers the household |
 | `lemonfiber-request-gate` | [lemonfiber-request-gate.md](lemonfiber-request-gate.md) | Rust | An image the stack runs, declared in a plugin.toml of its own; holds the \*arr keys and publishes only its contract port, on loopback |
-| `lemonfiber-caddy` | [lemonfiber-caddy.md](lemonfiber-caddy.md) | Dockerfile | Caddy rebuilt without its file capability, listening on 8080 and 8443; plugin-caddy runs it as its upstream and pins it |
-| `lemonfiber-door` | [lemonfiber-door.md](lemonfiber-door.md) | Rust | The guard on every byte the media server serves, speaking stream.guard itself; plugin-door runs its image and pins it |
-| `lemonfiber-dashy` | [lemonfiber-dashy.md](lemonfiber-dashy.md) | Dockerfile | Dashy with its outbound endpoints held to the addresses its page names and its ping removed; plugin-dashy runs it as its upstream and pins it |
-| `lemonfiber-medusa` | [lemonfiber-medusa.md](lemonfiber-medusa.md) | Dockerfile | Medusa fetching the NZB of what it grabs itself and handing its download client the file; plugin-medusa runs it as its upstream and pins it |
+| `lemonfiber-caddy` | [lemonfiber-caddy.md](lemonfiber-caddy.md) | Dockerfile | Caddy rebuilt without its file capability, listening on 8080 and 8443; the caddy plugin runs it as its upstream and pins it |
+| `lemonfiber-door` | [lemonfiber-door.md](lemonfiber-door.md) | Rust | The guard on every byte the media server serves, speaking stream.guard itself; the door plugin runs its image and pins it |
+| `lemonfiber-dashy` | [lemonfiber-dashy.md](lemonfiber-dashy.md) | Dockerfile | Dashy with its outbound endpoints held to the addresses its page names and its ping removed; the dashy plugin runs it as its upstream and pins it |
+| `lemonfiber-medusa` | [lemonfiber-medusa.md](lemonfiber-medusa.md) | Dockerfile | Medusa fetching the NZB of what it grabs itself and handing its download client the file; the medusa plugin runs it as its upstream and pins it |
 | `lemonfiber-fence` | [lemonfiber-fence.md](lemonfiber-fence.md) | Dockerfile | The fence a fenced service runs behind, refusing every private address it opens; the bundle pins its image |
 | `lemonfiber-egress` | [lemonfiber-egress.md](lemonfiber-egress.md) | Rust | The one way out of a service with no route off the host, tunnelling to the hosts its manifest names alone; the bundle pins its image |
 | `lemonfiber-plugins` | [lemonfiber-plugins.md](lemonfiber-plugins.md) | TOML | Reviewed and signed, and never a runtime dependency |
-| `plugin-jellyfin` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's media server: an adapter image in front of Jellyfin, so the train tags it |
-| `plugin-prowlarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the indexer manager, Prowlarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-flaresolverr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the solver that gets past an indexer's bot protection, FlareSolverr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-nzbhydra2` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the Usenet indexer search, NZBHydra2: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-sabnzbd` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the Usenet download client, SABnzbd: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-gluetun` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the egress guard, Gluetun, and the one part taking the egress-guard shape: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-qbittorrent` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the torrent client, qBittorrent, run inside the egress guard's network: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-sonarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the television curator, Sonarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-radarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the film curator, Radarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-lidarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the music curator, Lidarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-bindery` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the book curator, Bindery: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-bazarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the subtitle fetcher, Bazarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-recyclarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for quality sync, Recyclarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-unpackerr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for archive extraction, Unpackerr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-seerr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the request service, Seerr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-calibre-web-automated` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the book library, Calibre-Web Automated: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-audiobookshelf` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the audiobook server, Audiobookshelf: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-navidrome` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the music server, Navidrome: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-homepage` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the dashboard, Homepage: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
-| `plugin-door` | [first-party-plugins.md](first-party-plugins.md) | TOML | The bundle's part for the guarded door: the manifest running lemonfiber-door's image, which it pins; builds no image, so the bundle pins its revision |
-| `plugin-caddy` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the proxy: the adapter speaking proxy.front beside lemonfiber-caddy's image, which it pins; builds the adapter's image, so the train tags it |
-| `plugin-emby` | [first-party-plugins.md](first-party-plugins.md) | Rust | Emby as the media server and identity source, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
-| `plugin-medusa` | [first-party-plugins.md](first-party-plugins.md) | Rust | Medusa as the television curator, which the bundle offers and does not ship: the adapter speaking library.curate and indexer.pull beside lemonfiber-medusa's image, which it pins; builds the adapter's image, so the train tags it |
-| `plugin-plex` | [first-party-plugins.md](first-party-plugins.md) | Rust | Plex as the media server, which the bundle neither ships nor offers: an adapter image in front of the upstream's, so the train tags it |
-| `plugin-transmission` | [first-party-plugins.md](first-party-plugins.md) | Rust | Transmission as the torrent client, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
-| `plugin-nzbget` | [first-party-plugins.md](first-party-plugins.md) | Rust | NZBGet as the Usenet download client, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
-| `plugin-byparr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Byparr as the solver for an indexer's bot protection, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
-| `plugin-ntfy` | [first-party-plugins.md](first-party-plugins.md) | TOML | The stack's own push server, ntfy, which the bundle offers and does not ship; its image is the upstream's, pinned by revision |
-| `plugin-dashy` | [first-party-plugins.md](first-party-plugins.md) | Rust | Dashy as the dashboard, which the bundle offers and does not ship: the adapter speaking dashboard.show beside lemonfiber-dashy's image, which it pins; builds the adapter's image, so the train tags it |
-| `plugin-traefik` | [first-party-plugins.md](first-party-plugins.md) | Rust | Traefik as the proxy, which the bundle offers and does not ship: the adapter speaking proxy.front beside the upstream's image, which it pins; builds the adapter's image, so the train tags it |
-| `plugin-configarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Configarr as quality sync, which the bundle offers and does not ship: an adapter image in front of the upstream's, which runs on a schedule and is pinned by revision, so the train tags it |
-| `plugin-uptime-kuma` | [first-party-plugins.md](first-party-plugins.md) | Rust | Uptime Kuma as the outside watcher, which the bundle neither ships nor offers: an adapter image in front of the upstream's, so the train tags it |
+| `lemonfiber-plugins/jellyfin` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's media server: an adapter image in front of Jellyfin, so the train tags it |
+| `lemonfiber-plugins/prowlarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the indexer manager, Prowlarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/flaresolverr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the solver that gets past an indexer's bot protection, FlareSolverr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/nzbhydra2` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the Usenet indexer search, NZBHydra2: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/sabnzbd` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the Usenet download client, SABnzbd: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/gluetun` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the egress guard, Gluetun, and the one part taking the egress-guard shape: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/qbittorrent` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the torrent client, qBittorrent, run inside the egress guard's network: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/sonarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the television curator, Sonarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/radarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the film curator, Radarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/lidarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the music curator, Lidarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/bindery` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the book curator, Bindery: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/bazarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the subtitle fetcher, Bazarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/recyclarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for quality sync, Recyclarr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/unpackerr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for archive extraction, Unpackerr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/seerr` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the request service, Seerr: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/calibre-web-automated` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the book library, Calibre-Web Automated: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/audiobookshelf` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the audiobook server, Audiobookshelf: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/navidrome` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the music server, Navidrome: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/homepage` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the dashboard, Homepage: an adapter image in front of the upstream's, which is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/door` | [first-party-plugins.md](first-party-plugins.md) | TOML | The bundle's part for the guarded door: the manifest running lemonfiber-door's image, which it pins; builds no image, so the bundle pins its revision |
+| `lemonfiber-plugins/caddy` | [first-party-plugins.md](first-party-plugins.md) | Rust | The bundle's part for the proxy: the adapter speaking proxy.front beside lemonfiber-caddy's image, which it pins; builds the adapter's image, so the train tags it |
+| `lemonfiber-plugins/emby` | [first-party-plugins.md](first-party-plugins.md) | Rust | Emby as the media server and identity source, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
+| `lemonfiber-plugins/medusa` | [first-party-plugins.md](first-party-plugins.md) | Rust | Medusa as the television curator, which the bundle offers and does not ship: the adapter speaking library.curate and indexer.pull beside lemonfiber-medusa's image, which it pins; builds the adapter's image, so the train tags it |
+| `lemonfiber-plugins/plex` | [first-party-plugins.md](first-party-plugins.md) | Rust | Plex as the media server, which the bundle neither ships nor offers: an adapter image in front of the upstream's, so the train tags it |
+| `lemonfiber-plugins/transmission` | [first-party-plugins.md](first-party-plugins.md) | Rust | Transmission as the torrent client, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
+| `lemonfiber-plugins/nzbget` | [first-party-plugins.md](first-party-plugins.md) | Rust | NZBGet as the Usenet download client, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
+| `lemonfiber-plugins/byparr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Byparr as the solver for an indexer's bot protection, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
+| `lemonfiber-plugins/ntfy` | [first-party-plugins.md](first-party-plugins.md) | TOML | The stack's own push server, ntfy, which the bundle offers and does not ship; its image is the upstream's, pinned by revision |
+| `lemonfiber-plugins/dashy` | [first-party-plugins.md](first-party-plugins.md) | Rust | Dashy as the dashboard, which the bundle offers and does not ship: the adapter speaking dashboard.show beside lemonfiber-dashy's image, which it pins; builds the adapter's image, so the train tags it |
+| `lemonfiber-plugins/traefik` | [first-party-plugins.md](first-party-plugins.md) | Rust | Traefik as the proxy, which the bundle offers and does not ship: the adapter speaking proxy.front beside the upstream's image, which it pins; builds the adapter's image, so the train tags it |
+| `lemonfiber-plugins/configarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Configarr as quality sync, which the bundle offers and does not ship: an adapter image in front of the upstream's, which runs on a schedule and is pinned by revision, so the train tags it |
+| `lemonfiber-plugins/uptime-kuma` | [first-party-plugins.md](first-party-plugins.md) | Rust | Uptime Kuma as the outside watcher, which the bundle neither ships nor offers: an adapter image in front of the upstream's, so the train tags it |
 | `adapter-kit-servarr` | [adapter-kit-servarr.md](adapter-kit-servarr.md) | Rust | One copy of the Servarr client, taken by each Servarr adapter at a commit |
 | `adapter-kit-music` | [adapter-kit-music.md](adapter-kit-music.md) | Rust | One copy of music.curate as a music curator answers it, taken by each music curator's adapter at a commit |
 | `homebrew-tap` | [homebrew-tap.md](homebrew-tap.md) | Ruby | Generated; exists so `brew` works |
@@ -257,7 +257,7 @@ Why a repository per image:
   of scaffolding, and becomes another repository and a coupling point before anything
   has shown what is genuinely shared.
 - **Bare names** such as `request-gate` read, in the organisation's listing, as
-  third-party projects beside `plugin-*`, and drop the link to the service id; **longer
+  third-party projects beside `lemonfiber-plugins/*`, and drop the link to the service id; **longer
   names** break the one-name rule, or name a current upstream in something meant to
   outlive it.
 - **A repository of their own for decline and the request gate as plugins**
@@ -293,8 +293,8 @@ downstream of every `lemonfiber` release and is otherwise inert.
 `nightworksio/lemonfiber-euclid`, a project outside this organisation, renders
 lemonfiber.app from what these repositories publish. The documentation at `/docs`
 is `website-docs.lemonfiber.app`'s text, with the pages `lemonfiber`, the SDKs,
-the integrations, `lemonfiber-plugins` and `plugin-template` write about
-themselves; the specification at `/docs/spec` is this repository; the contributor
+the integrations, the catalogue `lemonfiber-plugins` and the template
+`lemonfiber-plugins/template` write about themselves; the specification at `/docs/spec` is this repository; the contributor
 pages are `.github`'s policies, `brand`'s and `lemonfiber`'s `.docs/`, and the
 READMEs of `lemonfiber`, its two other surfaces, the three SDKs, `brand` and
 `homebrew-tap`; and the roadmap is the board snapshot

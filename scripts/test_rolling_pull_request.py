@@ -672,9 +672,13 @@ class TheWorkflow(unittest.TestCase):
         self.assertEqual(env["AUTHOR"], "${{ steps.token.outputs.app-slug }}[bot]")
         self.assertEqual(env["GH_TOKEN"], "${{ steps.token.outputs.token }}")
 
-    def test_the_token_is_for_the_calling_repository_alone(self):
+    def test_the_token_is_for_the_repository_named_alone_in_its_own_organisation(self):
         mint = next(one for one in self.steps if one.get("id") == "token")
+        self.assertEqual(mint["with"]["owner"], "${{ steps.here.outputs.owner }}")
         self.assertEqual(mint["with"]["repositories"], "${{ steps.here.outputs.name }}")
+        here = next(one for one in self.steps if one.get("id") == "here")
+        self.assertEqual(here["env"]["REPO"], "${{ inputs.repository || github.repository }}")
+        self.assertIn("owner=${REPO%%/*}", here["run"])
         self.assertEqual(mint["with"]["private-key"], "${{ secrets.RELEASE_APP_KEY }}")
 
     def test_the_script_is_the_one_at_the_pinned_commit(self):

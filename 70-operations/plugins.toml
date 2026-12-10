@@ -47,7 +47,7 @@
 
 schema = 1
 
-# The reader every plugin is proved through: `plugin-template`'s, at one commit.
+# The reader every plugin is proved through: the template's, at one commit.
 #
 # No code from a registered plugin runs in the train. Each plugin carries a copy of
 # this reader, and the gate does not run it: it removes the plugin's `.github/` from
@@ -59,7 +59,7 @@ schema = 1
 # Pinned by full commit, so a change to the reader reaches the train as a reviewed
 # change to this line rather than as whatever the template holds on the day.
 [reader]
-repo = "plugin-template"
+repo = "template"
 commit = "c46ff6aa65826e21d861b5486b87abd90e07b41b"
 path = ".github/reader/reader.py"
 
@@ -74,7 +74,7 @@ path = ".github/reader/reader.py"
 # the catalogue carry byte-identical copies, and a `harness` job fails where a copy
 # drifts from this one.
 id = "template"
-repo = "plugin-template"
+repo = "template"
 manifest = "plugin.toml"
 targets = "targets.toml"
 report = "proofs.json"
@@ -82,7 +82,7 @@ ref = "main"
 
 [[plugin]]
 id = "komga"
-repo = "plugin-komga"
+repo = "komga"
 manifest = "plugin.toml"
 targets = "targets.toml"
 report = "proofs.json"
@@ -90,7 +90,7 @@ ref = "main"
 
 [[plugin]]
 id = "uptime-kuma"
-repo = "plugin-uptime-kuma"
+repo = "uptime-kuma"
 manifest = "plugin.toml"
 targets = "targets.toml"
 report = "proofs.json"
@@ -101,7 +101,7 @@ ref = "main"
 # (ARCH-R263). A release that no longer validates it is refused, as for every
 # plugin here, before it can embed it.
 id = "jellyfin"
-repo = "plugin-jellyfin"
+repo = "jellyfin"
 manifest = "plugin.toml"
 targets = "targets.toml"
 report = "proofs.json"

@@ -4,7 +4,7 @@ recordings are stale, which reader is taken, how recording is asked and what it 
 which push moves only a pin, and which job holds what.
 
 Stdlib unittest and PyYAML. No registry is asked, no lemonfiber is built and no
-container is run: the reader is a stand-in answering as plugin-template's does.
+container is run: the reader is a stand-in answering as the template's does.
 Run:  python3 scripts/test_pin_bump.py
 """
 
@@ -125,23 +125,23 @@ class Reader(InDirectory):
 
     def test_the_first_party_plugin_workflow_pins_one_this_reads(self):
         found = pin_bump.reader_of((WORKFLOWS / "first-party-plugin.yml").read_text(encoding="utf-8"))
-        self.assertEqual(found["repository"], "lemonfiber/plugin-template")
+        self.assertEqual(found["repository"], "lemonfiber-plugins/template")
         self.assertRegex(found["revision"], r"\A[0-9a-f]{40}\Z")
 
     def test_a_workflow_pinning_no_full_revision_is_refused(self):
         with self.assertRaisesRegex(ValueError, "no reader repository and full revision"):
             pin_bump.reader_of(
-                "env:\n  READER_REPOSITORY: lemonfiber/plugin-template\n  READER_REVISION: main\n"
+                "env:\n  READER_REPOSITORY: lemonfiber-plugins/template\n  READER_REVISION: main\n"
             )
 
     def test_reader_prints_the_outputs(self):
         self.put("first-party-plugin.yml", (WORKFLOWS / "first-party-plugin.yml").read_text())
         code, out, _ = self.ran("reader", "--workflow", "first-party-plugin.yml")
         self.assertEqual(code, 0)
-        self.assertRegex(out, r"\Arepository=lemonfiber/plugin-template\nrevision=[0-9a-f]{40}\n\Z")
+        self.assertRegex(out, r"\Arepository=lemonfiber-plugins/template\nrevision=[0-9a-f]{40}\n\Z")
 
 
-# A reader answering as plugin-template's does: `plugin` returns what lemonfiber said,
+# A reader answering as the template's does: `plugin` returns what lemonfiber said,
 # or raises `Unasked`, and `reader.py proofs` writes `proofs.json` and exits as told.
 STAND_IN = """
 import json, pathlib, subprocess, sys
@@ -331,7 +331,7 @@ class PinsOnly(InDirectory):
             "plugin.toml",
             "schema_version = 1\n\n"
             f'[[service]]\nid = "traefik"\nimage = "docker.io/library/traefik"\ntag = "{upstream[0]}"\ndigest = "{upstream[1]}"\n\n'
-            f'[[service]]\nid = "traefik-adapter"\nfronts = "traefik"\nimage = "ghcr.io/lemonfiber/traefik-adapter"\ntag = "{adapter[0]}"\ndigest = "{adapter[1]}"\n\n'
+            f'[[service]]\nid = "traefik-adapter"\nfronts = "traefik"\nimage = "ghcr.io/lemonfiber-plugins/traefik"\ntag = "{adapter[0]}"\ndigest = "{adapter[1]}"\n\n'
             f'[[service]]\nid = "sidecar"\nimage = "docker.io/library/busybox"\ntag = "1"\ndigest = "{sidecar}"\n',
         )
 

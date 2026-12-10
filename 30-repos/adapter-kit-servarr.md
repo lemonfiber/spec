@@ -55,8 +55,8 @@ decide, and the Sonarr and Radarr adapters each hand it the configuration direct
 request gate's keys are written to (`ARCH-R386`).
 
 What only one upstream answers stays in that upstream's adapter: Lidarr's music
-formats in `plugin-lidarr`, Prowlarr's applications and indexers in
-`plugin-prowlarr`, and each adapter's release, digest, settings and recorder in its
+formats in `lemonfiber-plugins/lidarr`, Prowlarr's applications and indexers in
+`lemonfiber-plugins/prowlarr`, and each adapter's release, digest, settings and recorder in its
 own repository.
 
 ## Maintenance
@@ -75,7 +75,7 @@ reuses the shared workflows exactly as every other repository does (`Q-R56`).
 | **REPO-R101** | This repository MUST serve no contract, build no image and hold no adapter's release, digest, settings, recorder or recordings; what an adapter says it is and what it was recorded against stays in that adapter. |
 | **REPO-R102** | Every module under `src/` MUST be covered by tests at 100% of lines, asked over a fake HTTP transport with no service running. |
 
-**Affected repos** (`GOV-R7`): `plugin-sonarr`, `plugin-radarr`, `plugin-lidarr`, `plugin-prowlarr`.
+**Affected repos** (`GOV-R7`): `lemonfiber-plugins/sonarr`, `lemonfiber-plugins/radarr`, `lemonfiber-plugins/lidarr`, `lemonfiber-plugins/prowlarr`.
 
 ## Related
 

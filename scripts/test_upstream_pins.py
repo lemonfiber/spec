@@ -57,7 +57,7 @@ tag    = "{SONARR_BUILD}"
 
 [[service]]
 id     = "sonarr-adapter"
-image  = "ghcr.io/lemonfiber/sonarr-adapter"
+image  = "ghcr.io/lemonfiber-plugins/sonarr"
 digest = "{OLD}"
 tag    = "main-000000000000"
 '''
@@ -140,6 +140,8 @@ class Choice(unittest.TestCase):
     def test_only_lemonfibers_own_images_are_left_to_their_releases(self):
         for image, wanted in (
             ("ghcr.io/lemonfiber/door", False),
+            ("ghcr.io/lemonfiber-plugins/door:v0.20.0", False),
+            ("ghcr.io/lemonfiber/door-adapter/x", True),
             ("ghcr.io/lemonfiber-x/y", True),
             ("ghcr.io/seerr-team/seerr", True),
         ):
@@ -291,7 +293,7 @@ class Described(unittest.TestCase):
     """What the pull request says, and whether it may merge itself, from what the
     committing job read itself."""
 
-    LOG = "https://github.com/lemonfiber/plugin-sonarr/actions/runs/1"
+    LOG = "https://github.com/lemonfiber-plugins/sonarr/actions/runs/1"
 
     def test_a_bump_leaving_no_recording_behind_names_the_release_and_may_merge(self):
         title, body, clean = upstream_pins.described(MOVE, [], self.LOG)
@@ -350,7 +352,7 @@ tag    = "10.11.11"
 
 [[service]]
 id     = "jellyfin-adapter"
-image  = "ghcr.io/lemonfiber/jellyfin-adapter"
+image  = "ghcr.io/lemonfiber-plugins/jellyfin"
 digest = "{OLD}"
 tag    = "main-000000000000"
 speaks = ["identity.source@1", "../escape@1"]
@@ -696,7 +698,7 @@ tag    = "v3.7.19"
 
 [[service]]
 id     = "traefik-adapter"
-image  = "ghcr.io/lemonfiber/traefik-adapter"
+image  = "ghcr.io/lemonfiber-plugins/traefik"
 digest = "{OLD}"
 tag    = "main-000000000000"
 fronts = "traefik"

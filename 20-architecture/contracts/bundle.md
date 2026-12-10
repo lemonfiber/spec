@@ -288,7 +288,7 @@ a release, moved by `bundle-image-pin` on a rolling pull request of its own (`OP
 ```toml
 [[plugin]]
 id           = "sabnzbd"
-origin       = "https://github.com/lemonfiber/plugin-sabnzbd"
+origin       = "https://github.com/lemonfiber-plugins/sabnzbd"
 revision     = "4c1d0a7e9b2f3c5d6e8f0a1b2c3d4e5f6a7b8c9d"
 manifest     = "sha256:2b9e…"
 tree         = "sha256:7f04…"
@@ -299,7 +299,7 @@ last_release = "2026-09-30"
 
 [[plugin]]
 id           = "jellyfin"
-origin       = "https://github.com/lemonfiber/plugin-jellyfin"
+origin       = "https://github.com/lemonfiber-plugins/jellyfin"
 release      = "0.18.0"
 revision     = "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b"
 manifest     = "sha256:c310…"
@@ -323,10 +323,9 @@ last_release = "2026-10-02"
 | `profile` | string | ✔ | The declared profile every service of the plugin sits in (`B1-R1`) |
 | `last_release` | string | ✔ | `YYYY-MM-DD`. The **latest upstream release**, not the pinned one: an abandonment signal, kept by the reviewers who move the pin and refreshed when they do (`F2-R14`) |
 
-A plugin **builds an image** where one of its services runs an image its own
-repository publishes under `ghcr.io/lemonfiber/`, where lemonfiber publishes the images
-it builds and nothing else: an adapter's, or the plugin's own where its repository is
-the image's ([an image lemonfiber builds](../../30-repos/README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own)).
+A plugin **builds an image** where one of its services runs the image its own
+repository publishes, `ghcr.io/lemonfiber-plugins/<id>` (`REPO-R112`): an adapter's, or
+the plugin's own where its repository is the image's ([an image lemonfiber builds](../../30-repos/README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own)).
 An upstream image lemonfiber builds in a repository of its own, which `repos.toml` marks
 with `pinned_in`, is that repository's, and the plugin pins it at the image that
 repository's `main` holds (`OPS-R93`). Only a plugin that builds an image is tagged by
@@ -406,7 +405,7 @@ its path when a part moves.
 ```toml
 [[offered]]
 id           = "medusa"
-origin       = "https://github.com/lemonfiber/plugin-medusa"
+origin       = "https://github.com/lemonfiber-plugins/medusa"
 revision     = "a5e22904c7a7321a1528fc17b233aa09d32d49ac"
 manifest     = "sha256:41d7…"
 tree         = "sha256:0c9e…"

@@ -546,8 +546,18 @@ class WhoItVisits(unittest.TestCase):
     def test_the_ungoverned_table_is_visited_after_the_map(self):
         # A plugin repository is outside the map and still pins the shared
         # workflows, so its pins go stale the same way.
-        where = self.wrote('[[ungoverned]]\nname = "plugin-plex"\n\n[[repo]]\nname = "lemonfiber"\n')
-        self.assertEqual(fan_out_pins.consumers(where), ["lemonfiber", "plugin-plex"])
+        where = self.wrote('[[ungoverned]]\nname = "plex"\n\n[[repo]]\nname = "lemonfiber"\n')
+        self.assertEqual(fan_out_pins.consumers(where), ["lemonfiber", "plex"])
+
+    def test_each_organisation_is_visited_for_its_own_repositories(self):
+        # The App's token reaches one installation, so each organisation is a run of its own.
+        where = self.wrote(
+            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "sonarr"\norg = "lemonfiber-plugins"\n\n'
+            '[[ungoverned]]\nname = "template"\norg = "lemonfiber-plugins"\n'
+        )
+        self.assertEqual(fan_out_pins.consumers(where, "lemonfiber"), ["lemonfiber"])
+        self.assertEqual(fan_out_pins.consumers(where, "lemonfiber-plugins"), ["sonarr", "template"])
+        self.assertEqual(fan_out_pins.consumers(where), ["lemonfiber", "sonarr", "template"])
 
     def test_the_map_order_is_kept(self):
         # The README's order runs from the specification outward. A fan-out that
@@ -854,6 +864,12 @@ class TheTagItWrites(unittest.TestCase):
 
         self.assertIn("lemonfiber", said.getvalue())
         self.assertNotIn("\nspec\n", "\n" + said.getvalue())
+
+        sys.argv = ["fan_out_pins.py", "--consumers", "--org", "lemonfiber-plugins"]
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertEqual(fan_out_pins.main(), 0)
+        self.assertIn("\ntemplate\n", "\n" + said.getvalue() + "\n")
+        self.assertNotIn("\nlemonfiber\n", "\n" + said.getvalue() + "\n")
 
     def test_a_published_series_number_is_accepted(self):
         self.assertTrue(fan_out_pins.TAG.match("v1.0.9"))

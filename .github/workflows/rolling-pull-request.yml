@@ -30,8 +30,8 @@
 #     secrets:
 #       RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
 #
-# The pull request is always in the calling repository, and the token is minted
-# for that repository alone.
+# The pull request is in the calling repository, or in the one `repository` names, and
+# the token is minted for that repository alone.
 name: rolling-pull-request
 
 on:
@@ -73,9 +73,9 @@ on:
         default: ""
       repository:
         description: >-
-          The repository, under the calling one's owner, the branch and the pull request
-          are in, where the bump is another repository's. The calling repository where
-          empty.
+          The repository, as owner/name, the branch and the pull request are in, where
+          the bump is another repository's, in either organisation the release App is
+          installed in. The calling repository where empty.
         type: string
         default: ""
     outputs:
@@ -104,12 +104,13 @@ jobs:
         id: here
         env:
           REPOSITORY: ${{ inputs.repository }}
-          REPO: ${{ inputs.repository != '' && format('{0}/{1}', github.repository_owner, inputs.repository) || github.repository }}
+          REPO: ${{ inputs.repository || github.repository }}
         run: |
-          if [ -n "$REPOSITORY" ] && [[ ! "$REPOSITORY" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
-            echo "::error::'${REPOSITORY}' is not a repository name: lowercase words joined by '-'"
+          if [ -n "$REPOSITORY" ] && [[ ! "$REPOSITORY" =~ ^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+            echo "::error::'${REPOSITORY}' is not owner/name, each lowercase words joined by '-'"
             exit 1
           fi
+          echo "owner=${REPO%%/*}" >> "$GITHUB_OUTPUT"
           echo "name=${REPO#*/}" >> "$GITHUB_OUTPUT"
 
       # The app's token, not this workflow's: a pull request `GITHUB_TOKEN` opens
@@ -122,7 +123,7 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_KEY }}
-          owner: ${{ github.repository_owner }}
+          owner: ${{ steps.here.outputs.owner }}
           repositories: ${{ steps.here.outputs.name }}
           permission-contents: write
           permission-pull-requests: write
@@ -143,7 +144,7 @@ jobs:
         id: open
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
-          REPO: ${{ inputs.repository != '' && format('{0}/{1}', github.repository_owner, inputs.repository) || github.repository }}
+          REPO: ${{ inputs.repository || github.repository }}
           AUTHOR: ${{ steps.token.outputs.app-slug }}[bot]
           BRANCH: ${{ inputs.branch }}
           HEAD_SHA: ${{ inputs.head }}

@@ -159,47 +159,47 @@ hooks = ["commit-msg", "pre-push"]
 # about them and the answer is here. None runs CodeQL.
 
 [[repo]]
-name = "plugin-template"
+name = "template"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-komga"
+name = "komga"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-uptime-kuma"
+name = "uptime-kuma"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-plex"
+name = "plex"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-emby"
+name = "emby"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-medusa"
+name = "medusa"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-transmission"
+name = "transmission"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-nzbget"
+name = "nzbget"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-byparr"
+name = "byparr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
@@ -215,126 +215,126 @@ gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-jellyfin"
+name = "jellyfin"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-prowlarr"
+name = "prowlarr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-flaresolverr"
+name = "flaresolverr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-nzbhydra2"
+name = "nzbhydra2"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-sabnzbd"
+name = "sabnzbd"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-gluetun"
+name = "gluetun"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-qbittorrent"
+name = "qbittorrent"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-sonarr"
+name = "sonarr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-radarr"
+name = "radarr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-lidarr"
+name = "lidarr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-bindery"
+name = "bindery"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-bazarr"
+name = "bazarr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-recyclarr"
+name = "recyclarr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-unpackerr"
+name = "unpackerr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-seerr"
+name = "seerr"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-calibre-web-automated"
+name = "calibre-web-automated"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-audiobookshelf"
+name = "audiobookshelf"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-navidrome"
+name = "navidrome"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-homepage"
+name = "homepage"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-door"
+name = "door"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-caddy"
+name = "caddy"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-ntfy"
+name = "ntfy"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-dashy"
+name = "dashy"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-traefik"
+name = "traefik"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "plugin-configarr"
+name = "configarr"
 gates = []
 hooks = ["commit-msg", "pre-push"]

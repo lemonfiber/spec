@@ -123,17 +123,28 @@ OWN = """raise SystemExit("::error::the plugin's own reader ran")
 REGISTRY = """schema = 1
 
 [reader]
-repo = "plugin-template"
+repo = "template"
 commit = "{commit}"
 path = ".github/reader/reader.py"
 
 [[plugin]]
 id = "komga"
-repo = "plugin-komga"
+repo = "komga"
 manifest = "plugin.toml"
 targets = "targets.toml"
 report = "proofs.json"
 ref = "main"
+"""
+
+
+#: Where each repository the gate clones is: the plugins in an organisation of their own.
+REPOS = """[[repo]]
+name = "komga"
+org = "lemonfiber-plugins"
+
+[[ungoverned]]
+name = "template"
+org = "lemonfiber-plugins"
 """
 
 
@@ -145,6 +156,8 @@ class ThePluginGateSteps(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root, True)
         (self.root / "scripts").symlink_to(HERE)
         (self.root / "70-operations").mkdir()
+        (self.root / "30-repos").mkdir()
+        (self.root / "30-repos/repos.toml").write_text(REPOS, encoding="utf-8")
         self.bin = self.root / "bin"
         self.bin.mkdir()
         for name, body in (("rustc", RUSTC), ("cargo", CARGO)):
@@ -156,7 +169,7 @@ class ThePluginGateSteps(unittest.TestCase):
         )
         self.remote("lemonfiber", {"README.md": "moved on\n"})
         self.remote(
-            "plugin-komga",
+            "komga",
             {
                 "plugin.toml": 'schema_version = 1\n[plugin]\nid = "komga"\n',
                 "targets.toml": 'lemonfiber = "0.1.0"\n',
@@ -164,10 +177,10 @@ class ThePluginGateSteps(unittest.TestCase):
                 ".github/reader/reader.py": OWN,
             },
         )
-        self.remote("plugin-template", {".github/reader/reader.py": READER})
-        self.pinned = self.git("rev-parse", "HEAD", cwd=self.root / "remotes/plugin-template.git")
+        self.remote("template", {".github/reader/reader.py": READER})
+        self.pinned = self.git("rev-parse", "HEAD", cwd=self.root / "remotes/template.git")
         # A later commit the pin does not name, so fetching the head would be caught.
-        self.remote("plugin-template", {".github/reader/reader.py": OWN})
+        self.remote("template", {".github/reader/reader.py": OWN})
         (self.root / "70-operations/plugins.toml").write_text(
             REGISTRY.format(commit=self.pinned), encoding="utf-8"
         )
@@ -205,11 +218,13 @@ class ThePluginGateSteps(unittest.TestCase):
             "OWNER": "test",
             "CARGO_ASKED": str(self.root / "cargo-asked"),
             # The forge's URLs, answered by the local remotes.
-            "GIT_CONFIG_COUNT": "2",
+            "GIT_CONFIG_COUNT": "3",
             "GIT_CONFIG_KEY_0": f"url.{(self.root / 'remotes').as_uri()}/.insteadOf",
             "GIT_CONFIG_VALUE_0": "https://github.com/test/",
             "GIT_CONFIG_KEY_1": "protocol.file.allow",
             "GIT_CONFIG_VALUE_1": "always",
+            "GIT_CONFIG_KEY_2": f"url.{(self.root / 'remotes').as_uri()}/.insteadOf",
+            "GIT_CONFIG_VALUE_2": "https://github.com/lemonfiber-plugins/",
             **extra,
         }
         done = subprocess.run(
@@ -264,11 +279,11 @@ class ThePluginGateSteps(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertNotIn("the plugin's own reader ran", done.stdout)
         self.assertIn("plugins ok: 1 of 1 ride 0.2.0, all proved with the candidate.", done.stdout)
-        held = self.root / "plugins/plugin-komga/.lemonfiber/0.2.0/x86_64-unknown-linux-gnu/lemonfiber"
+        held = self.root / "plugins/komga/.lemonfiber/0.2.0/x86_64-unknown-linux-gnu/lemonfiber"
         self.assertEqual(held.read_text(encoding="utf-8"), "built")
 
     def test_a_plugin_that_cannot_be_cloned_is_named_by_the_gate(self):
-        shutil.rmtree(self.root / "remotes/plugin-komga.git")
+        shutil.rmtree(self.root / "remotes/komga.git")
         done, _ = self.run_shell(action_step("Build")["run"], CORE=self.commits[0])
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         done, fetched = self.run_shell(action_step("Fetch the reader")["run"])
@@ -281,7 +296,7 @@ class ThePluginGateSteps(unittest.TestCase):
             READER=fetched["reader"],
         )
         self.assertEqual(done.returncode, 1)
-        self.assertIn("::warning::plugin-komga@main could not be cloned", done.stdout)
+        self.assertIn("::warning::komga@main could not be cloned", done.stdout)
         self.assertIn("not a plugin that passed", done.stdout)
 
     def test_a_reader_pinned_to_a_commit_the_template_lacks_is_refused(self):

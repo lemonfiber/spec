@@ -32,7 +32,7 @@ version = "0.18.0"
 
 [[service]]
 id = "jellyfin-adapter"
-image = "ghcr.io/lemonfiber/jellyfin-adapter"
+image = "ghcr.io/lemonfiber-plugins/jellyfin"
 speaks = ["media.serve@1"]
 """
 
@@ -43,9 +43,9 @@ class Called(unittest.TestCase):
         self.assertEqual(set(called["secrets"]), {"RELEASE_APP_KEY"})
         self.assertNotIn("inputs", called)
 
-    def test_only_a_push_in_the_organisation_publishes(self):
+    def test_only_a_push_in_the_plugins_organisation_publishes(self):
         self.assertEqual(
-            JOBS["settle"]["if"], "github.event_name == 'push' && github.repository_owner == 'lemonfiber'"
+            JOBS["settle"]["if"], "github.event_name == 'push' && github.repository_owner == 'lemonfiber-plugins'"
         )
         for name in ("build", "publish", "manifest"):
             self.assertIn("settle", JOBS[name]["needs"])
@@ -111,13 +111,13 @@ class Settle(unittest.TestCase):
         subprocess.run(["git", "add", "--all"], cwd=self.root, check=True)
         subprocess.run([*GIT, "commit", "--quiet", "-m", "c"], cwd=self.root, check=True)
 
-    def settled(self, ref: str) -> tuple[int, dict, str]:
+    def settled(self, ref: str, repository: str = "lemonfiber-plugins/jellyfin") -> tuple[int, dict, str]:
         output = self.root / ".output"
         env = {
             "PATH": os.environ["PATH"],
             "GITHUB_OUTPUT": str(output),
             "GITHUB_SHA": self.head(),
-            "REGISTRY": "ghcr.io/lemonfiber",
+            "REPOSITORY": repository,
             "KIND": "tag" if ref.startswith("refs/tags/") else "branch",
             "REF": ref,
             "NAME": ref.rsplit("/", 1)[-1],
@@ -140,8 +140,24 @@ class Settle(unittest.TestCase):
         self.assertEqual(code, 0, printed)
         self.assertEqual(
             (said["image"], said["tag"], said["publish"]),
-            ("ghcr.io/lemonfiber/jellyfin-adapter", f"main-{self.head()[:12]}", "yes"),
+            ("ghcr.io/lemonfiber-plugins/jellyfin", f"main-{self.head()[:12]}", "yes"),
         )
+
+    def test_the_image_is_named_after_the_repository_and_not_the_crate(self):
+        self.commit({"src/main.rs": "fn main() {}"})
+        code, said, printed = self.settled("refs/heads/main", "LemonFiber-Plugins/Jellyfin")
+        self.assertEqual((code, said["image"]), (0, "ghcr.io/lemonfiber-plugins/jellyfin"), printed)
+        for elsewhere in ("lemonfiber/lemonfiber-jellyfin", "lemonfiber/plugin-jellyfin", "else/jellyfin"):
+            with self.subTest(elsewhere):
+                code, said, printed = self.settled("refs/heads/main", elsewhere)
+                self.assertNotEqual(code, 0)
+                self.assertIn("REPO-R112", printed)
+
+    def test_a_manifest_naming_another_image_for_its_adapter_is_refused(self):
+        self.commit({"plugin.toml": MANIFEST.replace("lemonfiber-plugins/jellyfin", "lemonfiber/jellyfin-adapter")})
+        code, _, printed = self.settled("refs/heads/main")
+        self.assertNotEqual(code, 0)
+        self.assertIn("does not name ghcr.io/lemonfiber-plugins/jellyfin", printed)
 
     def test_a_commit_changing_nothing_but_a_pin_publishes_nothing(self):
         self.commit(

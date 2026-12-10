@@ -400,7 +400,7 @@ It makes the report itself instead:
 |------|--------------|
 | Settle | The core's head commit is read once. The job that tags holds its checkout of the core at exactly that commit, so what is tagged is what the plugins were proved with, however far the core has moved since. |
 | Build | The candidate binary is built from that commit the way the core's release builds it: the `dist` profile, the pinned toolchain, the committed lockfile, every embedded submodule, on the host the release builds its Linux archive on. |
-| Prove | In the gate's own clone of each riding plugin, the candidate goes where the reader keeps a fetched release, `.lemonfiber/<version>/<build>/lemonfiber`; `targets.toml` names the version being cut; the committed report is removed. The plugin's own `.github/` is removed and `plugin-template`'s reader, at the commit [`plugins.toml`](plugins.toml) pins, goes where a reader sits. It runs unchanged and writes a fresh report naming that version. |
+| Prove | In the gate's own clone of each riding plugin, the candidate goes where the reader keeps a fetched release, `.lemonfiber/<version>/<build>/lemonfiber`; `targets.toml` names the version being cut; the committed report is removed. The plugin's own `.github/` is removed and `lemonfiber-plugins/template`'s reader, at the commit [`plugins.toml`](plugins.toml) pins, goes where a reader sits. It runs unchanged and writes a fresh report naming that version. |
 | Read | The gate reads that report, and nothing else, against the table below. |
 
 **No code from a registered plugin runs in the train.** Each plugin carries a copy

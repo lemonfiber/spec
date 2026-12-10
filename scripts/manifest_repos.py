@@ -28,8 +28,8 @@ Whether a repository builds an image is a fact about the repository, and every
 version that cuts it reads the same answer.
 
 A first-party plugin's repository is tagged in that first step too, where it
-builds an image (OPS-R86): a `[[repo]]` entry carrying `plugin` is `plugin-<id>`,
-and says with `image` whether it builds one. One that builds none is never tagged:
+builds an image (OPS-R86): a `[[repo]]` entry carrying `plugin` is `<id>` in the
+`lemonfiber-plugins` organisation (ADR-0067), and says with `image` whether it builds one. One that builds none is never tagged:
 the bundle pins it by revision and tree digest (REPO-R97). A repository carrying
 `service` is a first-party plugin that builds an image too, its id the service's.
 A tag on any of them publishes the images the bundle pins at that release, and
@@ -53,6 +53,7 @@ import re
 import sys
 import tomllib
 
+from orgs import PLUGINS_ORG
 from patterns import STATES
 from patterns import VERSION as VERSION_RE
 
@@ -79,8 +80,8 @@ SERVICE_ID = re.compile(r"\A[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 PINNED_IN = "pinned_in"
 #: The registry field naming the first-party plugin a repository publishes.
 PLUGIN = "plugin"
-#: What a first-party plugin's repository is called.
-PLUGIN_PREFIX = "plugin-"
+#: The registry field naming the organisation a repository is in.
+ORG = "org"
 #: A plugin id, as a plugin's manifest and the catalogue write it.
 PLUGIN_ID = re.compile(r"\A[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
 #: The registry field saying whether a first-party plugin's repository builds an image,
@@ -140,8 +141,8 @@ def image_repos(registry: dict) -> dict[str, str]:
 def plugin_repos(registry: dict) -> dict[str, str]:
     """Every governed repository that publishes a first-party plugin, mapped to its id.
 
-    Refused rather than skipped where the name is not `plugin-<id>`, the id is not a
-    plugin id, the entry also builds a stack service, or it does not say with
+    Refused rather than skipped where the name is not the id, the repository is not in
+    the plugins' organisation, the id is not a plugin id, the entry also builds a stack service, or it does not say with
     `image = true` or `false` whether it builds an image: skipped, it would be cut
     with the core in one step, and the bundle would pin a release not yet tagged.
     """
@@ -152,10 +153,10 @@ def plugin_repos(registry: dict) -> dict[str, str]:
         name, plugin = str(entry.get("name", "")), str(entry[PLUGIN])
         if not PLUGIN_ID.match(plugin):
             sys.exit(f"::error::{REGISTRY}: {name}'s {PLUGIN} {plugin!r} is not a plugin id")
-        if name != f"{PLUGIN_PREFIX}{plugin}":
-            sys.exit(
-                f"::error::{REGISTRY}: {name} publishes {plugin!r}, so it is named {PLUGIN_PREFIX}{plugin}"
-            )
+        if name != plugin:
+            sys.exit(f"::error::{REGISTRY}: {name} publishes {plugin!r}, so it is named {plugin}")
+        if entry.get(ORG) != PLUGINS_ORG:
+            sys.exit(f"::error::{REGISTRY}: {name} publishes {plugin!r}, so it is in {ORG} = {PLUGINS_ORG!r}")
         if SERVICE in entry:
             sys.exit(f"::error::{REGISTRY}: {name} carries both {SERVICE} and {PLUGIN}")
         if not isinstance(entry.get(BUILDS), bool):
@@ -202,7 +203,7 @@ def pinned_repos(registry: dict) -> dict[str, str]:
 def train_plugins(registry: dict) -> dict[str, str]:
     """The first-party plugins whose repository builds an image, which the train tags:
     every repository building a stack service's image, by its service, and every
-    `plugin-<id>` saying `image = true`."""
+    plugin's repository saying `image = true`."""
     building = {str(entry.get("name", "")) for entry in registry.get("repo", []) if entry.get(BUILDS) is True}
     return {
         **image_repos(registry),

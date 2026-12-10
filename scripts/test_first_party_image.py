@@ -57,7 +57,13 @@ class Settle(workflow_steps.Scratch):
         ).stdout.strip()
 
     def settled(
-        self, event: str, kind: str, ref: str, name: str, image: str = "door", pinned_in: str = ""
+        self,
+        event: str,
+        kind: str,
+        ref: str,
+        name: str,
+        repository: str = "LemonFiber/lemonfiber-door",
+        pinned_in: str = "",
     ) -> tuple[int, dict]:
         output = self.root / ".output"
         output.unlink(missing_ok=True)
@@ -66,8 +72,7 @@ class Settle(workflow_steps.Scratch):
             "GITHUB_OUTPUT": str(output),
             "GITHUB_EVENT_NAME": event,
             "GITHUB_SHA": self.sha,
-            "REGISTRY": "ghcr.io/lemonfiber",
-            "IMAGE_NAME": image,
+            "REPOSITORY": repository,
             "DIRECTORY": ".",
             "PINNED_IN": pinned_in,
             "PINNED": ".pinned",
@@ -76,7 +81,7 @@ class Settle(workflow_steps.Scratch):
             "NAME": name,
             "BEFORE": self.before,
             "TOOLING": str(TOOLING),
-            "GITHUB_REPOSITORY_OWNER": "LemonFiber",
+            "GITHUB_REPOSITORY": repository,
         }
         done = subprocess.run(
             ["bash", "-c", step("settle", "A pull request proves; main and a train tag publish")],
@@ -138,12 +143,18 @@ class Settle(workflow_steps.Scratch):
         code, said = self.settled("push", "branch", "refs/heads/main", "main")
         self.assertEqual((code, said["mode"]), (0, "publish"))
 
-    def test_the_image_is_the_plugins_id_where_none_is_named(self):
+    def test_the_image_is_named_after_the_repository_in_either_organisation(self):
         (self.root / "plugin.toml").write_text(
             'schema_version = 1\n[plugin]\nid = "door"\nversion = "0.18.0"\n'
         )
-        code, said = self.settled("push", "branch", "refs/heads/main", "main", "")
-        self.assertEqual((code, said["image"], said["name"]), (0, IMAGE, "door"))
+        for repository, image in (
+            ("LemonFiber/lemonfiber-door", IMAGE),
+            ("lemonfiber-plugins/door", "ghcr.io/lemonfiber-plugins/door"),
+        ):
+            with self.subTest(repository):
+                code, said = self.settled("push", "branch", "refs/heads/main", "main", repository)
+                self.assertEqual((code, said["image"], said["name"]), (0, image, "door"))
+        self.assertNotEqual(self.settled("push", "branch", "refs/heads/main", "main", "lemonfiber/spec")[0], 0)
 
     def test_an_image_another_plugin_runs_publishes_what_changes_its_inputs_on_main_and_no_tag(self):
         (self.root / ".pinned").mkdir()
@@ -164,14 +175,21 @@ class Settle(workflow_steps.Scratch):
                 subprocess.run(["git", "add", path], cwd=self.root, check=True)
                 subprocess.run([*GIT, "commit", "--quiet", "-m", "after"], cwd=self.root, check=True)
                 self.sha = self.head()
-                code, said = self.settled("push", "branch", "refs/heads/main", "main", "", "plugin-caddy")
+                code, said = self.settled(
+                    "push", "branch", "refs/heads/main", "main", "lemonfiber/lemonfiber-caddy", "lemonfiber-plugins/caddy"
+                )
                 self.assertEqual((code, said["mode"], said["image"]), (0, mode, "ghcr.io/lemonfiber/caddy"))
         self.assertNotEqual(
-            self.settled("push", "tag", "refs/tags/v0.18.0", "v0.18.0", "caddy", "plugin-caddy")[0], 0
+            self.settled(
+                "push", "tag", "refs/tags/v0.18.0", "v0.18.0", "lemonfiber/lemonfiber-caddy", "lemonfiber-plugins/caddy"
+            )[0],
+            0,
         )
-        for named in ("Plugin-Caddy", "plugin/../caddy", "-caddy"):
+        for named in ("caddy", "Lemonfiber-Plugins/caddy", "lemonfiber-plugins/../caddy", "-x/caddy", "a/b/c"):
             with self.subTest(named=named):
-                self.assertNotEqual(self.settled("pull_request", "branch", "r", "n", "caddy", named)[0], 0)
+                self.assertNotEqual(
+                    self.settled("pull_request", "branch", "r", "n", "lemonfiber/lemonfiber-caddy", named)[0], 0
+                )
 
     def test_an_image_name_that_is_not_one_is_refused(self):
         for image in ("Door", "door/../x", "-door"):
@@ -451,7 +469,7 @@ class Pinned(unittest.TestCase):
                 )
                 self.assertEqual(checkout["if"], "inputs.pinned_in != ''")
                 self.assertEqual(
-                    checkout["with"]["repository"], "${{ github.repository_owner }}/${{ inputs.pinned_in }}"
+                    checkout["with"]["repository"], "${{ inputs.pinned_in }}"
                 )
                 self.assertEqual(checkout["with"]["ref"], "main")
         self.assertEqual(jobs["pin"]["with"]["repository"], "${{ inputs.pinned_in }}")

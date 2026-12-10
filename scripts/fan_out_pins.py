@@ -87,6 +87,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 # `_git` crosses from the gate deliberately, on the same terms as the readers
 # below: these two files are one answer in two halves, and a second way to run
 # git against a checkout is a second way for them to disagree about one.
+import orgs
 from workflow_pins import _git, commits_between, pins_under
 
 #: `v1.0.7` and nothing else. The series carries no meaning beyond order, but it
@@ -178,8 +179,9 @@ class Limits:
 DELIMITER = "END OF REACHABLE"
 
 
-def consumers(registry: pathlib.Path = REGISTRY) -> list[str]:
-    """Every repository in the organisation but this one, the map's in its order, then the rest.
+def consumers(registry: pathlib.Path = REGISTRY, org: str | None = None) -> list[str]:
+    """Every repository on the map but this one, in `org` alone where one is named
+    (ADR-0067), the map's in its order, then the rest.
 
     Read from the map rather than kept as a second list beside it. A fan-out with
     its own copy of the org visits fourteen repositories on the day somebody
@@ -191,7 +193,7 @@ def consumers(registry: pathlib.Path = REGISTRY) -> list[str]:
     return [
         str(one["name"])
         for one in (*named.get("repo", []), *named.get("ungoverned", []))
-        if str(one.get("name", "")) != ITSELF
+        if str(one.get("name", "")) != ITSELF and (org is None or str(one.get("org", orgs.CORE_ORG)) == org)
     ]
 
 
@@ -211,7 +213,7 @@ def within_reach(named: list[str], installed: set[str]) -> tuple[list[str], list
     )
 
 
-def reach(listed: str, registry: pathlib.Path = REGISTRY) -> int:
+def reach(listed: str, registry: pathlib.Path = REGISTRY, org: str | None = None) -> int:
     """Answer the workflow's question of which consumers the fan-out can visit.
 
     `listed` is the installation's repositories, one name per line. The command
@@ -245,7 +247,7 @@ def reach(listed: str, registry: pathlib.Path = REGISTRY) -> int:
         )
         return 2
 
-    named = consumers(registry)
+    named = consumers(registry, org)
     reachable, skipped = within_reach(named, installed)
 
     if not reachable:
@@ -656,14 +658,17 @@ def main() -> int:
         help="read the app installation's repositories from standard input; write which consumers "
         "it holds to the step's output, name the rest, and do nothing else",
     )
+    parsed.add_argument(
+        "--org", choices=orgs.ORGS, help="with --consumers or --reach, the consumers in this organisation alone"
+    )
     args = parsed.parse_args()
 
     if args.consumers:
-        print("\n".join(consumers()))
+        print("\n".join(consumers(org=args.org)))
         return 0
 
     if args.reach:
-        return reach(sys.stdin.read())
+        return reach(sys.stdin.read(), org=args.org)
 
     if not (args.repo and args.spec and args.tag):
         print("::error::--repo, --spec and --tag are all required to bump a pin.")

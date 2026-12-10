@@ -40,6 +40,7 @@ import sys
 import tomllib
 from collections.abc import Callable
 
+import orgs
 import paths
 import pin_bump
 from patterns import VERSION
@@ -52,9 +53,16 @@ TRAIN_PIN_BRANCHES = ("release/adapter-pin", "release/image-pin")
 UPSTREAM_PIN_PREFIX = "upstream-pin/"
 
 #: The repository whose tag of a version ends that version's train.
-CORE = "lemonfiber"
+CORE = orgs.CORE
 
 Remote = Callable[[str, str], bool]
+
+
+def core_org(repo: str) -> str:
+    """The organisation holding the core `repo` is released with: `lemonfiber` for a
+    repository in the plugins' organisation, the repository's own otherwise."""
+    owner = repo.split("/", 1)[0]
+    return orgs.CORE_ORG if owner == orgs.PLUGINS_ORG else owner
 
 
 def remote_tagged(repo: str, tag: str) -> bool:
@@ -95,9 +103,9 @@ def held(repo: str, version: str, api: Api, remote: Remote = remote_tagged) -> t
     commit = tagged(repo, tag, api)
     if not commit:
         return False, f"{repo} carries no {tag}"
-    owner = repo.split("/", 1)[0]
-    if remote(f"{owner}/{CORE}", tag):
-        return False, f"{owner}/{CORE} carries {tag}, so the {version} train is over"
+    core = f"{core_org(repo)}/{CORE}"
+    if remote(core, tag):
+        return False, f"{core} carries {tag}, so the {version} train is over"
     since = api("GET", f"repos/{repo}/commits/{commit}")["commit"]["committer"]["date"]
     if pinned_since(repo, since, api):
         return False, f"the train's pin of {repo}'s {tag} has merged"

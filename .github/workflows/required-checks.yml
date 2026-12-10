@@ -35,8 +35,12 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     timeout-minutes: 30
-    outputs:
-      red: ${{ steps.look.outputs.red }}
+    # Once per organisation: the App's token reaches one installation, and the
+    # plugins are in an organisation of their own (ADR-0067).
+    strategy:
+      fail-fast: false
+      matrix:
+        org: [lemonfiber, lemonfiber-plugins]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,7 +56,7 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_KEY }}
-          owner: ${{ github.repository_owner }}
+          owner: ${{ matrix.org }}
           permission-administration: read
           permission-contents: read
           permission-pull-requests: read
@@ -62,6 +66,7 @@ jobs:
         id: look
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
+          ORG: ${{ matrix.org }}
         run: |
           # `||` rather than a bare call: the shell is `bash -e`, and the verdict
           # has to outlive the refusal that produced it or the job that sends the
@@ -70,9 +75,9 @@ jobs:
           # as a pass.
           set -o pipefail
           verdict=0
-          python3 scripts/check_required.py 2>&1 | tee "$RUNNER_TEMP/finding.txt" || verdict=$?
+          python3 scripts/check_required.py --owner "$ORG" 2>&1 | tee "$RUNNER_TEMP/finding.txt" || verdict=$?
           {
-            echo "## What runs on a pull request and cannot refuse one"
+            echo "## What runs on a pull request in ${ORG} and cannot refuse one"
             echo
             echo '```'
             cat -- "$RUNNER_TEMP/finding.txt"
@@ -87,7 +92,7 @@ jobs:
 
   told:
     needs: required-checks
-    if: always() && needs.required-checks.outputs.red == 'true'
+    if: always() && needs.required-checks.result == 'failure'
     uses: ./.github/workflows/herald-notice.yml
     with:
       kind: notice

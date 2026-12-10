@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Move each upstream image a `plugin.toml` pins to the newest release of its major — REPO-R98.
 
-An upstream image is one not under `ghcr.io/lemonfiber/`: lemonfiber's own images move
-when their repository publishes one (`OPS-R90`, `OPS-R91`). For each upstream image this
+An upstream image is one built in no repository of lemonfiber's two organisations, as
+`orgs.py` reads an image (REPO-R112): lemonfiber's own images move when their repository
+publishes one (`OPS-R90`, `OPS-R91`). For each upstream image this
 finds the newest tag its registry publishes that
 
   - is spelled the way the pinned tag is spelled: the same prefix, the same number of
@@ -64,14 +65,12 @@ import re
 import sys
 import tomllib
 
+import orgs
 import paths
 import pin_bump
 import plugin_pin
 import registry
-from manifest_repos import IMAGE_HOME
 
-#: lemonfiber's own images, whose pins move when their repository publishes one.
-OWN_IMAGES = f"{IMAGE_HOME}/"
 #: The platforms an index must publish to be taken.
 REQUIRED = {("linux", "amd64"), ("linux", "arm64")}
 #: A fixed build's suffix, as LinuxServer.io writes one.
@@ -89,7 +88,7 @@ CITED = "Spec: REPO-R98, E1-R1, E1-R10, ARCH-R121"
 
 def upstream(image: str) -> bool:
     """Whether an image is an upstream's rather than one lemonfiber builds."""
-    return not image.startswith(OWN_IMAGES)
+    return orgs.built_in(image) is None
 
 
 def version_of(tag: str) -> tuple[str, tuple[int, ...], str] | None:

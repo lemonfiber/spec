@@ -670,7 +670,7 @@ class ManifestRepositories(Spec):
     def plugin_registry(self):
         self.doc(
             "30-repos/repos.toml",
-            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n',
+            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n',
         )
 
     def test_a_planned_version_cutting_the_core_without_a_plugin_is_refused(self):
@@ -679,12 +679,12 @@ class ManifestRepositories(Spec):
         self.manifest("0.2.0", 'status = "planned"\nrepos = ["lemonfiber"]\n')
         said = integrity.check_manifest_repos()
         self.assertEqual(len(said), 1)
-        self.assertIn("cuts lemonfiber and not plugin-jellyfin", said[0])
+        self.assertIn("cuts lemonfiber and not jellyfin", said[0])
 
     def test_a_released_version_or_one_carrying_the_plugin_passes(self):
         self.plugin_registry()
         self.manifest("0.1.0", 'status = "released"\nrepos = ["lemonfiber"]\n')
-        self.manifest("0.2.0", 'status = "planned"\nrepos = ["lemonfiber", "plugin-jellyfin"]\n')
+        self.manifest("0.2.0", 'status = "planned"\nrepos = ["lemonfiber", "jellyfin"]\n')
         self.assertEqual(integrity.check_manifest_repos(), [])
 
 

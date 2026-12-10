@@ -403,7 +403,7 @@ class WhatIsSampled(unittest.TestCase):
             self.assertEqual(check_required.gates_landed("lemonfiber", "brand"), "2026-10-09T08:00:00Z")
         self.assertIn("path=.github/workflows/gates.yml&sha=main", " ".join(ran.call_args.args[0]))
         with mock.patch.object(check_required, "_run", return_value="\n"):
-            self.assertIsNone(check_required.gates_landed("lemonfiber", "plugin-plex"))
+            self.assertIsNone(check_required.gates_landed("lemonfiber", "plex"))
 
     def test_the_survey_asks_since_the_gates_landed(self):
         seen = {}

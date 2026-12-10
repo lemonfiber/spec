@@ -3,7 +3,7 @@
 # reads it, every claim, proof and contributed check against its recordings with the
 # committed `proofs.json` the one that run writes, and every pinned digest.
 #
-# The reader is plugin-template's `.github/reader/`, at the commit named below, so a
+# The reader is the template's `.github/reader/`, at the commit named below, so a
 # repository calling this holds no Python of its own and refuses to carry one.
 #
 # `live` then takes every recording again, against each image the manifest pins run as
@@ -35,7 +35,7 @@ permissions:
   contents: read
 
 env:
-  READER_REPOSITORY: lemonfiber/plugin-template
+  READER_REPOSITORY: lemonfiber-plugins/template
   READER_REVISION: c46ff6aa65826e21d861b5486b87abd90e07b41b
   READER: .github/reader
   # A lemonfiber pull request's head is taken where the plugin's targets.toml names a
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The reader, from plugin-template
+      - name: The reader, from the template
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -162,7 +162,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The reader, from plugin-template
+      - name: The reader, from the template
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -206,13 +206,15 @@ jobs:
           repository: lemonfiber/spec
           ref: ${{ job.workflow_sha }}
           path: .spec-tooling
-          sparse-checkout: scripts/first_pin.py
+          sparse-checkout: |
+            scripts/first_pin.py
+            scripts/orgs.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: The image this tree builds
         id: built
         env:
-          OWNER: ${{ github.repository_owner }}
+          REPOSITORY: ${{ github.repository }}
           TOOLING: ${{ github.workspace }}/.spec-tooling
         run: |
           set -euo pipefail
@@ -221,7 +223,7 @@ jobs:
             echo "No image is built here, so every service runs the image plugin.toml pins."
             exit 0
           fi
-          stands_in="$(python3 -I "${TOOLING}/scripts/first_pin.py" stands-in --owner "${OWNER}")"
+          stands_in="$(python3 -I "${TOOLING}/scripts/first_pin.py" stands-in --repository "${REPOSITORY}")"
           rm -rf "${TOOLING}"
           read -r stands_in unpinned <<< "${stands_in}"
           if [ -n "${unpinned}" ]; then

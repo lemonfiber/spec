@@ -112,11 +112,17 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     timeout-minutes: 30
-    # One at a time. Two tags fanned out together would otherwise open two pull
-    # requests per repository, each bumping past the other, and the second would
-    # be merged on top of a branch that had already moved.
+    # Once per organisation: the App's token reaches one installation, and the
+    # plugins are in an organisation of their own (ADR-0067).
+    strategy:
+      fail-fast: false
+      matrix:
+        org: [lemonfiber, lemonfiber-plugins]
+    # One at a time in each. Two tags fanned out together would otherwise open two
+    # pull requests per repository, each bumping past the other, and the second
+    # would be merged on top of a branch that had already moved.
     concurrency:
-      group: fan-out-pins
+      group: fan-out-pins-${{ matrix.org }}
       cancel-in-progress: false
     steps:
       - name: Check out the history the measurement reads
@@ -170,7 +176,7 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_KEY }}
-          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app] -- read-only metadata; the installation's list is what it is for
+          owner: ${{ matrix.org }} # zizmor: ignore[github-app] -- read-only metadata; the installation's list is what it is for
           permission-metadata: read
 
       # Every repository on the map the installation does not hold is skipped
@@ -180,6 +186,7 @@ jobs:
         id: who
         env:
           GH_TOKEN: ${{ steps.lister.outputs.token }}
+          ORG: ${{ matrix.org }}
         run: |
           set -euo pipefail
           listed="${RUNNER_TEMP}/installed"
@@ -193,7 +200,7 @@ jobs:
             exit 1
           fi
 
-          python3 scripts/fan_out_pins.py --reach <"$listed"
+          python3 scripts/fan_out_pins.py --reach --org "$ORG" <"$listed"
 
       # Scoped to the repositories on the map the installation holds, and to this
       # run. The token can open a pull request in each and do nothing else; it is
@@ -240,7 +247,7 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_KEY }}
-          owner: ${{ github.repository_owner }}
+          owner: ${{ matrix.org }}
           repositories: ${{ steps.who.outputs.named }}
           permission-contents: write
           permission-pull-requests: write
@@ -267,7 +274,7 @@ jobs:
         # proposes nothing any more.
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
-          OWNER: ${{ github.repository_owner }}
+          OWNER: ${{ matrix.org }}
           TAG: ${{ inputs.tag }}
           COMMIT: ${{ steps.at.outputs.commit }}
           NAMED: ${{ steps.who.outputs.named }}
@@ -439,7 +446,7 @@ jobs:
           opened=${opened# }; moved=${moved# }; current=${current# }; refused=${refused# }
 
           {
-            echo "### ${TAG} — the bump, fanned out"
+            echo "### ${TAG} — the bump, fanned out in ${OWNER}"
             echo
             echo "- opened:  ${opened:-none}"
             echo "- moved:   ${moved:-none}"

@@ -44,7 +44,7 @@ tag    = "2.11.6"
 id      = "door.answers"
 fixture = "{RECORDING}"
 '''
-LOG = "https://github.com/lemonfiber/plugin-door/actions/runs/1"
+LOG = "https://github.com/lemonfiber-plugins/door/actions/runs/1"
 
 
 class Moved(unittest.TestCase):
@@ -387,13 +387,19 @@ class Workflow(unittest.TestCase):
         self.assertEqual(called["disarm"], "${{ needs.commit.outputs.clean != 'yes' }}")
 
     def test_the_manifest_moved_is_the_repository_named_or_this_one_and_written_there_alone(self):
-        pinned = "${{ inputs.repository != '' && format('{0}/{1}', github.repository_owner, inputs.repository) || github.repository }}"
+        pinned = "${{ inputs.repository || github.repository }}"
         self.assertEqual(yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["env"]["PINNED"], pinned)
         for job in ("record", "commit"):
             with self.subTest(job=job):
                 self.assertEqual(self.JOBS[job]["steps"][0]["with"]["repository"], "${{ env.PINNED }}")
         steps = {step.get("name"): step for step in self.JOBS["commit"]["steps"]}
+        self.assertIn("owner=${PINNED%%/*}", steps["Which repository the token is for"]["run"])
         self.assertIn("name=${PINNED#*/}", steps["Which repository the token is for"]["run"])
+        minted = steps["Mint a token that can commit here"]["with"]
+        self.assertEqual(
+            (minted["owner"], minted["repositories"]),
+            ("${{ steps.here.outputs.owner }}", "${{ steps.here.outputs.name }}"),
+        )
         self.assertEqual(steps["Put the change on the branch, signed"]["env"]["REPO"], "${{ env.PINNED }}")
         self.assertEqual(self.JOBS["pull-request"]["with"]["repository"], "${{ inputs.repository }}")
 
@@ -415,8 +421,7 @@ class Workflow(unittest.TestCase):
         self.assertEqual(
             self.JOBS["commit"]["concurrency"],
             {
-                "group": "manifest-pin-${{ inputs.repository != '' && format('{0}/{1}', "
-                "github.repository_owner, inputs.repository) || github.repository }}"
+                "group": "manifest-pin-${{ inputs.repository || github.repository }}"
                 "-${{ inputs.pin }}-${{ github.ref_type }}",
                 "cancel-in-progress": False,
             },

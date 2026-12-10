@@ -185,9 +185,9 @@ Stated plainly, because a guard half the people believe in is worse than none:
   which turns this hook **off**: the one command that repairs the dead config
   disables the working one. Six repos carried a `lefthook.yml` and `sdk-php` a
   `captainhook.json`, none of them installed anywhere; all are gone, every repo
-  except `.github`, `lemonfiber-plugins` and the `plugin-*` repositories carries a
-  `pre-commit` in `.githooks/`, and `check_shared_files.py` refuses a
-  hook-manager config coming back
+  except `.github`, the catalogue `lemonfiber/lemonfiber-plugins` and the plugins in the
+  `lemonfiber-plugins` organisation carries a `pre-commit` in `.githooks/`, and
+  `check_shared_files.py` refuses a hook-manager config coming back
   ([tooling](../40-quality/tooling.md#the-hooks-and-why-there-is-no-hook-manager)).
 
 Refusing a push straight to `main` is belt and braces: branch protection already

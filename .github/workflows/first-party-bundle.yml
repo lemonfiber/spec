@@ -14,9 +14,10 @@
 # and `v*` tags only. `author` holds the run's own token, able to read the repository and
 # its pull requests and nothing else, and no secret: it finds the pull request the pushed
 # commit merged and answers only where the release App opened it from this repository's
-# pin branch. `bump` runs only on that answer, mints the App's token for
-# lemonfiber-plugins alone, able to dispatch a workflow and nothing else, and holds the
-# release App's login to the token's own App before it asks.
+# pin branch. `bump` runs only on that answer, mints the App's token for the catalogue
+# alone, `lemonfiber/lemonfiber-plugins` in the other organisation from the plugin's,
+# able to dispatch a workflow and nothing else, and holds the release App's login to the
+# token's own App before it asks.
 #
 #   on:
 #     push:
@@ -53,6 +54,9 @@ env:
   # The login the release App opens its pull requests under, the one author whose pin
   # moves the bundle.
   RELEASE_BOT: lemonfiber-release-train[bot]
+  # The catalogue, in the organisation every repository but a plugin's is in (ADR-0067).
+  CATALOGUE_OWNER: lemonfiber
+  CATALOGUE: lemonfiber-plugins
 
 jobs:
   author:
@@ -60,7 +64,7 @@ jobs:
     if: >-
       github.event_name == 'push'
       && github.ref == 'refs/heads/main'
-      && github.repository_owner == 'lemonfiber'
+      && github.repository_owner == 'lemonfiber-plugins'
       && (inputs.pin == 'adapter' || inputs.pin == 'image')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -118,13 +122,12 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: lemonfiber-plugins
+          owner: ${{ env.CATALOGUE_OWNER }}
+          repositories: ${{ env.CATALOGUE }}
           permission-actions: write
       - name: Ask the catalogue to pin the merged revision
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
-          OWNER: ${{ github.repository_owner }}
           PLUGIN: ${{ steps.plugin.outputs.id }}
           ORIGIN: ${{ github.server_url }}/${{ github.repository }}
           BOT: ${{ steps.token.outputs.app-slug }}[bot]
@@ -135,6 +138,6 @@ jobs:
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] \
             || { echo "::error::the push named no commit: '${GITHUB_SHA}'"; exit 1; }
           gh api --method POST \
-            "repos/${OWNER}/lemonfiber-plugins/actions/workflows/bundle-bump.yml/dispatches" \
+            "repos/${CATALOGUE_OWNER}/${CATALOGUE}/actions/workflows/bundle-bump.yml/dispatches" \
             -f ref=main -f "inputs[id]=${PLUGIN}" -f "inputs[revision]=${GITHUB_SHA}" -f "inputs[origin]=${ORIGIN}"
-          echo "asked lemonfiber-plugins to pin ${PLUGIN} at ${GITHUB_SHA}."
+          echo "asked ${CATALOGUE_OWNER}/${CATALOGUE} to pin ${PLUGIN} at ${GITHUB_SHA}."

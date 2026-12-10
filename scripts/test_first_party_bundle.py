@@ -46,7 +46,7 @@ def author(answer: str) -> subprocess.CompletedProcess:
             "PATH": f"{stub}{os.pathsep}{os.environ['PATH']}",
             "ANSWER": answer,
             "GH_TOKEN": "token",
-            "REPOSITORY": "lemonfiber/plugin-sonarr",
+            "REPOSITORY": "lemonfiber-plugins/sonarr",
             "BRANCH": "release/adapter-pin",
             "GITHUB_SHA": "a" * 40,
             "RELEASE_BOT": WORKFLOW["env"]["RELEASE_BOT"],
@@ -64,12 +64,12 @@ class Author(unittest.TestCase):
     def test_the_release_apps_login_is_named_once(self):
         self.assertEqual(WORKFLOW["env"]["RELEASE_BOT"], BOT)
 
-    def test_only_a_push_to_main_in_the_organisation_is_judged(self):
+    def test_only_a_push_to_main_in_the_plugins_organisation_is_judged(self):
         guard = JOBS["author"]["if"]
         for held in (
             "github.event_name == 'push'",
             "github.ref == 'refs/heads/main'",
-            "github.repository_owner == 'lemonfiber'",
+            "github.repository_owner == 'lemonfiber-plugins'",
             "(inputs.pin == 'adapter' || inputs.pin == 'image')",
         ):
             self.assertIn(held, guard)
@@ -136,7 +136,10 @@ class Bump(unittest.TestCase):
         ]
         self.assertEqual([name for name, _ in minted], ["bump"])
         given = minted[0][1]["with"]
-        self.assertEqual(given["repositories"], "lemonfiber-plugins")
+        self.assertEqual(
+            (given["owner"], given["repositories"]), ("${{ env.CATALOGUE_OWNER }}", "${{ env.CATALOGUE }}")
+        )
+        self.assertEqual((WORKFLOW["env"]["CATALOGUE_OWNER"], WORKFLOW["env"]["CATALOGUE"]), ("lemonfiber", "lemonfiber-plugins"))
         self.assertEqual({key for key in given if key.startswith("permission-")}, {"permission-actions"})
 
     def test_the_release_apps_login_is_held_to_the_tokens_own_app_before_it_asks(self):

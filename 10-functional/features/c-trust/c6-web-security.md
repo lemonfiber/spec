@@ -262,7 +262,7 @@ allow-list. Under `C6-R22`–`C6-R25`, `lemonfiber-request-gate` builds its conf
 image, and `lemonfiber` runs it as its manifest declares with Seerr off the default
 network, mints the gate's tokens and writes its files. Under `C6-R31`–`C6-R34`,
 `lemonfiber-egress` builds the egress image the gate and Seerr are carried out by,
-`plugin-seerr` declares the hosts Seerr reaches and its features' settings and writes
+`lemonfiber-plugins/seerr` declares the hosts Seerr reaches and its features' settings and writes
 Seerr's proxy, and `lemonfiber` writes the list, keeps Seerr off every route off
 the host, tells Seerr its proxy and restarts it, and names each closed feature.
 

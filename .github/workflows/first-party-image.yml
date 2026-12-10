@@ -20,7 +20,7 @@
 # such service built on that image and the proofs expecting it, and takes every
 # recording again from it.
 #
-# The service whose `image` is `ghcr.io/lemonfiber/<image>` says how it is run: its
+# The service whose `image` is the image built says how it is run: its
 # posture, its user, its configuration directory holding the plugin's starting files
 # under `config/<service id>/`, each further mount from the service's own mount tree
 # apart from it, a writable source an empty directory as lemonfiber makes it
@@ -28,7 +28,9 @@
 # health check. Until the manifest names the image, the service whose id is the
 # plugin's says it, and where there is none it is run under `standard` and waited on
 # as its own health check says.
-# The image is `ghcr.io/lemonfiber/<plugin id>` unless `image` names another.
+# The image is the one the repository's name says (REPO-R112): `ghcr.io/lemonfiber/<id>`
+# from `lemonfiber/lemonfiber-<id>`, and `ghcr.io/lemonfiber-plugins/<id>` from the plugin
+# `lemonfiber-plugins/<id>`.
 # `pinned_in` names the plugin's repository where the image is built in a repository of
 # its own and that plugin runs it as its upstream (OPS-R90): its manifest, its starting
 # files are read from that repository's main, the rolling pull request is opened there,
@@ -53,18 +55,13 @@ name: first-party-image
 on:
   workflow_call:
     inputs:
-      image:
-        description: "The image's name under ghcr.io/lemonfiber/. The plugin's id where absent."
-        type: string
-        required: false
-        default: ""
       directory:
         description: "The plugin's root in the calling repository, holding plugin.toml and the Dockerfile."
         type: string
         required: false
         default: "."
       pinned_in:
-        description: "The repository, under this one's owner, of the plugin that runs the image as its upstream, where the image is built apart from it. This repository where empty."
+        description: "The repository, as owner/name, of the plugin that runs the image as its upstream, where the image is built apart from it. This repository where empty."
         type: string
         required: false
         default: ""
@@ -77,7 +74,6 @@ permissions:
   contents: read
 
 env:
-  REGISTRY: ghcr.io/lemonfiber
   # Where the plugin's manifest is read: this repository, or a checkout of the one
   # `pinned_in` names beside it.
   PINNED: .pinned
@@ -113,7 +109,7 @@ jobs:
         if: inputs.pinned_in != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/${{ inputs.pinned_in }}
+          repository: ${{ inputs.pinned_in }}
           ref: main
           path: ${{ env.PINNED }}
           persist-credentials: false
@@ -147,7 +143,7 @@ jobs:
       - name: A pull request proves; main and a train tag publish
         id: what
         env:
-          IMAGE_NAME: ${{ inputs.image }}
+          REPOSITORY: ${{ github.repository }}
           DIRECTORY: ${{ inputs.directory }}
           PINNED_IN: ${{ inputs.pinned_in }}
           KIND: ${{ github.ref_type }}
@@ -157,20 +153,16 @@ jobs:
           TOOLING: ${{ github.workspace }}/.spec-tooling
         run: |
           set -euo pipefail
-          if [ -n "$PINNED_IN" ] && [[ ! "$PINNED_IN" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
-            echo "::error::'${PINNED_IN}' is not a repository name: lowercase words joined by '-'"
+          if [ -n "$PINNED_IN" ] && [[ ! "$PINNED_IN" =~ ^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+            echo "::error::'${PINNED_IN}' is not owner/name, each lowercase words joined by '-'"
             exit 1
           fi
-          MANIFEST="${DIRECTORY%/}"
-          [ -z "$PINNED_IN" ] || MANIFEST="$PINNED"
-          if [ -z "$IMAGE_NAME" ]; then
-            IMAGE_NAME="$(python3 -I -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb")).get("plugin", {}).get("id", ""))' "${MANIFEST}/plugin.toml")"
-          fi
-          if [[ ! "$IMAGE_NAME" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
-            echo "::error::'${IMAGE_NAME}' is not an image name: lowercase words joined by '-'"
+          image="$(python3 -I "$TOOLING/scripts/orgs.py" image "$REPOSITORY")"
+          if [ -z "$image" ]; then
+            echo "::error::${REPOSITORY} builds no image lemonfiber names: lemonfiber-<id> in lemonfiber, or a plugin in lemonfiber-plugins (REPO-R112)"
             exit 1
           fi
-          image="${REGISTRY}/${IMAGE_NAME}"
+          IMAGE_NAME="${image##*/}"
           if [ "$GITHUB_EVENT_NAME" = pull_request ] || [ "$GITHUB_EVENT_NAME" = merge_group ]; then
             mode=prove
             tag=""
@@ -213,7 +205,7 @@ jobs:
               echo "::error::the manifest declares ${declared}, so it is not tagged ${NAME}"
               exit 1
             fi
-            if ! unshipped="$(python3 -I "$TOOLING/scripts/first_pin.py" ships --owner "$GITHUB_REPOSITORY_OWNER" \
+            if ! unshipped="$(python3 -I "$TOOLING/scripts/first_pin.py" ships --repository "$GITHUB_REPOSITORY" \
               --directory "${DIRECTORY%/}" 2>&1)"; then
               echo "::error::${NAME} is not published: ${unshipped}"
               exit 1
@@ -239,7 +231,7 @@ jobs:
           DIRECTORY: ${{ inputs.directory }}
           TOOLING: ${{ github.workspace }}/.spec-tooling
         run: |
-          python3 -I "$TOOLING/scripts/first_pin.py" base --owner "$GITHUB_REPOSITORY_OWNER" \
+          python3 -I "$TOOLING/scripts/first_pin.py" base --repository "$GITHUB_REPOSITORY" \
             --directory "${DIRECTORY%/}" >> "$GITHUB_OUTPUT"
 
   build:
@@ -420,7 +412,7 @@ jobs:
         if: inputs.pinned_in != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/${{ inputs.pinned_in }}
+          repository: ${{ inputs.pinned_in }}
           ref: main
           path: ${{ env.PINNED }}
           persist-credentials: false

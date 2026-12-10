@@ -3,9 +3,9 @@
 revision may ship: only once its own image is pinned — ARCH-R285; and what its image is
 built on — ARCH-R446, OPS-R91.
 
-    first_pin.py ships --owner <organisation> [--directory .]
-    first_pin.py stands-in --owner <organisation> [--directory .]
-    first_pin.py base --owner <organisation> [--directory .]
+    first_pin.py ships --repository <owner/name> [--directory .]
+    first_pin.py stands-in --repository <owner/name> [--directory .]
+    first_pin.py base --repository <owner/name> [--directory .]
 
 `base` prints `base=<image>:<tag>` for `$GITHUB_OUTPUT`, the image and tag the
 `Dockerfile`'s last `FROM` names, or `base=` where it names no tag or there is no
@@ -15,7 +15,7 @@ runs it has none beside it. It is the release a published image is built on, whi
 
 `stands-in` prints what the image the `Dockerfile` builds stands in for when the live
 pass records: `adapter` where a service fronts one; `built` where no service speaks a
-contract and the service whose id is the plugin's runs `ghcr.io/<owner>/<plugin id>`;
+contract and the service whose id is the plugin's runs the image the repository builds;
 `built unpinned` where no service speaks a contract and that service runs exactly the
 image and digest the `Dockerfile`'s last `FROM` names, a tag between them aside; and
 nothing otherwise, or where there is no `Dockerfile`.
@@ -25,7 +25,12 @@ plugin's runs. Until the first pin of that image merges, its manifest names the
 upstream image the `Dockerfile` builds on, which lacks what the `Dockerfile` adds for the
 posture lemonfiber runs it under. Such a revision is recorded from the image it builds,
 and ships nothing: it is refused here wherever that service runs the image the
-`Dockerfile`'s last `FROM` names, at any digest, and not `ghcr.io/<owner>/<plugin id>`.
+`Dockerfile`'s last `FROM` names, at any digest, and not the image it builds.
+
+The image a repository builds is the one its name says (REPO-R112, `orgs.py`):
+`lemonfiber/lemonfiber-<id>` builds `ghcr.io/lemonfiber/<id>`, an upstream rebuilt for
+the plugin `<id>`, and `lemonfiber-plugins/<id>` builds `ghcr.io/lemonfiber-plugins/<id>`,
+the plugin's own image, which its adapter runs where it has one.
 
 A tree with no `Dockerfile`, or whose service of the plugin's id runs any other image,
 is not refused: an adapter's `Dockerfile` builds on a base its upstream does not run.
@@ -45,6 +50,9 @@ import pathlib
 import re
 import sys
 import tomllib
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import orgs
 
 REFERENCE = re.compile(
     r"(?P<image>(?:[^@/:]+(?::\d+)?/)?[^@:]+)(?::(?P<tag>[^@/]+))?(?:@(?P<digest>sha256:[0-9a-f]{64}))?"
@@ -77,13 +85,12 @@ def base_of(dockerfile: str | None) -> str:
     return f"{found['image']}:{found['tag']}" if found and found["tag"] else ""
 
 
-def unshipped(manifest: dict, dockerfile: str | None, owner: str) -> str | None:
-    """Why a revision whose manifest is `manifest` and whose `Dockerfile` is `dockerfile`
-    may not ship, or none where it may."""
+def unshipped(manifest: dict, dockerfile: str | None, own: str) -> str | None:
+    """Why a revision whose manifest is `manifest` and whose `Dockerfile` is `dockerfile`,
+    building the image `own`, may not ship, or none where it may."""
     if dockerfile is None:
         return None
     plugin = manifest.get("plugin", {}).get("id", "")
-    own = f"ghcr.io/{owner.lower()}/{plugin}"
     base = built_on(dockerfile)
     for service in manifest.get("service", []):
         image = service.get("image", "")
@@ -97,13 +104,12 @@ def unshipped(manifest: dict, dockerfile: str | None, owner: str) -> str | None:
     return None
 
 
-def stands_in(manifest: dict, dockerfile: str | None, owner: str) -> str:
-    """What the image `dockerfile` builds stands in for in a manifest `manifest`."""
+def stands_in(manifest: dict, dockerfile: str | None, own: str) -> str:
+    """What the image `own`, which `dockerfile` builds, stands in for in a manifest `manifest`."""
     if dockerfile is None:
         return ""
     services = manifest.get("service", [])
     plugin = manifest.get("plugin", {}).get("id", "")
-    own = f"ghcr.io/{owner.lower()}/{plugin}"
     ours = [one for one in services if one.get("id") == plugin]
     base = built_on(dockerfile)
     if any("fronts" in one for one in services):
@@ -130,7 +136,7 @@ def beneath(root: pathlib.Path, raw: str) -> pathlib.Path | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("asked", choices=("ships", "stands-in", "base"))
-    parser.add_argument("--owner", required=True)
+    parser.add_argument("--repository", required=True)
     parser.add_argument("--directory", default=".")
     asked = parser.parse_args(argv)
     root = beneath(pathlib.Path.cwd().resolve(), asked.directory)
@@ -148,10 +154,14 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, tomllib.TOMLDecodeError) as unread:
         print(f"plugin.toml could not be read: {unread}", file=sys.stderr)
         return 2
+    own = orgs.image_of(asked.repository.lower())
+    if own is None:
+        print(f"{asked.repository} builds no image lemonfiber names (REPO-R112)", file=sys.stderr)
+        return 2
     if asked.asked == "stands-in":
-        print(stands_in(manifest, text, asked.owner))
+        print(stands_in(manifest, text, own))
         return 0
-    why = unshipped(manifest, text, asked.owner)
+    why = unshipped(manifest, text, own)
     if why is not None:
         print(why, file=sys.stderr)
         return 1
