@@ -807,7 +807,7 @@ Decisions about a repository outside this organisation, such as
 
 | Decision | Where it lives |
 |---|---|
-| lemonfiber.app — the roadmap, the releases, the documentation, the specification and the contributor pages — is rendered by the site in `nightworksio/lemonfiber-euclid`, outside this organisation, from what the repositories publish; `website-lemonfiber.app`, `website-contribute.lemonfiber.app` and `website-kit` leave the map, the specification is no longer published on GitHub Pages, and `website-docs.lemonfiber.app` holds the documentation's text and nothing that builds a site | [REPO-R109 to REPO-R111](../30-repos/website-docs.md) |
+| lemonfiber.app — the roadmap, the releases, the documentation, the specification and the contributor pages — is rendered by the site in `nightworksio/lemonfiber-euclid`, outside this organisation, from what the repositories publish; `website-lemonfiber.app`, `website-contribute.lemonfiber.app` and `website-kit` leave the map, the specification is no longer published on GitHub Pages, and `website-docs.lemonfiber.app` holds the documentation's text and nothing that builds a site | [ADR-0068](../00-overview/decisions/0068-lemonfiber-app-is-rendered-outside-the-organisation.md), [REPO-R109 to REPO-R111](../30-repos/website-docs.md) |
 
 ## Related
 
