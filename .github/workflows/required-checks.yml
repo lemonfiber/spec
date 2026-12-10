@@ -88,15 +88,17 @@ jobs:
   told:
     needs: required-checks
     if: always() && needs.required-checks.outputs.red == 'true'
-    uses: ./.github/workflows/discord-notify.yml
+    uses: ./.github/workflows/herald-notice.yml
     with:
+      kind: notice
+      id: "required-checks/${{ github.run_id }}/${{ github.run_attempt }}"
       title: "🛡️ a check runs and cannot refuse a merge"
       body: >-
         Something in the organisation runs on a pull request, is not a required
         context, and is not in `70-operations/required-checks.toml`. Until it is
         one or the other it goes red and the merge happens anyway. The run page
         names the repository and the check.
-      url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-      color: "15158332"
+      attributes: '{"workflow": "required-checks"}'
+      links: '{"run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
     secrets:
-      webhook: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
+      HERALD_NOTICE_APP_KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}

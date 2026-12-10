@@ -462,14 +462,16 @@ jobs:
   told:
     needs: fan-out-pins
     if: failure()
-    uses: ./.github/workflows/discord-notify.yml
+    uses: ./.github/workflows/herald-notice.yml
     with:
+      kind: notice
+      id: "fan-out-pins/${{ github.run_id }}/${{ github.run_attempt }}"
       title: "🌱 fan-out-pins failed"
       body: >-
         A number was cut and the bump was not opened everywhere. Until it is,
         those repositories go on pinning what they have and every pull request
         opened in them is red for it — the run page says which.
-      url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-      color: "15158332"
+      attributes: '{"workflow": "fan-out-pins"}'
+      links: '{"run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
     secrets:
-      webhook: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
+      HERALD_NOTICE_APP_KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}

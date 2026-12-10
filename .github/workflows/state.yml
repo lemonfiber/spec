@@ -201,11 +201,13 @@ jobs:
     if: needs.report.outputs.became_releasable == 'true'
     permissions:
       contents: read
-    uses: ./.github/workflows/discord-notify.yml
+    uses: ./.github/workflows/herald-notice.yml
     with:
-      title: "✅ ${{ needs.report.outputs.version }} is releasable"
-      body: "Every locked goal is satisfied and nothing blocks it. Run execute-version to cut it."
-      color: "3066993"
+      kind: version-stage
+      id: "version-stage/${{ needs.report.outputs.version }}/releasable"
+      title: "${{ needs.report.outputs.version }} is releasable"
+      attributes: '{"version": "${{ needs.report.outputs.version }}", "stage": "releasable"}'
+      links: '{"roadmap": "https://lemonfiber.app/roadmap/${{ needs.report.outputs.version }}/", "run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
     secrets:
-      webhook: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
+      HERALD_NOTICE_APP_KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}
 

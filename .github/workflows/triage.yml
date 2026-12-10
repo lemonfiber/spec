@@ -19,10 +19,6 @@ on:
   issues:
     types: [opened, reopened]
   workflow_call:
-    secrets:
-      DISCORD_MAINTAINERS_WEBHOOK:
-        description: "Read by nothing. Callers still pass it, and a caller passing a secret its reusable does not declare is refused."
-        required: false
 permissions:
   contents: read
 jobs:

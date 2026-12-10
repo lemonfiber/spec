@@ -86,10 +86,12 @@ jobs:
         run: echo "::notice::Staged ${VERSION} with ${GOALS} goals."
   announce:
     needs: stage
-    uses: ./.github/workflows/discord-notify.yml
+    uses: ./.github/workflows/herald-notice.yml
     with:
-      title: "📦 Staged ${{ inputs.version }}"
-      body: "${{ needs.stage.outputs.goals }} goals locked. Where each stands: https://lemonfiber.app/roadmap/${{ inputs.version }}/"
-      color: "10181046"
+      kind: version-stage
+      id: "version-stage/${{ inputs.version }}/staged"
+      title: "Staged ${{ inputs.version }}"
+      attributes: '{"version": "${{ inputs.version }}", "stage": "staged", "goals": ${{ needs.stage.outputs.goals }}}'
+      links: '{"roadmap": "https://lemonfiber.app/roadmap/${{ inputs.version }}/", "run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
     secrets:
-      webhook: ${{ secrets.DISCORD_MAINTAINERS_WEBHOOK }}
+      HERALD_NOTICE_APP_KEY: ${{ secrets.HERALD_NOTICE_APP_KEY }}

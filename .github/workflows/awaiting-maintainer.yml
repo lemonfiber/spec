@@ -33,11 +33,6 @@
 name: awaiting-maintainer
 on:
   workflow_call:
-    secrets:
-      # Nothing here reads it. Callers pass it, and a caller passing a secret
-      # its reusable does not declare is refused.
-      DISCORD_MAINTAINERS_WEBHOOK:
-        required: false
   workflow_run:
     # Every workflow that supplies a check `main` requires here, and every
     # workflow that decides whether the merge box goes clean. A workflow missing

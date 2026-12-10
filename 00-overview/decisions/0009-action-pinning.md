@@ -8,7 +8,7 @@
 
 The project uses GitHub Actions heavily: reusable workflows **we own** (in the
 spec repo — `spec-check`, `hygiene`, `security`, `dco`, `commitlint`, `labeler`,
-`stale`, `discord-notify`, `label-sync`) called by every repo, and **third-party**
+`stale`, `herald-notice`, `label-sync`) called by every repo, and **third-party**
 actions inside them (`actions/checkout`, `ossf/scorecard-action`, …).
 
 Supply-chain hygiene says pin actions to an immutable commit SHA, not a moving tag
