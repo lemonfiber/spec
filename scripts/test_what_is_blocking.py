@@ -139,7 +139,7 @@ class WhenANameReportsTwice(Stubbed):
         }
 
     def test_the_most_recent_report_is_the_one_the_forge_holds_you_to(self):
-        # `lemonfiber-companion#123`: a `mutation testing` that passed at 09:45
+        # `lemonfiber-native#123`: a `mutation testing` that passed at 09:45
         # and another still running at 09:53. The merge is blocked on the second.
         runs = [
             self.run_of("m", "success", when="2026-09-13T09:45:44Z"),
@@ -498,7 +498,7 @@ class WhenNothingRanAtAll(Stubbed):
         self.assertEqual(wib._conclusions("o/r", "b", "abc123"), ["success", "failure"])
 
     def test_only_this_commit_s_runs_are_asked_about(self):
-        # A branch keeps its old runs. `lemonfiber-companion#121` was told to
+        # A branch keeps its old runs. `lemonfiber-native#121` was told to
         # push again on the strength of a startup_failure two pushes old.
         wib._conclusions("o/r", "b", "abc123")
         self.assertIn('select(.headSha == "abc123")', " ".join(self.seen[-1]))

@@ -2,7 +2,7 @@
 """Rewrite the repository table, and the sentence counting it, from the registry.
 
 The table was prose maintained beside the pages it indexed, and it drifted the
-way that always ends: `lemonfiber-companion` got a page under `30-repos/` and a
+way that always ends: `lemonfiber-native` got a page under `30-repos/` and a
 row in nothing, while the sentence below the table went on saying "Those eleven
 are every repository in the org" through the day a twelfth was created.
 

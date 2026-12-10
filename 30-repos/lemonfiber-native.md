@@ -1,4 +1,4 @@
-# Repo: `lemonfiber-companion`
+# Repo: `lemonfiber-native`
 
 **Status:** Draft
 

@@ -24,7 +24,7 @@ flowchart TD
     subgraph impl[Implementation]
         lemonfiber["lemonfiber<br/>Rust binary"]
         web["lemonfiber-web<br/>the web surface"]
-        companion["lemonfiber-companion<br/>the phone surface"]
+        companion["lemonfiber-native<br/>the phone surface"]
         sdk["sdk-ts<br/>the TypeScript client"]
         sdkphp["sdk-php<br/>the PHP client"]
         sdkpy["sdk-python<br/>the Python client"]
@@ -78,7 +78,7 @@ flowchart TD
 | `spec` | [../README.md](../README.md) | Markdown | This repository — canonical, and cited by every change to the rest |
 | `lemonfiber` | [lemonfiber.md](lemonfiber.md) · [lemonfiber-tui.md](lemonfiber-tui.md) · [lemonfiber-reference.md](lemonfiber-reference.md) | Rust | Three surfaces, one core; the submodule; the build |
 | `lemonfiber-web` | [lemonfiber-web.md](lemonfiber-web.md) | TypeScript | Two surfaces, one component library; draws the API, implements nothing |
-| `lemonfiber-companion` | [lemonfiber-companion.md](lemonfiber-companion.md) | PHP | The fourth surface, and the first that does not run on the machine it operates |
+| `lemonfiber-native` | [lemonfiber-native.md](lemonfiber-native.md) | PHP | The fourth surface, and the first that does not run on the machine it operates |
 | `sdk-ts` | [sdk-ts.md](sdk-ts.md) | TypeScript | Owns the stream's hard parts so no consumer reimplements them |
 | `sdk-php` | [sdk-php.md](sdk-php.md) | PHP | The same contract, implemented as a peer rather than translated |
 | `sdk-python` | [sdk-python.md](sdk-python.md) | Python | An asynchronous and a synchronous client over one generated contract |

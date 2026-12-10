@@ -177,7 +177,7 @@ the honest version of the cost `ADR-0018` accepted, and it is worse-sounding
 than silence and better than a surprise.
 
 **The companion is unblocked, and only in the shape this describes.** The guard
-`lemonfiber-companion` added — refusing any file that names the SDK's transport
+`lemonfiber-native` added — refusing any file that names the SDK's transport
 — can be lifted only once the SDK carries the pin, which is the order this was
 meant to happen in.
 

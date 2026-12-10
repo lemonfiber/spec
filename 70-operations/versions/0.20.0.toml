@@ -39,7 +39,7 @@ milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "plugin-jellyfin", "plugin-caddy", "plugin-prowlarr", "plugin-sabnzbd", "plugin-qbittorrent", "plugin-sonarr", "plugin-radarr", "plugin-lidarr", "plugin-bazarr", "plugin-seerr", "plugin-nzbhydra2", "plugin-bindery", "plugin-audiobookshelf", "plugin-emby", "plugin-medusa", "plugin-plex", "plugin-transmission", "plugin-nzbget", "plugin-byparr", "plugin-dashy", "plugin-traefik", "plugin-flaresolverr", "plugin-gluetun", "plugin-recyclarr", "plugin-unpackerr", "plugin-calibre-web-automated", "plugin-navidrome", "plugin-homepage", "plugin-configarr", "plugin-uptime-kuma"]
-satisfied_in = ["lemonfiber", "plugin-jellyfin", "lemonfiber-companion", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "plugin-seerr", "lemonfiber-request-gate"]
+satisfied_in = ["lemonfiber", "plugin-jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "plugin-seerr", "lemonfiber-request-gate"]
 goals   = [
     "H1-R1",
     "H1-R2",
@@ -214,7 +214,7 @@ goals   = [
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.0 touches and no version locked.
 # A version touching a feature with a requirement no version locks is refused
 # (OPS-R54), so they are locked here, the version after, by the maintainer's decision
-# of 2026-10-11. They are the companion's, so `lemonfiber-companion` is searched.
+# of 2026-10-11. They are the companion's, so `lemonfiber-native` is searched.
 # `N2-R43` is the companion's side of `ARCH-R475`: each privileged shape a start, switch or
 # update would take is shown and approved apart from the offer, by the maintainer's
 # decision of 2026-12-05 (OPS-R31).
@@ -287,11 +287,11 @@ goals   = [
 
 # `N3-R46` is the companion's side of `D11-R21` and `G10-R22`: Profile offers a member one
 # field for the code a device shows, only where capabilities lists `device-approve`, so
-# `lemonfiber-companion` is searched, by the maintainer's decision of 2026-12-08 (OPS-R31).
+# `lemonfiber-native` is searched, by the maintainer's decision of 2026-12-08 (OPS-R31).
 
 # `G3-R16` and `G3-R17` are G3's rows no version locked: a touch target at least the
 # platform's own minimum, and the section being shown marked as current and no other.
-# `lemonfiber-companion` builds `G3-R16` and `lemonfiber-web` builds `G3-R17`, and both
+# `lemonfiber-native` builds `G3-R16` and `lemonfiber-web` builds `G3-R17`, and both
 # are searched here, by the maintainer's decision of 2026-12-08 (OPS-R31).
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.

@@ -214,7 +214,7 @@ jobs:
       #
       # which reads like a branch problem and is a permission one. The first run
       # of this workflow, on `v1.0.10`, failed exactly there against
-      # `lemonfiber-companion` after measuring all twelve repositories correctly.
+      # `lemonfiber-native` after measuring all twelve repositories correctly.
       #
       # An installation does not take a newly granted permission until it is
       # approved for that installation, so granting it on the app is half of it.

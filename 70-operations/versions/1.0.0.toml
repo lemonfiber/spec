@@ -7,7 +7,7 @@
 # plugin again, `N25-R16` to `N25-R20` for running a plugin's demand recipe,
 # `N30-R10` and `N30-R11` for running every check or a group of them, and `N25-R21`
 # to `N25-R24` with `N9-R12` for a third-party plugin's grants. They are cited in
-# `lemonfiber-companion`, which is searched and not tagged.
+# `lemonfiber-native`, which is searched and not tagged.
 # `N3-R42` to `N3-R44` are that parity for a member signing in by a code, `N3-R45` and
 # `N1-R79` the requirements that excuse the app from `play` and from replacing the
 # pairing certificate, by the maintainer's decisions of 2026-11-19.
@@ -40,7 +40,7 @@ milestone = "M6"   # Live TUI
 delivers  = "The dashboard — a bare `lemonfiber` opens it. Everything specced is built, and the interfaces stop moving."
 status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "plugin-jellyfin", "plugin-caddy", "plugin-prowlarr", "plugin-sabnzbd", "plugin-qbittorrent", "plugin-sonarr", "plugin-radarr", "plugin-lidarr", "plugin-bazarr", "plugin-seerr", "plugin-nzbhydra2", "plugin-bindery", "plugin-audiobookshelf", "plugin-emby", "plugin-medusa", "plugin-plex", "plugin-transmission", "plugin-nzbget", "plugin-byparr", "plugin-dashy", "plugin-traefik", "plugin-flaresolverr", "plugin-gluetun", "plugin-recyclarr", "plugin-unpackerr", "plugin-calibre-web-automated", "plugin-navidrome", "plugin-homepage", "plugin-configarr", "plugin-uptime-kuma"]
-satisfied_in = ["lemonfiber", "lemonfiber-companion", "lemonfiber-web", "sdk-php", "sdk-ts", "sdk-python", "sdk-rust"]
+satisfied_in = ["lemonfiber", "lemonfiber-native", "lemonfiber-web", "sdk-php", "sdk-ts", "sdk-python", "sdk-rust"]
 goals   = [
     "B3-R1",
     "B3-R4",

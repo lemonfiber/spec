@@ -10,7 +10,7 @@
 #
 # `N2-R28` is the operator's side of what the household plays: every session the media
 # server is playing, as the `playing` read and event carry it. It is the companion's, so
-# `lemonfiber-companion` is searched; it is not tagged.
+# `lemonfiber-native` is searched; it is not tagged.
 #
 # `ARCH-R279` to `ARCH-R282` are what the companion's notifications are built on
 # (ADR-0047): the closed list of notification kinds every alert names, the kinds a stack
@@ -140,7 +140,7 @@
 # host's scheduler fires `lemonfiber run`, health is the last run's exit, and a failed run
 # reaches the operator alone; added by the maintainer's decision of 2026-11-15 (OPS-R31).
 # It shows on every operator dashboard, the command line's, the web's and the companion's
-# alike, so `lemonfiber-web` and `lemonfiber-companion` are searched for it, by the
+# alike, so `lemonfiber-web` and `lemonfiber-native` are searched for it, by the
 # maintainer's decisions of 2026-11-17.
 # `N2-R39` to `N2-R41` are the companion's side: each run-and-exit service's last run on the
 # operator's side, run now on one confirmation, and none of it to a member, by the
@@ -258,7 +258,7 @@ milestone = "M16"   # The household's library
 delivers  = "The household's library: find, ask for and play, under the member's own limits"
 status  = "releasable"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "plugin-jellyfin", "plugin-caddy", "plugin-prowlarr", "plugin-sabnzbd", "plugin-qbittorrent", "plugin-sonarr", "plugin-radarr", "plugin-lidarr", "plugin-bazarr", "plugin-seerr", "plugin-nzbhydra2", "plugin-bindery", "plugin-audiobookshelf", "plugin-emby", "plugin-medusa", "plugin-plex", "plugin-transmission", "plugin-nzbget", "plugin-byparr", "plugin-dashy", "plugin-traefik", "plugin-flaresolverr", "plugin-gluetun", "plugin-recyclarr", "plugin-unpackerr", "plugin-calibre-web-automated", "plugin-navidrome", "plugin-homepage", "plugin-configarr", "plugin-uptime-kuma"]
-satisfied_in = ["lemonfiber", "plugin-uptime-kuma", "lemonfiber-plugins", "lemonfiber-web", "sdk-ts", "sdk-php", "lemonfiber-companion", "lemonfiber-door", "integration-home-assistant", "integration-mcp"]
+satisfied_in = ["lemonfiber", "plugin-uptime-kuma", "lemonfiber-plugins", "lemonfiber-web", "sdk-ts", "sdk-php", "lemonfiber-native", "lemonfiber-door", "integration-home-assistant", "integration-mcp"]
 goals   = [
     "B8-R15",
     "B8-R16",
@@ -553,7 +553,7 @@ goals   = [
 # 0.18.0 touches, which no version locked. A version touching a feature with a
 # requirement no version locks is refused (OPS-R54), so each is locked in the version
 # after the one that touches it, by the maintainer's decision of 2026-10-11. They are
-# the companion's and the web surface's, so `lemonfiber-companion` and `lemonfiber-web`
+# the companion's and the web surface's, so `lemonfiber-native` and `lemonfiber-web`
 # are searched.
 # `B8-R15` and `B8-R16` keep what the post-boot verification came to and serve it at
 # `GET /api/boot`, the read the companion's `N16-R7` draws, by the maintainer's decision of

@@ -3,7 +3,7 @@
 # Reusable rather than copied, which is what `Q-R56` asks for and what six
 # byte-identical copies of this file were not. Five repositories had no copy at
 # all: `sdk-php`, `sdk-ts`, `lemonfiber-web`, `website-docs.lemonfiber.app` and
-# `lemonfiber-companion`. Nothing said so, because nothing was comparing a list
+# `lemonfiber-native`. Nothing said so, because nothing was comparing a list
 # of repositories against a list of files.
 #
 # The triggers stay with the caller and cannot move here. `branch_protection_rule`

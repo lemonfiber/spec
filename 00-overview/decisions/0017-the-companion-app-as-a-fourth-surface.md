@@ -41,14 +41,14 @@ between:
 
 ## Decision
 
-**A sixth repo, `lemonfiber-companion`: a native mobile application that is a
+**A sixth repo, `lemonfiber-native`: a native mobile application that is a
 fourth surface under G1, speaking the same web API contract every other client
 speaks.**
 
 | Piece | Where | Why there |
 |-------|-------|-----------|
 | The API | `lemonfiber` | Already the core's own answer, already versioned |
-| The app | `lemonfiber-companion` | Its own CI, its own store releases, its own cadence |
+| The app | `lemonfiber-native` | Its own CI, its own store releases, its own cadence |
 | The client | `lemonfiber/sdk-php` | ADR-0013 — an SDK owns the API client, and a second one here would be a second source of truth |
 | The boundary | `Envelope { api_version, kind, data }` | The same contract the SPA and both SDKs are held to |
 
