@@ -9,7 +9,7 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "building",
+      "maturity": "built",
       "shipped": null,
       "milestones": ["M2", "M6", "M14", "M16"],
       "milestone": "M2",
