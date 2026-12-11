@@ -120,14 +120,13 @@ They live in one place to audit: the `herald`, `herald-event` and
 shared workflow holds no webhook. It starts `herald-event` with a token of the
 notice App, which is installed on `lemonfiber/.github` alone and holds Actions:
 write alone; `herald-notice` mints it for that repository only, and only for a
-run of the default branch that a pull request did not start. herald keeps
-herald reads the organisation's repositories as the GitHub App
-`lemonfiber-herald`, which holds read permissions alone and is installed on
-every repository; its private key is `lemonfiber/.github`'s secret
-`HERALD_APP_KEY`, and herald keeps each installation token it mints sealed in
-its store for the hour the token is good. herald keeps
-what it has posted on that repository's `herald-state` branch, or in the
-Worker's D1 database where it runs there, each record sealed with
+run of the default branch that a pull request did not start. herald reads the
+organisation's repositories as the GitHub App `lemonfiber-herald`, which holds
+read permissions alone and is installed on every repository; its private key is
+`lemonfiber/.github`'s secret `HERALD_APP_KEY`, and herald keeps each
+installation token it mints sealed in its store for the hour the token is good.
+herald keeps what it has posted on that repository's `herald-state` branch, or
+in the Worker's D1 database where it runs there, each record sealed with
 `HERALD_STORE_KEY`, so a record nobody sealed with it reads as corrupt rather
 than as something already posted. The Worker is deployed only once its
 Cloudflare secrets and database exist.
