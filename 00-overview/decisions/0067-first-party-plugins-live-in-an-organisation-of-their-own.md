@@ -11,7 +11,7 @@
   `ghcr.io/lemonfiber-plugins/<id>`;
 - the catalogue `lemonfiber-plugins`, the adapter kits and every image repository
   `lemonfiber-<id>` stay in `lemonfiber`;
-- the move is one cutover after `0.19.0`, for `0.20.0`, with no alias: no name, image or
+- the move is one cutover after `0.19.1`, for `0.20.0`, with no alias: no name, image or
   address of the old layout is kept working, and the images already published under
   `ghcr.io/lemonfiber/` stay as they are.
 
@@ -85,7 +85,7 @@ train writes to. An installation token reaches one organisation only.
    its plugin's pin with a token for `lemonfiber-plugins`. Each repository carries its own
    branch protection and rulesets, since the free plan has no organisation rulesets.
 6. **The cutover.** Every plugin repository is transferred and renamed at once after
-   `0.19.0` is tagged. Spec's registry, the catalogue's bundle, the core's substitutes
+   `0.19.1` is tagged. Spec's registry, the catalogue's bundle, the core's substitutes
    and every reference move with it, and each plugin's first release in the new
    organisation publishes its image there for the catalogue to pin. Nothing reads the
    address GitHub forwards from an old name. A lemonfiber before `0.20.0` keeps the

@@ -103,7 +103,7 @@
       "versions": [
         {"version": "0.13.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.0", "status": "releasable"}
+        {"version": "0.19.1", "status": "releasable"}
       ],
       "path": "a-getting-started/a5-migration.md"
     },
