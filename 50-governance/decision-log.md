@@ -820,6 +820,7 @@ Decisions about a repository outside this organisation, such as
 | Decision | Where it lives |
 |---|---|
 | The household's library ships as 0.19.2: the core's v0.19.1 release did not build, since its Windows build compiled the whole workspace and `lemonfiber-adapter-kit` does not build for Windows, and a tag never moves. Every repository the version cuts is tagged again at v0.19.2, and a release builds the binary's own package for each target | [0.19.2](../70-operations/versions/0.19.2.toml), [L1-R1](../10-functional/features/l-release/l1-release-engineering.md) |
+| An upstream pin waits while a train tag waits for its own pin: a first-party plugin's upstream pin pull request is disarmed, and armed by the first run after, while the repository carries the tag of the version its manifest declares, the train's pin of the image that tag published has not merged and the core carries no tag of that version; `execute-version` disarms every one in each repository its first run tags. The image a tag published lists the upstream release pinned at the tag and a published tag never moves, so this hold is the guard against a bundle whose manifest that image does not match. `REPO-R98` is amended in place | [REPO-R98](../30-repos/first-party-plugins.md#how-its-upstream-pins-move) |
 
 ## Related
 

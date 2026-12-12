@@ -85,6 +85,7 @@ jobs:
           private-key: ${{ secrets.RELEASE_APP_KEY }}
           owner: ${{ github.repository_owner }}
           permission-contents: write
+          permission-pull-requests: write
       - name: Check out the spec
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -272,6 +273,22 @@ jobs:
             gh api --method POST "repos/${OWNER}/${r}/git/refs" \
               -f ref="refs/tags/${TAG}" -f sha="${sha}"
             echo "tagged ${r} @ ${sha:0:8} as ${TAG}"
+          done < tagging.txt
+      # A plugin's published image lists the upstream release its manifest pinned at the
+      # tag, and a published tag never moves (OPS-R90), so an upstream pin merged before
+      # the train's own pin of that image would leave the bundle a manifest that image
+      # does not match, with no image to repair it. Every upstream pin armed before the
+      # tag is disarmed here; `upstream-pin` arms none while the tag waits for its pin.
+      - name: Hold every upstream pin until the train's own pin merges (REPO-R98)
+        if: ${{ !inputs.dry_run && steps.step.outputs.step == 'images' }}
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          while read -r r; do
+            [ -n "$r" ] || continue
+            python3 scripts/train_hold.py disarm --repo "${OWNER}/${r}"
           done < tagging.txt
       - name: Images and plugins tagged — run again once the core embeds them
         if: ${{ !inputs.dry_run && steps.step.outputs.step == 'images' }}

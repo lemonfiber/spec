@@ -168,6 +168,7 @@ jobs:
       title: ${{ steps.message.outputs.title }}
       body: ${{ steps.message.outputs.body }}
       clean: ${{ steps.message.outputs.clean }}
+      held: ${{ steps.held.outputs.held }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -228,8 +229,9 @@ jobs:
         id: here
         run: echo "name=${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
       # `main` takes signed commits only, and a commit GitHub makes for the App is
-      # signed. The token is this repository's alone and can write contents and nothing
-      # else; the pull request is opened in the next job with one of its own.
+      # signed. The token is this repository's alone and can write contents and read
+      # pull requests, and nothing else; the pull request is opened in the next job
+      # with one of its own.
       - name: Mint a token that can commit here
         id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -239,6 +241,22 @@ jobs:
           owner: ${{ github.repository_owner }}
           repositories: ${{ steps.here.outputs.name }}
           permission-contents: write
+          permission-pull-requests: read
+      # A train tag whose own pin has not merged yet holds every upstream pin: the image
+      # it published lists the upstream release its manifest pinned then, and a pin
+      # merged before the train's own puts a manifest in the bundle that image does not
+      # match. Held, the pull request is opened or edited disarmed; the next run after
+      # the train's pin merges arms it.
+      - name: Whether a train tag waits for its own pin
+        id: held
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REPO: ${{ github.repository }}
+          DIRECTORY: ${{ inputs.directory }}
+        run: |
+          set -euo pipefail
+          python3 .spec-tooling/scripts/train_hold.py held --repo "$REPO" \
+            --manifest "$PLUGIN/$DIRECTORY/plugin.toml" >> "$GITHUB_OUTPUT"
       - name: Put the change on the branch, signed
         id: commit
         env:
@@ -252,7 +270,8 @@ jobs:
           echo "head=${head}" >> "$GITHUB_OUTPUT"
 
   # Opened, or the open one edited, only where it is this bump's own (OPS-R87): armed to
-  # merge at the commit above where the bump came out clean, disarmed where it did not.
+  # merge at the commit above where the bump came out clean and no train tag waits for
+  # its own pin, disarmed where either does not hold.
   pull-request:
     needs: commit
     if: needs.commit.outputs.head != ''
@@ -265,7 +284,7 @@ jobs:
       title: ${{ needs.commit.outputs.title }}
       body: ${{ needs.commit.outputs.body }}
       labels: dependencies
-      auto-merge: ${{ needs.commit.outputs.clean == 'yes' }}
-      disarm: ${{ needs.commit.outputs.clean != 'yes' }}
+      auto-merge: ${{ needs.commit.outputs.clean == 'yes' && needs.commit.outputs.held != 'yes' }}
+      disarm: ${{ needs.commit.outputs.clean != 'yes' || needs.commit.outputs.held == 'yes' }}
     secrets:
       RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
