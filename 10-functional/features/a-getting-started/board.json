@@ -92,8 +92,8 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.19.2",
       "milestones": ["M9", "M14", "M16"],
       "milestone": "M9",
       "priority": null,
@@ -103,7 +103,7 @@
       "versions": [
         {"version": "0.13.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.2", "status": "releasable"}
+        {"version": "0.19.2", "status": "released"}
       ],
       "path": "a-getting-started/a5-migration.md"
     },

@@ -5,7 +5,8 @@ kind: feature
 area: D
 audience: both
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.19.2
 labels: [household, security]
 relates: [C6, D1, D4, D7, D8, G6]
 ---

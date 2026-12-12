@@ -74,8 +74,8 @@
       "audience": "household",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.19.2",
       "milestones": ["M8", "M16"],
       "milestone": "M8",
       "priority": null,
@@ -84,7 +84,7 @@
       "relates": ["D1", "D6", "D7", "D8", "D11", "G6"],
       "versions": [
         {"version": "0.11.0", "status": "released"},
-        {"version": "0.19.2", "status": "releasable"}
+        {"version": "0.19.2", "status": "released"}
       ],
       "path": "d-content/d4-request-flow.md"
     },
@@ -115,8 +115,8 @@
       "audience": "both",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.19.2",
       "milestones": ["M8", "M14", "M16"],
       "milestone": "M8",
       "priority": null,
@@ -127,7 +127,7 @@
         {"version": "0.11.0", "status": "released"},
         {"version": "0.17.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.2", "status": "releasable"}
+        {"version": "0.19.2", "status": "released"}
       ],
       "path": "d-content/d6-household-identity.md"
     },
@@ -138,8 +138,8 @@
       "audience": "both",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.19.2",
       "milestones": ["M8", "M14", "M16"],
       "milestone": "M8",
       "priority": null,
@@ -149,7 +149,7 @@
       "versions": [
         {"version": "0.12.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.2", "status": "releasable"}
+        {"version": "0.19.2", "status": "released"}
       ],
       "path": "d-content/d7-approval-quotas.md"
     },
@@ -180,8 +180,8 @@
       "audience": "both",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.19.2",
       "milestones": ["M4", "M16"],
       "milestone": "M4",
       "priority": null,
@@ -189,7 +189,7 @@
       "requires": [],
       "relates": ["B4", "C3", "C7", "D3", "D4"],
       "versions": [
-        {"version": "0.19.2", "status": "releasable"},
+        {"version": "0.19.2", "status": "released"},
         {"version": "0.4.0", "status": "released"}
       ],
       "path": "d-content/d9-pipeline-trace.md"
@@ -232,7 +232,7 @@
       "relates": ["B1", "D4", "G10", "N3"],
       "versions": [
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.2", "status": "releasable"},
+        {"version": "0.19.2", "status": "released"},
         {"version": "0.20.0", "status": "planned"}
       ],
       "path": "d-content/d11-watching-what-the-house-holds.md"

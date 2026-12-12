@@ -32,8 +32,8 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.19.2",
       "milestones": ["M5", "M16"],
       "milestone": "M5",
       "priority": null,
@@ -41,7 +41,7 @@
       "requires": ["B5"],
       "relates": ["A3", "B8", "C1"],
       "versions": [
-        {"version": "0.19.2", "status": "releasable"},
+        {"version": "0.19.2", "status": "released"},
         {"version": "0.6.0", "status": "released"}
       ],
       "path": "c-trust/c2-vpn-verification.md"
@@ -140,8 +140,8 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.19.2",
       "milestones": ["M5", "M16"],
       "milestone": "M5",
       "priority": null,
@@ -149,7 +149,7 @@
       "requires": ["B3", "B5"],
       "relates": ["C1", "C3", "C8", "D9"],
       "versions": [
-        {"version": "0.19.2", "status": "releasable"},
+        {"version": "0.19.2", "status": "released"},
         {"version": "0.6.0", "status": "released"}
       ],
       "path": "c-trust/c7-queue-health.md"

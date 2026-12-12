@@ -5,7 +5,8 @@ kind: feature
 area: B
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.19.2
 labels: [updates, cli]
 requires: [B5]
 relates: [B2, C2, C5]

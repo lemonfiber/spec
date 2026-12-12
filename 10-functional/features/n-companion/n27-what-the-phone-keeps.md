@@ -5,7 +5,8 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.19.2
 priority: P2
 labels: [mobile, storage, security, ux]
 requires: [N1, N4]

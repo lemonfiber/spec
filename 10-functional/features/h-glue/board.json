@@ -89,8 +89,8 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
-      "shipped": null,
+      "maturity": "shipped",
+      "shipped": "0.19.2",
       "milestones": ["M16"],
       "milestone": "M16",
       "priority": "P2",
@@ -98,7 +98,7 @@
       "requires": [],
       "relates": ["C7"],
       "versions": [
-        {"version": "0.19.2", "status": "releasable"}
+        {"version": "0.19.2", "status": "released"}
       ],
       "path": "h-glue/h5-queue-selfheal.md"
     },

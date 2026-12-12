@@ -5,7 +5,8 @@ kind: feature
 area: F
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.19.2
 labels: [extensibility, observability, household, web]
 relates: [C10, C6, B5, G2, K1]
 ---
