@@ -271,7 +271,8 @@
 version = "0.19.2"
 milestone = "M16"   # The household's library
 delivers  = "The household's library: find, ask for and play, under the member's own limits"
-status  = "releasable"
+status  = "released"
+released_on = "2026-12-12"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "plugin-jellyfin", "plugin-caddy", "plugin-prowlarr", "plugin-sabnzbd", "plugin-qbittorrent", "plugin-sonarr", "plugin-radarr", "plugin-lidarr", "plugin-bazarr", "plugin-seerr", "plugin-nzbhydra2", "plugin-bindery", "plugin-audiobookshelf", "plugin-emby", "plugin-medusa", "plugin-plex", "plugin-transmission", "plugin-nzbget", "plugin-byparr", "plugin-dashy", "plugin-traefik", "plugin-flaresolverr", "plugin-gluetun", "plugin-recyclarr", "plugin-unpackerr", "plugin-calibre-web-automated", "plugin-navidrome", "plugin-homepage", "plugin-configarr", "plugin-uptime-kuma"]
 satisfied_in = ["lemonfiber", "plugin-uptime-kuma", "lemonfiber-plugins", "lemonfiber-web", "sdk-ts", "sdk-php", "lemonfiber-native", "lemonfiber-door", "integration-home-assistant", "integration-mcp"]
 goals   = [
@@ -608,3 +609,7 @@ goals   = [
 # `D4-R27` looks a title the member's own search just found up again before calling it
 # unknown, so a curator's slow lookup is a try-again rather than no such title, by the
 # maintainer's decision of 2026-11-17.
+
+[pins]
+lemonfiber-web = "830de5553a52ceea51dd8d76168aa11cef7373c3"
+lemonfiber-plugins = "0e2f96c773d977a8dbe4fb9042ef96be96ba2241"
