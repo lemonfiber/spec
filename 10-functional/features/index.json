@@ -20,7 +20,7 @@
     {"version": "0.16.0", "status": "released", "milestone": "M14", "goals": 111},
     {"version": "0.17.0", "status": "released", "milestone": "M14", "goals": 76},
     {"version": "0.18.0", "status": "released", "milestone": "M14", "goals": 690},
-    {"version": "0.19.1", "status": "releasable", "milestone": "M16", "goals": 291},
+    {"version": "0.19.2", "status": "releasable", "milestone": "M16", "goals": 291},
     {"version": "0.20.0", "status": "planned", "milestone": "M11", "goals": 168},
     {"version": "0.21.0", "status": "planned", "milestone": "M11", "goals": 48},
     {"version": "0.22.0", "status": "planned", "milestone": "M12", "goals": 29},

@@ -259,14 +259,16 @@
 # service's lookups outside the machine leave at all, by the maintainer's decision of
 # 2026-12-11.
 #
-# This version is cut as 0.19.1. The image and plugin repositories carry a `v0.19.0` tag
-# from the train's images step; the core was never tagged at 0.19.0.
+# This version is cut as 0.19.2. The image and plugin repositories carry `v0.19.0` and
+# `v0.19.1` tags from the train's images steps, and the core a `v0.19.1` tag, none of them
+# released: the core's v0.19.1 release built the whole workspace for Windows, where a
+# library no part of the binary uses does not build.
 #
 # 291 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
 #
-version = "0.19.1"
+version = "0.19.2"
 milestone = "M16"   # The household's library
 delivers  = "The household's library: find, ask for and play, under the member's own limits"
 status  = "releasable"

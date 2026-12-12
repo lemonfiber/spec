@@ -211,7 +211,7 @@ goals   = [
     "G3-R17",
 ]
 
-# `N2-R1` to `N2-R27` are the rest of N2, which 0.19.1 touches and no version locked.
+# `N2-R1` to `N2-R27` are the rest of N2, which 0.19.2 touches and no version locked.
 # A version touching a feature with a requirement no version locks is refused
 # (OPS-R54), so they are locked here, the version after, by the maintainer's decision
 # of 2026-10-11. They are the companion's, so `lemonfiber-native` is searched.
