@@ -98,26 +98,44 @@ class Held(unittest.TestCase):
     def test_the_core_s_tag_ends_the_train(self):
         self.assertFalse(hold.held(REPO, "0.19.2", *seams(Forge(core_tags=["v0.19.2"])))[0])
 
-    def test_the_step_prints_its_answer_from_the_manifest(self):
-        with tempfile.TemporaryDirectory() as scratch:
-            manifest = pathlib.Path(scratch) / "plugin.toml"
-            manifest.write_text('[plugin]\nid = "qbittorrent"\nversion = "0.19.2"\n', encoding="utf-8")
-            out = io.StringIO()
+    def asked(self, manifest: str | None, linked: bool = False) -> tuple[int, str, Forge]:
+        """`held` run in a scratch working directory holding `manifest` as its plugin.toml,
+        or as a file plugin.toml links to."""
+        forge, out = Forge(), io.StringIO()
+        with tempfile.TemporaryDirectory() as scratch, contextlib.chdir(scratch):
+            if manifest is not None:
+                pathlib.Path("real.toml" if linked else "plugin.toml").write_text(manifest, encoding="utf-8")
+            if linked:
+                pathlib.Path("plugin.toml").symlink_to("real.toml")
+            argv = ["held", "--repo", REPO, "--manifest", "plugin.toml"]
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-                forge = Forge()
-                code = hold.main(["held", "--repo", REPO, "--manifest", str(manifest)], api=forge, remote=forge.remote)
-        self.assertEqual(code, 0)
-        self.assertEqual(out.getvalue().strip(), "held=yes")
+                code = hold.main(argv, api=forge, remote=forge.remote)
+        return code, out.getvalue().strip(), forge
+
+    def test_the_step_prints_its_answer_from_the_manifest(self):
+        code, said, _ = self.asked('[plugin]\nid = "qbittorrent"\nversion = "0.19.2"\n')
+        self.assertEqual((code, said), (0, "held=yes"))
 
     def test_a_manifest_declaring_no_version_holds_nothing(self):
-        with tempfile.TemporaryDirectory() as scratch:
-            manifest = pathlib.Path(scratch) / "plugin.toml"
-            manifest.write_text('[plugin]\nid = "qbittorrent"\n', encoding="utf-8")
-            out = io.StringIO()
-            forge = Forge()
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-                code = hold.main(["held", "--repo", REPO, "--manifest", str(manifest)], api=forge, remote=forge.remote)
-        self.assertEqual((code, out.getvalue().strip(), forge.calls), (0, "held=no", []))
+        code, said, forge = self.asked('[plugin]\nid = "qbittorrent"\n')
+        self.assertEqual((code, said, forge.calls), (0, "held=no", []))
+
+    def test_a_manifest_that_cannot_be_read_asks_nothing(self):
+        for manifest, linked in ((None, False), ("[plugin\n", False), ('[plugin]\nversion = "0.19.2"\n', True)):
+            with self.subTest(manifest=manifest, linked=linked):
+                code, said, forge = self.asked(manifest, linked)
+                self.assertEqual((code, said, forge.calls), (2, "", []))
+
+    def test_a_forge_that_cannot_be_read_fails_the_run(self):
+        forge = Forge()
+        broken = lambda method, path, payload=None: (  # noqa: E731
+            {} if path.startswith(f"repos/{REPO}/commits/") else forge(method, path, payload)
+        )
+        with tempfile.TemporaryDirectory() as scratch, contextlib.chdir(scratch):
+            pathlib.Path("plugin.toml").write_text('[plugin]\nversion = "0.19.2"\n', encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = hold.main(["held", "--repo", REPO, "--manifest", "plugin.toml"], api=broken, remote=forge.remote)
+        self.assertEqual(code, 2)
 
     def test_a_malformed_repository_is_refused(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -152,20 +170,6 @@ class Disarm(unittest.TestCase):
         )
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(hold.main(["disarm", "--repo", REPO], api=refused), 2)
-
-
-class Gh(unittest.TestCase):
-    def test_gh_sends_the_payload_on_its_input_and_reads_the_answer(self):
-        answers = iter(['{"number": 9}', ""])
-        with mock.patch.object(hold.subprocess, "run") as ran:
-            ran.side_effect = lambda args, **kw: subprocess.CompletedProcess(args, 0, next(answers), "")
-            created = hold.gh("POST", "graphql", {"query": "q"})
-            listed = hold.gh("GET", f"repos/{REPO}/pulls")
-        self.assertEqual((created, listed), ({"number": 9}, {}))
-        first, second = ran.call_args_list
-        self.assertEqual(first.args[0][-2:], ["--input", "-"])
-        self.assertEqual(first.kwargs["input"], '{"query": "q"}')
-        self.assertIsNone(second.kwargs["input"])
 
 
 class RemoteTagged(unittest.TestCase):

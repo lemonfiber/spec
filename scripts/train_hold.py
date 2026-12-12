@@ -28,19 +28,22 @@ Usage:
 
 `held` prints `held=yes` or `held=no` on standard output, the reason on standard error.
 `disarm` names each pull request it disarmed. Exit 0 where the forge answered, 2 where the
-arguments are malformed or the forge could not be read or written.
+arguments are malformed, the manifest could not be read, or the forge could not be read
+or written.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
-import pathlib
-import re
 import subprocess
 import sys
 import tomllib
 from collections.abc import Callable
+
+import paths
+import pin_bump
+from patterns import VERSION
+from rolling_pull_request import DISARM, PER_PAGE, SLUG, Api, gh, graphql
 
 #: The branches a train's own pin of a plugin's image is proposed on (OPS-R91).
 TRAIN_PIN_BRANCHES = ("release/adapter-pin", "release/image-pin")
@@ -51,31 +54,7 @@ UPSTREAM_PIN_PREFIX = "upstream-pin/"
 #: The repository whose tag of a version ends that version's train.
 CORE = "lemonfiber"
 
-#: The most pull requests one listing asks for.
-PER_PAGE = 100
-
-SLUG = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._][A-Za-z0-9._-]*\Z")
-VERSION = re.compile(r"\A[0-9]+\.[0-9]+\.[0-9]+\Z")
-
-DISARM = "mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { clientMutationId } }"
-
-Api = Callable[..., object]
 Remote = Callable[[str, str], bool]
-
-
-def gh(method: str, path: str, payload: dict | None = None) -> object:
-    """One call through `gh api`, the payload as JSON on its standard input."""
-    args = ["gh", "api", "--method", method, path]
-    if payload is not None:
-        args += ["--input", "-"]
-    done = subprocess.run(
-        args,
-        input=json.dumps(payload) if payload is not None else None,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return json.loads(done.stdout) if done.stdout.strip() else {}
 
 
 def remote_tagged(repo: str, tag: str) -> bool:
@@ -138,17 +117,18 @@ def disarmed(repo: str, api: Api) -> list[int]:
             continue
         if (head.get("repo") or {}).get("full_name") != repo or not pull.get("auto_merge"):
             continue
-        answer = api("POST", "graphql", {"query": DISARM, "variables": {"id": pull["node_id"]}})
-        if isinstance(answer, dict) and answer.get("errors"):
-            raise subprocess.CalledProcessError(1, "gh api graphql", stderr=json.dumps(answer["errors"]))
+        graphql(api, DISARM, {"id": pull["node_id"]})
         done.append(pull["number"])
     return done
 
 
-def declared(manifest: pathlib.Path) -> str:
-    """The version the manifest declares, or nothing where it declares none."""
-    version = tomllib.loads(manifest.read_text(encoding="utf-8")).get("plugin", {}).get("version", "")
-    return version if isinstance(version, str) and VERSION.match(version) else ""
+def declared(manifest: str) -> str:
+    """The version the manifest named on the command line declares, or nothing where it
+    declares none. It is read as a plain file under the working directory, never through
+    a link."""
+    _, text = pin_bump.manifest_text(manifest)
+    version = tomllib.loads(text).get("plugin", {}).get("version", "")
+    return version if isinstance(version, str) and VERSION.fullmatch(version) else ""
 
 
 def main(argv: list[str] | None = None, api: Api = gh, remote: Remote = remote_tagged) -> int:
@@ -156,31 +136,35 @@ def main(argv: list[str] | None = None, api: Api = gh, remote: Remote = remote_t
     asked = parser.add_subparsers(dest="asked", required=True)
     one = asked.add_parser("held")
     one.add_argument("--repo", required=True)
-    one.add_argument("--manifest", required=True, type=pathlib.Path)
+    one.add_argument("--manifest", required=True)
     two = asked.add_parser("disarm")
     two.add_argument("--repo", required=True)
     args = parser.parse_args(argv)
     if not SLUG.match(args.repo):
         print(f"'{args.repo}' is not a repository", file=sys.stderr)
         return 2
+    if args.asked == "held":
+        try:
+            version = declared(args.manifest)
+        except (OSError, tomllib.TOMLDecodeError, paths.NotPlain, pin_bump.Refused) as unread:
+            print(f"plugin.toml could not be read: {unread}", file=sys.stderr)
+            return 2
+        if not version:
+            print("held=no")
+            print(f"{args.manifest} declares no version", file=sys.stderr)
+            return 0
     try:
         if args.asked == "disarm":
             for number in disarmed(args.repo, api):
                 print(f"{args.repo}#{number} disarmed: a train tag waits for its own pin")
             return 0
-        version = declared(args.manifest)
-        if not version:
-            print("held=no")
-            print(f"{args.manifest} declares no version", file=sys.stderr)
-            return 0
         waits, why = held(args.repo, version, api, remote)
-        print(f"held={'yes' if waits else 'no'}")
-        print(why, file=sys.stderr)
-        return 0
-    except (subprocess.CalledProcessError, KeyError, OSError, tomllib.TOMLDecodeError) as failure:
+    except (subprocess.CalledProcessError, KeyError) as failure:
         print(f"the forge could not be read or written: {getattr(failure, 'stderr', '') or failure}", file=sys.stderr)
         return 2
-
+    print(f"held={'yes' if waits else 'no'}")
+    print(why, file=sys.stderr)
+    return 0
 
 if __name__ == "__main__":
     sys.exit(main())
