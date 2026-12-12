@@ -21,7 +21,7 @@
         {"version": "0.1.0", "status": "released"},
         {"version": "0.17.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.1", "status": "releasable"},
+        {"version": "0.19.2", "status": "releasable"},
         {"version": "0.8.0", "status": "released"}
       ],
       "path": "b-running/b1-forms.md"
@@ -44,7 +44,7 @@
       "versions": [
         {"version": "0.15.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.1", "status": "releasable"},
+        {"version": "0.19.2", "status": "releasable"},
         {"version": "0.20.0", "status": "planned"},
         {"version": "0.8.0", "status": "released"}
       ],
@@ -150,7 +150,7 @@
       "relates": ["B2", "C2", "C5"],
       "versions": [
         {"version": "0.15.0", "status": "released"},
-        {"version": "0.19.1", "status": "releasable"}
+        {"version": "0.19.2", "status": "releasable"}
       ],
       "path": "b-running/b8-autostart.md"
     },

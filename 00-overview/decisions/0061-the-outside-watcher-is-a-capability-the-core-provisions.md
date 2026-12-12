@@ -90,7 +90,7 @@ A monitor that cannot be reached is answered as blind, never as all clear (`K2-R
 
 - The core writes to the monitor. A monitor whose adapter cannot provision answers
   `unsupported`, and every service it would cover is listed uncovered until it can.
-- Seven K2 rows move from 0.23.0 to 0.19.1, which brings the adapter for Uptime Kuma
+- Seven K2 rows move from 0.23.0 to 0.19.2, which brings the adapter for Uptime Kuma
   forward with them.
 
 ### Neutral

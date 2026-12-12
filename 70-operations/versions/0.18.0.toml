@@ -34,7 +34,7 @@
 # a member may do and may watch is read from the core, approval and allowance are
 # stated before a member asks, refusals read as refusals, and a member removed from
 # the household is signed out at the next refused call. The rest of G10 waits on the
-# core. `G10-R4`, `G10-R7` and `G10-R8` need playback, which 0.19.1 locks once the web
+# core. `G10-R4`, `G10-R7` and `G10-R8` need playback, which 0.19.2 locks once the web
 # builds on the reads this version serves (D11). `G10-R12` and `G10-R13` need the core to say which service
 # faces a member and whether it answers from where they are. The web surface is where
 # these are built, so `lemonfiber-web` is searched; it is not tagged.
@@ -782,7 +782,7 @@ goals   = [
 # `ARCH-R291` moves here from 0.19.0, and `ARCH-R314` joins it: the network `ARCH-R312`
 # puts the pass service on and the address `ARCH-R303` hands the guard both name the pass
 # service, so the service, its key, the pass it confirms and the image it runs ship in the
-# same version. Issuing a pass for a live stream (`D11-R11` to `D11-R13`) is 0.19.1's.
+# same version. Issuing a pass for a live stream (`D11-R11` to `D11-R13`) is 0.19.2's.
 # By the maintainer's decision of 2026-10-23 (OPS-R31).
 
 # `ARCH-R313` lets a `[[wiring]]` name the line and the icon beside its service's dashboard
