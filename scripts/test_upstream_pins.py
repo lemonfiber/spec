@@ -952,10 +952,24 @@ class Workflows(unittest.TestCase):
         self.assertEqual(self.output.read_text(), 'images=["lscr.io/linuxserver/sonarr"]\nproblems=1\n')
         self.assertIn("not read: x: unread", self.summary.read_text())
 
-    def test_a_clean_bump_is_armed_and_any_other_disarmed(self):
+    def test_a_clean_bump_no_train_holds_is_armed_and_any_other_disarmed(self):
         called = yaml.safe_load((WORKFLOWS / "upstream-pin.yml").read_text())["jobs"]["pull-request"]["with"]
-        self.assertEqual(called["auto-merge"], "${{ needs.commit.outputs.clean == 'yes' }}")
-        self.assertEqual(called["disarm"], "${{ needs.commit.outputs.clean != 'yes' }}")
+        self.assertEqual(
+            called["auto-merge"],
+            "${{ needs.commit.outputs.clean == 'yes' && needs.commit.outputs.held != 'yes' }}",
+        )
+        self.assertEqual(
+            called["disarm"], "${{ needs.commit.outputs.clean != 'yes' || needs.commit.outputs.held == 'yes' }}"
+        )
+
+    def test_whether_a_train_holds_is_read_with_the_token_before_the_commit(self):
+        commit = yaml.safe_load((WORKFLOWS / "upstream-pin.yml").read_text())["jobs"]["commit"]
+        self.assertEqual(commit["outputs"]["held"], "${{ steps.held.outputs.held }}")
+        names = [one.get("name") for one in commit["steps"]]
+        held = names.index("Whether a train tag waits for its own pin")
+        self.assertLess(names.index("Mint a token that can commit here"), held)
+        self.assertLess(held, names.index("Put the change on the branch, signed"))
+        self.assertIn("train_hold.py held", run_of("upstream-pin.yml", "commit", names[held]))
 
 
 if __name__ == "__main__":

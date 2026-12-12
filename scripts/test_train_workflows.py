@@ -68,6 +68,7 @@ IMAGES_ONLY = f"steps.step.outputs.step == '{train_step.IMAGES}'"
 NOTICES = ("Images and plugins tagged", "Tagged")
 CLONE = "Read the manifest and clone its repos"
 HOLD = "Hold the core at the commit its plugins were proved with"
+UPSTREAM_HOLD = "Hold every upstream pin until the train's own pin merges (REPO-R98)"
 PLUGINS = "plugins"
 RECORDED = "A record already on main names this build"
 TRANSITION = HERE.parent / ".github" / "actions" / "manifest-transition" / "action.yml"
@@ -212,6 +213,14 @@ class TheWiring(unittest.TestCase):
         first, second = (step("execute-version.yml", name)["if"] for name in NOTICES)
         self.assertIn(IMAGES_ONLY, first)
         self.assertIn(STREAMS_ONLY, second)
+
+    def test_the_images_step_holds_every_upstream_pin_once_it_has_tagged(self):
+        """An upstream pin armed before the tag merges no sooner than the train's own pin."""
+        held = step("execute-version.yml", UPSTREAM_HOLD)
+        self.assertIn(IMAGES_ONLY, held["if"])
+        self.assertIn("!inputs.dry_run", held["if"])
+        self.assertLess(position("execute-version.yml", TAG_LOOP), position("execute-version.yml", UPSTREAM_HOLD))
+        self.assertLess(position("execute-version.yml", UPSTREAM_HOLD), position("execute-version.yml", NOTICES[0]))
 
     def test_a_tag_already_recorded_is_not_recorded_again(self):
         """A re-run after the record reached main goes straight to the check and the tag."""
@@ -585,6 +594,13 @@ class TheSteps(unittest.TestCase):
                     f"api --method POST repos/o/lemonfiber/git/refs -f ref=refs/tags/{tag} -f sha={head}",
                     self.calls(),
                 )
+
+    def test_the_hold_asks_each_tagged_repository_for_its_upstream_pins(self):
+        self.fresh()
+        self.tagging()
+        done = self.run_step("execute-version.yml", UPSTREAM_HOLD, GH_LOG=str(self.log), OWNER="o")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("api --method GET repos/o/lemonfiber/pulls?state=open&per_page=100", self.calls())
 
     def test_the_tag_loop_passes_over_a_repository_carrying_the_tag_at_its_commit(self):
         """A run that stopped part-way through the loop is finished by running it again."""
