@@ -80,8 +80,11 @@ class Forge:
         made_by=BOT,
         verified=True,
         rereads=(),
+        compared="diverged",
     ):
         self.open_pulls = list(open_pulls)
+        # How the branch's tip stands against the commit given, as the compare API says it.
+        self.compared = compared
         # What each read of one pull request answers, in turn; the listed one once these run out.
         self.rereads = list(rereads)
         self.at = at
@@ -102,6 +105,8 @@ class Forge:
             return {"object": {"sha": self.at}}
         if method == "GET" and "/commits/" in path:
             return self.made
+        if method == "GET" and "/compare/" in path:
+            return {"status": self.compared}
         if method == "GET" and "/pulls?" in path:
             return self.open_pulls
         if method == "GET" and "/pulls/" in path:
@@ -288,8 +293,25 @@ class TheShaMismatch(unittest.TestCase):
         forge = Forge([pull()], at=OTHER)
         code, _, err = run(forge, "--auto-merge")
         self.assertEqual(code, 1)
-        self.assertEqual(len(forge.asked), 1)
+        self.assertEqual(len(forge.asked), 2)
         self.assertIn(f"{BRANCH} is at {OTHER}", err)
+
+    def test_a_branch_moved_back_behind_the_commit_is_refused(self):
+        forge = Forge([pull()], at=OTHER, compared="behind")
+        code, _, err = run(forge, "--auto-merge")
+        self.assertEqual(code, 1)
+        self.assertEqual(forge.writes(), [])
+        self.assertIn("::error::", err)
+
+    def test_a_branch_a_later_run_built_on_passes_and_edits_nothing(self):
+        forge = Forge([pull()], at=OTHER, compared="ahead")
+        code, out, err = run(forge, "--auto-merge")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "")
+        self.assertEqual(forge.writes(), [])
+        self.assertIn(("GET", f"repos/{REPO}/compare/{HEAD}...{OTHER}", None), forge.asked)
+        self.assertIn(f"::notice::{BRANCH} is at {OTHER}, which a later run built on {HEAD}", err)
+        self.assertNotIn("::error::", err)
 
     def test_a_pull_request_just_opened_at_another_commit_is_not_armed(self):
         forge = Forge(created=pull(number=9, sha=OTHER))
@@ -484,6 +506,7 @@ if [ "${5:-}" = "--input" ]; then cat >> "${GH_LOG}"; printf '\\n' >> "${GH_LOG}
 case "$3 $4" in
 "GET "*/git/ref/heads/*) printf '%s' "${GH_REF}" ;;
 "GET "*/commits/*) printf '%s' "${GH_COMMIT}" ;;
+"GET "*/compare/*) printf '%s' "${GH_COMPARE}" ;;
 "GET "*/pulls\\?*) printf '%s' "${GH_PULLS}" ;;
 "POST "*/pulls) printf '%s' "${GH_CREATED}" ;;
 "POST graphql") printf '{"data":{}}' ;;
@@ -512,6 +535,7 @@ class WithAStubbedGh(unittest.TestCase):
             ),
             "GH_PULLS": json.dumps([]),
             "GH_CREATED": json.dumps(pull(number=9)),
+            "GH_COMPARE": json.dumps({"status": "diverged"}),
         }
 
     def tearDown(self):
@@ -569,6 +593,7 @@ class WithAStubbedGh(unittest.TestCase):
             ["bash", "-c", self.step()["run"]], cwd=work, env=env, capture_output=True, text=True, check=False
         )
         written = output.read_text(encoding="utf-8") if output.exists() else ""
+        self.summary = summary.read_text(encoding="utf-8") if summary.exists() else ""
         return done, written, work
 
     def test_the_step_opens_labels_and_arms_and_says_the_number(self):
@@ -587,6 +612,17 @@ class WithAStubbedGh(unittest.TestCase):
         done, written, _ = self.run_step(AUTO_MERGE="true")
         self.assertEqual(done.returncode, 1)
         self.assertEqual(written, "")
+        log = self.log.read_text(encoding="utf-8")
+        self.assertNotIn("PATCH", log)
+        self.assertNotIn("graphql", log)
+
+    def test_the_step_passes_where_a_later_run_moved_the_branch_on(self):
+        self.env["GH_REF"] = json.dumps({"object": {"sha": OTHER}})
+        self.env["GH_COMPARE"] = json.dumps({"status": "ahead"})
+        done, written, _ = self.run_step(AUTO_MERGE="true")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(written, "number=\n")
+        self.assertIn(f"`{BRANCH}` has moved on past `{HEAD}`", self.summary)
         log = self.log.read_text(encoding="utf-8")
         self.assertNotIn("PATCH", log)
         self.assertNotIn("graphql", log)
