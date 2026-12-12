@@ -12,7 +12,9 @@ only one that is the bump's own is touched:
 
 - the commit given must be the branch's tip, authored by the account the bump
   writes as and verified, so a caller cannot point this at a branch or a
-  commit somebody else made;
+  commit somebody else made; where the tip has moved on to a commit descending
+  from it, a later run of the bump built on it, and that run opens or edits the
+  pull request at its own commit, so this one edits nothing and succeeds;
 - open pull requests are listed by `head=<owner>:<branch>`, and one whose head
   is not this repository's own branch is not the bump's;
 - the bump's must be open and unmerged and have been opened by the account the
@@ -42,10 +44,10 @@ none can be read but the one the caller hands over. The pull request's number is
 printed on standard output; everything else is said on standard error.
 
 Exit 0 having opened or edited the pull request, and armed or disarmed it where
-asked; 1
-where what is open on the branch is not the bump's own, or a head is not the
-commit given, and nothing was edited; 2 where the arguments are malformed or the
-forge could not be read or written.
+asked, or having edited nothing where the branch has moved on past the commit
+given, printing no number; 1 where what is open on the branch is not the bump's
+own, or a head is not the commit given, and nothing was edited; 2 where the
+arguments are malformed or the forge could not be read or written.
 """
 
 from __future__ import annotations
@@ -93,6 +95,10 @@ Api = Callable[[str, str, dict | None], object]
 
 class Refused(Exception):
     """What is on the branch is not the bump's own; nothing was edited."""
+
+
+class Superseded(Exception):
+    """A later run moved the branch on past the commit given, and carries it; nothing was edited."""
 
 
 def gh(method: str, path: str, payload: dict | None = None) -> object:
@@ -180,6 +186,11 @@ def the_bumps_commit(repo: str, branch: str, head: str, author: str, api: Api) -
     """Refuse a head that is not the branch's tip, made and signed as the bump."""
     at = api("GET", f"repos/{repo}/git/ref/heads/{quoted(branch)}", None)["object"]["sha"]
     if at != head:
+        if api("GET", f"repos/{repo}/compare/{head}...{at}", None).get("status") == "ahead":
+            raise Superseded(
+                f"{branch} is at {at}, which a later run built on {head}; that run opens or edits "
+                "the pull request at its own commit, so nothing was edited"
+            )
         raise Refused(f"{branch} is at {at}, not {head}, the commit this run put on it; nothing was edited")
     made = api("GET", f"repos/{repo}/commits/{head}", None)
     by = (made.get("author") or {}).get("login")
@@ -303,6 +314,9 @@ def main(argv: list[str] | None = None, api: Api = gh) -> int:
             api,
             disarm=args.disarm,
         )
+    except Superseded as superseded:
+        print(f"::notice::{superseded}.", file=sys.stderr)
+        return 0
     except Refused as refused:
         print(f"::error::{refused}.", file=sys.stderr)
         return 1

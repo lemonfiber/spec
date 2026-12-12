@@ -1259,16 +1259,16 @@ jobs:
       with:
         persist-credentials: false
       env:
-        OSV_VERSION: 2.6.0
-        OSV_IMAGE: ghcr.io/google/osv-scanner-action:v2.6.0@sha256:71ad04ab2f8798be47870f9b18817ad317c2f8f2f97aa6726ba10d5578bc174a
+        OSV_VERSION: 2.7.1
+        OSV_IMAGE: ghcr.io/google/osv-scanner-action:v2.7.1@sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243
       continue-on-error: true
       timeout-minutes: 10
     - name: 'security / osv-scanner: The files that say what to pass over are the base branch''s'
       id: security--osv-scanner--1
       if: ${{ ((steps.plan.outputs.security == 'true')) && (steps.security--osv-scanner--0.outcome != 'failure') }}
       env:
-        OSV_VERSION: 2.6.0
-        OSV_IMAGE: ghcr.io/google/osv-scanner-action:v2.6.0@sha256:71ad04ab2f8798be47870f9b18817ad317c2f8f2f97aa6726ba10d5578bc174a
+        OSV_VERSION: 2.7.1
+        OSV_IMAGE: ghcr.io/google/osv-scanner-action:v2.7.1@sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243
         GH_TOKEN: ${{ github.token }}
         REPO: ${{ github.repository }}
         BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
@@ -1322,16 +1322,16 @@ jobs:
           "$OSV_IMAGE" \
           scan source --allow-no-lockfiles --no-call-analysis=all --recursive ./
       env:
-        OSV_VERSION: 2.6.0
-        OSV_IMAGE: ghcr.io/google/osv-scanner-action:v2.6.0@sha256:71ad04ab2f8798be47870f9b18817ad317c2f8f2f97aa6726ba10d5578bc174a
+        OSV_VERSION: 2.7.1
+        OSV_IMAGE: ghcr.io/google/osv-scanner-action:v2.7.1@sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243
       continue-on-error: true
       timeout-minutes: 10
     - name: 'security / osv-scanner: The pinned OSV-Scanner is not far behind the latest release'
       id: security--osv-scanner--3
       if: ${{ ((steps.plan.outputs.security == 'true')) && (steps.security--osv-scanner--0.outcome != 'failure') && (steps.security--osv-scanner--1.outcome != 'failure') && (steps.security--osv-scanner--2.outcome != 'failure') }}
       env:
-        OSV_VERSION: 2.6.0
-        OSV_IMAGE: ghcr.io/google/osv-scanner-action:v2.6.0@sha256:71ad04ab2f8798be47870f9b18817ad317c2f8f2f97aa6726ba10d5578bc174a
+        OSV_VERSION: 2.7.1
+        OSV_IMAGE: ghcr.io/google/osv-scanner-action:v2.7.1@sha256:3fa25659351c9a5527b30d73b6f3c2ee0bcac106d6220948211d87379d08f243
         GH_TOKEN: ${{ github.token }}
         BEHIND_DAYS: '30'
         TOOL: OSV-Scanner
