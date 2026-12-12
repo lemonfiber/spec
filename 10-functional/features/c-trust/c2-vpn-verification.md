@@ -5,7 +5,8 @@ kind: feature
 area: C
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.19.2
 labels: [vpn, network, verification]
 requires: [B5]
 relates: [A3, B8, C1]

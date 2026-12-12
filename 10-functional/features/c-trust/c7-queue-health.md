@@ -5,7 +5,8 @@ kind: feature
 area: C
 audience: operator
 status: accepted
-maturity: built
+maturity: shipped
+shipped: 0.19.2
 labels: [queue, verification]
 requires: [B3, B5]
 relates: [C1, C3, C8, D9]
