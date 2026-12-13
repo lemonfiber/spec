@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 194 goals, seeded from the roadmap milestone this version serves;
+# 195 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -230,6 +230,7 @@ goals   = [
     "ARCH-R905",
     "ARCH-R906",
     "ARCH-R907",
+    "ARCH-R908",
     "ARCH-R507",
     "ARCH-R519",
     "ARCH-R508",
@@ -303,10 +304,12 @@ goals   = [
 # subject naming no household. `C6-R35`, `ARCH-R507` and `G11-R41` replace the certificate
 # phones pin from any operator session, read first, with the operator password on the
 # yes. All by the maintainer's decisions of 2026-12-07 (OPS-R31).
-# `ARCH-R901` to `ARCH-R907` hand a browser its session as an HttpOnly, SameSite=Strict
-# cookie as well, which the browser's service worker confirms and reads a wake with,
-# admitting the surface's own origin alone and changing nothing without the surface's own
-# header. By the maintainer's decision of 2026-12-13 (OPS-R31).
+# `ARCH-R901` to `ARCH-R908` hand a browser's service worker a wake secret as an HttpOnly,
+# SameSite=Strict `__Host-` cookie, never the session's own, admitting only confirming and
+# reading a wake, from the surface's own origin alone, every wake id 128 random bits or
+# more. A service on the same host that harvests it can falsely confirm a wake and read
+# that sign-in's wake words of the last day, and nothing else, which the user accepted in
+# place of a cookie carrying the session. By the user's decision of 2026-12-13 (OPS-R31).
 
 # `C10-R39` and `ARCH-R519` read a browser key's model, its attestation roots and its
 # backing from the FIDO Metadata Service file the operator downloads and imports, verified
