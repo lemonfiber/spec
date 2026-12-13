@@ -108,10 +108,12 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `asks_for` | string | | What it asks for there, as `stack.toml` declares it. Never blank (`ARCH-R270`). |
 | `media_types` | array | | Which media types it handles, in `stack.toml`'s vocabulary. Drives root-folder seeding, which is how a plugin's service is pointed at the library the stack already fills. An upstream an adapter fronts declares the media it files whenever the adapter speaks a contract asked once per media type, and an adapter declaring its own declares the same ones ([ARCH-R376](capability-contracts.md)). |
 | `takes_data` | bool | | `true` if it needs the data root mounted at `/data`, from the operator's [storage setting](plugin-manifest.md#the-data-root--one-setting-every-data-mount). Default `false`. |
+| `data_ro` | bool | | Only where it `takes_data`: `true` to mount the data root read-only (`ARCH-R553`). Default `false`. |
 | `provides` | array | | The capabilities this service claims (`F4-R1`). Core names from the published vocabulary; a plugin's own MUST be namespaced (`F4-R4`). At most one service of a plugin may declare a given core name — see below. |
 | `config_path` | string | | Where inside the container its configuration directory is mounted. Default `/config`. |
 | `config_ro` | bool | | `true` to mount the configuration directory read-only. Default `false`. |
 | `shares_config` | string | | Only where it `fronts`: an absolute path inside this adapter where the whole configuration directory of the service it fronts is mounted, so it writes that service's own files — see [`shares_config`](#shares_config--an-adapter-writing-its-upstreams-files) (`ARCH-R339`). |
+| `rehearsal` | table | | Only beside `shares_config`: `{ service = "<id>", at = "<path>" }`, a sibling service of the same plugin standing in as its upstream's rehearsal instance, whose whole configuration directory is mounted at `at` — see [`rehearsal`](#rehearsal--a-second-instance-the-adapter-configures) (`ARCH-R554`). |
 | `rebuilt` | array | | Relative paths beneath its configuration directory it rebuilds when missing, a cache or a log, which every backup leaves out — see [`rebuilt`](#rebuilt--what-a-backup-leaves-out) (`ARCH-R338`). |
 | `mount` | array of tables | | Each further path mounted from its own mount tree, `./mounts/<id>`, which lies apart from its configuration directory: `from` (✔), `to` (✔) and `ro` (default `false`) — see [mounts](#mounts--from-its-own-tree-and-nowhere-else). |
 | `tmpfs` | array | | Absolute paths given scratch space in memory, empty whenever the container starts. |
@@ -262,6 +264,28 @@ shares_config = "/upstream"
 
 The adapter runs as the operator's uid (`F14-R27`), which is who owns the directory, so
 nothing beyond the mount is granted for it.
+
+### `rehearsal` — a second instance the adapter configures
+
+An upstream that cannot rehearse a request on its own is rehearsed by a second instance beside
+it, configured only through its files, as the first is. The adapter configures both, so it
+needs the second's configuration directory as well:
+
+```toml
+[[service]]
+id            = "cross-seed-adapter"
+fronts        = "cross-seed"
+speaks        = ["torrent.crossseed@1"]
+shares_config = "/upstream"
+rehearsal     = { service = "cross-seed-rehearsal", at = "/rehearsal" }
+```
+
+- **A sibling and nothing more.** `service` names another service of the same plugin, pinned
+  to the same image digest as the service `fronts` names, speaking no contract and publishing
+  no port. A sibling breaking any of these is refused naming the field.
+- **The whole directory, read-write.** lemonfiber mounts the sibling's whole configuration
+  directory at `at`, held to the rules `shares_config` is held to and not its path, and no
+  path inside it.
 
 ### `rebuilt` — what a backup leaves out
 
