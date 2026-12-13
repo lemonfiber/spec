@@ -49,7 +49,10 @@ curator lacks is created, each score that differs is updated from what it holds 
 catalogue gives, and, only where `LEMONFIBER_QUALITY_PRUNE` is `on`, each custom format the
 curator holds that `intended` does not name is removed, every one listed (`H3-R3`, `H3-R7`).
 A rehearsal answers that diff and writes nothing. An apply records the same diff in the
-journal before it writes, whether or not one was rehearsed (`H3-R13`). Before either, the
+journal before it writes, whether or not one was rehearsed (`H3-R13`). A sync that holds no
+preset for a curator yet and has not fetched its catalogue is still handed the preset once the
+curator answers: the journal records the preset handed and that the catalogue could not be
+read, so no diff was made, and the curator reads waiting until the sync has run (`ARCH-R478`). Before either, the
 core asks the curator's `custom_formats`, which proves it answers and takes its key, and
 `intended`, which proves the catalogue is read; a curator that fails is reported and left
 untouched, and the others go on (`H3-R6`, `H3-R11`).
