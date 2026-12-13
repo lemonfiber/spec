@@ -5,8 +5,7 @@ kind: feature
 area: B
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.8.0
+maturity: building
 labels: [tui]
 requires: [G4]
 relates: [B3, C1, C4]
