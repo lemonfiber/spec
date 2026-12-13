@@ -193,6 +193,16 @@ note = "Medusa fetching the NZB of what it grabs itself and handing its download
 pinned_in = "medusa"
 
 [[repo]]
+name = "lemonfiber-grafana"
+node = "grafanaimage"
+group = "impl"
+label = "lemonfiber-grafana<br/>the offered metrics renderer's image"
+spec = ["lemonfiber-grafana.md"]
+lang = "Dockerfile"
+note = "Grafana with its reporting, update checks, news feed, plugin preinstall and avatars turned off, so it sends nothing off the machine; the grafana plugin runs it as its upstream and pins it"
+pinned_in = "grafana"
+
+[[repo]]
 name = "lemonfiber-fence"
 node = "fenceimage"
 group = "impl"
@@ -567,7 +577,7 @@ org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
-note = "Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside the upstream's image, provisioned read-only from the dashboards the core generates, so the train tags it"
+note = "Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside lemonfiber-grafana's image, which it pins, provisioned read-only from the dashboards the core generates, so the train tags it"
 plugin = "grafana"
 image = true
 
@@ -710,6 +720,11 @@ label = "image pinned by the dashy plugin"
 from = "lemonfiber-medusa"
 to = "parts"
 label = "image pinned by the medusa plugin"
+
+[[edge]]
+from = "lemonfiber-grafana"
+to = "parts"
+label = "image pinned by the grafana plugin"
 
 [[edge]]
 from = "lemonfiber-plugins"
