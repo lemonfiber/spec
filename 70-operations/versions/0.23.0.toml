@@ -3,7 +3,7 @@
 # `G10-R17` is the household surface's side of `ARCH-R405`, "Tell me when…" from the
 # member's own read, by the maintainer's decision of 2026-11-26.
 #
-# 58 goals, seeded from the roadmap milestone this version serves;
+# 59 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `K2-R3`, `K2-R4`, `K2-R5`, `K2-R7`, `K2-R8`, `K2-R10` and `K2-R12` moved to 0.19.0 with
 # the outside watcher (ADR-0061), by the maintainer's decision of 2026-11-08.
@@ -13,6 +13,9 @@
 # dashboards it answers as data for the web surface, the optional renderer provisioned from
 # them, and the operator's reads and actions, by the user's decision of 2026-12-13 that the
 # core embeds the collector.
+# `ARCH-R458` is the proof every automation's read carries, cross-seeding to the metrics
+# pipeline, moved here from 0.20.0 because the metrics pipeline is the last automation it
+# names, by the user's decision of 2026-12-13.
 version = "0.23.0"
 milestone = "M13"   # See everything
 delivers  = "See everything — metrics, dashboards, uptime"
@@ -20,6 +23,7 @@ status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "navidrome", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "homepage", "configarr", "uptime-kuma", "cross-seed", "autobrr", "grafana"]
 satisfied_in = ["lemonfiber", "jellyfin", "lemonfiber-web", "grafana"]
 goals   = [
+    "ARCH-R458",
     "B9-R1",
     "B9-R2",
     "B9-R3",
