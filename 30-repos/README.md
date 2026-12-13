@@ -47,7 +47,7 @@ flowchart TD
         docs["website-docs.lemonfiber.app<br/>the documentation text"]
         lfdev["tool-lfdev<br/>the developer command line"]
         brand["brand<br/>design tokens"]
-        parts["lemonfiber-plugins/*<br/>thirty-five first-party plugins"]
+        parts["lemonfiber-plugins/*<br/>thirty-six first-party plugins"]
     end
 
     web -->|submodule, pinned| lemonfiber
@@ -129,6 +129,7 @@ flowchart TD
 | `lemonfiber-plugins/traefik` | [first-party-plugins.md](first-party-plugins.md) | Rust | Traefik as the proxy, which the bundle offers and does not ship: the adapter speaking proxy.front beside the upstream's image, which it pins; builds the adapter's image, so the train tags it |
 | `lemonfiber-plugins/configarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Configarr as quality sync, which the bundle offers and does not ship: an adapter image in front of the upstream's, which runs on a schedule and is pinned by revision, so the train tags it |
 | `lemonfiber-plugins/uptime-kuma` | [first-party-plugins.md](first-party-plugins.md) | Rust | Uptime Kuma as the outside watcher, which the bundle neither ships nor offers: an adapter image in front of the upstream's, so the train tags it |
+| `lemonfiber-plugins/gatus` | [first-party-plugins.md](first-party-plugins.md) | Rust | Gatus as the outside watcher, which the bundle neither ships nor offers, standing in for Uptime Kuma: the adapter speaking status.watch beside the upstream's image, provisioning its monitors through the configuration file it reloads, so the train tags it |
 | `lemonfiber-plugins/cross-seed` | [first-party-plugins.md](first-party-plugins.md) | Rust | cross-seed as the cross-seeding tool, which the bundle offers and does not ship: the adapter speaking torrent.crossseed beside the upstream's image and a rehearsal instance for a dry run, so the train tags it |
 | `lemonfiber-plugins/autobrr` | [first-party-plugins.md](first-party-plugins.md) | Rust | autobrr as the announce watcher, which the bundle offers and does not ship: the adapter speaking release.announce beside the upstream's image and a decider for a replay, so the train tags it |
 | `lemonfiber-plugins/grafana` | [first-party-plugins.md](first-party-plugins.md) | Rust | Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside lemonfiber-grafana's image, which it pins, provisioned read-only from the dashboards the core generates, so the train tags it |
@@ -140,7 +141,7 @@ flowchart TD
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those sixty-two are the repositories this specification governs, which is not the
+Those sixty-three are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))

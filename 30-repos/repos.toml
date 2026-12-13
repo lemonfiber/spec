@@ -552,6 +552,16 @@ plugin = "uptime-kuma"
 image = true
 
 [[repo]]
+name = "gatus"
+org = "lemonfiber-plugins"
+group = "impl"
+spec = ["first-party-plugins.md"]
+lang = "Rust"
+note = "Gatus as the outside watcher, which the bundle neither ships nor offers, standing in for Uptime Kuma: the adapter speaking status.watch beside the upstream's image, provisioning its monitors through the configuration file it reloads, so the train tags it"
+plugin = "gatus"
+image = true
+
+[[repo]]
 name = "cross-seed"
 org = "lemonfiber-plugins"
 group = "impl"

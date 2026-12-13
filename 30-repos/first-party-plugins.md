@@ -114,6 +114,14 @@ and is neither shipped nor offered, as Plex is: the operator installs it from it
 It builds an adapter image, so the train tags it, and its repository is held to everything
 below as a part's is.
 
+`lemonfiber-plugins/gatus` puts Gatus in the outside watcher's place in Uptime Kuma's stead,
+the substitute that proves `status.watch`
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
+neither shipped nor offered either. Its adapter provisions the monitors lemonfiber asks for by
+writing the configuration file Gatus reloads, and records a job's check-in on the external
+endpoint that holds its tag. It builds an adapter image, so the train tags it, and its
+repository is held to everything below as a part's is.
+
 ## What each holds
 
 | Path | What it is |
