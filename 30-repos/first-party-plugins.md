@@ -101,8 +101,9 @@ is.
 
 `lemonfiber-plugins/grafana` is offered the same way, Grafana as the metrics renderer over
 `metrics.render` ([K1](../10-functional/features/k-observability/k1-metrics.md)), which an
-operator installs where the dashboards the web surface draws are not enough. It runs Grafana's
-own image, which it pins, its dashboards and its datasource provisioned read-only from the files
+operator installs where the dashboards the web surface draws are not enough. It runs
+`lemonfiber-grafana`'s image as its upstream, which it pins (`OPS-R93`), its dashboards and its
+datasource provisioned read-only from the files
 the core generates and its queries answered by the core's store
 ([ARCH-R548](../20-architecture/contracts/capability-contracts-metrics.md)). It builds an adapter
 image, so the train tags it, and its repository is held to everything below as a part's is.

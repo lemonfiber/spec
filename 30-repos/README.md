@@ -37,6 +37,7 @@ flowchart TD
         doorimage["lemonfiber-door<br/>the guarded door"]
         dashyimage["lemonfiber-dashy<br/>the offered dashboard's image"]
         medusaimage["lemonfiber-medusa<br/>the offered television curator's image"]
+        grafanaimage["lemonfiber-grafana<br/>the offered metrics renderer's image"]
         fenceimage["lemonfiber-fence<br/>the fence"]
         egressimage["lemonfiber-egress<br/>the egress"]
         plugins["lemonfiber-plugins<br/>the reviewed catalogue"]
@@ -63,6 +64,7 @@ flowchart TD
     doorimage -->|image pinned by the door plugin| parts
     dashyimage -->|image pinned by the dashy plugin| parts
     medusaimage -->|image pinned by the medusa plugin| parts
+    grafanaimage -->|image pinned by the grafana plugin| parts
     plugins -->|submodule, pinned; the bundle embedded| lemonfiber
     plugins -->|bundle pins a revision and its tree| parts
     lemonfiber -->|release CI generates| tap
@@ -91,6 +93,7 @@ flowchart TD
 | `lemonfiber-door` | [lemonfiber-door.md](lemonfiber-door.md) | Rust | The guard on every byte the media server serves, speaking stream.guard itself; the door plugin runs its image and pins it |
 | `lemonfiber-dashy` | [lemonfiber-dashy.md](lemonfiber-dashy.md) | Dockerfile | Dashy with its outbound endpoints held to the addresses its page names and its ping removed; the dashy plugin runs it as its upstream and pins it |
 | `lemonfiber-medusa` | [lemonfiber-medusa.md](lemonfiber-medusa.md) | Dockerfile | Medusa fetching the NZB of what it grabs itself and handing its download client the file; the medusa plugin runs it as its upstream and pins it |
+| `lemonfiber-grafana` | [lemonfiber-grafana.md](lemonfiber-grafana.md) | Dockerfile | Grafana with its reporting, update checks, news feed, plugin preinstall and avatars turned off, so it sends nothing off the machine; the grafana plugin runs it as its upstream and pins it |
 | `lemonfiber-fence` | [lemonfiber-fence.md](lemonfiber-fence.md) | Dockerfile | The fence a fenced service runs behind, refusing every private address it opens; the bundle pins its image |
 | `lemonfiber-egress` | [lemonfiber-egress.md](lemonfiber-egress.md) | Rust | The one way out of a service with no route off the host, tunnelling to the hosts its manifest names alone; the bundle pins its image |
 | `lemonfiber-plugins` | [lemonfiber-plugins.md](lemonfiber-plugins.md) | TOML | Reviewed and signed, and never a runtime dependency |
@@ -128,7 +131,7 @@ flowchart TD
 | `lemonfiber-plugins/uptime-kuma` | [first-party-plugins.md](first-party-plugins.md) | Rust | Uptime Kuma as the outside watcher, which the bundle neither ships nor offers: an adapter image in front of the upstream's, so the train tags it |
 | `lemonfiber-plugins/cross-seed` | [first-party-plugins.md](first-party-plugins.md) | Rust | cross-seed as the cross-seeding tool, which the bundle offers and does not ship: the adapter speaking torrent.crossseed beside the upstream's image and a rehearsal instance for a dry run, so the train tags it |
 | `lemonfiber-plugins/autobrr` | [first-party-plugins.md](first-party-plugins.md) | Rust | autobrr as the announce watcher, which the bundle offers and does not ship: the adapter speaking release.announce beside the upstream's image and a decider for a replay, so the train tags it |
-| `lemonfiber-plugins/grafana` | [first-party-plugins.md](first-party-plugins.md) | Rust | Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside the upstream's image, provisioned read-only from the dashboards the core generates, so the train tags it |
+| `lemonfiber-plugins/grafana` | [first-party-plugins.md](first-party-plugins.md) | Rust | Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside lemonfiber-grafana's image, which it pins, provisioned read-only from the dashboards the core generates, so the train tags it |
 | `adapter-kit-servarr` | [adapter-kit-servarr.md](adapter-kit-servarr.md) | Rust | One copy of the Servarr client, taken by each Servarr adapter at a commit |
 | `adapter-kit-music` | [adapter-kit-music.md](adapter-kit-music.md) | Rust | One copy of music.curate as a music curator answers it, taken by each music curator's adapter at a commit |
 | `homebrew-tap` | [homebrew-tap.md](homebrew-tap.md) | Ruby | Generated; exists so `brew` works |
@@ -137,7 +140,7 @@ flowchart TD
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those sixty-one are the repositories this specification governs, which is not the
+Those sixty-two are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))
