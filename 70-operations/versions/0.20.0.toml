@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 188 goals, seeded from the roadmap milestone this version serves;
+# 187 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -30,9 +30,10 @@
 # `ARCH-R475` has the egress guard's shape and `render` asked of a part the bundle installs at
 # a start or an update as any install asks them, so a bundled media server can take
 # `render` for `ARCH-R30`, by the maintainer's decision of 2026-12-01.
-# `ARCH-R458` gives every automation's read one answer to whether it works, and
-# `ARCH-R459` lists the automations a stack runs with that answer, by the maintainer's
-# decision of 2026-11-24; the first automations they serve ship here.
+# `ARCH-R459` lists the automations a stack runs with one answer to whether each works, by
+# the maintainer's decision of 2026-11-24; the first automations it serves ship here.
+# `ARCH-R458`, that answer on every automation's read, moved to 0.23.0, where the last
+# automation it names ships, by the user's decision of 2026-12-13.
 # `ARCH-R514` to `ARCH-R518` are cross-seeding's and announce-driven grabbing's reads and
 # actions, and `ARCH-R523` to `ARCH-R532` what the core asks of the tools behind them, so
 # `H1` and `H2` ship with what serves them, by the maintainer's decision of 2026-12-10;
@@ -141,7 +142,6 @@ goals   = [
     "N2-R26",
     "N2-R27",
     "N2-R43",
-    "ARCH-R458",
     "ARCH-R459",
     "ARCH-R514",
     "ARCH-R515",
