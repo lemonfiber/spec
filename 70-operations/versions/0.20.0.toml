@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 184 goals, seeded from the roadmap milestone this version serves;
+# 188 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -35,14 +35,17 @@
 # decision of 2026-11-24; the first automations they serve ship here.
 # `ARCH-R514` to `ARCH-R518` are cross-seeding's and announce-driven grabbing's reads and
 # actions, and `ARCH-R523` to `ARCH-R532` what the core asks of the tools behind them, so
-# `H1` and `H2` ship with what serves them, by the maintainer's decision of 2026-12-10.
+# `H1` and `H2` ship with what serves them, by the maintainer's decision of 2026-12-10;
+# `ARCH-R551` and `ARCH-R552` are the wiring the core hands those tools, and `ARCH-R553`
+# and `ARCH-R554` the read-only data and the rehearsal instance `ARCH-R532` asks of a
+# plugin, by the maintainer's decisions of 2026-12-13.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "cross-seed", "autobrr", "grafana"]
-satisfied_in = ["lemonfiber", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr"]
+satisfied_in = ["lemonfiber", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr", "prowlarr"]
 goals   = [
     "H1-R1",
     "H1-R2",
@@ -155,6 +158,10 @@ goals   = [
     "ARCH-R530",
     "ARCH-R531",
     "ARCH-R532",
+    "ARCH-R551",
+    "ARCH-R552",
+    "ARCH-R553",
+    "ARCH-R554",
     "G11-R27",
     "F14-R31",
     "D11-R20",

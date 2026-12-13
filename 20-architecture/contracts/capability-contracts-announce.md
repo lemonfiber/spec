@@ -8,6 +8,16 @@ how an announce line is replayed without a grab, and how the wiring is proved ag
 line ([H2](../../10-functional/features/h-glue/h2-autobrr.md)). Its requirements are listed under
 [Requirements](#requirements) below.
 
+## Wiring it
+
+`use_destinations` takes every download client and curator the watcher may deliver to, by name,
+the protocol it speaks, host, port and credential, and a curator with the media it files, the
+list replacing what the watcher holds; it takes `dry_run` and answers `unchanged`, `changed` or
+`on-restart`, the last where the watcher takes it up only once it starts again, changing nothing
+given `dry_run`. The core restarts the watcher where it answers `on-restart`, and settles it on every wiring pass, so the operator copies no credential between web
+interfaces (`H2-R2`). Each tracker's announce key is the operator's, entered once as a secret
+setting of the watcher's plugin, which the adapter writes into the watcher.
+
 ## What it is watching
 
 `channels` answers each announce channel the watcher is configured for, by its network and its
@@ -18,7 +28,8 @@ or none, the grabs inside the window now, whether it holds at its cap, and the i
 matched, or none (`H2-R7`). `held` answers each match held, with its filter, its release, and
 why: `capped`, or the destination that did not answer, with why (`H2-R13`). `unparsed` answers
 how many lines the watcher recorded as unparsed and skipped since it started (`H2-R10`).
-`destinations` answers each download destination's credential, `accepted` or `refused` with why.
+`destinations` answers each download destination's credential, `accepted` or `refused` with why,
+by the name `use_destinations` gave it.
 
 A filter that matched nothing over the silence window is `silent`, so a dead rule is seen
 (`H2-R11`). The window is `LEMONFIBER_ANNOUNCE_SILENCE_DAYS`, seven days where none is recorded.
@@ -45,7 +56,7 @@ answers the filter that matched it when it arrived (`H2-R5`); anything short of 
 
 | ID | Requirement |
 |----|-------------|
-| **ARCH-R527** | `release.announce@1` MUST declare `channels`, `filters`, `held`, `unparsed` and `destinations` from minor `0`: `channels` answering each announce channel by its network and name, with the tracker it announces, `connected` or `disconnected`, and the instant it last delivered a line, or none; `filters` answering each filter by name, whether it is enabled, its destination, its cap as grabs per window with the window's length in seconds or none, the grabs inside the window now, whether it holds at its cap, and the instant it last matched or none; `held` answering each match held with its filter, its release and `capped` or the destination that did not answer with why; `unparsed` answering how many lines it recorded unparsed and skipped since it started; and `destinations` answering each download destination's credential, `accepted` or `refused` with why. |
+| **ARCH-R527** | `release.announce@1` MUST declare `channels`, `filters`, `held`, `unparsed` and `destinations` from minor `0`, beside `use_destinations` (`ARCH-R551`): `channels` answering each announce channel by its network and name, with the tracker it announces, `connected` or `disconnected`, and the instant it last delivered a line, or none; `filters` answering each filter by name, whether it is enabled, its destination, its cap as grabs per window with the window's length in seconds or none, the grabs inside the window now, whether it holds at its cap, and the instant it last matched or none; `held` answering each match held with its filter, its release and `capped` or the destination that did not answer with why; `unparsed` answering how many lines it recorded unparsed and skipped since it started; and `destinations` answering each download destination's credential, `accepted` or `refused` with why, by the name `use_destinations` gave it. |
 | **ARCH-R528** | `release.announce@1` MUST declare `reload`, `replay` and `last_matched` from minor `0`: `reload` reading the filters again and answering those loaded; `replay` taking an announce line, the tracker it was announced on and an optional filter, and answering the decision, the one filter that caught it, or for each filter why it did not, or `unparsed`, grabbing nothing and holding no cap against it, and answering `unsupported` where the watcher cannot decide a line without grabbing; and `last_matched` answering the most recent real line a filter matched, with its tracker, its filter and the instant, or none. |
 | **ARCH-R529** | The core MUST answer a filter `silent` where it is enabled and has matched nothing over the silence window, the days the operator records in `LEMONFIBER_ANNOUNCE_SILENCE_DAYS`, a whole number from 1 to 90, and seven where none is recorded, refusing a value outside that with a message naming the setting; a filter loaded less than a window ago MUST be judged from when it was loaded. |
 | **ARCH-R530** | The core's proof of announce-driven grabbing MUST read `ready`, `destinations` and `last_matched`, replay that line and answer `working` only where the upstream answers, every destination is `accepted` and the replay answers the filter that matched it when it arrived; otherwise `unproven`, saying which did not hold, no filter having matched yet included, and `unknown` where they could not be asked. The automation's state MUST be `unproven` while the proof is not `working`, never `ready`; `disconnected` where no channel is connected; `degraded` where a channel is disconnected or a destination refused; `holding` where a filter holds at its cap; `watching` where a channel delivered a line in the last hour; and `ready` otherwise. |
