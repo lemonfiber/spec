@@ -29,6 +29,7 @@ requirement is missing, or the decision is unnecessary. Both are worth finding.
 | [contracts/stack-manifest.md](contracts/stack-manifest.md) | **`stack.toml`** — the stack lemonfiber assembles from the bundle, and a `--stack-dir` stack, full schema |
 | [contracts/plugin-manifest.md](contracts/plugin-manifest.md) | **`plugin.toml`** — the lemonfiber ↔ plugin interface, and the Compose entry lemonfiber writes from it |
 | [contracts/plugin-manifest-service.md](contracts/plugin-manifest-service.md) | **`plugin.toml` `[[service]]`** — each service a plugin runs, field by field |
+| [contracts/plugin-manifest-service-environment.md](contracts/plugin-manifest-service-environment.md) | **`plugin.toml` a service's environment** — the four kinds of value a variable may hold |
 | [contracts/plugin-manifest-proof.md](contracts/plugin-manifest-proof.md) | **`plugin.toml` `[[proof]]`** — what must hold before a plugin is installed |
 | [contracts/plugin-manifest-validation.md](contracts/plugin-manifest-validation.md) | **`plugin.toml` validation** — the rules a manifest is held to, and what each refusal names |
 | [contracts/plugin-manifest-recipe.md](contracts/plugin-manifest-recipe.md) | **`plugin.toml` `[[recipe]]`** — the ordered calls a plugin may declare, bounded by reading |
@@ -39,6 +40,11 @@ requirement is missing, or the decision is unnecessary. Both are worth finding.
 | [contracts/capability-contracts-live-tv.md](contracts/capability-contracts-live-tv.md) | **Live TV** — the pass a live stream's bytes are served on, what the core asks of a media server's live TV, and how live TV is answered over Plex |
 | [contracts/capability-contracts-quality-sync.md](contracts/capability-contracts-quality-sync.md) | **The quality sync** — what the core asks of a quality sync and of the curators it holds to the household's preset, putting a preset back over a hand edit, and proving a sync from the curator's own answers |
 | [contracts/capability-contracts-subtitles.md](contracts/capability-contracts-subtitles.md) | **Subtitles** — what the core asks of a subtitle finder: the household's language profile, the provider allow-list, the wiring proof with a test fetch the core picks, a member's flag and an orphaned subtitle removed |
+| [contracts/capability-contracts-cross-seed.md](contracts/capability-contracts-cross-seed.md) | **Cross-seeding** — what the core asks of a cross-seeding tool, the filesystem it refuses to link across, and the proof |
+| [contracts/capability-contracts-announce.md](contracts/capability-contracts-announce.md) | **Announce-driven grabbing** — what the core asks of an announce watcher, the replay that grabs nothing, and the proof |
+| [contracts/capability-contracts-playback.md](contracts/capability-contracts-playback.md) | **Playback statistics** — what the media server is asked of what is played, the record the core keeps of each member's viewing, and the proof |
+| [contracts/capability-contracts-cleanup.md](contracts/capability-contracts-cleanup.md) | **Library cleanup** — how the core chooses what may be removed, the plan confirmed once and checked again at apply, and the proof |
+| [contracts/capability-contracts-metrics.md](contracts/capability-contracts-metrics.md) | **Metrics** — the exporter a service declares, the core's own store, dashboards answered as data, the optional renderer, and the proof |
 | [contracts/extension-points.md](contracts/extension-points.md) | **`extension-points.json`** — where a plugin may add a row to a register lemonfiber already runs |
 | [contracts/download-client.md](contracts/download-client.md) | Registering SABnzbd/qBittorrent into a Servarr app — the `fields` schema and per-app category |
 | [contracts/prowlarr-application.md](contracts/prowlarr-application.md) | Registering a Servarr \*arr as a Prowlarr application — the `/api/v1` `fields` schema and per-media sync categories |

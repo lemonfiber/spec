@@ -204,7 +204,7 @@ Every line comes from one place:
 | `profiles` | The profile the bundle assigns a first-party plugin, `plugin-<id>` for any other, or a stack service's own `profile` |
 | `restart`, `TZ` | Every entry alike |
 | `PUID`, `PGID`, `user` | [`user_mode`](plugin-manifest-service.md#who-it-runs-as-and-how-tightly-it-is-held) |
-| The rest of `environment` | [`env`](plugin-manifest-service.md#environment--four-kinds-of-value), every value literal |
+| The rest of `environment` | [`env`](plugin-manifest-service-environment.md#environment--four-kinds-of-value), every value literal |
 | `env_file` | The service's own secrets file, where `env` names a `secret` |
 | `ports` | `port`, `listens` and `publish`, on the interface the tier renders, and the contract port on loopback; for a service taking `via`, on its filler's entry, and for a fenced service, on its fence's |
 | `volumes` | The data mount where `takes_data`, from the [storage setting](#the-data-root--one-setting-every-data-mount); the configuration directory at `config_path`; each `mount` |

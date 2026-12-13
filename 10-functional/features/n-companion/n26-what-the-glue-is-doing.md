@@ -151,24 +151,23 @@ fetch.
 
 ### Metrics: the pipeline's proof is shown here; the dashboards are not
 
-The metrics pipeline proves three things: each target is up in the collector,
+The metrics pipeline proves three things: each target answered the core's last scrape,
 each service's series are present in the store, and each curated dashboard's
 panels resolve against real data ([K1](../k-observability/k1-metrics.md)). The
 app shows each, per target and per dashboard, with the remedy for each failure.
 A running exporter is not a healthy target, a service with no exporter is
-unmonitored rather than covered, and a collector scraping without retaining is
-not a healthy pipeline. The retention bound and the projected growth of the store
+unmonitored rather than covered, and scraping while the store cannot be written
+is not a healthy pipeline. The retention bound and the projected growth of the store
 are shown. Regenerating targets and dashboards, and running the proof, are
 offered from here.
 
-**The dashboards themselves are not drawn in the app.** They are a bundled
-renderer's own screens, generated as files from the stack's definition
-(`K1-R4`), and lemonfiber's other surfaces do not draw them either. Drawing them
-here would mean the app holding a second copy of every provisioned query, which
-drifts from the first the day a dashboard is regenerated, and the app renders the
-core's answers rather than keeping copies of its own (`N1-R1`). Where the stack
-gives the renderer's address, the app offers it as that address; it never builds
-one.
+**The dashboards themselves are not drawn in the app.** The core answers each one
+as data and the web surface draws it, from files generated from the stack's
+definition (`K1-R4`). Drawing them here too would mean the app holding a second
+copy of every panel's query, which drifts from the first the day a dashboard is
+regenerated, and the app renders the core's answers rather than keeping copies
+of its own (`N1-R1`). The app offers opening them on the web surface, by the
+address the core gives for it; it never builds one.
 
 ## States
 
@@ -194,8 +193,8 @@ one.
 - **A cleanup item removed by hand before the plan ran.** Already gone, not a
   failed deletion.
 - **A member with no recorded playback.** Said, not charted as zero.
-- **A target inside the VPN namespace.** Its state is the collector's, across the
-  path it is scraped on; it is not shown down for being inside the tunnel.
+- **A target inside the VPN namespace.** Its state is the core's scrape of it,
+  across the path it is scraped on; it is not shown down for being inside the tunnel.
 
 ## Requirements
 
@@ -216,10 +215,10 @@ one.
 | **N26-R13** | Whose playback statistics are shown MUST be the core's answer for the identity signed in, and the app MUST NOT hold a rule of its own about it (`H8-R4`, `N3-R2`). |
 | **N26-R14** | Completion a device did not report MUST be shown as unknown, a person with no recorded playback MUST be said to have none, and where backfill is unavailable the app MUST say where the history begins (`H8-R3`, `H8-R8`, `H8-R13`, `N11-R1`). |
 | **N26-R15** | What somebody watched MUST NOT appear in a notification or in anything drawn while the app is locked (`H8-R5`, `N4-R10`, `N4-R24`). |
-| **N26-R16** | The metrics pipeline MUST be shown per target and per dashboard as up, series present and rendering, each failure with its remedy; a service with no exporter MUST be shown as unmonitored, and a collector that scrapes without retaining MUST NOT be shown as healthy (`K1-R5`, `K1-R6`, `K1-R7`, `K1-R11`, `K1-R12`). |
+| **N26-R16** | The metrics pipeline MUST be shown per target and per dashboard as up, series present and rendering, each failure with its remedy; a service with no exporter MUST be shown as unmonitored, and scraping while the store cannot be written MUST NOT be shown as healthy (`K1-R5`, `K1-R6`, `K1-R7`, `K1-R11`, `K1-R12`). |
 | **N26-R17** | The metrics store's retention bound and projected growth MUST be shown (`K1-R9`). |
 | **N26-R18** | The app MUST offer regenerating scrape targets and dashboards, and running the pipeline proof (`K1-R13`). |
-| **N26-R19** | The app MUST NOT draw the metrics dashboards or their series, and MUST say that they are the renderer's own screens; it MUST offer the renderer's address only where the stack gives one, and MUST NOT construct one. Drawing them would hold a second copy of every provisioned query (`K1-R4`), and the app renders the core's answers rather than copies of them (`N1-R1`). |
+| **N26-R19** | The app MUST NOT draw the metrics dashboards or their series, and MUST say that they are drawn on the web surface; it MUST offer opening them there by the address the core gives, and MUST NOT construct one. Drawing them would hold a second copy of every panel's query (`K1-R4`), and the app renders the core's answers rather than copies of them (`N1-R1`). |
 | **N26-R20** | The operator MUST have one screen, *What the automation is doing*, listing the automations the stack runs (`ARCH-R459`) and no other, each with its proof and each opening its own detail; an automation the stack does not run MUST NOT be shown, not even as off. |
 | **N26-R21** | A member MUST be shown their own viewing history in plain words — what they watched, when, and how far through — with nothing technical, and MUST be offered hiding it and showing it again (`H8-R15`, `H8-R17`, `ARCH-R460`). |
 | **N26-R22** | The operator MUST be shown whether the playback statistics work and MUST NOT be shown what any member watched (`H8-R15`), and MUST be offered turning members' viewing history off, saying that while it is off no member's history is kept or shown (`H8-R16`); where it is off, a member MUST be told so in plain words. |

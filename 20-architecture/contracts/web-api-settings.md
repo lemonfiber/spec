@@ -16,7 +16,7 @@ POST /api/actions/settings-set      POST /api/actions/settings-clear
 A setting is a value a service's environment reads from the operator rather than from its
 manifest: one the core publishes for every service, such as the operator's domain, or one
 in a plugin's own namespace, such as the countries an egress guard may exit from
-([plugin-manifest](plugin-manifest-service.md#environment--four-kinds-of-value)). The settings live in
+([plugin-manifest](plugin-manifest-service-environment.md#environment--four-kinds-of-value)). The settings live in
 the core's settings store, and `GET /api/settings` reads them as `lemonfiber settings --json`
 does. Each setting carries its name; whose it is, the core's or a plugin's; each service that
 reads it and the variable it is read into; the default its manifest declares, or for one of
@@ -57,6 +57,7 @@ each read back as the core's:
 | `LEMONFIBER_LOCALE` | The house's language and region as one `language-REGION` tag, published to every service as `locale`, `en-US` where none is recorded (`A2-R19`) |
 | `PLEX_LINK_MODE` | How the request service is linked to Plex: `managed`, `owner` or `fronted`, `managed` where none is recorded (`C6-R26`) |
 | `LEMONFIBER_MEMBER_HISTORY` | `off` to keep no viewing history per member and answer none, `on` where none is recorded (`H8-R16`) |
+| `LEMONFIBER_METRICS_KEEP_DAYS` | How many days of metrics the core's store keeps, from 1 to 365, 30 where none is recorded (`ARCH-R546`) |
 | `LEMONFIBER_PLAYBACK_KEEP_DAYS` | How many days of plays and daily totals are kept, from 1 to 3650, 365 where none is recorded (`ARCH-R535`) |
 | `LEMONFIBER_CLEANUP_IDLE_DAYS` | How many days without a play keep an item from being a cleanup candidate, from 30 to 3650, 180 where none is recorded (`ARCH-R539`) |
 | `LEMONFIBER_BROWSER_PUSH` | `on` to let browsers register to be woken through their vendor's push service, which leaves the self-hosted posture through that vendor, `off` where none is recorded (`ARCH-R504`) |

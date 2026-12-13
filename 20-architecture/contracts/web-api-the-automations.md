@@ -104,6 +104,23 @@ takes that id, draws the plan again and removes only where nothing changed, refu
 `CLEANUP.PLAN_CHANGED` and the plan as it stands where anything did (`H6-R3`, `H6-R11`). All four
 are the operator's, as `lemonfiber cleanup show`, `plan`, `apply` and `prove` are (`ARCH-R544`).
 
+## The metrics pipeline
+
+```
+GET /api/metrics                        POST /api/actions/metrics-regenerate
+GET /api/metrics/dashboards/{name}?…    POST /api/actions/metrics-prove
+```
+
+`/api/metrics` answers the state, the proof, each target as `up`, `down` or `unmonitored` with
+the series it declares that are missing, each dashboard with the panels that resolve nothing,
+whether a renderer is settled and whether what it holds has drifted, the days kept, the bytes
+held and the projected growth (`K1-R5` to `K1-R12`, `ARCH-R549`). `/api/metrics/dashboards/{name}`
+answers one dashboard as data, each panel with its series over `range`, whole seconds from 300 to
+the days kept and 86400 where none is given, at most 500 points a series, for the web surface to
+draw (`ARCH-R547`). Regenerating writes the targets and the dashboards again from the stack's
+definition and puts back what was changed by hand; the proof runs the pipeline's checks. All four
+are the operator's, as `lemonfiber metrics show`, `regenerate` and `prove` are (`ARCH-R550`).
+
 ## What a member watched
 
 ```
@@ -127,4 +144,5 @@ until they show it again (`H8-R17`, `ARCH-R460`).
 - [The web API](web-api.md) — the contract this page is part of
 - [Playback statistics](capability-contracts-playback.md) — the record these reads answer from
 - [Library cleanup](capability-contracts-cleanup.md) — how candidates are chosen and removed
+- [Metrics](capability-contracts-metrics.md) — what is scraped, kept and drawn
 - [N26](../../10-functional/features/n-companion/n26-what-the-glue-is-doing.md) — the companion's screens for these
