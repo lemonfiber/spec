@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: both
 status: accepted
-maturity: built
+maturity: building
 priority: P1
 labels: [mobile, security, ux]
 requires: [C6, D6, G1, G4]
@@ -59,12 +59,23 @@ none of them reaches a phone (`N1-R80`):
   streams whose passes lapsed unrenewed (`untuned`, how many it closed);
 - the web password is typed at the machine (`password`);
 - the command line sums up a read of the logs (`logs`), whose lines the app reads
-  through `GET /api/logs`, and its log viewer says where it wrote an export of what
-  it showed (`logs-exported`);
+  through `GET /api/logs`;
 - a plugin's author checks the plugin's claims, conformance, provenance and
   recordings at their own checkout.
 
 The day the core serves one of them to a remote caller, it is parity again.
+
+Three answers an operator session can have are still not the app's. An export of
+the logs (`logs-export`, answered `logs-exported`) is a file written beneath the
+stack's directory on the machine, which a phone cannot open, and the app reads the
+same lines through `GET /api/logs` (`N1-R84`). Authenticator metadata
+(`device-key-metadata`) verifies a browser's key alone: a phone's key is verified
+against the platform roots the core ships, and the web console imports the file
+(`N1-R85`). The stack's WebPush key is for a browser to subscribe with, while the
+phone registers the endpoint its distributor gives with the key pair it made; and
+what a wake was sent to say is asked for by the wake's id, which travels inside a
+push the phone never opens ([N4](n4-native-integration.md)). So the app reads
+neither (`N1-R86`).
 
 ### The app has one identity, and the build does not choose it
 
@@ -448,10 +459,13 @@ session travels the overlay instead. The app's conversation does not change.
 | **N1-R77** | An answer the stack gave that this version of the app cannot read MUST be reported as neither a stack that did not answer nor a refused credential (`N1-R10`): the operator MUST be told the stack answered in a way this app cannot read, with updating the app or the stack as the remedy, and a member MUST be told the house cannot be reached right now. |
 | **N1-R78** | A join link (`D6-R22`) MUST NOT be treated as pairing material: it MUST NOT admit an operator session or replace a pin, and the only credential it can lead to is the one member account it names. |
 | **N1-R79** | The app MUST NOT offer replacing the certificate paired phones pin (`C6-R19`): the phone that asked would refuse the machine once it is replaced, and the material to pair again is read at the machine. Where the app says how the certificate is replaced (`N1-R76`), it MUST say that it is done at the machine. |
-| **N1-R80** | A kind of answer the core gives only to its own command line or only to the web surface itself MUST NOT be offered by the app, which has no way to ask for one (`N1-R17`). These kinds are `caller` and `standing`, which the surface reads to admit a request and compose its routes; `notify-heard`, `renewed` and `untuned`, the surface handing on an event a service posted, renewing the grant of a member whose client spoke and closing the live streams whose passes lapsed; `password`, typed at the machine; `logs`, the command line's account of a read whose lines the app takes from `GET /api/logs`; `logs-exported`, where the command line's log viewer wrote an export of what it showed; and `plugin-claims`, `plugin-conformance`, `plugin-provenance` and `plugin-recording`, a plugin author's checks at their own checkout. The app's check of `N1-R2` MUST list each such kind under this requirement rather than as waiting, and MUST fail once the core serves one of them to a remote caller. |
+| **N1-R80** | A kind of answer the core gives only to its own command line or only to the web surface itself MUST NOT be offered by the app, which has no way to ask for one (`N1-R17`). These kinds are `caller` and `standing`, which the surface reads to admit a request and compose its routes; `notify-heard`, `renewed` and `untuned`, the surface handing on an event a service posted, renewing the grant of a member whose client spoke and closing the live streams whose passes lapsed; `password`, typed at the machine; `logs`, the command line's account of a read whose lines the app takes from `GET /api/logs`; and `plugin-claims`, `plugin-conformance`, `plugin-provenance` and `plugin-recording`, a plugin author's checks at their own checkout. The app's check of `N1-R2` MUST list each such kind under this requirement rather than as waiting, and MUST fail once the core serves one of them to a remote caller. |
 | **N1-R81** | The operator MUST be able to see how the stack serves its web surface, as the stack answers it (`ARCH-R448`). The app MUST show the name it answers to and its port; whether it is encrypted and offered to the network; why where it is served could not be recorded, where the stack says so; and the certificate it presents. For the certificate, the app MUST show its names, with "and N more" where the stack counts names left out for being too many, too long to show, or not written as text; its issuer and subject, each marked as cut short where the stack says so, or that it signed itself; when it is valid from and until, and its fingerprint in the comparable form (`N1-R73`) beside the comparable form of the pin this phone holds for the stack, saying whether the two are the same. It MUST be shown to the operator alone, MUST NOT offer replacing the certificate (`N1-R79`), and MUST NOT ask for, carry or show the certificate's key. What the certificate says MUST be shown as plain text, never as markup. |
 | **N1-R82** | The app MUST list, to the operator alone, every decision the stack lists (`ARCH-R449`), whether or not the configuration holds it, each with what it holds or that it is not set, its cost and what changing it affects, and MUST offer changing each through the stack's review of the change, by the write the stack names for it (`A4-R2` to `A4-R4`, `N2-R42`), except where `N1-R83` says otherwise. Where a change turns a way of downloading on, the app MUST follow what the review says it opens, in its order, naming each account to obtain and offering each setting it opens as a change of its own, and MUST show the protocol as unproven until the stack has proven its login. The app MUST also offer setting any other setting by its name through the same review, and MUST refuse a name the stack lists as a credential, among its decisions or its settings. |
 | **N1-R83** | The app MUST NOT offer changing a credential's value (`N2-R12`) or turning autostart on or off (`B8-R1`, `B8-R11`): a credential is typed at the machine, and autostart installs or removes what starts the stack on the host, which on some platforms the operator completes there (`B8-R2`, `B8-R3`). For each, the app MUST show where it stands as the stack says, a credential as set, not set or refused, and autostart as installed or not and whether it runs, and MUST name the command that changes it at the machine. The app's check of `N1-R5` MUST list every decision the stack lists as offered or under this requirement, and MUST fail on one it does not classify. |
+| **N1-R84** | The app MUST NOT offer exporting the logs (`ARCH-R513`) or read its `logs-exported` answer: the export is a file written beneath the stack's directory on the machine, which the app cannot open, and the app reads the lines it holds through `GET /api/logs`. The app's check of `N1-R2` MUST list the action and its answer under this requirement. |
+| **N1-R85** | The app MUST NOT offer importing authenticator metadata (`C10-R39`, `ARCH-R519`) or read its `device-key-metadata` answer: the file verifies a browser's security key or platform authenticator alone (`C10-R31`, `C10-R36`), a phone's key being verified against the platform roots the core's build ships, and the web console imports it (`G11-R38`). The app's check of `N1-R2` MUST list that answer under this requirement. |
+| **N1-R86** | The app MUST NOT read the stack's WebPush key (`ARCH-R503`) or what a wake was sent to say (`ARCH-R506`): the key is for a browser to subscribe with, while the app registers the endpoint its distributor gives with the key pair it made (`N4-R26`, `N4-R29`), and a wake is asked about by the id inside its sealed payload (`ARCH-R404`), which the app never opens (`N4-R31`). The app's check of `N1-R2` MUST list the `push-key` and `wake` answers under this requirement. |
 
 ## Related
 
