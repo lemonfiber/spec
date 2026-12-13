@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 181 goals, seeded from the roadmap milestone this version serves;
+# 183 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -34,7 +34,7 @@
 # `ARCH-R459` lists the automations a stack runs with that answer, by the maintainer's
 # decision of 2026-11-24; the first automations they serve ship here.
 # `ARCH-R514` to `ARCH-R518` are cross-seeding's and announce-driven grabbing's reads and
-# actions, and `ARCH-R523` to `ARCH-R530` what the core asks of the tools behind them, so
+# actions, and `ARCH-R523` to `ARCH-R532` what the core asks of the tools behind them, so
 # `H1` and `H2` ship with what serves them, by the maintainer's decision of 2026-12-10.
 #
 version = "0.20.0"
@@ -153,6 +153,8 @@ goals   = [
     "ARCH-R528",
     "ARCH-R529",
     "ARCH-R530",
+    "ARCH-R531",
+    "ARCH-R532",
     "G11-R27",
     "F14-R31",
     "D11-R20",
