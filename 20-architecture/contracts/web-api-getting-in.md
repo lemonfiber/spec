@@ -263,51 +263,54 @@ refused the same way too. A client holding one learns only that what it carries 
 longer admitted, and the remedy is to sign in again. Naming which secret failed would tell
 somebody guessing which one to keep guessing at.
 
-### A browser holds its session as a cookie
+### A browser's worker holds a wake secret as a cookie
 
 A page holds its session in memory, and only for as long as its tab is open. A browser's
 service worker can read neither, and it is what is woken when the stack wakes the browser
 ([G11-R40](../../10-functional/features/g-ux/g11-operator-web-console.md),
-[G10-R23](../../10-functional/features/g-ux/g10-household-web.md)). So the core also hands a
-browser its session as a cookie the page's script cannot read and the browser sends only to
-the surface it came from. The secret is the same secret the `admission` envelope carries,
-and the header stays the one way every other client presents it (`ARCH-R901`).
+[G10-R23](../../10-functional/features/g-ux/g10-household-web.md)). So the core hands a
+browser a second secret as a cookie the page's script cannot read: a **wake secret**, drawn
+afresh at each sign-in, bound to that session, and good for the two things a woken worker
+does and nothing else (`ARCH-R901`).
 
-The cookie is `lemonfiber-session`. It is `HttpOnly`, `Secure`, `SameSite=Strict` and
-`Path=/`, it names no `Domain`, so the browser sends it only to the host the surface was
-reached at, and its `Max-Age` runs to the moment the session stops being one. Every
+It is not the session's own secret, because a cookie is a host's, not an origin's. A
+browser sends a host-only cookie to every port on the host it was set by, and the host a
+surface is reached at is a host the stack serves much else on: without the friendly
+hostnames, each service answers on a port of the same machine
+([F2](../../10-functional/features/f-extensibility/f2-service-catalogue.md)), so the
+browser would hand the cookie to the media server, the curators, the downloaders and every
+plugin's interface it is pointed at. `HttpOnly` keeps it from those pages' scripts, not
+from those servers, and a server holding a cookie's value can replay it with whatever
+`Origin` it likes. So what the cookie carries may only confirm a wake that session's
+browser was sent and read what that wake said, which the alert's other deliveries carry
+too (`ARCH-R901`, `ARCH-R904`).
+
+The cookie is `__Host-lemonfiber-wake`. The prefix holds it to `Secure`, `Path=/` and no
+`Domain`, so a sibling host cannot plant or overwrite it; it is also `HttpOnly` and
+`SameSite=Strict`, and its `Max-Age` runs to the moment its session stops being one. Every
 successful sign-in sets it: `POST /api/session`, and `POST /api/session/code` once it
-answers `admission`. A sign-in over plain HTTP sets it only where the connection arrived
-on a loopback address, where a browser counts plain HTTP as secure; reached any other way
-over plain HTTP, the surface admits the header alone (`ARCH-R902`).
+answers `admission`. Over plain HTTP it is set only where the connection arrived on a
+loopback address. Chromium and Firefox keep a `Secure` cookie set over plain HTTP on
+`localhost` and on `127.0.0.1`; WebKit keeps neither, so a Safari reaching the surface over
+plain HTTP holds no wake secret, and its worker shows the household's fixed sentence and
+confirms nothing, as `G11-R40` says of a worker no session reads for (`ARCH-R902`).
 
-A cookie is sent with every request the browser makes to that host, whoever's page asked
-for it, which is what makes it a credential to guard. So where a request carries
-`X-Lemonfiber-Token`, that header is the credential it presented and the cookie is not
-read, whether the header is admitted or refused: a refused header never falls back to a
-cookie (`ARCH-R903`). A cookie admits a request only where the request says it came from
-the surface itself: its `Origin`, where it carries one, is the surface's own, and its
-`Sec-Fetch-Site`, where it carries one, is `same-origin`. A cookie arriving from any other
-origin admits nothing, as `ARCH-R53` already refuses the request (`ARCH-R904`).
+The wake secret admits `POST /api/actions/push-woken` (`ARCH-R505`) and
+`GET /api/wakes/{id}` (`ARCH-R506`) as the session it is bound to, and every other route
+reads no cookie at all. Where a request carries `X-Lemonfiber-Token`, that header is the
+credential it presented and the cookie is not read, whether the header is admitted or
+refused (`ARCH-R903`). The cookie admits a request only where its `Origin`, where it carries
+one, is the surface's own, and its `Sec-Fetch-Site`, where it carries one, is `same-origin`
+(`ARCH-R904`). No `GET` or `HEAD` changes anything, for any credential (`ARCH-R905`).
+Confirming a wake by the cookie also takes `X-Lemonfiber-Session: cookie`, a header a page
+on another origin cannot add without the surface's leave, which it never gives; without it
+the request is refused under a code of its own, and nothing is confirmed (`ARCH-R906`).
 
-No `GET` or `HEAD` changes anything, for any credential: reading is all either may do
-(`ARCH-R905`). A request a cookie admits by any other method must also carry
-`X-Lemonfiber-Session: cookie`. A page on another origin cannot add that header to a
-request without the browser first asking the surface whether it may, which the surface
-never allows, so a request that changes something on the strength of the cookie came from
-the surface's own script. One without the header is refused under a code of its own, and
-nothing it asked is done (`ARCH-R906`).
-
-`DELETE /api/session` ends the session the request presents, by header or by cookie, and
-answers with the cookie cleared. A session that has expired, been voided by a change of
-password, or that this run never opened is answered as `ARCH-R76` and [the
-session](#the-session) say, and where it arrived as a cookie the answer clears the cookie
-too, so a browser stops sending a secret nothing admits (`ARCH-R907`).
-
-The cookie is a host's, not a port's: a browser sends a host-only cookie to every port on
-that host. Two runs reached at the same loopback name share one cookie, and the newest
-sign-in's replaces the other's; a run that reads a session it never opened refuses it as
-any unknown session is refused.
+`DELETE /api/session` ends the session the request presents and answers with the cookie
+cleared. A wake secret whose session has expired, been voided by a change of password, or
+that this run never drew is refused as an unknown session is, and the answer clears the
+cookie, so a browser stops sending a secret nothing admits (`ARCH-R907`). Two runs reached
+at the same loopback name share one cookie, and the newest sign-in's replaces the other's.
 
 ### Wrong answers are counted
 
