@@ -125,7 +125,7 @@ non-interactively, so the catalogue can be reconciled on a schedule.
 | **H3-R10** | Divergence caused by another tool writing the same instance MUST be reported as a conflict rather than driving a silent re-apply loop. |
 | **H3-R11** | Each \*arr instance MUST be reconciled independently, so a failure on one does not block the others. |
 | **H3-R12** | The tool MUST be able to explain a release's score by naming the custom formats that matched and their contributions relative to the profile cutoff. |
-| **H3-R13** | Applying without an explicit preview MUST still compute and record the diff so the change is auditable. |
+| **H3-R13** | Applying without an explicit preview MUST still compute and record the diff so the change is auditable; the first hand-over of a preset to a tool that holds none for an instance yet, made before the tool has fetched the catalogue, MUST be recorded as the preset handed with no diff, and the instance MUST read waiting until the tool has run. |
 | **H3-R14** | Previewing, applying, and running the read-back proof MUST each be reachable non-interactively. |
 
 ## Related
