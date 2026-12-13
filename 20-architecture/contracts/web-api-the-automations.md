@@ -53,6 +53,28 @@ service id; until a read-back of the scores it wrote has run (`H3-R4`), its proo
 scope reaches reads are answered, and a member session and a key scoped to a member are
 refused (`ARCH-R459`).
 
+## Cross-seeding and announce-driven grabbing
+
+```
+GET /api/cross-seed     POST /api/actions/cross-seed-search     POST /api/actions/cross-seed-prove
+GET /api/announce       POST /api/actions/announce-reload       POST /api/actions/announce-replay
+                        POST /api/actions/announce-prove
+```
+
+Each automation has its own read beside `/api/quality`, and `/api/automations` stays the one line
+each. `/api/cross-seed` answers the state, the proof, the last pass with each indexer it asked,
+what it matched for each local item, and whether the torrent client's credential is taken or
+additions are halted (`ARCH-R514`). A search starts a pass and answers at once, so a pass hours
+long is read rather than waited on; a dry run adds nothing and reads `would-add` (`ARCH-R515`).
+`/api/announce` answers the state, the proof, each channel with how long it has been quiet, each
+filter with its cap and whether it is `capped` or `silent`, each match held, and the lines left
+unparsed, none of them folded into healthy or failed (`ARCH-R516`). A replay answers the decision
+and never grabs (`ARCH-R517`). Both are the operator's, and both are refused with
+`AUTOMATION.NOT_RUN` where the stack does not run the automation: what a stack does not run is
+not listed, and asking for it is not asking for a read that does not exist (`ARCH-R518`). What
+the core asks of the tools behind them is on [the cross-seeding page](capability-contracts-cross-seed.md)
+and [the announce page](capability-contracts-announce.md).
+
 ## What a member watched
 
 ```

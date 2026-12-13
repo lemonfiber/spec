@@ -1,0 +1,65 @@
+# Contract: cross-seeding
+
+**Status:** Accepted
+
+Part of the [capability contracts](capability-contracts.md): what the core asks of a cross-seed
+tool, the filler of `torrent.crossseed`, how a pass is started and read, why a link across two
+filesystems is refused before a pass is asked, and how the wiring is proved against real data
+([H1](../../10-functional/features/h-glue/h1-cross-seed.md)). Its requirements are listed under
+[Requirements](#requirements) below.
+
+## A pass
+
+`search` starts one pass over the data the torrent client holds, against every indexer the tool
+is wired to, and answers at once; a pass can take hours, so its progress is read, never waited
+on. Given `dry_run`, the pass adds nothing and answers each match it would add as `would-add`.
+`pass` answers the last pass, or the one running: when it started and ended, whether it was a
+dry run, and each indexer it asked, `answered` or `failed` with why, one failing indexer never
+ending the pass (`H1-R11`). `matches` answers what that pass decided for each local item: each
+match `added` with the link it formed, as a hardlink or a symlink, `near-miss` with the layout
+difference, `partial` with the pieces missing, `skipped` with the exclusion or the tracker it
+already seeds on, or `refused` with the two paths that are not on one filesystem (`H1-R3`,
+`H1-R9`, `H1-R10`, `H1-R12`).
+
+## One filesystem
+
+A hardlink cannot cross a device boundary, and a copy would defeat the point (`H1-R4`, `H1-R5`).
+`paths` answers the directory the tool links its matches into and every source root it searches
+the data of, as the upstream sees them. The core resolves each through the service's mounts and
+asks its own storage survey (`C5`) whether the link directory and each source root share one
+filesystem; where one does not, it refuses the search with `XSEED.CROSS_DEVICE`, naming both
+paths, and asks nothing. The tool refuses a link across a device boundary for any item all the
+same, and that item reads `refused`.
+
+## A credential that stops being taken
+
+`credentials` answers the torrent client's credential and each indexer's, `accepted` or
+`refused` with why. While the torrent client's is refused, the tool adds nothing, the core
+refuses a search that is not a dry run with `XSEED.HALTED` and reads the client as halted, and additions start again
+only once the proof has run with it accepted (`H1-R13`).
+
+## Proving it
+
+`proved` searches again a local item the tool has already matched and answers the item, the
+indexer that matched it, and the source file and its link, each with its device and inode, or
+nothing where it has matched no item yet. The core reads `ready`, `credentials` and `proved`,
+and holds the proof `working` only where the upstream answers, the client and every indexer
+are accepted, the search answered the match, and the link shares the device and the inode of
+its source (`H1-R6`, `H1-R7`). Anything short of that is `unproven`, saying which, and never
+ready (`H1-R8`).
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| **ARCH-R523** | `torrent.crossseed@1` MUST declare `search`, `pass` and `matches` from minor `0`: `search` taking `dry_run` and starting one pass over the data the torrent client holds against every indexer the tool is wired to, answering at once, or answering `busy` while a pass runs; `pass` answering the last pass, or the one running, with when it started, when it ended or none, whether it was a dry run, and each indexer it asked, `answered` or `failed` with why, a failed indexer never ending the pass; and `matches` answering, for that pass, each local item and each match it decided, `added` with the link formed and whether it is a hardlink or a symlink, `would-add` on a dry run, `near-miss` with the layout difference, `partial` with the pieces missing, `skipped` with the exclusion or the tracker it already seeds on, or `refused` with the two paths that are not on one filesystem. A dry run MUST add nothing. |
+| **ARCH-R524** | `torrent.crossseed@1` MUST declare `credentials` and `proved` from minor `0`: `credentials` answering the torrent client's credential and each indexer's, `accepted` or `refused` with why; and `proved` searching again a local item the tool has already matched and answering the item, the indexer that matched it, and the source file and its link, each with its device and inode, or none where it has matched no item. While the client's credential is refused, the tool MUST add nothing. |
+| **ARCH-R525** | `torrent.crossseed@1` MUST declare `paths` from minor `0`, answering the directory the tool links its matches into and every source root it searches, as the upstream sees them; the core MUST resolve each through the service's mounts and, before it asks `search` without `dry_run`, ask its storage survey (`C5`) whether the link directory and each source root share one filesystem, and MUST refuse the search with `XSEED.CROSS_DEVICE`, naming both paths, and ask nothing where one does not. |
+| **ARCH-R526** | The core's proof of cross-seeding MUST read `ready`, `credentials` and `proved`, and MUST answer `working` only where the upstream answers, the client and every indexer are `accepted`, `proved` answered a match, and the link shares the device and the inode of its source; otherwise `unproven`, saying which did not hold, and `unknown` where they could not be asked. The automation's state MUST be `unproven` while the proof is not `working`, never `ready`; `searching` while a pass runs; `degraded` while the client or an indexer is refused or failed its last pass; `seeding` where the last pass added a match; `no-match` where it ended adding none; and `ready` otherwise. While the client's credential is not `accepted`, the core MUST refuse a search without `dry_run` with `XSEED.HALTED` and answer additions halted, until the proof has run with it accepted. |
+
+## Related
+
+- [Capability contracts](capability-contracts.md) — the contracts this page is part of
+- [H1](../../10-functional/features/h-glue/h1-cross-seed.md) — cross-seeding
+- [C5](../../10-functional/features/c-trust/c5-storage.md) — the storage survey the one-filesystem check asks
+- [The web API's automations](web-api-the-automations.md) — the read and the actions that serve it

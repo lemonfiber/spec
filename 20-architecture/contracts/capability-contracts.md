@@ -144,6 +144,8 @@ asks for them. Their shapes are the generated documents' alone.
 | `indexer.proxy` | Solve a challenge; whether it answers |
 | `request.intake` | Establish an owner; initialised; configure identity; answers; search a page of titles a member may ask for; what one title is, its certification in a country and where its poster is published; ask on a member's behalf or as its owner; requests, each with the id its title is found by; link members; member for an account; requesting; approval first; remove a member; telling and tell; fulfilment targets (list, add, move, test, and the quality profile and root folder one fetches at: read, set); the media server link (read, set); asking (read, set); left; quota; approves own; decide; hold and release requests; reachable; notices; the name it files a media server key it mints for itself under; the route out (read, set) |
 | `subtitles.fetch` | Watching; watch; `languages`, `held_languages`, `providers` and `use_providers`: the household's language profile, the one held, and the providers in use; `fetch`, `missing`, `placed`, `flag` and `forget`: a fetch for one item, what lacks a wanted language, what was placed, a placement flagged and an item's subtitles removed ([the subtitles page](capability-contracts-subtitles.md)) |
+| `torrent.crossseed` | `paths`: the link directory and every source root; `search`: start a pass, or a dry run of one; `pass` and `matches`: the last pass and what it matched; `credentials`: the torrent client's and each indexer's; `proved`: a matched item searched again, with the device and inode of its source and its link ([the cross-seeding page](capability-contracts-cross-seed.md)) |
+| `release.announce` | `channels`, `filters`, `held` and `unparsed`: what the announce watcher is connected to, what each filter has done, the matches held and the lines it could not read; `destinations`: each download destination's credential; `reload`; `replay`: an announce line's decision, grabbing nothing; `last_matched`: the most recent real line a filter matched ([the announce page](capability-contracts-announce.md)) |
 | `network.egress-guard` | Whether the tunnel is up; the forwarded port; `secure`: hold the guard to the control credential its adapter was handed |
 | `proxy.front` | Apply a routing table (household names, upstreams, the port a route is also answered on by no name over plain HTTP, TLS mode and certificate files); the table it serves; reload |
 | `dashboard.show` | Apply a panel list (groups of entries and the page's widgets, below); the list it shows |
@@ -598,6 +600,8 @@ from one filler and writes it into another, as `records and carry` does for a cu
 | `indexer.proxy` | Nothing | None |
 | `request.intake` | Requests and their history | None |
 | `subtitles.fetch` | Subtitles fetched and their history; language choices made by hand | None |
+| `torrent.crossseed` | Its record of the matches it decided; the exclusions set by hand | None |
+| `release.announce` | Filters and announce channels set by hand; its release log | None |
 | `network.egress-guard` | Nothing | None |
 | `proxy.front` | Certificates it obtained | None |
 | `dashboard.show` | Nothing | None |
