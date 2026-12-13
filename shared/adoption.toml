@@ -179,6 +179,11 @@ gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
+name = "gatus"
+gates = []
+hooks = ["commit-msg", "pre-push"]
+
+[[repo]]
 name = "cross-seed"
 gates = []
 hooks = ["commit-msg", "pre-push"]
