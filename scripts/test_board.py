@@ -93,6 +93,7 @@ note = "the binary"
 
 [[ungoverned]]
 name = "plugin-x"
+org = "lemonfiber-plugins"
 note = "a plugin"
 """
 
@@ -288,11 +289,11 @@ class TheShape(Board):
     def test_every_repository_with_its_tracker(self):
         data, _ = self.snapshot()
         self.assertEqual(
-            [(r["name"], r["group"], r["tracker"]) for r in data["repos"]],
+            [(r["org"], r["name"], r["group"], r["tracker"]) for r in data["repos"]],
             [
-                ("spec", "root", None),
-                ("core", "impl", "present"),
-                ("plugin-x", "ungoverned", None),
+                ("lemonfiber", "spec", "root", None),
+                ("lemonfiber", "core", "impl", "present"),
+                ("lemonfiber-plugins", "plugin-x", "ungoverned", None),
             ],
         )
         self.assertEqual(data["repos"][1]["pages"], ["core.md"])
@@ -374,7 +375,7 @@ class PullsAndProposals(Board):
             "read and holding none is nought; not read is null",
         )
         self.assertEqual(
-            list(data["repos"][0]), ["name", "group", "lang", "note", "pages", "open_pulls", "tracker"]
+            list(data["repos"][0]), ["name", "org", "group", "lang", "note", "pages", "open_pulls", "tracker"]
         )
 
     def test_a_draft_without_a_commit_for_too_long_is_stale(self):

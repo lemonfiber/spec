@@ -8,7 +8,8 @@ manifest, the train moves the plugin's pin in the catalogue's bundle, and the co
 submodule takes that catalogue. Only then may the core be tagged, and this is the
 check that says whether that point has arrived: for every plugin the version cuts
 that the bundle pins, shipped or offered, the bundle the core embeds pins it from the
-repository the train tagged, at the release that tag names. A plugin the bundle
+repository the train tagged, in the organisation the registry names for it, the
+caller's where it names none, at the release that tag names. A plugin the bundle
 neither ships nor offers, as it does not Plex, is tagged and published all the same,
 and is named here as one the bundle does not pin.
 
@@ -42,6 +43,7 @@ import tomllib
 import check_plugins
 import embedded_bundle
 import manifest_repos
+import orgs
 from check_image_pins import cut_by_train
 from patterns import COMMIT_IMAGE, PRERELEASE_SEPARATOR
 
@@ -50,9 +52,10 @@ from patterns import COMMIT_IMAGE, PRERELEASE_SEPARATOR
 TARGETS = "targets.toml"
 
 
-def problems(bundle: dict, release: str, owner: str, wanted: list[tuple[str, str]]) -> list[str]:
-    """Every way the bundle fails to pin a wanted (repo, id) at `release`: as a part, or in
-    a table of the bundle's own, as it pins the fence, until a release a commit (OPS-R94)."""
+def problems(bundle: dict, release: str, owners: dict[str, str], wanted: list[tuple[str, str]]) -> list[str]:
+    """Every way the bundle fails to pin a wanted (repo, id) at `release`, each repo in the
+    organisation `owners` names: as a part, or in a table of the bundle's own, as it pins
+    the fence, until a release a commit (OPS-R94)."""
     said = []
     for repo, plugin in wanted:
         table, wrong = embedded_bundle.own_table(bundle, repo, plugin)
@@ -65,7 +68,7 @@ def problems(bundle: dict, release: str, owner: str, wanted: list[tuple[str, str
             if tag != release and not early:
                 said.append(f"{plugin}: its table pins tag {tag!r}, not {release!r}")
             continue
-        pin, wrong = embedded_bundle.pinned_once(bundle, plugin, embedded_bundle.origin(owner, repo))
+        pin, wrong = embedded_bundle.pinned_once(bundle, plugin, embedded_bundle.origin(owners[repo], repo))
         said += wrong
         if pin is not None and pin.get("release") != release:
             said.append(f"{plugin}: pinned at release {pin.get('release')!r}, not {release!r}")
@@ -74,7 +77,7 @@ def problems(bundle: dict, release: str, owner: str, wanted: list[tuple[str, str
 
 def bundled(bundle: dict, wanted: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], list[str]]:
     """The wanted (repo, id) the release holds the bundle to, and the ids of the
-    `plugin-<id>` repositories the bundle neither ships nor offers, which it does not
+    first-party plugins' repositories the bundle neither ships nor offers, which it does not
     (OPS-R86). A repository building a stack service's image is always held: the stack
     runs that service."""
     ids = {str(pin.get("id")) for pin in embedded_bundle.pins(bundle)}
@@ -209,7 +212,8 @@ def main() -> int:
     wanted, passed = bundled(read, wanted)
     for plugin in passed:
         print(f"{plugin} is tagged at {release}, and the bundle neither ships nor offers it.")
-    said = problems(read, release, a.owner, wanted)
+    owners = {repo: orgs.org_of(registry, repo, a.owner) for repo, _ in wanted}
+    said = problems(read, release, owners, wanted)
     if not said:
         said = unheld(core, read, wanted, targets_places(pathlib.Path(check_plugins.REGISTRY)))
     for problem in said:

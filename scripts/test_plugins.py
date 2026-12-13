@@ -50,7 +50,7 @@ AT = ".github/reader/reader.py"
 PIN = f"""schema = 1
 
 [reader]
-repo = "plugin-template"
+repo = "template"
 commit = "{"a" * 40}"
 path = "{AT}"
 """
@@ -60,7 +60,7 @@ ENTRY = (
     + """
 [[plugin]]
 id = "komga"
-repo = "plugin-komga"
+repo = "komga"
 manifest = "plugin.toml"
 targets = "targets.toml"
 report = "proofs.json"
@@ -126,7 +126,7 @@ class PluginGate(unittest.TestCase):
         self.addCleanup(lambda: os.chdir(self.cwd))
         self.registry = pathlib.Path("plugins.toml")
         self.registry.write_text(ENTRY, encoding="utf-8")
-        self.plugin = pathlib.Path("plugin-komga")
+        self.plugin = pathlib.Path("komga")
         self.plugin.mkdir()
         self.candidate = pathlib.Path("lemonfiber")
         self.candidate.write_bytes(b"the candidate")
@@ -185,7 +185,7 @@ class PluginGate(unittest.TestCase):
             str(self.pinned),
         ]
         if checkout:
-            argv += ["--checkout", f"plugin-komga={self.plugin}"]
+            argv += ["--checkout", f"komga={self.plugin}"]
         return run(argv)
 
     # Passing, and the two ways of passing that are different sentences.
@@ -399,12 +399,12 @@ class PluginGate(unittest.TestCase):
         self.assertIn("pins no [reader]; the gate proves every plugin through one", said)
 
     def test_a_reader_pin_missing_fields_names_them_together(self):
-        code, said = self.pin('[reader]\nrepo = "plugin-template"\ncommit = ""\n\n')
+        code, said = self.pin('[reader]\nrepo = "template"\ncommit = ""\n\n')
         self.assertEqual(code, 2)
         self.assertIn("[reader] declares no commit, path", said)
 
     def test_a_reader_pinned_to_a_branch_is_not_pinned(self):
-        code, said = self.pin(f'[reader]\nrepo = "plugin-template"\ncommit = "main"\npath = "{AT}"\n\n')
+        code, said = self.pin(f'[reader]\nrepo = "template"\ncommit = "main"\npath = "{AT}"\n\n')
         self.assertEqual(code, 2)
         self.assertIn("[reader] pins 'main', which is not a full commit", said)
 
@@ -412,7 +412,7 @@ class PluginGate(unittest.TestCase):
         for path in ("/etc/reader.py", "../reader.py", ".github/../../reader.py", "reader.py"):
             with self.subTest(path):
                 code, said = self.pin(
-                    f'[reader]\nrepo = "plugin-template"\ncommit = "{"a" * 40}"\npath = "{path}"\n\n'
+                    f'[reader]\nrepo = "template"\ncommit = "{"a" * 40}"\npath = "{path}"\n\n'
                 )
                 self.assertEqual(code, 2)
                 self.assertIn("is not a file inside a repository", said)
@@ -541,7 +541,7 @@ class PluginGate(unittest.TestCase):
         self.targets()
         code, said = self.gate(checkout=False)
         self.assertEqual(code, 1)
-        self.assertIn("plugin-komga", said)
+        self.assertIn("komga", said)
         self.assertIn("not a plugin that passed", said)
 
     def test_a_checkout_argument_without_an_equals_cannot_answer(self):
@@ -582,7 +582,7 @@ class PluginGate(unittest.TestCase):
                 "--reader",
                 str(self.pinned),
                 "--checkout",
-                "plugin-komga=/etc",
+                "komga=/etc",
             ]
         )
         self.assertEqual(code, 2)
@@ -827,7 +827,7 @@ class TheRegistryThisRepositoryShips(unittest.TestCase):
 
     def test_it_pins_the_templates_reader(self):
         pin = check_plugins.load_reader(HERE.parent / check_plugins.REGISTRY)
-        self.assertEqual(pin["repo"], "plugin-template")
+        self.assertEqual(pin["repo"], "template")
         self.assertEqual(pin["path"], AT)
 
 

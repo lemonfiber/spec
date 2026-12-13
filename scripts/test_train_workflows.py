@@ -100,6 +100,7 @@ printf '%s' '{{"digest": "{DIGEST}"}}'
 #: where the tag is held, and nothing at all where it is not.
 GH = f"""#!/bin/sh
 printf '%s\\n' "$*" >> "$GH_LOG"
+[ -z "${{GH_TOKENS:-}}" ] || printf '%s %s\\n' "${{GH_TOKEN:-}}" "$*" >> "$GH_TOKENS"
 case "$*" in
   "api repos/"*"/git/matching-refs/tags/"*)
     [ -z "${{GH_REFS_FAIL:-}}" ] || {{ echo "gh: Server Error (HTTP 502)" >&2; exit 1; }}
@@ -345,6 +346,8 @@ class TheSteps(unittest.TestCase):
             "VERSION": "0.2.0",
             "TAG": tag,
             "GITHUB_OUTPUT": str(output),
+            "GH_TOKEN": "core-token",
+            "PLUGINS_TOKEN": "plugins-token",
             **extra,
         }
         return subprocess.run(
@@ -422,14 +425,14 @@ class TheSteps(unittest.TestCase):
                 self.fresh()
                 (self.root / "30-repos/repos.toml").write_text(
                     '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "lemonfiber-decline"\nservice = "decline"\n\n'
-                    '[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n',
+                    '[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n',
                     encoding="utf-8",
                 )
                 (self.root / "70-operations/versions/0.2.0.toml").write_text(
-                    'version = "0.2.0"\nrepos = ["lemonfiber", "lemonfiber-decline", "plugin-jellyfin"]\n',
+                    'version = "0.2.0"\nrepos = ["lemonfiber", "lemonfiber-decline", "jellyfin"]\n',
                     encoding="utf-8",
                 )
-                for name in ("lemonfiber", "plugin-jellyfin"):
+                for name in ("lemonfiber", "jellyfin"):
                     self.stream(name)
                 self.stream("lemonfiber-decline", tagged=held)
                 done = self.run_step("prerelease-version.yml", PRE_STEP)
@@ -441,18 +444,18 @@ class TheSteps(unittest.TestCase):
     def test_a_release_tags_each_plugin_repository_in_its_first_step(self):
         self.fresh()
         (self.root / "30-repos/repos.toml").write_text(
-            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n',
+            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n',
             encoding="utf-8",
         )
         (self.root / "70-operations/versions/0.2.0.toml").write_text(
-            'version = "0.2.0"\nrepos = ["lemonfiber", "plugin-jellyfin"]\n', encoding="utf-8"
+            'version = "0.2.0"\nrepos = ["lemonfiber", "jellyfin"]\n', encoding="utf-8"
         )
-        for name in ("lemonfiber", "plugin-jellyfin"):
+        for name in ("lemonfiber", "jellyfin"):
             self.stream(name)
         done = self.run_step("execute-version.yml", STEP)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(
-            (self.read("output"), self.read("tagging.txt")), ("step=images\n", "plugin-jellyfin\n")
+            (self.read("output"), self.read("tagging.txt")), ("step=images\n", "jellyfin\n")
         )
 
     def head(self, at: str) -> str:
@@ -467,14 +470,14 @@ class TheSteps(unittest.TestCase):
         """The core's checkout embedding a catalogue whose bundle pins jellyfin at `release`,
         at a revision whose `targets.toml` names the core commit before the embedding."""
         (self.root / "30-repos/repos.toml").write_text(
-            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n',
+            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n',
             encoding="utf-8",
         )
         (self.root / "70-operations/versions/0.2.0.toml").write_text(
-            'version = "0.2.0"\nrepos = ["lemonfiber", "plugin-jellyfin"]\n', encoding="utf-8"
+            'version = "0.2.0"\nrepos = ["lemonfiber", "jellyfin"]\n', encoding="utf-8"
         )
         self.stream("lemonfiber")
-        plugin = "remotes/plugin-jellyfin"
+        plugin = "remotes/jellyfin"
         self.git("init", "-q", "-b", "main", plugin)
         (self.root / plugin / "targets.toml").write_text(
             f'commit = "{self.head("checkouts/lemonfiber")}"\n', encoding="utf-8"
@@ -486,7 +489,7 @@ class TheSteps(unittest.TestCase):
         (self.root / catalogue / "bundle").mkdir()
         (self.root / catalogue / "bundle/bundle.toml").write_text(
             'schema = 1\n\n[[plugin]]\nid = "jellyfin"\n'
-            f'origin = "https://github.com/o/plugin-jellyfin"\nrelease = "{release}"\n'
+            f'origin = "https://github.com/lemonfiber-plugins/jellyfin"\nrelease = "{release}"\n'
             f'revision = "{self.head(plugin)}"\n',
             encoding="utf-8",
         )
@@ -495,7 +498,7 @@ class TheSteps(unittest.TestCase):
             **ALLOWED,
             "GIT_CONFIG_COUNT": "2",
             "GIT_CONFIG_KEY_1": f"url.{self.root}/remotes/.insteadOf",
-            "GIT_CONFIG_VALUE_1": "https://github.com/o/",
+            "GIT_CONFIG_VALUE_1": "https://github.com/lemonfiber-plugins/",
         }
         self.embed(catalogue)
 
@@ -601,6 +604,50 @@ class TheSteps(unittest.TestCase):
         done = self.run_step("execute-version.yml", UPSTREAM_HOLD, GH_LOG=str(self.log), OWNER="o")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("api --method GET repos/o/lemonfiber/pulls?state=open&per_page=100", self.calls())
+
+    def test_the_tag_loop_tags_a_plugin_in_its_own_organisation_with_its_token(self):
+        for workflow in LANES:
+            with self.subTest(workflow):
+                self.fresh()
+                (self.root / "30-repos/repos.toml").write_text(
+                    '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\n'
+                    'plugin = "jellyfin"\nimage = true\n',
+                    encoding="utf-8",
+                )
+                self.tagging()
+                self.stream("jellyfin")
+                (self.root / "tagging.txt").write_text("lemonfiber\njellyfin\n", encoding="utf-8")
+                tokens = self.root / "tokens.log"
+                done = self.run_step(workflow, TAG_LOOP, GH_LOG=str(self.log), OWNER="o", GH_TOKENS=str(tokens))
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                posted = [line for line in tokens.read_text(encoding="utf-8").splitlines() if "POST" in line]
+                self.assertEqual(
+                    [line.split(" -f ")[0] for line in posted],
+                    [
+                        "core-token api --method POST repos/o/lemonfiber/git/refs",
+                        "plugins-token api --method POST repos/lemonfiber-plugins/jellyfin/git/refs",
+                    ],
+                )
+
+    def test_the_hold_asks_a_plugin_in_its_own_organisation_with_its_token(self):
+        self.fresh()
+        (self.root / "30-repos/repos.toml").write_text(
+            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\n'
+            'plugin = "jellyfin"\nimage = true\n',
+            encoding="utf-8",
+        )
+        self.tagging()
+        (self.root / "tagging.txt").write_text("lemonfiber\njellyfin\n", encoding="utf-8")
+        tokens = self.root / "tokens.log"
+        done = self.run_step("execute-version.yml", UPSTREAM_HOLD, GH_LOG=str(self.log), OWNER="o", GH_TOKENS=str(tokens))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(
+            [line for line in tokens.read_text(encoding="utf-8").splitlines() if "pulls?state=open" in line],
+            [
+                "core-token api --method GET repos/o/lemonfiber/pulls?state=open&per_page=100",
+                "plugins-token api --method GET repos/lemonfiber-plugins/jellyfin/pulls?state=open&per_page=100",
+            ],
+        )
 
     def test_the_tag_loop_passes_over_a_repository_carrying_the_tag_at_its_commit(self):
         """A run that stopped part-way through the loop is finished by running it again."""

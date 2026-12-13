@@ -44,7 +44,7 @@ lemonfiber-plugins/
 ├── targets.toml             the lemonfiber version the checks are held to
 ├── justfile
 └── .github/
-    ├── reader/              asks the release targets.toml names, copied from plugin-template
+    ├── reader/              asks the release targets.toml names, copied from lemonfiber-plugins/template
     └── workflows/
 ```
 

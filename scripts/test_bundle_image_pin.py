@@ -92,7 +92,7 @@ class Checked(unittest.TestCase):
         for args, said in [
             (("Fence", REPOSITORY, IMAGE, "v0.18.0", DIGEST), "not a service id"),
             (
-                ("fence", "lemonfiber/plugin-sonarr", IMAGE, "v0.18.0", DIGEST),
+                ("fence", "lemonfiber-plugins/sonarr", IMAGE, "v0.18.0", DIGEST),
                 "is not lemonfiber/lemonfiber-fence, the repository fence is built in",
             ),
             (
@@ -217,7 +217,7 @@ class Main(unittest.TestCase):
         self.assertIn("::error::", err)
 
     def test_another_repository_moves_nothing(self):
-        code, _, err = self.apply(repository="lemonfiber/plugin-sonarr")
+        code, _, err = self.apply(repository="lemonfiber-plugins/sonarr")
         self.assertEqual(code, 1)
         self.assertIn("is not lemonfiber/lemonfiber-fence", err)
         self.assertIn(f'digest = "{OLD}"', self.bundle.read_text(encoding="utf-8"))
@@ -344,7 +344,7 @@ class Workflow(unittest.TestCase):
         for one in steps:
             if one.get("uses", "").startswith("actions/checkout@"):
                 self.assertFalse(one["with"]["persist-credentials"])
-        self.assertEqual(self.JOBS["pull-request"]["with"]["repository"], "lemonfiber-plugins")
+        self.assertEqual(self.JOBS["pull-request"]["with"]["repository"], "lemonfiber/lemonfiber-plugins")
 
 
 if __name__ == "__main__":

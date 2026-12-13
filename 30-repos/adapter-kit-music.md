@@ -67,7 +67,7 @@ does (`Q-R56`).
 | **REPO-R106** | This repository MUST serve no contract of its own, build no image and hold no adapter's release, digest, settings, recorder or recordings. |
 | **REPO-R107** | Every module under `src/` MUST be covered by tests at 100% of lines, asked over a fake HTTP transport with no service running. |
 
-**Affected repos** (`GOV-R7`): `plugin-lidarr`.
+**Affected repos** (`GOV-R7`): `lemonfiber-plugins/lidarr`.
 
 ## Related
 

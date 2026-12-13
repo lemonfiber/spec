@@ -28,9 +28,9 @@ that tags, a "version" is a number it carries.)
 | `sdk-php` | git tag `vX.Y.Z` | The PHP client, published to Packagist. Not yet tagged |
 | `brand` | git tag `vX.Y.Z` | `@lemonfiber/brand` published to npm. Not yet tagged; consumers pin a commit |
 | `lemonfiber-decline`, `lemonfiber-request-gate` | git tag `vX.Y.Z`, made by the train before the core's release tag and never at a pre-release ([the train's two steps](#the-trains-two-steps), `OPS-R86`); and every commit on `main`, which is not a release (`OPS-R90`) | The service's image, by digest: under the tag, with a pull request pinning it in the repository's own `plugin.toml`, which the bundle pins at that release (`REPO-R94`); under `main-<commit>` for a commit, with that manifest's pin moved and the bundle left alone |
-| `plugin-<id>`, first-party, building an image | git tag `vX.Y.Z`, made by the train before the core's release tag and never at a pre-release (`OPS-R86`); and every commit on `main`, which is not a release (`OPS-R90`) | Each image the plugin builds, by digest: under `vX.Y.Z` for a tag, with its manifest pinned in the bundle after its pin pull request merges; under `main-<commit>` for a commit, with its manifest's pin moved and the bundle left alone |
-| `plugin-<id>`, first-party, building no image | — | Never tagged. The bundle pins a revision of it and the digest of its tree (`OPS-R86`) |
-| `lemonfiber-caddy`, `lemonfiber-door`, `lemonfiber-dashy`, `lemonfiber-medusa` | — | Never tagged (`OPS-R93`). Every commit on `main` publishes the image `plugin-caddy`, `plugin-door`, `plugin-dashy` or `plugin-medusa` runs as its upstream, under `main-<commit>`, with a pull request in that plugin's repository moving its pin |
+| `lemonfiber-plugins/<id>`, first-party, building an image | git tag `vX.Y.Z`, made by the train before the core's release tag and never at a pre-release (`OPS-R86`); and every commit on `main`, which is not a release (`OPS-R90`) | Each image the plugin builds, by digest: under `vX.Y.Z` for a tag, with its manifest pinned in the bundle after its pin pull request merges; under `main-<commit>` for a commit, with its manifest's pin moved and the bundle left alone |
+| `lemonfiber-plugins/<id>`, first-party, building no image | — | Never tagged. The bundle pins a revision of it and the digest of its tree (`OPS-R86`) |
+| `lemonfiber-caddy`, `lemonfiber-door`, `lemonfiber-dashy`, `lemonfiber-medusa` | — | Never tagged (`OPS-R93`). Every commit on `main` publishes the image `lemonfiber-plugins/caddy`, `lemonfiber-plugins/door`, `lemonfiber-plugins/dashy` or `lemonfiber-plugins/medusa` runs as its upstream, under `main-<commit>`, with a pull request in that plugin's repository moving its pin |
 | `lemonfiber-fence` | git tag `vX.Y.Z`, made by the train before the core's release tag and never at a pre-release; and every commit on `main`, which is not a release (`OPS-R94`) | The fence's image, by digest: under `main-<commit>` for a commit and under the tag for a tag, each moving the bundle's `[fence]` table to it through one rolling pull request in `lemonfiber-plugins`, which the core's release requires at that release |
 | `lemonfiber-egress` | As `lemonfiber-fence` (`OPS-R98`) | The egress image, by digest, as the fence's, moving the bundle's `[egress]` table through a rolling pull request of its own |
 | `lemonfiber-plugins` | git tag `vX.Y.Z` | A signed catalogue release. **Not on the version train** (`OPS-R59`); a version manifest names it only in `satisfied_in`, which tags nothing. The train moves its bundle's pins (`OPS-R86`) |
@@ -285,9 +285,9 @@ and refuses on one that no longer validates ([staging.md](staging.md#plugins-rid
 Being an input to the gate and being a stream the gate tags are different things,
 and `OPS-R59` is about the second.
 
-A plugin builds an image where one of its services runs an image its own repository
-publishes under `ghcr.io/lemonfiber/`, an upstream image a repository of its own builds
-being that repository's (`OPS-R93`, [bundle](../20-architecture/contracts/bundle.md)).
+A plugin builds an image where one of its services runs the image its own repository
+publishes, `ghcr.io/lemonfiber-plugins/<id>` (`REPO-R112`), an upstream image a
+repository of its own builds being that repository's (`OPS-R93`, [bundle](../20-architecture/contracts/bundle.md)).
 Only such a plugin is a stream the train tags; one whose image is the upstream's is pinned by
 revision and tree digest, with no release, because a tag adds nothing to a commit pin
 that is already content-addressed (`OPS-R86`).
@@ -360,12 +360,12 @@ moves the bundle. A train tag publishes the versioned image and its pin is the o
 the bundle follows.
 
 **An image a plugin runs as its upstream may be built in a repository of its own**
-(`OPS-R93`). `lemonfiber-caddy` builds the image `plugin-caddy` runs in front of its
+(`OPS-R93`). `lemonfiber-caddy` builds the image `lemonfiber-plugins/caddy` runs in front of its
 adapter, Caddy rebuilt without its file capability, and `lemonfiber-door` the guarded
-door, a Rust service that speaks `stream.guard` itself (ADR-0056), which `plugin-door`
-runs, and `lemonfiber-dashy` the image `plugin-dashy` runs, Dashy with its outbound
+door, a Rust service that speaks `stream.guard` itself (ADR-0056), which `lemonfiber-plugins/door`
+runs, and `lemonfiber-dashy` the image `lemonfiber-plugins/dashy` runs, Dashy with its outbound
 endpoints held to the addresses its page names, and `lemonfiber-medusa` the image
-`plugin-medusa` runs, Medusa fetching the NZB of what it grabs itself. Each publishes from a commit on its `main` as a plugin's image is
+`lemonfiber-plugins/medusa` runs, Medusa fetching the NZB of what it grabs itself. Each publishes from a commit on its `main` as a plugin's image is
 published, but only from one that changes what the image is built from: the
 `Dockerfile`, its `.dockerignore`, or a path the `Dockerfile` copies in. A commit that
 changes only the documents or the workflows publishes nothing, so the plugin's pin, and

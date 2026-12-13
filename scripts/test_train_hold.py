@@ -24,7 +24,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import train_hold as hold  # noqa: E402
 
-REPO = "lemonfiber/plugin-qbittorrent"
+REPO = "lemonfiber-plugins/qbittorrent"
 TAGGED = "a" * 40
 TAG_DATE = "2026-12-12T09:45:34Z"
 
@@ -49,7 +49,7 @@ class Forge:
         if path == f"repos/{REPO}/commits/{TAGGED}":
             return {"commit": {"committer": {"date": TAG_DATE}}}
         if path.startswith(f"repos/{REPO}/pulls?state=closed"):
-            branch = path.split("head=lemonfiber:", 1)[1].split("&", 1)[0]
+            branch = path.split("head=lemonfiber-plugins:", 1)[1].split("&", 1)[0]
             return [pull for pull in self.merged if pull["head"]["ref"] == branch]
         if path.startswith(f"repos/{REPO}/pulls?state=open"):
             return self.open_pulls
@@ -97,6 +97,14 @@ class Held(unittest.TestCase):
 
     def test_the_core_s_tag_ends_the_train(self):
         self.assertFalse(hold.held(REPO, "0.19.2", *seams(Forge(core_tags=["v0.19.2"])))[0])
+
+    def test_a_plugin_s_core_is_read_in_lemonfiber(self):
+        forge = Forge(core_tags=["v0.19.2"])
+        hold.held(REPO, "0.19.2", *seams(forge))
+        self.assertIn(("ls-remote", "lemonfiber/lemonfiber", "v0.19.2"), forge.calls)
+
+    def test_a_repository_outside_the_plugins_organisation_reads_its_own_core(self):
+        self.assertEqual(hold.core_org("someone/plugin-qbittorrent"), "someone")
 
     def asked(self, manifest: str | None, linked: bool = False) -> tuple[int, str, Forge]:
         """`held` run in a scratch working directory holding `manifest` as its plugin.toml,

@@ -25,70 +25,70 @@ says with `image` whether it builds an image.
 
 | Repository | The part | Builds an image |
 |---|---|---|
-| `plugin-prowlarr` | the indexer manager, with its adapter | yes |
-| `plugin-flaresolverr` | the solver that gets past an indexer's bot protection | no |
-| `plugin-nzbhydra2` | the Usenet indexer search, with its adapter | yes |
-| `plugin-sabnzbd` | the Usenet download client, with its adapter | yes |
-| `plugin-gluetun` | the egress guard | no |
-| `plugin-qbittorrent` | the torrent client, with its adapter | yes |
-| `plugin-sonarr` | the television curator, with its adapter | yes |
-| `plugin-radarr` | the film curator, with its adapter | yes |
-| `plugin-lidarr` | the music curator, with its adapter | yes |
-| `plugin-bindery` | the book curator, with its adapter | yes |
-| `plugin-bazarr` | the subtitle fetcher, with its adapter | yes |
-| `plugin-recyclarr` | quality sync | no |
-| `plugin-unpackerr` | archive extraction | no |
-| `plugin-seerr` | the request service, with its adapter | yes |
-| `plugin-calibre-web-automated` | the book library | no |
-| `plugin-audiobookshelf` | the audiobook server, with its adapter | yes |
-| `plugin-navidrome` | the music server | no |
-| `plugin-homepage` | the dashboard | no |
-| `plugin-jellyfin` | the media server, with its adapter | yes |
-| `plugin-door` | the guarded door | no |
-| `plugin-caddy` | the proxy | yes |
+| `lemonfiber-plugins/prowlarr` | the indexer manager, with its adapter | yes |
+| `lemonfiber-plugins/flaresolverr` | the solver that gets past an indexer's bot protection | no |
+| `lemonfiber-plugins/nzbhydra2` | the Usenet indexer search, with its adapter | yes |
+| `lemonfiber-plugins/sabnzbd` | the Usenet download client, with its adapter | yes |
+| `lemonfiber-plugins/gluetun` | the egress guard | no |
+| `lemonfiber-plugins/qbittorrent` | the torrent client, with its adapter | yes |
+| `lemonfiber-plugins/sonarr` | the television curator, with its adapter | yes |
+| `lemonfiber-plugins/radarr` | the film curator, with its adapter | yes |
+| `lemonfiber-plugins/lidarr` | the music curator, with its adapter | yes |
+| `lemonfiber-plugins/bindery` | the book curator, with its adapter | yes |
+| `lemonfiber-plugins/bazarr` | the subtitle fetcher, with its adapter | yes |
+| `lemonfiber-plugins/recyclarr` | quality sync | no |
+| `lemonfiber-plugins/unpackerr` | archive extraction | no |
+| `lemonfiber-plugins/seerr` | the request service, with its adapter | yes |
+| `lemonfiber-plugins/calibre-web-automated` | the book library | no |
+| `lemonfiber-plugins/audiobookshelf` | the audiobook server, with its adapter | yes |
+| `lemonfiber-plugins/navidrome` | the music server | no |
+| `lemonfiber-plugins/homepage` | the dashboard | no |
+| `lemonfiber-plugins/jellyfin` | the media server, with its adapter | yes |
+| `lemonfiber-plugins/door` | the guarded door | no |
+| `lemonfiber-plugins/caddy` | the proxy | yes |
 
 Two parts keep the repositories they already have:
 [`lemonfiber-decline`](lemonfiber-decline.md) and
 [`lemonfiber-request-gate`](lemonfiber-request-gate.md) each declare their service in a
 `plugin.toml` of their own beside the image they build (`REPO-R94`).
 
-`plugin-ntfy` is a first-party plugin the bundle offers and does not ship, pinned as an
+`lemonfiber-plugins/ntfy` is a first-party plugin the bundle offers and does not ship, pinned as an
 `[[offered]]` and installed only where the operator asks
 ([ARCH-R394](../20-architecture/contracts/bundle.md)). It runs the stack's own push
 server, ntfy, the self-hosted channel offered first for notifications
 ([B9-R11](../10-functional/features/b-running/b9-notification-backends.md)), and builds
 no image. Its repository is held to everything below as a part's is.
 
-`plugin-emby` and `plugin-medusa` are offered the same way, each a second filler of what a
+`lemonfiber-plugins/emby` and `lemonfiber-plugins/medusa` are offered the same way, each a second filler of what a
 part fills: Emby in Jellyfin's place as the media server and identity source, and Medusa in
-Sonarr's as the television curator. `plugin-medusa` runs `lemonfiber-medusa`'s image as its
+Sonarr's as the television curator. `lemonfiber-plugins/medusa` runs `lemonfiber-medusa`'s image as its
 upstream, which it pins (`OPS-R93`): Medusa rebuilt so that it fetches the NZB of a release
 it grabs itself and hands its download client the file, as Sonarr does, so the download
-client reaches no indexer. `plugin-plex` puts Plex in the media server's place and
+client reaches no indexer. `lemonfiber-plugins/plex` puts Plex in the media server's place and
 is neither shipped nor offered: the operator installs it from its repository. Each builds an
 adapter image, so the train tags it, and each repository is held to everything below as a
 part's is.
 
-`plugin-transmission`, `plugin-nzbget` and `plugin-byparr` are offered the same way, each a
+`lemonfiber-plugins/transmission`, `lemonfiber-plugins/nzbget` and `lemonfiber-plugins/byparr` are offered the same way, each a
 second filler of what a part fills: Transmission in qBittorrent's place as the torrent client,
 NZBGet in SABnzbd's as the Usenet download client, and Byparr in FlareSolverr's as the solver
 an indexer's bot protection is passed with. Each builds an adapter image, so the train tags it,
 and each repository is held to everything below as a part's is.
 
-`plugin-dashy` is offered the same way, Dashy in Homepage's place as the dashboard. It runs
+`lemonfiber-plugins/dashy` is offered the same way, Dashy in Homepage's place as the dashboard. It runs
 `lemonfiber-dashy`'s image as its upstream, which it pins (`OPS-R93`), and builds an adapter
 image, so the train tags it, and its repository is held to everything below as a part's is.
 
-`plugin-traefik` is offered the same way, Traefik in Caddy's place as the proxy. It runs
+`lemonfiber-plugins/traefik` is offered the same way, Traefik in Caddy's place as the proxy. It runs
 Traefik's own image, pinned by tag and digest, and builds an adapter image, so the train tags
 it, and its repository is held to everything below as a part's is.
 
-`plugin-configarr` is offered the same way, Configarr in Recyclarr's place as quality sync. It
+`lemonfiber-plugins/configarr` is offered the same way, Configarr in Recyclarr's place as quality sync. It
 runs Configarr's own image as a scheduled service, which runs to completion at the times its
 schedule names, and builds an adapter image, so the train tags it, and its repository is held
 to everything below as a part's is.
 
-`plugin-uptime-kuma` puts Uptime Kuma in the outside watcher's place, filling `status.watch`
+`lemonfiber-plugins/uptime-kuma` puts Uptime Kuma in the outside watcher's place, filling `status.watch`
 ([ADR-0061](../00-overview/decisions/0061-the-outside-watcher-is-a-capability-the-core-provisions.md)),
 and is neither shipped nor offered, as Plex is: the operator installs it from its repository.
 It builds an adapter image, so the train tags it, and its repository is held to everything
@@ -157,7 +157,7 @@ repository of its own and pinned in its plugin's (`OPS-R93`).
 
 ## How its upstream pins move
 
-A plugin whose manifest runs an image not under `ghcr.io/lemonfiber/` calls `spec`'s
+A plugin whose manifest runs an image built in neither organisation (`REPO-R112`) calls `spec`'s
 reusable `upstream-pins` workflow on a weekly schedule (`REPO-R98`).
 lemonfiber's own images move when their repository publishes one (`OPS-R90`).
 
@@ -205,7 +205,7 @@ and the pin moves by a reviewed pull request on the catalogue
 | **REPO-R98** | A first-party plugin's repository whose manifest runs an image not under `ghcr.io/lemonfiber/` or `ghcr.io/lemonfiber-plugins/` MUST call `spec`'s `upstream-pins` workflow on a weekly schedule, and that workflow MUST move each such image's pin to the newest tag its registry publishes in the pinned tag's spelling and major whose index publishes `linux/amd64` and `linux/arm64`, resolved to the digest of that multi-architecture index (`E1-R1`), naming each newer tag it passes over, and to a digest that moved under the same tag, and MUST NOT cross a major (`E1-R10`); each image MUST move on a rolling branch of its own with every recording taken again by `lemonfiber plugin record` at the lemonfiber its `targets.toml` names and `proofs.json` written from them, opened or edited through `rolling-pull-request` (`OPS-R85`, `OPS-R87`); the image MUST run and lemonfiber MUST be built in a job holding no secret, and the job holding the release App's token MUST run nothing that job wrote, MUST work the move out again from the manifest on `main` and the registry, and MUST commit only plain files, read through no link: that manifest with exactly that move, `proofs.json`, and recordings the manifest names taken from exactly that pin; that move MUST also replace the release the old tag names, its dotted numbers without the prefix and suffix the tag is spelled with, by the release the new tag names at every place it is written whole in the `stdout_starts_with`, the `body_starts_with` or a string value of the `json` of the expectation of a proof asking a service that runs the image, moving such a value only where every place it names that release is written in the manifest so that replacing it changes that value and nothing else, and MUST change nothing else in the manifest; the pull request MUST be armed to merge only where no recording still names the image it replaces and no such value was left naming the old release, decided by that job alone, and disarmed, naming each, where one does.; while the repository carries the tag `v<version>` of the version its manifest declares, no pull request from the release train's pin branches has merged since that tag's commit and `lemonfiber` carries no tag of that version, the pull request MUST NOT be armed and MUST be disarmed, and `execute-version` MUST disarm every open upstream pin pull request in each repository its first run tags, since the image that tag published lists the upstream release pinned at the tag and a published tag never moves (`OPS-R90`). |
 | **REPO-R112** | A first-party plugin's repository MUST publish at most one image, named after the repository: `ghcr.io/lemonfiber-plugins/<id>`, run by its service `<id>-adapter` where it builds an adapter and by its service `<id>` otherwise. Every reader that names the repository an image is built in MUST read `ghcr.io/lemonfiber/lemonfiber` as built in `lemonfiber/lemonfiber`, `ghcr.io/lemonfiber/<id>` as built in `lemonfiber/lemonfiber-<id>`, `ghcr.io/lemonfiber-plugins/<id>` as built in `lemonfiber-plugins/<id>`, and every other image as an upstream's ([ADR-0067](../00-overview/decisions/0067-first-party-plugins-live-in-an-organisation-of-their-own.md)). |
 
-**Affected repos** (`GOV-R7`): every `plugin-<id>` repository listed above, `lemonfiber-decline` and `lemonfiber-request-gate`.
+**Affected repos** (`GOV-R7`): every `lemonfiber-plugins/<id>` repository listed above, `lemonfiber-decline` and `lemonfiber-request-gate`.
 
 ## Related
 

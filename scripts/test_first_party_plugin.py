@@ -213,16 +213,17 @@ class TheStandIn(unittest.TestCase):
         self.plugin.mkdir()
         (self.plugin / "Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
 
-    def stands_in(self, manifest: str) -> tuple[str, bool]:
+    def stands_in(self, manifest: str, repository: str = "lemonfiber-plugins/door") -> tuple[str, bool]:
         (self.plugin / "plugin.toml").write_text(manifest, encoding="utf-8")
         output = self.root / ".output"
         output.write_text("", encoding="utf-8")
         tooling = self.root / ".spec-tooling"
         (tooling / "scripts").mkdir(parents=True, exist_ok=True)
-        shutil.copy(pathlib.Path(__file__).with_name("first_pin.py"), tooling / "scripts")
+        for script in ("first_pin.py", "orgs.py"):
+            shutil.copy(pathlib.Path(__file__).with_name(script), tooling / "scripts")
         env = {
             "PATH": f"{self.bin}:{os.environ['PATH']}",
-            "OWNER": "LemonFiber",
+            "REPOSITORY": repository,
             "GITHUB_OUTPUT": str(output),
             "GITHUB_STEP_SUMMARY": str(self.root / ".summary"),
             "TOOLING": str(tooling),
@@ -247,7 +248,7 @@ id = "{plugin}"
 id    = "{plugin}"
 image = "ghcr.io/lemonfiber/{plugin}"
 """
-                self.assertEqual(self.stands_in(manifest), ("built", True))
+                self.assertEqual(self.stands_in(manifest, f"LemonFiber/lemonfiber-{plugin}"), ("built", True))
                 self.assertFalse(self.unpinned)
 
     def test_an_adapter_built_here_stands_in_for_the_adapter_that_fronts(self):
@@ -260,11 +261,22 @@ image = "ghcr.io/lemonfiber/caddy"
 
 [[service]]
 id     = "caddy-adapter"
-image  = "ghcr.io/lemonfiber/caddy-adapter"
+image  = "ghcr.io/lemonfiber-plugins/caddy"
 fronts = "caddy"
 speaks = ["proxy.front@1"]
 """
-        self.assertEqual(self.stands_in(manifest), ("adapter", True))
+        self.assertEqual(self.stands_in(manifest, "lemonfiber-plugins/caddy"), ("adapter", True))
+
+    def test_an_image_of_the_plugins_name_built_in_the_other_organisation_is_not_built_here(self):
+        manifest = """[plugin]
+id = "door"
+
+[[service]]
+id    = "door"
+image = "ghcr.io/lemonfiber/door"
+"""
+        self.assertEqual(self.stands_in(manifest, "lemonfiber-plugins/door"), ("", False))
+        self.assertEqual(self.stands_in(manifest, "lemonfiber/lemonfiber-door"), ("built", True))
 
     def test_an_adapter_the_manifest_does_not_run_yet_stands_in_for_nothing(self):
         manifest = """[plugin]
@@ -274,7 +286,7 @@ id = "homepage"
 id    = "homepage"
 image = "ghcr.io/gethomepage/homepage"
 """
-        self.assertEqual(self.stands_in(manifest), ("", False))
+        self.assertEqual(self.stands_in(manifest, "lemonfiber-plugins/homepage"), ("", False))
 
     def test_another_organisations_image_of_the_same_name_is_not_built_here(self):
         manifest = """[plugin]
@@ -284,7 +296,7 @@ id = "decline"
 id    = "decline"
 image = "ghcr.io/someone-else/decline"
 """
-        self.assertEqual(self.stands_in(manifest), ("", False))
+        self.assertEqual(self.stands_in(manifest, "lemonfiber/lemonfiber-decline"), ("", False))
 
     def test_a_part_that_speaks_a_contract_from_its_own_image_is_recorded_from_its_pin(self):
         manifest = """[plugin]
@@ -295,7 +307,7 @@ id     = "decline"
 image  = "ghcr.io/lemonfiber/decline"
 speaks = ["invite.decline@1"]
 """
-        self.assertEqual(self.stands_in(manifest), ("", False))
+        self.assertEqual(self.stands_in(manifest, "lemonfiber/lemonfiber-decline"), ("", False))
 
     UPSTREAM = "sha256:" + "3a" * 32
 

@@ -278,6 +278,7 @@ class TheLoop(unittest.TestCase):
             "signed_pin_commit.py",
             "paths.py",
             "rolling_pull_request.py",
+            "orgs.py",
         ):
             shutil.copy(HERE / name, self.spec / "scripts" / name)
 
@@ -686,6 +687,7 @@ class WhoItCanReach(unittest.TestCase):
             "pin_window.py",
             "signed_pin_commit.py",
             "paths.py",
+            "orgs.py",
         ):
             shutil.copy(HERE / name, self.spec / "scripts" / name)
         (self.spec / "30-repos").mkdir()
@@ -711,6 +713,7 @@ class WhoItCanReach(unittest.TestCase):
             "RUNNER_TEMP": str(self.root),
             "GITHUB_OUTPUT": str(self.output),
             "GITHUB_STEP_SUMMARY": str(self.summary),
+            "ORG": "lemonfiber",
             **extra,
         }
 
@@ -879,7 +882,18 @@ class TheWait(unittest.TestCase):
         self.assertEqual(job["needs"], "settle")
         self.assertIn("needs.settle.result == 'skipped'", job["if"])
         self.assertIn("needs.settle.outputs.newest == 'true'", job["if"])
-        self.assertEqual(job["concurrency"], {"group": "fan-out-pins", "cancel-in-progress": False})
+        self.assertEqual(
+            job["concurrency"], {"group": "fan-out-pins-${{ matrix.org }}", "cancel-in-progress": False}
+        )
+
+    def test_each_organisation_is_fanned_out_with_a_token_for_its_own_installation(self):
+        job = self.described["jobs"][JOB]
+        self.assertEqual(job["strategy"]["matrix"]["org"], ["lemonfiber", "lemonfiber-plugins"])
+        self.assertIs(job["strategy"]["fail-fast"], False)
+        minted = [one for one in job["steps"] if one.get("uses", "").startswith("actions/create-github-app-token@")]
+        self.assertEqual([one["with"]["owner"] for one in minted], ["${{ matrix.org }}"] * len(minted))
+        self.assertEqual(a_step(REACH)["env"]["ORG"], "${{ matrix.org }}")
+        self.assertIn('--org "$ORG"', a_step(REACH)["run"])
         self.assertNotIn("concurrency", self.described)
 
     def test_a_tag_the_train_cuts_settles_and_only_its_numbering_queues(self):

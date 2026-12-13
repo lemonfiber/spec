@@ -1,4 +1,5 @@
-# Every repository in the org — the single source of truth.
+# Every repository in the two organisations, `lemonfiber` and `lemonfiber-plugins` —
+# the single source of truth. A name is unique across both (ADR-0067).
 #
 # Two tables, because two different questions are asked of it. `[[repo]]` is the
 # map this specification governs: the table in README.md, the diagram and the
@@ -12,6 +13,8 @@
 # outside the map. Nothing renders it; `shared/adoption.toml` is held to it, and
 # the pin fan-out bumps its pins as it does the map's.
 #
+# org   : the GitHub organisation holding it, `lemonfiber` where absent. Every
+#         first-party plugin's repository is in `lemonfiber-plugins` (REPO-R94).
 # order : the order the README lists them in. Not alphabetical — it runs from
 #         the specification outward through the surfaces to the things that
 #         exist only so a tool works, which is the order a newcomer needs.
@@ -25,8 +28,8 @@
 #         cuts it, tags it before the core and never at a pre-release, and tags the
 #         core once the embedded bundle pins what that tag published (OPS-R86). Absent everywhere else.
 # plugin: the first-party plugin the repository publishes, which makes it
-#         `plugin-<id>`, its id the id of the stack service it takes the place of
-#         (REPO-R94). Every bundled part has one. Drawn as one node between them in
+#         `<id>` in `lemonfiber-plugins`, its id the id of the stack service it takes
+#         the place of (REPO-R94). Every bundled part has one. Drawn as one node between them in
 #         the diagram. Absent everywhere else.
 # image : on a repository carrying `plugin`, and required there: whether it builds
 #         an image. One that does is a stream the train cuts: every version that
@@ -156,8 +159,8 @@ group = "impl"
 label = "lemonfiber-caddy<br/>the proxy's image"
 spec = ["lemonfiber-caddy.md"]
 lang = "Dockerfile"
-note = "Caddy rebuilt without its file capability, listening on 8080 and 8443; plugin-caddy runs it as its upstream and pins it"
-pinned_in = "plugin-caddy"
+note = "Caddy rebuilt without its file capability, listening on 8080 and 8443; the caddy plugin runs it as its upstream and pins it"
+pinned_in = "caddy"
 
 [[repo]]
 name = "lemonfiber-door"
@@ -166,8 +169,8 @@ group = "impl"
 label = "lemonfiber-door<br/>the guarded door"
 spec = ["lemonfiber-door.md"]
 lang = "Rust"
-note = "The guard on every byte the media server serves, speaking stream.guard itself; plugin-door runs its image and pins it"
-pinned_in = "plugin-door"
+note = "The guard on every byte the media server serves, speaking stream.guard itself; the door plugin runs its image and pins it"
+pinned_in = "door"
 
 [[repo]]
 name = "lemonfiber-dashy"
@@ -176,8 +179,8 @@ group = "impl"
 label = "lemonfiber-dashy<br/>the offered dashboard's image"
 spec = ["lemonfiber-dashy.md"]
 lang = "Dockerfile"
-note = "Dashy with its outbound endpoints held to the addresses its page names and its ping removed; plugin-dashy runs it as its upstream and pins it"
-pinned_in = "plugin-dashy"
+note = "Dashy with its outbound endpoints held to the addresses its page names and its ping removed; the dashy plugin runs it as its upstream and pins it"
+pinned_in = "dashy"
 
 [[repo]]
 name = "lemonfiber-medusa"
@@ -186,8 +189,8 @@ group = "impl"
 label = "lemonfiber-medusa<br/>the offered television curator's image"
 spec = ["lemonfiber-medusa.md"]
 lang = "Dockerfile"
-note = "Medusa fetching the NZB of what it grabs itself and handing its download client the file; plugin-medusa runs it as its upstream and pins it"
-pinned_in = "plugin-medusa"
+note = "Medusa fetching the NZB of what it grabs itself and handing its download client the file; the medusa plugin runs it as its upstream and pins it"
+pinned_in = "medusa"
 
 [[repo]]
 name = "lemonfiber-fence"
@@ -219,7 +222,8 @@ lang = "TOML"
 note = "Reviewed and signed, and never a runtime dependency"
 
 [[repo]]
-name = "plugin-jellyfin"
+name = "jellyfin"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -228,7 +232,8 @@ plugin = "jellyfin"
 image = true
 
 [[repo]]
-name = "plugin-prowlarr"
+name = "prowlarr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -237,7 +242,8 @@ plugin = "prowlarr"
 image = true
 
 [[repo]]
-name = "plugin-flaresolverr"
+name = "flaresolverr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -246,7 +252,8 @@ plugin = "flaresolverr"
 image = true
 
 [[repo]]
-name = "plugin-nzbhydra2"
+name = "nzbhydra2"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -255,7 +262,8 @@ plugin = "nzbhydra2"
 image = true
 
 [[repo]]
-name = "plugin-sabnzbd"
+name = "sabnzbd"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -264,7 +272,8 @@ plugin = "sabnzbd"
 image = true
 
 [[repo]]
-name = "plugin-gluetun"
+name = "gluetun"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -273,7 +282,8 @@ plugin = "gluetun"
 image = true
 
 [[repo]]
-name = "plugin-qbittorrent"
+name = "qbittorrent"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -282,7 +292,8 @@ plugin = "qbittorrent"
 image = true
 
 [[repo]]
-name = "plugin-sonarr"
+name = "sonarr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -291,7 +302,8 @@ plugin = "sonarr"
 image = true
 
 [[repo]]
-name = "plugin-radarr"
+name = "radarr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -300,7 +312,8 @@ plugin = "radarr"
 image = true
 
 [[repo]]
-name = "plugin-lidarr"
+name = "lidarr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -309,7 +322,8 @@ plugin = "lidarr"
 image = true
 
 [[repo]]
-name = "plugin-bindery"
+name = "bindery"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -318,7 +332,8 @@ plugin = "bindery"
 image = true
 
 [[repo]]
-name = "plugin-bazarr"
+name = "bazarr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -327,7 +342,8 @@ plugin = "bazarr"
 image = true
 
 [[repo]]
-name = "plugin-recyclarr"
+name = "recyclarr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -336,7 +352,8 @@ plugin = "recyclarr"
 image = true
 
 [[repo]]
-name = "plugin-unpackerr"
+name = "unpackerr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -345,7 +362,8 @@ plugin = "unpackerr"
 image = true
 
 [[repo]]
-name = "plugin-seerr"
+name = "seerr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -354,7 +372,8 @@ plugin = "seerr"
 image = true
 
 [[repo]]
-name = "plugin-calibre-web-automated"
+name = "calibre-web-automated"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -363,7 +382,8 @@ plugin = "calibre-web-automated"
 image = true
 
 [[repo]]
-name = "plugin-audiobookshelf"
+name = "audiobookshelf"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -372,7 +392,8 @@ plugin = "audiobookshelf"
 image = true
 
 [[repo]]
-name = "plugin-navidrome"
+name = "navidrome"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -381,7 +402,8 @@ plugin = "navidrome"
 image = true
 
 [[repo]]
-name = "plugin-homepage"
+name = "homepage"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -390,7 +412,8 @@ plugin = "homepage"
 image = true
 
 [[repo]]
-name = "plugin-door"
+name = "door"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "TOML"
@@ -399,7 +422,8 @@ plugin = "door"
 image = false
 
 [[repo]]
-name = "plugin-caddy"
+name = "caddy"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -408,7 +432,8 @@ plugin = "caddy"
 image = true
 
 [[repo]]
-name = "plugin-emby"
+name = "emby"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -417,7 +442,8 @@ plugin = "emby"
 image = true
 
 [[repo]]
-name = "plugin-medusa"
+name = "medusa"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -426,7 +452,8 @@ plugin = "medusa"
 image = true
 
 [[repo]]
-name = "plugin-plex"
+name = "plex"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -435,7 +462,8 @@ plugin = "plex"
 image = true
 
 [[repo]]
-name = "plugin-transmission"
+name = "transmission"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -444,7 +472,8 @@ plugin = "transmission"
 image = true
 
 [[repo]]
-name = "plugin-nzbget"
+name = "nzbget"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -453,7 +482,8 @@ plugin = "nzbget"
 image = true
 
 [[repo]]
-name = "plugin-byparr"
+name = "byparr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -462,7 +492,8 @@ plugin = "byparr"
 image = true
 
 [[repo]]
-name = "plugin-ntfy"
+name = "ntfy"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "TOML"
@@ -471,7 +502,8 @@ plugin = "ntfy"
 image = false
 
 [[repo]]
-name = "plugin-dashy"
+name = "dashy"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -480,7 +512,8 @@ plugin = "dashy"
 image = true
 
 [[repo]]
-name = "plugin-traefik"
+name = "traefik"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -489,7 +522,8 @@ plugin = "traefik"
 image = true
 
 [[repo]]
-name = "plugin-configarr"
+name = "configarr"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -498,7 +532,8 @@ plugin = "configarr"
 image = true
 
 [[repo]]
-name = "plugin-uptime-kuma"
+name = "uptime-kuma"
+org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
@@ -629,22 +664,22 @@ label = "vendored at a pinned commit"
 [[edge]]
 from = "lemonfiber-caddy"
 to = "parts"
-label = "image pinned by plugin-caddy"
+label = "image pinned by the caddy plugin"
 
 [[edge]]
 from = "lemonfiber-door"
 to = "parts"
-label = "image pinned by plugin-door"
+label = "image pinned by the door plugin"
 
 [[edge]]
 from = "lemonfiber-dashy"
 to = "parts"
-label = "image pinned by plugin-dashy"
+label = "image pinned by the dashy plugin"
 
 [[edge]]
 from = "lemonfiber-medusa"
 to = "parts"
-label = "image pinned by plugin-medusa"
+label = "image pinned by the medusa plugin"
 
 [[edge]]
 from = "lemonfiber-plugins"
@@ -708,9 +743,11 @@ dotted = true
 # diagram and no table, and a field nothing renders is a field that goes stale.
 
 [[ungoverned]]
-name = "plugin-template"
+name = "template"
+org = "lemonfiber-plugins"
 note = "The plugin an author copies; the catalogue lists it, this map does not"
 
 [[ungoverned]]
-name = "plugin-komga"
+name = "komga"
+org = "lemonfiber-plugins"
 note = "A plugin, and the catalogue is where a plugin is found"

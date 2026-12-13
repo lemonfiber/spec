@@ -16,6 +16,8 @@ import first_pin
 DIGEST = "sha256:" + "3a" * 32
 OTHER = "sha256:" + "3b" * 32
 DOCKERFILE = f"FROM caddy:2.11.6@{DIGEST}\nUSER 1000:1000\n"
+#: The image `lemonfiber/lemonfiber-door` builds.
+DOOR = "ghcr.io/lemonfiber/door"
 
 
 def manifest(image: str, digest: str = DIGEST, **service: object) -> dict:
@@ -57,7 +59,7 @@ class Ships(unittest.TestCase):
     def test_a_part_still_running_what_its_dockerfile_builds_on_ships_nothing_at_any_digest(self):
         for digest in (DIGEST, OTHER):
             with self.subTest(digest=digest):
-                why = first_pin.unshipped(manifest("caddy", digest), DOCKERFILE, "LemonFiber")
+                why = first_pin.unshipped(manifest("caddy", digest), DOCKERFILE, DOOR)
                 self.assertIsNotNone(why)
                 self.assertIn("ghcr.io/lemonfiber/door", why or "")
 
@@ -69,20 +71,39 @@ class Ships(unittest.TestCase):
             ({"plugin": {"id": "door"}, "service": [{"id": "door-adapter", "image": "caddy"}]}, DOCKERFILE),
         ):
             with self.subTest(pinned=pinned, dockerfile=dockerfile):
-                self.assertIsNone(first_pin.unshipped(pinned, dockerfile, "LemonFiber"))
+                self.assertIsNone(first_pin.unshipped(pinned, dockerfile, DOOR))
+
+
+#: The caddy plugin: Caddy rebuilt by `lemonfiber-caddy`, and the plugin's own adapter in
+#: front of it, both named `caddy` under two organisations.
+FRONTING = {
+    "plugin": {"id": "caddy"},
+    "service": [
+        {"id": "caddy", "image": "ghcr.io/lemonfiber/caddy"},
+        {"id": "caddy-adapter", "image": "ghcr.io/lemonfiber-plugins/caddy", "fronts": "caddy"},
+    ],
+}
+
+
+class TwoOrganisations(unittest.TestCase):
+    def test_a_rebuilt_upstream_and_the_plugins_adapter_of_one_id_are_read_apart(self):
+        rebuilt = f"FROM caddy:2.11.9@{DIGEST}\n"
+        adapter = f"FROM gcr.io/distroless/static@{OTHER}\n"
+        self.assertIsNone(first_pin.unshipped(FRONTING, rebuilt, "ghcr.io/lemonfiber/caddy"))
+        self.assertIsNone(first_pin.unshipped(FRONTING, adapter, "ghcr.io/lemonfiber-plugins/caddy"))
+        self.assertEqual(first_pin.stands_in(FRONTING, adapter, "ghcr.io/lemonfiber-plugins/caddy"), "adapter")
+
+    def test_a_built_part_runs_the_image_its_own_repository_builds(self):
+        part = manifest("ghcr.io/lemonfiber-plugins/door")
+        self.assertEqual(first_pin.stands_in(part, "FROM scratch\n", "ghcr.io/lemonfiber-plugins/door"), "built")
+        self.assertEqual(first_pin.stands_in(part, "FROM scratch\n", DOOR), "")
+        self.assertEqual(first_pin.stands_in(manifest(DOOR), "FROM scratch\n", "ghcr.io/lemonfiber-plugins/door"), "")
 
 
 class StandsIn(unittest.TestCase):
     def test_what_the_built_image_stands_in_for(self):
-        fronting = {
-            "plugin": {"id": "caddy"},
-            "service": [
-                {"id": "caddy", "image": "ghcr.io/lemonfiber/caddy"},
-                {"id": "caddy-adapter", "image": "ghcr.io/lemonfiber/caddy-adapter", "fronts": "caddy"},
-            ],
-        }
         for pinned, dockerfile, said in (
-            (fronting, "FROM scratch\n", "adapter"),
+            (FRONTING, "FROM scratch\n", "adapter"),
             (manifest("ghcr.io/lemonfiber/door"), "FROM scratch\n", "built"),
             (manifest("caddy"), DOCKERFILE, "built unpinned"),
             (manifest("caddy", OTHER), DOCKERFILE, ""),
@@ -92,7 +113,7 @@ class StandsIn(unittest.TestCase):
             (manifest("caddy"), None, ""),
         ):
             with self.subTest(pinned=pinned, dockerfile=dockerfile):
-                self.assertEqual(first_pin.stands_in(pinned, dockerfile, "LemonFiber"), said)
+                self.assertEqual(first_pin.stands_in(pinned, dockerfile, DOOR), said)
 
 
 class Command(unittest.TestCase):
@@ -102,11 +123,13 @@ class Command(unittest.TestCase):
         self.addCleanup(os.chdir, os.getcwd())
         os.chdir(self.root)
 
-    def ran(self, *asked: str, directory: str | None = None) -> tuple[int, str, str]:
+    def ran(
+        self, *asked: str, directory: str | None = None, repository: str = "LemonFiber/lemonfiber-door"
+    ) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
         given = str(self.root) if directory is None else directory
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = first_pin.main([*asked, "--owner", "LemonFiber", "--directory", given])
+            code = first_pin.main([*asked, "--repository", repository, "--directory", given])
         return code, out.getvalue(), err.getvalue()
 
     def test_a_directory_or_file_leading_out_of_the_working_directory_is_refused(self):
@@ -145,6 +168,13 @@ class Command(unittest.TestCase):
         )
         (self.root / "Dockerfile").write_text(DOCKERFILE, encoding="utf-8")
         self.assertEqual(self.ran("ships"), (0, "", ""))
+
+    def test_a_repository_building_no_image_is_a_usage_failure(self):
+        (self.root / "plugin.toml").write_text('[plugin]\nid = "door"\n', encoding="utf-8")
+        (self.root / "Dockerfile").write_text(DOCKERFILE, encoding="utf-8")
+        code, _, said = self.ran("ships", repository="lemonfiber/spec")
+        self.assertEqual(code, 2)
+        self.assertIn("REPO-R112", said)
 
     def test_base_reads_the_dockerfile_alone(self):
         self.assertEqual(self.ran("base"), (0, "base=\n", ""))

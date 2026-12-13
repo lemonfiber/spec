@@ -5,6 +5,9 @@
 #
 #   scripts/open_prs.sh <owner> <repo> [<repo> ...] > prs.json
 #
+# Each repository is asked of its own organisation: the plugins' where
+# `30-repos/repos.toml` places it there, `<owner>` otherwise (ADR-0067).
+#
 # Drafts included: opening a draft pull request is how a claim is taken. A
 # repository the forge will not answer for stops the run, since a claim missing
 # from the report reads as nobody working on it.
@@ -14,7 +17,8 @@ query='query($owner:String!,$name:String!){repository(owner:$owner,name:$name){p
 printf '{'
 first=1
 for repo in "$@"; do
-  listed=$(gh api graphql -f query="$query" -F owner="$owner" -F name="$repo" \
+  home=$(python3 "$(dirname "$0")/orgs.py" home --core "$owner" "$repo")
+  listed=$(gh api graphql -f query="$query" -F owner="${home%%/*}" -F name="$repo" \
     --jq '[.data.repository.pullRequests.nodes[] | {number, url, title, isDraft, createdAt, updatedAt, headRefName, author, body, commits: [.commits.nodes[].commit | {message, committedDate}]}]')
   [[ "$first" = 1 ]] || printf ','
   first=0

@@ -40,6 +40,8 @@ concurrency:
 
 env:
   OWNER: ${{ github.repository_owner }}
+  # The first-party plugins' organisation, whose pins the train opens too (ADR-0067).
+  PLUGINS_ORG: lemonfiber-plugins
   TRAIN: lemonfiber-release-train
 
 jobs:
@@ -57,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           marked="$(gh api -X GET search/issues -f per_page=100 \
-            -f q="is:pr is:open org:${OWNER} author:app/${TRAIN} label:train-merges" \
+            -f q="is:pr is:open org:${OWNER} org:${PLUGINS_ORG} author:app/${TRAIN} label:train-merges" \
             --jq '[.items[] | {repo: (.repository_url | sub("^https://api.github.com/repos/"; "")), number: (.number | tostring)}]' \
             | jq -c .)"
           count="$(jq 'length' <<< "$marked")"
@@ -89,7 +91,9 @@ jobs:
           REPO: ${{ matrix.pull.repo }}
         run: |
           set -euo pipefail
-          [[ "$REPO" =~ ^${OWNER}/[A-Za-z0-9._-]+$ ]] || { echo "::error::${REPO} is not a repository of ${OWNER}"; exit 1; }
+          [[ "$REPO" =~ ^(${OWNER}|${PLUGINS_ORG})/[A-Za-z0-9._-]+$ ]] \
+            || { echo "::error::${REPO} is not a repository of ${OWNER} or ${PLUGINS_ORG}"; exit 1; }
+          echo "owner=${REPO%%/*}" >> "$GITHUB_OUTPUT"
           echo "name=${REPO#*/}" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -103,7 +107,7 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_KEY }}
-          owner: ${{ github.repository_owner }}
+          owner: ${{ steps.target.outputs.owner }}
           repositories: ${{ steps.target.outputs.name }}
           permission-actions: read
           permission-administration: read
@@ -116,7 +120,8 @@ jobs:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           REPO: ${{ matrix.pull.repo }}
           NUMBER: ${{ matrix.pull.number }}
+          HOME_ORG: ${{ steps.target.outputs.owner }}
         run: |
           set -o pipefail
-          python3 scripts/settle_train.py --owner "$OWNER" --author "$TRAIN" --repo "$REPO" --number "$NUMBER" \
+          python3 scripts/settle_train.py --owner "$HOME_ORG" --author "$TRAIN" --repo "$REPO" --number "$NUMBER" \
             | tee -a "$GITHUB_STEP_SUMMARY"

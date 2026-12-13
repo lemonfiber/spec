@@ -2,7 +2,7 @@
 # its own major, one rolling pull request per image (REPO-R98).
 #
 # An upstream image is any a `[[service]]` of the calling repository's plugin.toml runs
-# that is not under ghcr.io/lemonfiber/; those move when their repository publishes one
+# that is built in neither organisation (REPO-R112); those move when their repository publishes one
 # (OPS-R90, OPS-R91). `scripts/upstream_pins.py` reads each one's registry: the newest tag
 # in the pinned tag's spelling and major, and the digest of the multi-architecture index
 # it names (E1-R1). A major is never crossed: that is the operator's decision (E1-R10). A

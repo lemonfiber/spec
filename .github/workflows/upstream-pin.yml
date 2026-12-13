@@ -5,7 +5,7 @@
 #
 # A moved digest leaves every recording that names the old one refused (ARCH-R121), so
 # the recordings move in the same change: `lemonfiber plugin record`, at the lemonfiber
-# the plugin's targets.toml names and built the way plugin-template's reader builds it,
+# the plugin's targets.toml names and built the way the template's reader builds it,
 # records every recording the manifest names again from a fresh container of the new
 # image (ARCH-R285, ARCH-R295). The reader then writes `proofs.json` from them, as the
 # plugin's own check does. `pin_bump.py` does it, for `manifest-pin` too.
@@ -113,7 +113,7 @@ jobs:
         run: |
           python3 .spec-tooling/scripts/pin_bump.py reader \
             --workflow .spec-tooling/.github/workflows/first-party-plugin.yml >> "$GITHUB_OUTPUT"
-      - name: The reader, from plugin-template
+      - name: The reader, from the template
         if: steps.move.outputs.moved == 'yes'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

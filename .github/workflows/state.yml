@@ -41,6 +41,7 @@ on:
       - "scripts/goals.py"
       - "scripts/in_flight.py"
       - "scripts/open_prs.sh"
+      - "scripts/orgs.py"
       - "scripts/status_check.py"
       - ".github/workflows/state.yml"
 
@@ -79,7 +80,8 @@ jobs:
           : > cloned.txt
           while read -r r; do
             [ -n "$r" ] || continue
-            if git clone --quiet --filter=blob:none "https://github.com/lemonfiber/${r}.git" "checkouts/${r}"; then
+            full="$(python3 scripts/orgs.py home --core lemonfiber "$r")"
+            if git clone --quiet --filter=blob:none "https://github.com/${full}.git" "checkouts/${r}"; then
               echo "$r" >> cloned.txt
             else
               echo "::warning::could not clone ${r}; the report names it and its goals read unknown"

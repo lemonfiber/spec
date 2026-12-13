@@ -5,7 +5,7 @@ A plugin rides the train version-pinned. It declares the manifest generation it 
 written in, the registry declares where to look, and every run that would cut a tag
 proves each plugin riding that version itself: with the candidate build of the core
 commit it is about to tag, in its own checkout of the plugin, through the reader the
-registry pins to a commit of `plugin-template`. One that no longer validates blocks
+registry pins to a commit of the template, `lemonfiber-plugins/template`. One that no longer validates blocks
 the run.
 
 The report a plugin commits is its record against the release it targets, and that

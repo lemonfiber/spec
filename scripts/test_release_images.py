@@ -28,6 +28,7 @@ import check_image_pins  # noqa: E402
 import embedded_bundle  # noqa: E402
 import imagetools  # noqa: E402
 import manifest_repos  # noqa: E402
+from orgs import PLUGINS_ORG as PLUGINS  # noqa: E402
 from test_release_train import Workspace, run_main  # noqa: E402
 
 
@@ -113,18 +114,18 @@ class ImageReposTests(Workspace):
                 manifest_repos.image_repos({"repo": [{"name": f"lemonfiber-{service}", "service": service}]})
             self.assertIn("is not a service id", str(caught.exception))
 
-    PLUGIN = MappingProxyType({"name": "plugin-caddy", "plugin": "caddy", "image": True})
+    PLUGIN = MappingProxyType({"name": "caddy", "org": "lemonfiber-plugins", "plugin": "caddy", "image": True})
 
     def test_a_repository_building_a_plugins_upstream_maps_to_that_plugin(self):
-        registry = {"repo": [dict(self.PLUGIN), {"name": "lemonfiber-caddy", "pinned_in": "plugin-caddy"}]}
-        self.assertEqual(manifest_repos.pinned_repos(registry), {"lemonfiber-caddy": "plugin-caddy"})
-        self.assertEqual(manifest_repos.train_plugins(registry), {"plugin-caddy": "caddy"})
+        registry = {"repo": [dict(self.PLUGIN), {"name": "lemonfiber-caddy", "pinned_in": "caddy"}]}
+        self.assertEqual(manifest_repos.pinned_repos(registry), {"lemonfiber-caddy": "caddy"})
+        self.assertEqual(manifest_repos.train_plugins(registry), {"caddy": "caddy"})
 
     def test_a_pin_in_no_plugin_named_against_it_or_beside_a_cut_field_is_refused(self):
         for entry, said in (
-            ({"name": "lemonfiber-caddy", "pinned_in": "plugin-door"}, "is no first-party plugin's"),
-            ({"name": "caddy-image", "pinned_in": "plugin-caddy"}, "is named lemonfiber-caddy"),
-            ({"name": "lemonfiber-caddy", "pinned_in": "plugin-caddy", "service": "caddy"}, "beside"),
+            ({"name": "lemonfiber-caddy", "pinned_in": "door"}, "is no first-party plugin's"),
+            ({"name": "caddy-image", "pinned_in": "caddy"}, "is named lemonfiber-caddy"),
+            ({"name": "lemonfiber-caddy", "pinned_in": "caddy", "service": "caddy"}, "beside"),
         ):
             with self.subTest(entry=entry), self.assertRaises(SystemExit) as caught:
                 manifest_repos.pinned_repos({"repo": [dict(self.PLUGIN), entry]})
@@ -133,11 +134,11 @@ class ImageReposTests(Workspace):
     def test_a_version_cutting_a_repository_the_train_never_cuts_is_refused(self):
         self.write_registry(
             '[[repo]]\nname = "lf"\n\n'
-            '[[repo]]\nname = "plugin-caddy"\nplugin = "caddy"\nimage = true\n\n'
-            '[[repo]]\nname = "lemonfiber-caddy"\npinned_in = "plugin-caddy"\n'
+            '[[repo]]\nname = "caddy"\norg = "lemonfiber-plugins"\nplugin = "caddy"\nimage = true\n\n'
+            '[[repo]]\nname = "lemonfiber-caddy"\npinned_in = "caddy"\n'
         )
         pathlib.Path("70-operations/versions/0.2.0.toml").write_text(
-            'version = "0.2.0"\nrepos = ["lf", "plugin-caddy", "lemonfiber-caddy"]\n', encoding="utf-8"
+            'version = "0.2.0"\nrepos = ["lf", "caddy", "lemonfiber-caddy"]\n', encoding="utf-8"
         )
         code, _ = run_main(manifest_repos, ["--version", "0.2.0", "--for", "plugins"])
         self.assertEqual(code, 1)
@@ -186,27 +187,29 @@ class PluginReposTests(Workspace):
             "repo": [
                 {"name": "lemonfiber"},
                 {"name": "lemonfiber-decline", "service": "decline"},
-                {"name": "plugin-jellyfin", "plugin": "jellyfin", "image": True},
+                {"name": "jellyfin", "org": "lemonfiber-plugins", "plugin": "jellyfin", "image": True},
             ]
         }
 
     def test_a_repository_the_registry_gives_a_plugin_is_tagged_first(self):
-        data = {"repos": ["lemonfiber", "plugin-jellyfin", "lemonfiber-decline"]}
+        data = {"repos": ["lemonfiber", "jellyfin", "lemonfiber-decline"]}
         self.assertEqual(
             manifest_repos.plugins(data, self.registry),
-            [("plugin-jellyfin", "jellyfin"), ("lemonfiber-decline", "decline")],
+            [("jellyfin", "jellyfin"), ("lemonfiber-decline", "decline")],
         )
-        self.assertEqual(manifest_repos.first(data, self.registry), ["plugin-jellyfin", "lemonfiber-decline"])
+        self.assertEqual(manifest_repos.first(data, self.registry), ["jellyfin", "lemonfiber-decline"])
         self.assertEqual(manifest_repos.others(data, self.registry), ["lemonfiber"])
 
     def test_each_way_a_plugin_entry_can_be_wrong_is_refused(self):
         for entry, said in (
-            ({"name": "jellyfin", "plugin": "jellyfin"}, "so it is named plugin-jellyfin"),
-            ({"name": "plugin-Jelly", "plugin": "Jelly"}, "is not a plugin id"),
-            ({"name": "plugin--x", "plugin": "-x"}, "is not a plugin id"),
-            ({"name": "plugin-x", "plugin": "x", "service": "x"}, "carries both"),
-            ({"name": "plugin-x", "plugin": "x"}, "does not say `image = true`"),
-            ({"name": "plugin-x", "plugin": "x", "image": "yes"}, "does not say"),
+            ({"name": "lemonfiber-jellyfin", "org": PLUGINS, "plugin": "jellyfin"}, "so it is named jellyfin"),
+            ({"name": "jellyfin", "plugin": "jellyfin"}, "so it is in org = 'lemonfiber-plugins'"),
+            ({"name": "jellyfin", "org": "lemonfiber", "plugin": "jellyfin"}, "so it is in org"),
+            ({"name": "Jelly", "org": PLUGINS, "plugin": "Jelly"}, "is not a plugin id"),
+            ({"name": "-x", "org": PLUGINS, "plugin": "-x"}, "is not a plugin id"),
+            ({"name": "x", "org": PLUGINS, "plugin": "x", "service": "x"}, "carries both"),
+            ({"name": "x", "org": PLUGINS, "plugin": "x"}, "does not say `image = true`"),
+            ({"name": "x", "org": PLUGINS, "plugin": "x", "image": "yes"}, "does not say"),
         ):
             with self.subTest(entry), self.assertRaises(SystemExit) as caught:
                 manifest_repos.plugin_repos({"repo": [entry]})
@@ -215,22 +218,22 @@ class PluginReposTests(Workspace):
     def test_a_plugin_that_builds_no_image_is_never_tagged_nor_owed(self):
         """Pinned by revision and tree digest, it is no stream the train cuts (REPO-R97)."""
         registry = {
-            "repo": [*self.registry["repo"], {"name": "plugin-sonarr", "plugin": "sonarr", "image": False}]
+            "repo": [*self.registry["repo"], {"name": "sonarr", "org": PLUGINS, "plugin": "sonarr", "image": False}]
         }
-        data = {"status": "planned", "repos": ["lemonfiber", "plugin-jellyfin", "lemonfiber-decline"]}
+        data = {"status": "planned", "repos": ["lemonfiber", "jellyfin", "lemonfiber-decline"]}
         self.assertEqual(manifest_repos.unlisted_plugins(data, registry), [])
-        self.assertEqual(manifest_repos.plugins({"repos": ["plugin-sonarr", "lemonfiber"]}, registry), [])
-        self.assertIn("plugin-sonarr", manifest_repos.plugin_repos(registry))
+        self.assertEqual(manifest_repos.plugins({"repos": ["sonarr", "lemonfiber"]}, registry), [])
+        self.assertIn("sonarr", manifest_repos.plugin_repos(registry))
 
     def test_a_version_cutting_the_core_without_a_plugin_is_refused(self):
         """The image repositories are first-party plugins that build an image, and owed too."""
         self.assertEqual(
             manifest_repos.unlisted_plugins({"status": "planned", "repos": ["lemonfiber"]}, self.registry),
-            ["lemonfiber-decline", "plugin-jellyfin"],
+            ["lemonfiber-decline", "jellyfin"],
         )
         self.assertEqual(
             manifest_repos.unlisted_plugins(
-                {"status": "planned", "repos": ["lemonfiber", "plugin-jellyfin"]}, self.registry
+                {"status": "planned", "repos": ["lemonfiber", "jellyfin"]}, self.registry
             ),
             ["lemonfiber-decline"],
         )
@@ -240,7 +243,7 @@ class PluginReposTests(Workspace):
             {"status": "planned", "repos": ["lemonfiber-decline"]},
             {"status": "released", "repos": ["lemonfiber"]},
             {"status": "yanked", "repos": ["lemonfiber"]},
-            {"status": "staged", "repos": ["lemonfiber", "plugin-jellyfin", "lemonfiber-decline"]},
+            {"status": "staged", "repos": ["lemonfiber", "jellyfin", "lemonfiber-decline"]},
         ):
             with self.subTest(data):
                 self.assertEqual(manifest_repos.unlisted_plugins(data, self.registry), [])
@@ -248,7 +251,7 @@ class PluginReposTests(Workspace):
     def write(self, repos):
         pathlib.Path("30-repos").mkdir(exist_ok=True)
         pathlib.Path("30-repos/repos.toml").write_text(
-            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n',
+            '[[repo]]\nname = "lemonfiber"\n\n[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n',
             encoding="utf-8",
         )
         pathlib.Path("70-operations/versions/0.2.0.toml").write_text(
@@ -256,9 +259,9 @@ class PluginReposTests(Workspace):
         )
 
     def test_main_prints_the_plugins_a_version_cuts(self):
-        self.write('["lemonfiber", "plugin-jellyfin"]')
+        self.write('["lemonfiber", "jellyfin"]')
         code, out = run_main(manifest_repos, ["--version", "0.2.0", "--for", "plugins"])
-        self.assertEqual((code, out), (0, "plugin-jellyfin\tjellyfin\n"))
+        self.assertEqual((code, out), (0, "jellyfin\tjellyfin\n"))
         self.assertEqual(
             run_main(manifest_repos, ["--version", "0.2.0", "--for", "others"]), (0, "lemonfiber\n")
         )
@@ -273,7 +276,10 @@ class PluginReposTests(Workspace):
         registry = tomllib.loads((HERE.parent / "30-repos/repos.toml").read_text(encoding="utf-8"))
         published = manifest_repos.plugin_repos(registry)
         self.assertEqual(len(published), 32)
-        self.assertTrue(all(name == f"plugin-{plugin}" for name, plugin in published.items()))
+        self.assertTrue(all(name == plugin for name, plugin in published.items()))
+        self.assertTrue(
+            all(entry.get("org") == PLUGINS for entry in registry["repo"] if "plugin" in entry), published
+        )
         built = [
             "jellyfin",
             "caddy",
@@ -313,7 +319,7 @@ class PluginReposTests(Workspace):
                 "lemonfiber-egress": "egress",
                 "lemonfiber-fence": "fence",
                 "lemonfiber-request-gate": "request-gate",
-                **{f"plugin-{plugin}": plugin for plugin in built},
+                **{plugin: plugin for plugin in built},
             },
         )
 
@@ -329,18 +335,21 @@ class CheckBundlePinsTests(Workspace):
     """The embedded bundle pins each tagged plugin at the tag's release, and a pinned
     revision targeting a core commit only where the core being tagged holds it — OPS-R86, OPS-R89."""
 
-    ORIGIN = "https://github.com/lemonfiber/plugin-jellyfin"
+    ORIGIN = "https://github.com/lemonfiber-plugins/jellyfin"
+    OWNERS = MappingProxyType(
+        {"jellyfin": PLUGINS, "plex": PLUGINS, "lemonfiber-fence": "lemonfiber", "lemonfiber-decline": "lemonfiber"}
+    )
     PIN = MappingProxyType({"id": "jellyfin", "origin": ORIGIN, "release": "0.2.0"})
 
     def setUp(self):
         super().setUp()
         pathlib.Path("30-repos").mkdir()
         pathlib.Path("30-repos/repos.toml").write_text(
-            '[[repo]]\nname = "lf"\n\n[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n',
+            '[[repo]]\nname = "lf"\n\n[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n',
             encoding="utf-8",
         )
         pathlib.Path("70-operations/versions/0.2.0.toml").write_text(
-            'version = "0.2.0"\nrepos = ["lf", "plugin-jellyfin"]\n', encoding="utf-8"
+            'version = "0.2.0"\nrepos = ["lf", "jellyfin"]\n', encoding="utf-8"
         )
         pathlib.Path("70-operations/versions/0.3.0.toml").write_text(
             'version = "0.3.0"\nrepos = ["lf"]\n', encoding="utf-8"
@@ -353,7 +362,7 @@ class CheckBundlePinsTests(Workspace):
                 "GIT_CONFIG_KEY_0": "protocol.file.allow",
                 "GIT_CONFIG_VALUE_0": "always",
                 "GIT_CONFIG_KEY_1": f"url.{pathlib.Path(self.tmp, 'remotes').resolve()}/.insteadOf",
-                "GIT_CONFIG_VALUE_1": "https://github.com/lemonfiber/",
+                "GIT_CONFIG_VALUE_1": "https://github.com/lemonfiber-plugins/",
             }
         )
 
@@ -387,12 +396,12 @@ class CheckBundlePinsTests(Workspace):
 
     def plugin(self, targets: str | None = 'lemonfiber = "0.1.0"\n') -> str:
         """The plugin's origin at the revision the bundle pins, and that revision."""
-        self.repo("remotes/plugin-jellyfin")
+        self.repo("remotes/jellyfin")
         if targets is not None:
-            pathlib.Path("remotes/plugin-jellyfin/targets.toml").write_text(targets, encoding="utf-8")
-            self.git("add", "-A", at="remotes/plugin-jellyfin")
-            self.git("commit", "-q", "-m", "targets", at="remotes/plugin-jellyfin")
-        return self.head("remotes/plugin-jellyfin")
+            pathlib.Path("remotes/jellyfin/targets.toml").write_text(targets, encoding="utf-8")
+            self.git("add", "-A", at="remotes/jellyfin")
+            self.git("commit", "-q", "-m", "targets", at="remotes/jellyfin")
+        return self.head("remotes/jellyfin")
 
     def core(
         self,
@@ -430,17 +439,17 @@ class CheckBundlePinsTests(Workspace):
     def test_a_bundle_pinning_the_release_from_the_tagged_repository_passes(self):
         bundle = {"plugin": [dict(self.PIN)]}
         self.assertEqual(
-            check_bundle_pins.problems(bundle, "0.2.0", "lemonfiber", [("plugin-jellyfin", "jellyfin")]), []
+            check_bundle_pins.problems(bundle, "0.2.0", self.OWNERS, [("jellyfin", "jellyfin")]), []
         )
         dotted = {"plugin": [{**self.PIN, "origin": self.PIN["origin"] + ".git"}]}
         self.assertEqual(
-            check_bundle_pins.problems(dotted, "0.2.0", "lemonfiber", [("plugin-jellyfin", "jellyfin")]), []
+            check_bundle_pins.problems(dotted, "0.2.0", self.OWNERS, [("jellyfin", "jellyfin")]), []
         )
 
     def test_a_plugin_the_bundle_neither_ships_nor_offers_is_passed_over_by_name(self):
         wanted = [
-            ("plugin-jellyfin", "jellyfin"),
-            ("plugin-plex", "plex"),
+            ("jellyfin", "jellyfin"),
+            ("plex", "plex"),
             ("lemonfiber-fence", "fence"),
             ("lemonfiber-decline", "decline"),
         ]
@@ -448,48 +457,48 @@ class CheckBundlePinsTests(Workspace):
         self.assertEqual(
             check_bundle_pins.bundled(bundle, wanted),
             (
-                [("plugin-jellyfin", "jellyfin"), ("lemonfiber-fence", "fence"), ("lemonfiber-decline", "decline")],
+                [("jellyfin", "jellyfin"), ("lemonfiber-fence", "fence"), ("lemonfiber-decline", "decline")],
                 ["plex"],
             ),
         )
-        self.assertEqual(check_bundle_pins.bundled({"plex": {}}, [("plugin-plex", "plex")]), ([], ["plex"]))
+        self.assertEqual(check_bundle_pins.bundled({"plex": {}}, [("plex", "plex")]), ([], ["plex"]))
 
     def test_a_plugin_the_bundle_offers_is_held_to_the_release_as_one_it_ships(self):
-        wanted = [("plugin-jellyfin", "jellyfin")]
-        self.assertEqual(check_bundle_pins.problems({"offered": [dict(self.PIN)]}, "0.2.0", "lemonfiber", wanted), [])
+        wanted = [("jellyfin", "jellyfin")]
+        self.assertEqual(check_bundle_pins.problems({"offered": [dict(self.PIN)]}, "0.2.0", self.OWNERS, wanted), [])
         self.assertIn(
             "not '0.3.0'",
-            check_bundle_pins.problems({"offered": [dict(self.PIN)]}, "0.3.0", "lemonfiber", wanted)[0],
+            check_bundle_pins.problems({"offered": [dict(self.PIN)]}, "0.3.0", self.OWNERS, wanted)[0],
         )
         self.assertIn(
             "2 times",
             check_bundle_pins.problems(
-                {"plugin": [dict(self.PIN)], "offered": [dict(self.PIN)]}, "0.2.0", "lemonfiber", wanted
+                {"plugin": [dict(self.PIN)], "offered": [dict(self.PIN)]}, "0.2.0", self.OWNERS, wanted
             )[0],
         )
 
     def test_each_way_a_pin_can_be_wrong_is_named(self):
-        wanted = [("plugin-jellyfin", "jellyfin")]
+        wanted = [("jellyfin", "jellyfin")]
         said = check_bundle_pins.problems(
             {
                 "plugin": [
-                    {**self.PIN, "origin": "https://github.com/else/plugin-jellyfin", "release": "0.1.0"}
+                    {**self.PIN, "origin": "https://github.com/else/jellyfin", "release": "0.1.0"}
                 ]
             },
             "0.2.0",
-            "lemonfiber",
+            self.OWNERS,
             wanted,
         )
         self.assertEqual(len(said), 2)
         self.assertIn("which the train tagged", said[0])
         self.assertIn("not '0.2.0'", said[1])
         self.assertIn(
-            "0 times", check_bundle_pins.problems({"plugin": ["x"]}, "0.2.0", "lemonfiber", wanted)[0]
+            "0 times", check_bundle_pins.problems({"plugin": ["x"]}, "0.2.0", self.OWNERS, wanted)[0]
         )
         self.assertIn(
             "2 times",
             check_bundle_pins.problems(
-                {"plugin": [dict(self.PIN), dict(self.PIN)]}, "0.2.0", "lemonfiber", wanted
+                {"plugin": [dict(self.PIN), dict(self.PIN)]}, "0.2.0", self.OWNERS, wanted
             )[0],
         )
 
@@ -499,7 +508,7 @@ class CheckBundlePinsTests(Workspace):
 
         def said(tag, release="0.2.0"):
             bundle = {"fence": {"image": "ghcr.io/lemonfiber/fence", "tag": tag, "digest": "x"}}
-            return check_bundle_pins.problems(bundle, release, "lemonfiber", wanted)
+            return check_bundle_pins.problems(bundle, release, self.OWNERS, wanted)
 
         self.assertEqual(said("0.2.0"), [])
         self.assertEqual(said("main-8de8b3aa2b24", "0.2.0-pre.1"), [])
@@ -510,11 +519,11 @@ class CheckBundlePinsTests(Workspace):
         stands_in = {"jellyfin": {"image": "x", "tag": "0.2.0"}}
         self.assertIn(
             "0 times",
-            check_bundle_pins.problems(stands_in, "0.2.0", "lemonfiber", [("plugin-jellyfin", "jellyfin")])[0],
+            check_bundle_pins.problems(stands_in, "0.2.0", self.OWNERS, [("jellyfin", "jellyfin")])[0],
         )
         beside = {"fence": {"tag": "0.2.0"}, "plugin": [{**self.PIN, "id": "fence"}]}
         self.assertEqual(
-            check_bundle_pins.problems(beside, "0.2.0", "lemonfiber", wanted),
+            check_bundle_pins.problems(beside, "0.2.0", self.OWNERS, wanted),
             ["fence: the bundle pins it as a part and in a table of its own, and one pin is kept"],
         )
         table = {"fence": {"image": "ghcr.io/lemonfiber/fence", "tag": "0.2.0"}}
@@ -529,11 +538,11 @@ class CheckBundlePinsTests(Workspace):
     def test_main_names_a_cut_plugin_the_bundle_does_not_pin_and_holds_the_rest(self):
         pathlib.Path("30-repos/repos.toml").write_text(
             pathlib.Path("30-repos/repos.toml").read_text(encoding="utf-8")
-            + '\n[[repo]]\nname = "plugin-plex"\nplugin = "plex"\nimage = true\n',
+            + '\n[[repo]]\nname = "plex"\norg = "lemonfiber-plugins"\nplugin = "plex"\nimage = true\n',
             encoding="utf-8",
         )
         pathlib.Path("70-operations/versions/0.2.0.toml").write_text(
-            'version = "0.2.0"\nrepos = ["lf", "plugin-jellyfin", "plugin-plex"]\n', encoding="utf-8"
+            'version = "0.2.0"\nrepos = ["lf", "jellyfin", "plex"]\n', encoding="utf-8"
         )
         self.core()
         code, out = self.check()
@@ -553,12 +562,12 @@ class CheckBundlePinsTests(Workspace):
         """A repository building a stack service's image is a first-party plugin, pinned by
         its service's id (OPS-R86)."""
         pathlib.Path("30-repos/repos.toml").write_text(
-            '[[repo]]\nname = "lf"\n\n[[repo]]\nname = "plugin-jellyfin"\nplugin = "jellyfin"\nimage = true\n\n'
+            '[[repo]]\nname = "lf"\n\n[[repo]]\nname = "jellyfin"\norg = "lemonfiber-plugins"\nplugin = "jellyfin"\nimage = true\n\n'
             '[[repo]]\nname = "lemonfiber-decline"\nservice = "decline"\n',
             encoding="utf-8",
         )
         pathlib.Path("70-operations/versions/0.2.0.toml").write_text(
-            'version = "0.2.0"\nrepos = ["lf", "plugin-jellyfin", "lemonfiber-decline"]\n', encoding="utf-8"
+            'version = "0.2.0"\nrepos = ["lf", "jellyfin", "lemonfiber-decline"]\n', encoding="utf-8"
         )
         self.core()
         code, out = self.check()
@@ -566,7 +575,7 @@ class CheckBundlePinsTests(Workspace):
         self.assertIn("decline: the bundle pins it 0 times, not once", out)
 
     def test_main_refuses_a_bundle_pinned_from_another_repository(self):
-        self.core(origin="https://github.com/else/plugin-jellyfin")
+        self.core(origin="https://github.com/else/jellyfin")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("which the train tagged", out)
@@ -596,19 +605,19 @@ class CheckBundlePinsTests(Workspace):
         self.assertIn("pins it at 'main', which is not a full commit", self.check()[1])
 
     def test_main_refuses_a_pinned_revision_its_origin_does_not_have(self):
-        self.repo("remotes/plugin-jellyfin")
+        self.repo("remotes/jellyfin")
         self.core(revision="e" * 40)
         self.assertIn(f"{'e' * 12} could not be fetched from {self.ORIGIN}", self.check()[1])
 
     def test_where_a_registered_plugin_keeps_its_target_is_read_from_the_registry(self):
         pathlib.Path("70-operations/plugins.toml").write_text(
-            '[[plugin]]\nid = "jellyfin"\nrepo = "plugin-jellyfin"\ntargets = "ci/targets.toml"\n'
+            '[[plugin]]\nid = "jellyfin"\nrepo = "jellyfin"\ntargets = "ci/targets.toml"\n'
             '[[plugin]]\nid = "half"\n',
             encoding="utf-8",
         )
         self.assertEqual(
             check_bundle_pins.targets_places(pathlib.Path("70-operations/plugins.toml")),
-            {"plugin-jellyfin": "ci/targets.toml"},
+            {"jellyfin": "ci/targets.toml"},
         )
         self.assertEqual(check_bundle_pins.targets_places(pathlib.Path("nowhere.toml")), {})
 

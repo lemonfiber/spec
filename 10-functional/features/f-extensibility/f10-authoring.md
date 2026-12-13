@@ -79,8 +79,8 @@ Their absence is what the first two published plugins ran into. Every capability
 either of them claimed was namespaced, because there was no core name to claim,
 and a namespaced capability is inert — so both installed a container and wired
 nothing. That was not a limit of the format or a mistake by either author. It was
-one missing file, twice. With the vocabulary published, `plugin-komga` claims the
-core `media.serve`; `plugin-uptime-kuma` still claims only names of its own.
+one missing file, twice. With the vocabulary published, `lemonfiber-plugins/komga` claims the
+core `media.serve`; `lemonfiber-plugins/uptime-kuma` still claims only names of its own.
 
 ### The binary is the toolchain
 

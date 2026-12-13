@@ -73,7 +73,7 @@ TABLE = re.compile(r"^\| Repo \| Spec \| Language \|.*(?:\n\|.*)*", re.MULTILINE
 #: The sentence that counts the table. The word is the only part that moves.
 #:
 #: It counts the register rather than the organisation, and it used to claim both.
-#: `plugin-komga` and `plugin-uptime-kuma` were created and belong in neither this
+#: Two plugins' repositories, `komga` and `uptime-kuma`, were created and belong in neither this
 #: file nor `repos.toml` — a plugin's home is the reviewed catalogue (`F5-R1`) —
 #: so the old sentence was wrong by two and nothing went red, because nothing here
 #: enumerates the org. A generated number is only honest about what it counts.
@@ -115,7 +115,8 @@ def table() -> list[str]:
         "|------|------|----------|--------------------------|",
     ]
     for entry in repos():
-        out.append(f"| `{entry['name']}` | {cell(entry)} | {entry['lang']} | {entry['note']} |")
+        named = f"{entry['org']}/{entry['name']}" if "org" in entry else entry["name"]
+        out.append(f"| `{named}` | {cell(entry)} | {entry['lang']} | {entry['note']} |")
     return out
 
 
@@ -135,7 +136,7 @@ def diagram() -> str:
             out.append(f'        {entry["node"]}["{entry["label"]}"]')
     parts = sum(1 for entry in entries if "plugin" in entry)
     if parts:
-        out.append(f'        {PARTS}["plugin-*<br/>{word(parts)} first-party plugins"]')
+        out.append(f'        {PARTS}["lemonfiber-plugins/*<br/>{word(parts)} first-party plugins"]')
     out.append("    end")
     out.append("")
 

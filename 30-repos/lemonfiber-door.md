@@ -16,7 +16,7 @@ decides. Its place in the organisation is
 
 ## What this repo is
 
-The source of `ghcr.io/lemonfiber/door`, which [`plugin-door`](first-party-plugins.md)
+The source of `ghcr.io/lemonfiber/door`, which [`lemonfiber-plugins/door`](first-party-plugins.md)
 runs as the service `door`. It serves the media server's household ports, plain and
 encrypted with the certificate the core writes, and speaks `stream.guard@1` on a
 contract port of its own (`ARCH-R343`). Each request's target is checked as its bytes
@@ -29,7 +29,7 @@ what goes on is the target that was checked, byte for byte.
 
 | Holds | Does not hold |
 |---|---|
-| One Rust binary crate, with the core's lints, deny policy and coverage floor, depending on the core's crates at a pinned core commit | The manifest and its recordings, which are `plugin-door`'s |
+| One Rust binary crate, with the core's lints, deny policy and coverage floor, depending on the core's crates at a pinned core commit | The manifest and its recordings, which are `lemonfiber-plugins/door`'s |
 | Unit tests of every check, with a corpus of the normal form's edges | Any media server's routes: what it enforces is the declaration it is applied |
 | One Dockerfile, ending on a distroless static base as a non-root user | Any credential: a member's token is passed on, never kept |
 
@@ -37,8 +37,8 @@ what goes on is the target that was checked, byte for byte.
 
 A commit on `main` that changes what the image is built from builds `linux/amd64` and
 `linux/arm64` under one index with a software bill of materials and a provenance
-attestation, tagged `main-<commit>`, and moves `plugin-door`'s pin to it on a rolling
+attestation, tagged `main-<commit>`, and moves `lemonfiber-plugins/door`'s pin to it on a rolling
 pull request there, with every recording its manifest names taken again from the new
-image (`OPS-R93`). Its entry in `repos.toml` carries `pinned_in = "plugin-door"`, which
-is how that is known. The train never tags this repository, and `plugin-door` builds no
-image, so the bundle pins the revision of `plugin-door` whose manifest pins this image.
+image (`OPS-R93`). Its entry in `repos.toml` carries `pinned_in = "door"`, which
+is how that is known. The train never tags this repository, and `lemonfiber-plugins/door` builds no
+image, so the bundle pins the revision of `lemonfiber-plugins/door` whose manifest pins this image.

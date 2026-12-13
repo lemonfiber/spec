@@ -182,7 +182,8 @@ class Parts(Tree, unittest.TestCase):
             REGISTRY
             + """
 [[repo]]
-name = "plugin-sonarr"
+name = "sonarr"
+org = "lemonfiber-plugins"
 spec = []
 lang = "TOML"
 note = "The bundle's television curator"
@@ -191,7 +192,8 @@ plugin = "sonarr"
 image = false
 
 [[repo]]
-name = "plugin-door"
+name = "door"
+org = "lemonfiber-plugins"
 spec = []
 lang = "Dockerfile"
 note = "The bundle's guarded door"
@@ -209,9 +211,9 @@ label = "pins"
 
     def test_each_plugin_is_a_row_and_all_of_them_one_node(self):
         out = self.run_gen()
-        self.assertIn("| `plugin-sonarr` |", out)
-        self.assertIn("| `plugin-door` |", out)
-        self.assertIn('parts["plugin-*<br/>two first-party plugins"]', out)
+        self.assertIn("| `lemonfiber-plugins/sonarr` |", out)
+        self.assertIn("| `lemonfiber-plugins/door` |", out)
+        self.assertIn('parts["lemonfiber-plugins/*<br/>two first-party plugins"]', out)
         self.assertIn("sdkphp -->|pins| parts", out)
         self.assertIn("Those five are the repositories", out)
 

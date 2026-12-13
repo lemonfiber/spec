@@ -126,6 +126,7 @@ jobs:
           coverage run --append scripts/test_pin_bump.py
           coverage run --append scripts/test_image_inputs.py
           coverage run --append scripts/test_first_pin.py
+          coverage run --append scripts/test_orgs.py
           coverage run --append scripts/test_bundle_image_pin.py
           coverage run --append scripts/test_imagetools.py
           coverage report --fail-under=100

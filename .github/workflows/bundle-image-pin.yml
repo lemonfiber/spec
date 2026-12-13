@@ -173,6 +173,6 @@ jobs:
       title: ${{ needs.commit.outputs.title }}
       body: ${{ needs.commit.outputs.body }}
       auto-merge: true
-      repository: lemonfiber-plugins
+      repository: lemonfiber/lemonfiber-plugins
     secrets:
       RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}

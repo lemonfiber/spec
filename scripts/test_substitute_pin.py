@@ -24,8 +24,8 @@ WORKFLOW = pathlib.Path(__file__).resolve().parent.parent / ".github/workflows/s
 
 OLD = "0" * 40
 NEW = "a" * 40
-PLEX = "https://github.com/lemonfiber/plugin-plex"
-EMBY = "https://github.com/lemonfiber/plugin-emby"
+PLEX = "https://github.com/lemonfiber-plugins/plex"
+EMBY = "https://github.com/lemonfiber-plugins/emby"
 
 PINS = f"""# Each arm.
 schema = 1
@@ -103,7 +103,7 @@ class Moving(unittest.TestCase):
 
     def test_the_message_names_what_moved_and_cites_the_rows(self):
         said = substitute_pin.message(substitute_pin.arms(PINS), {PLEX: NEW, EMBY: NEW})
-        self.assertIn(f"- plex: plugin-plex at {NEW}", said)
+        self.assertIn(f"- plex: plex at {NEW}", said)
         self.assertNotIn("- emby", said)
         self.assertTrue(said.endswith(f"{substitute_pin.CITED}\n"))
 
@@ -130,7 +130,7 @@ class Main(unittest.TestCase):
             code, out, _ = self.apply()
         self.assertEqual((code, out), (0, "moved=yes\n"))
         self.assertEqual(self.pins.read_text(encoding="utf-8"), PINS.replace(OLD, NEW))
-        self.assertIn("plugin-plex", self.message.read_text(encoding="utf-8"))
+        self.assertIn("- plex: plex at", self.message.read_text(encoding="utf-8"))
 
     def test_pins_already_there_write_nothing(self):
         self.pins.write_text(PINS.replace(OLD, NEW), encoding="utf-8")

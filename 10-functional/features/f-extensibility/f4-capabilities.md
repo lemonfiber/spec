@@ -122,7 +122,7 @@ A vocabulary nobody can read is a document, and for two releases that is exactly
 what this was: the first two published plugins namespaced every capability they
 claimed because there was no core name to use, and a namespaced capability is
 inert. They installed and wired nothing. Once the vocabulary was published,
-`plugin-komga` claimed the core `media.serve`; `plugin-uptime-kuma` still claims
+`lemonfiber-plugins/komga` claimed the core `media.serve`; `lemonfiber-plugins/uptime-kuma` still claims
 only names of its own.
 
 So each vocabulary is **one generated file** — the capabilities a service may

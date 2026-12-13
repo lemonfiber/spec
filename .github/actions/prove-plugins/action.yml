@@ -13,7 +13,7 @@
 # triple is also the name the release gives the build, which is the name the
 # reader looks for.
 #
-# Every plugin is proved through one reader: `plugin-template`'s, at the commit the
+# Every plugin is proved through one reader: the template's, at the commit the
 # registry pins. No code from a registered plugin runs here.
 #
 # Nothing here takes a token. The core, the template and every registered plugin
@@ -79,8 +79,6 @@ runs:
     - name: Fetch the reader the registry pins
       id: reader
       shell: bash
-      env:
-        OWNER: ${{ github.repository_owner }}
       run: |
         set -euo pipefail
         # What the snippet prints goes to a file, so a refusal is shown from there.
@@ -95,8 +93,9 @@ runs:
           exit 1
         fi
         IFS=$'\t' read -r repo commit path < reader.txt
+        full="$(python3 scripts/orgs.py full-name "$repo")"
         git init --quiet reader
-        git -C reader fetch --quiet --depth 1 "https://github.com/${OWNER}/${repo}.git" "$commit"
+        git -C reader fetch --quiet --depth 1 "https://github.com/${full}.git" "$commit"
         git -C reader checkout --quiet --detach FETCH_HEAD
         if [ "$(git -C reader rev-parse HEAD)" != "$commit" ] || [ ! -f "reader/${path}" ]; then
           echo "::error::${repo} at ${commit} holds no ${path}"
@@ -108,7 +107,6 @@ runs:
     - name: Prove every registered plugin with it
       shell: bash
       env:
-        OWNER: ${{ github.repository_owner }}
         VERSION: ${{ inputs.version }}
         BUILD: ${{ steps.build.outputs.build }}
         BINARY: ${{ steps.build.outputs.binary }}
@@ -143,8 +141,8 @@ runs:
         args=()
         while IFS=$'\t' read -r repo ref; do
           [ -n "$repo" ] || continue
-          if git clone --quiet --depth 1 --branch "$ref" \
-            "https://github.com/${OWNER}/${repo}.git" "plugins/${repo}"; then
+          if full="$(python3 scripts/orgs.py full-name "$repo")" && git clone --quiet --depth 1 --branch "$ref" \
+            "https://github.com/${full}.git" "plugins/${repo}"; then
             echo "cloned ${repo}@${ref}."
           else
             echo "::warning::${repo}@${ref} could not be cloned; the gate will name it."

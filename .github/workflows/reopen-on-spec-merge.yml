@@ -27,6 +27,12 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     timeout-minutes: 10
+    # Once per organisation: the App's token reaches one installation, and the
+    # plugins are in an organisation of their own (ADR-0067).
+    strategy:
+      fail-fast: false
+      matrix:
+        org: [lemonfiber, lemonfiber-plugins]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,7 +60,7 @@ jobs:
         with:
           client-id: ${{ vars.RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_KEY }}
-          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app] -- the pull requests it reopens are in any repository of the organisation
+          owner: ${{ matrix.org }} # zizmor: ignore[github-app] -- the pull requests it reopens are in any repository of the organisation
           permission-pull-requests: write
           permission-issues: write
 
@@ -66,7 +72,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           AFTER: ${{ github.sha }}
-          OWNER: ${{ github.repository_owner }}
+          OWNER: ${{ matrix.org }}
         run: |
           python3 scripts/reopen_resolved.py --spec-dir . --diff-file push.diff \
             --sha "$AFTER" --owner "$OWNER"
