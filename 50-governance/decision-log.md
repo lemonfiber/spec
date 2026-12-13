@@ -808,6 +808,7 @@ Decisions about a repository outside this organisation, such as
 | Decision | Where it lives |
 |---|---|
 | lemonfiber.app — the roadmap, the releases, the documentation, the specification and the contributor pages — is rendered by the site in `nightworksio/lemonfiber-euclid`, outside this organisation, from what the repositories publish; `website-lemonfiber.app`, `website-contribute.lemonfiber.app` and `website-kit` leave the map, the specification is no longer published on GitHub Pages, and `website-docs.lemonfiber.app` holds the documentation's text and nothing that builds a site | [ADR-0068](../00-overview/decisions/0068-lemonfiber-app-is-rendered-outside-the-organisation.md), [REPO-R109 to REPO-R111](../30-repos/website-docs.md) |
+| A quality sync handed a preset for a curator for the first time, before it has fetched its catalogue, is handed it with no diff: the journal records the preset handed and that the catalogue could not be read, and the curator reads waiting until the sync has run and the read-back proves it. The user chose this over holding the first hand-over until the catalogue can be read, which leaves a new stack with no preset until the sync's own schedule runs, and over a contract call that fetches the catalogue on demand | [H3-R13](../10-functional/features/h-glue/h3-quality-sync.md), [ARCH-R478](../20-architecture/contracts/capability-contracts.md) |
 
 ## 2026-12-11
 
