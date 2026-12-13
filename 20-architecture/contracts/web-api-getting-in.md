@@ -306,8 +306,14 @@ Confirming a wake by the cookie also takes `X-Lemonfiber-Session: cookie`, a hea
 on another origin cannot add without the surface's leave, which it never gives; without it
 the request is refused under a code of its own, and nothing is confirmed (`ARCH-R906`).
 
-`DELETE /api/session` ends the session the request presents and answers with the cookie
-cleared. A wake secret whose session has expired, been voided by a change of password, or
+```
+DELETE /api/session
+```
+
+It ends the session the request presents and answers with the cookie cleared, under
+`kind: "signed-out"` carrying `ended`, whether a session this run held was ended; a
+request presenting none is answered the same way with `ended` false, so signing out
+twice is not an error. A wake secret whose session has expired, been voided by a change of password, or
 that this run never drew is refused as an unknown session is, and the answer clears the
 cookie, so a browser stops sending a secret nothing admits (`ARCH-R907`). Two runs reached
 at the same loopback name share one cookie, and the newest sign-in's replaces the other's.
