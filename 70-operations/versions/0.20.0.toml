@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 187 goals, seeded from the roadmap milestone this version serves;
+# 194 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -223,6 +223,13 @@ goals   = [
     "ARCH-R504",
     "ARCH-R505",
     "ARCH-R506",
+    "ARCH-R901",
+    "ARCH-R902",
+    "ARCH-R903",
+    "ARCH-R904",
+    "ARCH-R905",
+    "ARCH-R906",
+    "ARCH-R907",
     "ARCH-R507",
     "ARCH-R519",
     "ARCH-R508",
@@ -296,6 +303,10 @@ goals   = [
 # subject naming no household. `C6-R35`, `ARCH-R507` and `G11-R41` replace the certificate
 # phones pin from any operator session, read first, with the operator password on the
 # yes. All by the maintainer's decisions of 2026-12-07 (OPS-R31).
+# `ARCH-R901` to `ARCH-R907` hand a browser its session as an HttpOnly, SameSite=Strict
+# cookie as well, which the browser's service worker confirms and reads a wake with,
+# admitting the surface's own origin alone and changing nothing without the surface's own
+# header. By the maintainer's decision of 2026-12-13 (OPS-R31).
 
 # `C10-R39` and `ARCH-R519` read a browser key's model, its attestation roots and its
 # backing from the FIDO Metadata Service file the operator downloads and imports, verified
