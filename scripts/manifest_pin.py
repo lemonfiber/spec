@@ -43,10 +43,10 @@ import pathlib
 import sys
 import tomllib
 
+import orgs
 import paths
 import pin_bump
 import plugin_pin
-from manifest_repos import IMAGE_HOME
 from patterns import IMAGE_TAG
 
 #: The rolling branch each kind of publish moves the pin on, by whose pin it is.
@@ -65,7 +65,7 @@ def moved(
     """The manifest with every service running `image` at what was published, and the
     release it is built on moved as `rebased` moves it, and the move; or the manifest as
     it was and None where no service runs it."""
-    if not image.startswith(f"{IMAGE_HOME}/"):
+    if orgs.built_in(image) is None:
         raise Refused(f"{image} is not an image lemonfiber publishes")
     if pin not in BRANCHES:
         raise Refused(f"{pin!r} is not a pin: {', '.join(BRANCHES)}")

@@ -88,6 +88,12 @@ class Moved(unittest.TestCase):
         with self.assertRaisesRegex(manifest_pin.Refused, "'other' is not a pin"):
             manifest_pin.moved(MANIFEST, IMAGE, "v0.18.0", DIGEST, "tag", "other")
 
+    def test_an_adapter_either_organisation_publishes_is_moved(self):
+        adapter = "ghcr.io/lemonfiber-plugins/door"
+        written, move = manifest_pin.moved(MANIFEST.replace(IMAGE, adapter), adapter, "v0.18.0", DIGEST, "tag", "adapter")
+        self.assertEqual((move or {}).get("image"), adapter)
+        self.assertIn(DIGEST, written)
+
     def test_a_manifest_running_no_service_of_the_image_moves_nothing(self):
         self.assertEqual(
             manifest_pin.moved(MANIFEST, f"{IMAGE}-x", "v0.18.0", DIGEST, "tag"), (MANIFEST, None)
@@ -96,6 +102,8 @@ class Moved(unittest.TestCase):
     def test_an_image_lemonfiber_does_not_publish_or_another_kind_of_ref_is_refused(self):
         for image, ref_type, said in (
             ("caddy", "tag", "not an image lemonfiber publishes"),
+            ("ghcr.io/else/door", "tag", "not an image lemonfiber publishes"),
+            ("ghcr.io/lemonfiber-plugins/door/x", "tag", "not an image lemonfiber publishes"),
             (IMAGE, "pull", "publishes no pin"),
         ):
             with (
