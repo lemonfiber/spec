@@ -57,6 +57,7 @@ each read back as the core's:
 | `LEMONFIBER_LOCALE` | The house's language and region as one `language-REGION` tag, published to every service as `locale`, `en-US` where none is recorded (`A2-R19`) |
 | `PLEX_LINK_MODE` | How the request service is linked to Plex: `managed`, `owner` or `fronted`, `managed` where none is recorded (`C6-R26`) |
 | `LEMONFIBER_MEMBER_HISTORY` | `off` to keep no viewing history per member and answer none, `on` where none is recorded (`H8-R16`) |
+| `LEMONFIBER_PLAYBACK_KEEP_DAYS` | How many days of plays and daily totals are kept, from 1 to 3650, 365 where none is recorded (`ARCH-R535`) |
 | `LEMONFIBER_BROWSER_PUSH` | `on` to let browsers register to be woken through their vendor's push service, which leaves the self-hosted posture through that vendor, `off` where none is recorded (`ARCH-R504`) |
 | `LEMONFIBER_SUBTITLE_LANGUAGES` | The household's subtitle language profile: ISO 639-1 codes, comma-separated, in preference order; none where none is recorded, and no subtitle is fetched until one is (`H4-R3`, `ARCH-R484`) |
 | `LEMONFIBER_SUBTITLE_PROVIDERS` | The subtitle providers needing an account that the operator opts into, by name, comma-separated; none where none is recorded (`H4-R1`, `ARCH-R484`) |

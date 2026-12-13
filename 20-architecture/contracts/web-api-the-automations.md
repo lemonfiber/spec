@@ -75,6 +75,21 @@ not listed, and asking for it is not asking for a read that does not exist (`ARC
 the core asks of the tools behind them is on [the cross-seeding page](capability-contracts-cross-seed.md)
 and [the announce page](capability-contracts-announce.md).
 
+## Playback statistics
+
+```
+GET /api/playback-stats     POST /api/actions/playback-stats-backfill
+                            POST /api/actions/playback-stats-prove
+```
+
+`/api/playback-stats` answers the operator whether the record of viewing works and nothing of
+what anybody watched: the state (`unconfigured`, `verifying`, `ingesting`, `backfilled`,
+`forward-only` or `degraded`), the proof, when a session was last heard, the backfill's horizon
+and how far it has come, how many days are kept, and each day's totals of plays and hours, which
+name nobody (`H8-R14`, `H8-R15`, `ARCH-R537`). A backfill starts at once and is read, never
+waited on; the proof queries the most recent play back from the core's own store. All three are
+the operator's, as `lemonfiber playback-stats show`, `backfill` and `prove` are (`ARCH-R538`).
+
 ## What a member watched
 
 ```
@@ -96,4 +111,5 @@ until they show it again (`H8-R17`, `ARCH-R460`).
 ## Related
 
 - [The web API](web-api.md) — the contract this page is part of
+- [Playback statistics](capability-contracts-playback.md) — the record these reads answer from
 - [N26](../../10-functional/features/n-companion/n26-what-the-glue-is-doing.md) — the companion's screens for these
