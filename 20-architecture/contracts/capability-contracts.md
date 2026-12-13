@@ -138,7 +138,7 @@ asks for them. Their shapes are the generated documents' alone.
 |---|---|
 | `identity.source` | First-run state; create the administrator; the household's accounts; one account by name; an account's standing and limits; invite; take an invitation back; withdraw; when an invitation was sent; libraries; ratings; the country its ratings are named for; replace the administrator's password; allow; claimable; suspend; sessions for an account; whether devices sign in by code; sign a member in by a code an outside service shows, and who that code signed in |
 | `media.serve` | The guard and the locations (below); holdings for an account; what is playing; a title; a title's poster or backdrop for an account; part-way; record progress; open a device's session for an account; approve a code a device shows for an account; sign a device out; has an item; rescan; how many seasons and episodes each series holds; refresh one item; trust a proxy; allow origins; mint, list, date and revoke a key for an app, and list what it holds under an app's name that is no key it made; an app's account and the server itself as the outside service holding its accounts knows them; serve the internal TLS port with the core's certificate; `events`: tell the core what the server did (below); live TV: the channels an account may watch, tune a channel for an account and untune it (below); `allow_origins`: every origin a browser may read it from (below); `sessions`: each session playing now; `played`: a page of the plays its playback reporting holds since an instant (below) |
-| `library.curate` | Identity; download clients (register, update, set a field, test, list, forget); root folders (register, list); quality profiles; run a command; whether anything is wanted, read without searching; hardlinks (read, set); records and carry; catalogue lookup, plan, add and indexer count; releases for a quality; apply a music format; `custom_formats`, `remove_custom_format` and `matched`: the custom formats and the scores its profiles give them, removing one, and the formats a release matches ([the quality sync page](capability-contracts-quality-sync.md#proving-a-quality-sync)); queue; pipeline (library, find, history, queue, parts, stuck); requests (a title by its catalogue reference, the titles held, one title held, request, search, remove, what is downloading); what it holds below its cutoff; `events`: tell the core what its upstream did (below) |
+| `library.curate` | Identity; download clients (register, update, set a field, test, list, forget); root folders (register, list); quality profiles; run a command; whether anything is wanted, read without searching; hardlinks (read, set); records and carry; catalogue lookup, plan, add and indexer count; releases for a quality; apply a music format; `custom_formats`, `remove_custom_format` and `matched`: the custom formats and the scores its profiles give them, removing one, and the formats a release matches ([the quality sync page](capability-contracts-quality-sync.md#proving-a-quality-sync)); queue; pipeline (library, find, history, queue, parts, stuck); requests (a title by its catalogue reference, the titles held, one title held, request, search, remove, what is downloading); what it holds below its cutoff; `events`: tell the core what its upstream did (below); `delete_files`: a title's files deleted and the title kept followed, which cleanup asks ([the library cleanup page](capability-contracts-cleanup.md)) |
 | `download.usenet`, `download.torrent` | Transfers; pulling, stop, resume; throttled, restrain, moving; moved; `file_under`: each category and its completed folder; `filed`: every category and the completed folder it holds for it (below); seeding and letting a completed download go, and the port it takes peers on (read, set) (`download.torrent`); usenet accounts (`download.usenet`) |
 | `indexer.search` | Register, list, test and re-key an application; indexers; aggregators (list, add); challenge solvers (list, add) |
 | `indexer.proxy` | Solve a challenge; whether it answers |
@@ -293,15 +293,24 @@ The guard enforces exactly what the envelope holds: the declaration unaltered an
 added to it. `the guard it enforces` answers the whole envelope back as the guard holds
 it ([ADR-0050](../../00-overview/decisions/0050-a-contract-hands-its-filler-all-it-enforces-and-reads-back-no-secret.md), `ARCH-R207`, `ARCH-R303`).
 
-## The live-stream pass
+## On pages of their own
 
-The pass a live stream's bytes are served on is on
-[the live TV page](capability-contracts-live-tv.md#the-live-stream-pass).
-
-## Live TV
-
-What the core asks of a media server's live TV is on
-[the live TV page](capability-contracts-live-tv.md#live-tv).
+- [The quality sync page](capability-contracts-quality-sync.md): putting a preset back over
+  a hand edit, and proving a quality sync from the curator's own answers
+- [The live TV page](capability-contracts-live-tv.md): what the core asks of a media
+  server's live TV, how it is answered over Plex, and the pass a live stream's bytes are
+  served on
+- [The playback statistics page](capability-contracts-playback.md): what the media server is
+  asked of what is played on it, the record the core keeps of each member's viewing, what it
+  keeps while history is off or hidden, and the proof
+- [The library cleanup page](capability-contracts-cleanup.md): how the core chooses what may
+  be removed, the plan confirmed once and checked again at apply, how a curator deletes a
+  title's files and keeps wanting it, and the proof
+- [The subtitles page](capability-contracts-subtitles.md): the language profile, the provider
+  allow-list, the wiring proof, a member's flag and an orphaned subtitle
+- [The request gate page](capability-contracts-request-gate.md): the routes the filler of
+  `request.gate` admits, what a curator and a member reach through it, and what a filler
+  tells the core
 
 ## The completed folders
 
@@ -383,22 +392,6 @@ only on its next start, so the core restarts the guard (`ARCH-R341`), and `204` 
 guard already holds it. The core asks `secure` after the guard's plugin is installed or
 updated, after every start of the guard, and after it rotates the credential, so a
 rotated credential or a hand-edited file is put right without anybody asking.
-
-## A quality sync
-
-Putting a preset back over a hand edit, and proving a quality sync from the curator's own
-answers, are on [the quality sync page](capability-contracts-quality-sync.md).
-
-## Playback statistics
-
-What the media server is asked of what is played on it, the record the core keeps of each
-member's viewing, what it keeps while history is off or hidden, and the proof are on
-[the playback statistics page](capability-contracts-playback.md).
-
-## Subtitles
-
-The language profile, the provider allow-list, the wiring proof, a member's flag and an
-orphaned subtitle are on [the subtitles page](capability-contracts-subtitles.md).
 
 ## A request service's owner
 
@@ -513,11 +506,6 @@ is said in Plex's own terms (`ARCH-R378`):
 | `create_admin`, `replace_admin_password` | `unsupported`: the server's setup is `owner.claim`'s, and its owner's password is plex.tv's |
 | `signs_devices_in` | True |
 
-## Live TV over Plex
-
-How `media.serve`'s live TV is answered over Plex is on
-[the live TV page](capability-contracts-live-tv.md#live-tv-over-plex).
-
 ## The key a request service mints for itself
 
 A request service set up against the media server in the server's native API may mint
@@ -528,11 +516,6 @@ the media server holds under that name, so a key nothing uses is not left standi
 ([ADR-0032](../../00-overview/decisions/0032-the-request-service-reaches-the-arrs-through-a-gate.md)).
 The core finds the name only this way, and holds no request service's name of its own
 (`ARCH-R340`).
-
-## The request gate's routes
-
-The routes the filler of `request.gate` admits, what a curator and a member reach through
-it, and what a filler tells the core, are on [their own page](capability-contracts-request-gate.md).
 
 ## Decline, extraction and the dashboard
 

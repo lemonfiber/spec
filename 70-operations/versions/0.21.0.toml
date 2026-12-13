@@ -1,6 +1,6 @@
 # More glue — queue self-healing, library cleanup, transcoding and playback statistics.
 #
-# 54 goals, seeded from the roadmap milestone this version serves;
+# 60 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `H5-R1` to `H5-R15` moved to 0.19.0 with the queue's read (ADR-0063), by the maintainer's
 # decision of 2026-11-08.
@@ -11,6 +11,9 @@
 # `ARCH-R533` to `ARCH-R538` are the record the core keeps of viewing, the media server's two
 # reads it is kept from, and the operator's read and actions, by the user's decision of
 # 2026-12-13 that the core records viewing history itself.
+# `ARCH-R539` to `ARCH-R544` are cleanup chosen, planned and applied by the core, the curator's
+# deletion that keeps a title wanted, and the operator's read and actions, by the user's
+# decision of 2026-12-13 that the core plans and deletes.
 version = "0.21.0"
 milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: self-healing, cleanup, transcoding, statistics"
@@ -72,6 +75,12 @@ goals   = [
     "ARCH-R536",
     "ARCH-R537",
     "ARCH-R538",
+    "ARCH-R539",
+    "ARCH-R540",
+    "ARCH-R541",
+    "ARCH-R542",
+    "ARCH-R543",
+    "ARCH-R544",
 ]
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.

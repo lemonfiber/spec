@@ -90,6 +90,20 @@ name nobody (`H8-R14`, `H8-R15`, `ARCH-R537`). A backfill starts at once and is 
 waited on; the proof queries the most recent play back from the core's own store. All three are
 the operator's, as `lemonfiber playback-stats show`, `backfill` and `prove` are (`ARCH-R538`).
 
+## Library cleanup
+
+```
+GET /api/cleanup        POST /api/actions/cleanup-plan      POST /api/actions/cleanup-apply
+                        POST /api/actions/cleanup-prove
+```
+
+`/api/cleanup` answers the state, the proof, the plan last drawn with each candidate's space,
+rule and evidence, which names nobody, and what the last apply removed, kept or found already
+gone (`H6-R2`, `H6-R12`). `cleanup-plan` draws a plan and answers it with its id; `cleanup-apply`
+takes that id, draws the plan again and removes only where nothing changed, refusing with
+`CLEANUP.PLAN_CHANGED` and the plan as it stands where anything did (`H6-R3`, `H6-R11`). All four
+are the operator's, as `lemonfiber cleanup show`, `plan`, `apply` and `prove` are (`ARCH-R544`).
+
 ## What a member watched
 
 ```
@@ -112,4 +126,5 @@ until they show it again (`H8-R17`, `ARCH-R460`).
 
 - [The web API](web-api.md) — the contract this page is part of
 - [Playback statistics](capability-contracts-playback.md) — the record these reads answer from
+- [Library cleanup](capability-contracts-cleanup.md) — how candidates are chosen and removed
 - [N26](../../10-functional/features/n-companion/n26-what-the-glue-is-doing.md) — the companion's screens for these
