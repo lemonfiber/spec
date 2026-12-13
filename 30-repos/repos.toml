@@ -562,6 +562,16 @@ plugin = "autobrr"
 image = true
 
 [[repo]]
+name = "grafana"
+org = "lemonfiber-plugins"
+group = "impl"
+spec = ["first-party-plugins.md"]
+lang = "Rust"
+note = "Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside the upstream's image, provisioned read-only from the dashboards the core generates, so the train tags it"
+plugin = "grafana"
+image = true
+
+[[repo]]
 name = "adapter-kit-servarr"
 node = "servarrkit"
 group = "impl"

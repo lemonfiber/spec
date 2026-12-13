@@ -146,6 +146,7 @@ asks for them. Their shapes are the generated documents' alone.
 | `subtitles.fetch` | Watching; watch; `languages`, `held_languages`, `providers` and `use_providers`: the household's language profile, the one held, and the providers in use; `fetch`, `missing`, `placed`, `flag` and `forget`: a fetch for one item, what lacks a wanted language, what was placed, a placement flagged and an item's subtitles removed ([the subtitles page](capability-contracts-subtitles.md)) |
 | `torrent.crossseed` | `paths`: the link directory and every source root; `search`: start a pass, or a dry run of one; `pass` and `matches`: the last pass and what it matched; `credentials`: the torrent client's and each indexer's; `proved`: a matched item searched again, with the device and inode of its source and its link ([the cross-seeding page](capability-contracts-cross-seed.md)) |
 | `release.announce` | `channels`, `filters`, `held` and `unparsed`: what the announce watcher is connected to, what each filter has done, the matches held and the lines it could not read; `destinations`: each download destination's credential; `reload`; `replay`: an announce line's decision, grabbing nothing; `last_matched`: the most recent real line a filter matched ([the announce page](capability-contracts-announce.md)) |
+| `metrics.render` | `dashboards`: each dashboard the renderer holds and its panels' queries, held to the files the core generates ([the metrics page](capability-contracts-metrics.md)) |
 | `network.egress-guard` | Whether the tunnel is up; the forwarded port; `secure`: hold the guard to the control credential its adapter was handed |
 | `proxy.front` | Apply a routing table (household names, upstreams, the port a route is also answered on by no name over plain HTTP, TLS mode and certificate files); the table it serves; reload |
 | `dashboard.show` | Apply a panel list (groups of entries and the page's widgets, below); the list it shows |
@@ -306,6 +307,9 @@ it ([ADR-0050](../../00-overview/decisions/0050-a-contract-hands-its-filler-all-
 - [The library cleanup page](capability-contracts-cleanup.md): how the core chooses what may
   be removed, the plan confirmed once and checked again at apply, how a curator deletes a
   title's files and keeps wanting it, and the proof
+- [The metrics page](capability-contracts-metrics.md): the exporter a service declares, the
+  core's own store, the dashboards it generates and answers as data, the optional renderer
+  provisioned from them, and the proof
 - [The subtitles page](capability-contracts-subtitles.md): the language profile, the provider
   allow-list, the wiring proof, a member's flag and an orphaned subtitle
 - [The request gate page](capability-contracts-request-gate.md): the routes the filler of
@@ -591,6 +595,7 @@ from one filler and writes it into another, as `records and carry` does for a cu
 | `subtitles.fetch` | Subtitles fetched and their history; language choices made by hand | None |
 | `torrent.crossseed` | Its record of the matches it decided; the exclusions set by hand | None |
 | `release.announce` | Filters and announce channels set by hand; its release log | None |
+| `metrics.render` | Dashboards and datasources saved outside the files the core generates, which are drift | None |
 | `network.egress-guard` | Nothing | None |
 | `proxy.front` | Certificates it obtained | None |
 | `dashboard.show` | Nothing | None |

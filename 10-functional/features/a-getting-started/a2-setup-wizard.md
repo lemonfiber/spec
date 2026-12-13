@@ -74,7 +74,7 @@ A question the operator can't answer is not thoroughness; it's abdication.
 
 Where torrents are chosen and a VPN carries them, the VPN step asks for the egress
 guard's settings from the choices its manifest declares
-([plugin-manifest](../../../20-architecture/contracts/plugin-manifest-service.md#environment--four-kinds-of-value)):
+([plugin-manifest](../../../20-architecture/contracts/plugin-manifest-service-environment.md#environment--four-kinds-of-value)):
 first each setting that declares choices, each after the settings its choices need, so
 the VPN type comes before the provider and the provider offers only those the guard runs
 over that type; then each setting and secret the guard needs to start that those answers

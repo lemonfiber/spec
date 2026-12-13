@@ -20,107 +20,110 @@ relates: [B3, G7]
 ## Purpose
 
 Give the operator the open-source-native metrics and dashboards they would
-otherwise assemble by hand — a time-series store, a dashboard renderer, and a
-per-service exporter for each app — wired, provisioned and proven rather than
-left as a weekend of glue. The live dashboard ([B3](../b-running/b3-dashboard.md))
-answers "what is my stack doing right now?"; this answers "what has it been doing,
-and is it trending somewhere I should care about?"
+otherwise assemble by hand — a collector, a time-series store, a dashboard and an
+exporter for each app — wired, kept and proven rather than left as a weekend of
+glue. The core collects and stores the metrics itself, so there is no collector
+or store to install and keep in step. The live dashboard
+([B3](../b-running/b3-dashboard.md)) answers "what is my stack doing right now?";
+this answers "what has it been doing, and is it trending somewhere I should care
+about?"
 
 ## Behaviour
 
-### It refuses a hosted metrics plane
+### Nothing leaves the machine
 
-Metrics collection and dashboards MUST use open-source, self-hostable components
-only. The stack's operational data is not shipped to a proprietary or hosted
-observability service; the collector, the store and the dashboards all run inside
-the household's own infrastructure.
+Metrics are collected, stored and drawn on the household's own machine: by the
+core, by the web surface, and by a renderer where the operator installs one. The
+stack's operational data is never shipped to a proprietary or hosted
+observability service, and the store a renderer reads is reachable only inside
+the stack.
 
-### A collector scrapes exporters, a dashboard renders them
+### The core scrapes exporters and keeps what it reads
 
-A metrics collector scrapes per-service exporters for the \*arr apps and the
-download client on a schedule, retaining the samples so trends survive a restart.
-A dashboard renderer reads that store and presents the series. The operator gets
-queue depth, throughput, error rates and resource use over time, not just an
-instantaneous number.
+A service declares the exporter it is scraped through, and an exporter for an app
+that has none of its own is a plugin like any other service. The core scrapes
+each one on a schedule and keeps the samples in its own store, so trends survive
+a restart. The operator gets queue depth, throughput, error rates and resource
+use over time, not just an instantaneous number.
 
-### Everything is provisioned as code
+### Everything is generated from the stack
 
-Scrape targets and dashboards are generated configuration, not click-ops. The set
-of things being scraped, and the dashboards shown against them, are declared and
-regenerated from the stack's own definition — so a rebuilt or moved stack comes
-back with the same observability, and the next operator can read what is being
+Scrape targets and dashboards are generated from the stack's own definition, not
+configured by hand. What is scraped, and the dashboards shown against it, come
+back the same on a rebuilt or moved stack, and the next operator can read what is
 watched without reverse-engineering a UI's saved state.
 
-### It ships a curated dashboard set
+### Dashboards are drawn on the web surface, and in a renderer if one is installed
 
-Rather than an empty renderer, the tool provisions a starting set of dashboards
-that render against the real exporters in the stack. Adding a service that has an
-exporter adds it to the scrape config and, where applicable, to the relevant
-dashboard, so coverage tracks the stack rather than drifting behind it.
+The core ships a curated set of dashboards that draw from the real exporters in
+the stack, and answers each one as data for the web surface to draw. Adding a
+service that has an exporter adds it to what is scraped and, where a dashboard
+covers it, to that dashboard. An operator who prefers a renderer of their own,
+such as Grafana, installs it as a plugin: its dashboards are provisioned from
+the same generated files, read-only, and anything it saves outside them is drift.
 
 ### It proves the pipeline, not the container
 
 A running exporter container proves nothing about whether useful metrics arrive.
-After wiring, the tool asserts empirically:
+The core asserts empirically:
 
-- **Targets up** — the collector reports each configured target as up, not merely
-  that its container is running.
-- **Series present** — the expected per-service metric series actually exist in
-  the store, so an exporter that starts but emits nothing is caught.
-- **Dashboards render** — the curated dashboards resolve their queries against
-  real data rather than showing "No data" panels.
+- **Targets up** — each target answered its last scrape, not merely that its
+  container is running.
+- **Series present** — the series each exporter declares actually exist in the
+  store, so an exporter that starts but emits nothing is caught.
+- **Dashboards render** — every panel's query resolves against stored data rather
+  than showing "No data", and a renderer's dashboards are the generated ones.
 
 A target whose container is healthy but whose series are absent is a failure, and
 is reported as one.
 
 ### Non-interactive equivalents exist
 
-Provisioning the collector, regenerating scrape targets and dashboards, and
-running the pipeline proof are each reachable as plain subcommands, so the scripter
-is never forced through a UI.
+Regenerating targets and dashboards, and running the pipeline proof, are each
+reachable as plain subcommands, so the scripter is never forced through a UI.
 
 ## States
 
 | State | Meaning |
 |-------|---------|
-| `unconfigured` | No metrics stack provisioned; offers to wire the collector, store and dashboards |
+| `unconfigured` | No service in the stack declares an exporter, so nothing is scraped |
 | `healthy` | All targets up, expected series present, dashboards rendering |
-| `partial` | Collector up but one or more targets down or missing series; names which |
-| `stale` | Collector reachable but not scraping; last sample is older than the interval |
-| `unconfigured-store` | Provisioned but the time-series store is unavailable, so nothing is being retained |
+| `partial` | Scraping, but one or more targets down, series missing or panels empty; names which |
+| `stale` | No sample is newer than two scrape intervals |
+| `unconfigured-store` | Scraping, but the core's store cannot be written, so nothing is being kept |
 
 ## Edge cases
 
 | Situation | Behaviour |
 |-----------|-----------|
 | Exporter present but the target is down | Report the target as down explicitly; a running exporter container MUST NOT be reported as a healthy target. |
-| Metric series missing after an upstream version change | Fail the series-present check and name the missing series, rather than silently rendering an empty panel. |
-| Metrics store disk growth | Enforce a retention bound and surface projected growth, so the observability stack does not quietly fill the disk it is meant to watch. |
+| Metric series missing after an upstream version change | Fail the series-present check and name the missing series, rather than silently drawing an empty panel. |
+| Metrics store disk growth | Enforce a retention bound and surface projected growth, so the store does not quietly fill the disk it is meant to watch. |
 | Scrape target behind the VPN namespace | Scrape it across the correct network path; a target reachable only inside the tunnel MUST NOT be reported down for being unroutable from the wrong namespace. |
 | Dashboard query references a renamed metric | Surface the broken panel on the render proof rather than shipping a dashboard that shows "No data" as if it were zero. |
-| Collector up but store unavailable | Distinguish "scraping but not retaining" from "healthy"; a lost store is not a healthy pipeline. |
+| Scraping but the store cannot be written | Distinguish "scraping but not keeping" from "healthy"; a store that cannot be written is not a healthy pipeline. |
 | A service with no available exporter | State that it is unmonitored rather than implying coverage; absence of an exporter is reported, not hidden. |
-| Clock skew between store and dashboard | Derive ranges from a single clock source so a panel never renders a gap or a future sample. |
-| Operator edits a dashboard by hand | Configuration is authoritative; regeneration restores the declared set and the hand-edit is reported as drift, not silently kept. |
-| High-cardinality series from a busy stack | Bound cardinality so the store is not overwhelmed; drop or aggregate rather than degrade the whole pipeline. |
+| Clock skew between the store and a renderer | Derive ranges from the core's one clock, so a panel never draws a gap or a future sample. |
+| Operator edits a dashboard by hand, in a generated file or in a renderer | The generated files are authoritative; regenerating restores them and the hand-edit is reported as drift, not silently kept. |
+| High-cardinality series from a busy stack | Bound the series each target may emit; drop and count the rest rather than degrade the whole pipeline. |
 
 ## Acceptance criteria
 
 | ID | Requirement |
 |----|-------------|
-| **K1-R1** | Metrics collection, storage and dashboards MUST use open-source, self-hostable components, and MUST NOT ship operational data to a proprietary or hosted observability plane. |
-| **K1-R2** | A collector MUST scrape per-service exporters for the \*arr apps and the download client on a schedule. |
-| **K1-R3** | Scrape targets MUST be file-provisioned as generated configuration, not configured by click-ops. |
-| **K1-R4** | Dashboards MUST be file-provisioned as generated configuration, not saved by hand in the renderer. |
-| **K1-R5** | The tool MUST assert that the collector reports each configured target as up, and MUST NOT treat a running exporter container as a healthy target. |
-| **K1-R6** | The tool MUST assert that the expected per-service metric series are present in the store, catching an exporter that starts but emits nothing. |
-| **K1-R7** | The tool MUST ship a curated dashboard set and assert that its panels resolve their queries against real data rather than rendering as empty. |
-| **K1-R8** | Adding a service that has an exporter MUST add it to the scrape configuration so coverage tracks the stack. |
-| **K1-R9** | The metrics store MUST enforce a retention bound and MUST surface projected disk growth. |
+| **K1-R1** | Metrics MUST be collected, stored and drawn on the machine, by the core, the web surface and any renderer installed, using open-source components, and MUST NOT be shipped to a third party or a hosted observability plane. |
+| **K1-R2** | The core MUST scrape the exporter each service in the stack declares, on a schedule. |
+| **K1-R3** | Scrape targets MUST be generated from the stack's definition, not configured by hand. |
+| **K1-R4** | Dashboards MUST be generated as files from the stack's definition; a renderer's dashboards MUST be provisioned from them read-only, and anything it saves outside them MUST be reported as drift. |
+| **K1-R5** | The core MUST report each target as up only where it answered its last scrape, and MUST NOT treat a running exporter container as a healthy target. |
+| **K1-R6** | The core MUST assert that the series each exporter declares are present in its store, catching an exporter that starts but emits nothing. |
+| **K1-R7** | The core MUST ship a curated dashboard set and assert that every panel's query resolves against stored data rather than drawing empty, and, where a renderer is installed, that its dashboards are the generated ones. |
+| **K1-R8** | Adding a service that has an exporter MUST add it to what is scraped, so coverage tracks the stack. |
+| **K1-R9** | The core's metrics store MUST enforce a retention bound and MUST surface projected disk growth. |
 | **K1-R10** | A target reachable only inside the VPN namespace MUST be scraped across the correct network path and MUST NOT be reported down for a namespace mismatch. |
-| **K1-R11** | A collector that is scraping but not retaining MUST be distinguished from a healthy pipeline. |
+| **K1-R11** | Scraping while the store cannot be written MUST be distinguished from a healthy pipeline. |
 | **K1-R12** | A service with no available exporter MUST be reported as unmonitored rather than implied to be covered. |
-| **K1-R13** | Provisioning, regenerating targets and dashboards, and running the pipeline proof MUST each be reachable non-interactively. |
+| **K1-R13** | Regenerating targets and dashboards, and running the pipeline proof, MUST each be reachable non-interactively. |
 | **K1-R14** | A failed target, series or render check MUST be distinguished from success, and each failure MUST carry a remedy ([G4](../g-ux/g4-error-model.md)). |
 
 ## Related
@@ -129,3 +132,4 @@ is never forced through a UI.
 - [G7 Health summary](../g-ux/g7-health-summary.md) — the single-line verdict metrics feed
 - [K2 Uptime monitoring](k2-uptime.md) — the independent second opinion on reachability
 - [C5 Storage](../c-trust/c5-storage.md) — the disk the metrics store must not quietly consume
+- [Metrics contract](../../../20-architecture/contracts/capability-contracts-metrics.md) — what is scraped, kept and drawn, and the optional renderer

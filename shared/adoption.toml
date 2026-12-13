@@ -184,6 +184,11 @@ gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
+name = "grafana"
+gates = []
+hooks = ["commit-msg", "pre-push"]
+
+[[repo]]
 name = "plex"
 gates = []
 hooks = ["commit-msg", "pre-push"]

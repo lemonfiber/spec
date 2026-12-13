@@ -99,6 +99,14 @@ and autobrr's decider answers a replay
 adapter image, so the train tags it, and each repository is held to everything below as a part's
 is.
 
+`lemonfiber-plugins/grafana` is offered the same way, Grafana as the metrics renderer over
+`metrics.render` ([K1](../10-functional/features/k-observability/k1-metrics.md)), which an
+operator installs where the dashboards the web surface draws are not enough. It runs Grafana's
+own image, which it pins, its dashboards and its datasource provisioned read-only from the files
+the core generates and its queries answered by the core's store
+([ARCH-R548](../20-architecture/contracts/capability-contracts-metrics.md)). It builds an adapter
+image, so the train tags it, and its repository is held to everything below as a part's is.
+
 `lemonfiber-plugins/uptime-kuma` puts Uptime Kuma in the outside watcher's place, filling `status.watch`
 ([ADR-0061](../00-overview/decisions/0061-the-outside-watcher-is-a-capability-the-core-provisions.md)),
 and is neither shipped nor offered, as Plex is: the operator installs it from its repository.

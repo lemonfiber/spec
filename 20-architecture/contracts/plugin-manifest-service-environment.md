@@ -1,0 +1,211 @@
+# Contract: `plugin.toml` — a service's environment
+
+**Status:** Accepted
+
+Part of the [`[[service]]` table](plugin-manifest-service.md): the environment a service is
+started with, and the four kinds of value a variable may hold. The requirements this page
+describes are listed with the rest of the contract's, under
+[Requirements](plugin-manifest.md#requirements).
+
+## Environment — four kinds of value
+
+```toml
+[service.env]
+UMASK                 = "002"
+SERVER_COUNTRIES      = { setting = "gluetun:countries", default = "Netherlands" }
+DOMAIN                = { setting = "domain", default = "home.local" }
+INDEXER_URL           = { url_of = "indexer.search" }
+UN_SONARR_0_URL       = { url_of = "library.curate", files = "tv", native = "servarr" }
+WIREGUARD_PRIVATE_KEY = { secret = "wireguard-key" }
+```
+
+| Value | Written as |
+|-------|------------|
+| A string, an integer or a boolean | A constant: the value exactly as declared |
+| `{ setting = "<name>", default = <constant> }`, with `recorded_with` where only the operator holds it, `was` where an earlier release kept it in the stack's environment file, `one_of` where the service accepts only some values and `needs` where it is read only beside other settings' values | The operator's value for that setting, or the default where none is recorded; nothing where its `needs` are not met |
+| `{ url_of = "<capability>" }`, with `files` and `native` where needed | `http://<service>:<port>`: the service the ask reaches, at the port it `listens` on |
+| `{ secret = "<name>" }` | The value of the `[[secret]]` the manifest declares by that name, in a file of the service's own and never in the project |
+
+A variable's name is upper-case letters, digits and `_`, and does not start with a
+digit. `TZ`, `PUID` and `PGID` are lemonfiber's: it writes the operator's time zone into
+every entry and the pair where `user_mode` asks for it, and a manifest naming one is
+refused (`ARCH-R229`). So are the two variables a `user_mode` table names, in that
+service's `env` (`ARCH-R372`).
+
+**Nothing a manifest writes is interpolated.** Compose substitutes `${…}` from the
+stack's environment file in any value, quoted or not. Every constant, every setting's
+value and every secret is written with `$` doubled, so it reaches the container as exactly
+itself, and no
+value a manifest declares is written as a reference to that file (`ARCH-R230`). A value
+that could name a variable there would be a field for reading whatever the file holds.
+
+**A setting is the plugin's own, or one the core publishes.** A plugin's own is
+namespaced with its id, as its own capabilities are (`gluetun:countries`), and a stack
+service's with the service's id. The core publishes four, the same for every service:
+`domain`, the operator's domain; `lan-host`, the address the household reaches the
+machine at; `timezone`, the zone the stack runs in, which it also writes as `TZ`; and
+`locale`, the house's language and region as a `language-REGION` tag, which setup asks for
+(`A2-R19`). A setting in any other namespace is refused, naming it (`ARCH-R231`).
+
+**A value only the operator holds is stood in for when recorded.** A setting or secret a
+service needs to start or pass its health check, which lemonfiber cannot mint and only
+the operator can supply, declares `recorded_with`: the stand-in `lemonfiber plugin
+record` gives it in the operator's place. It is a constant that reaches no third party,
+such as an address from a documentation range or the provider a service names `custom`,
+or `minted`, 32 random bytes made for that run alone and written in base64. The recorder
+runs the service with those stand-ins and never with an operator's value, and grants it
+what its `shape` grants as lemonfiber runs it, so CI holds it to starting under its
+posture, passing its health check and answering its probes, and skips nothing
+(`REPO-R93`). Every recording taken that way says so in its note (`ARCH-R336`). The egress
+guard dials a tunnel at a documentation address with keys made for the run; the tunnel
+never comes up, and the guard still starts and answers what it is asked:
+
+```toml
+[service.env]
+VPN_SERVICE_PROVIDER    = { setting = "gluetun:provider", default = "", recorded_with = "custom" }
+WIREGUARD_ENDPOINT_IP   = { setting = "gluetun:endpoint-ip", default = "", recorded_with = "192.0.2.1" }
+WIREGUARD_ENDPOINT_PORT = { setting = "gluetun:endpoint-port", default = "", recorded_with = "51820" }
+WIREGUARD_PUBLIC_KEY    = { setting = "gluetun:endpoint-key", default = "", recorded_with = "minted" }
+WIREGUARD_ADDRESSES     = { setting = "gluetun:addresses", default = "", recorded_with = "10.64.0.2/32" }
+WIREGUARD_PRIVATE_KEY   = { secret = "wireguard-key" }
+
+[[secret]]
+id            = "wireguard-key"
+of            = "gluetun"
+why           = "Dial the tunnel to your VPN provider, which knows this machine by the key"
+recorded_with = "minted"
+```
+
+**A setting names the values its service accepts.** `one_of` lists them: each entry is a
+constant, or `{ values = [...], needs = {...} }`, values that are choices only where the
+other settings `needs` names hold one of the values it lists. A setting's choices are
+declared once in a manifest, on one reference, and hold wherever the manifest reads it.
+`needs` on a reference, or on a [`[[secret]]`](plugin-manifest-secret.md#secret-and-override--declared-before-they-are-held),
+names the settings under whose values the variable is written and the secret asked for
+and written; where they are not met, neither is, and a secret already held is kept. A
+setting `needs` names is one the same service reads, and its value is the operator's, or
+the default where none is recorded (`ARCH-R348`, `ARCH-R349`). The egress guard runs
+Gluetun over WireGuard or OpenVPN, and offers each provider only over what Gluetun runs it
+over with what the guard can hand it, its lists of providers shortened here:
+
+```toml
+[service.env]
+VPN_TYPE                = { setting = "gluetun:vpn-type", default = "wireguard", one_of = ["wireguard", "openvpn"] }
+VPN_PORT_FORWARDING     = { setting = "gluetun:port-forwarding", default = "off", one_of = ["off", { values = ["on"], needs = { "gluetun:provider" = ["perfect privacy", "private internet access", "privatevpn", "protonvpn"] } }] }
+PORT_FORWARD_ONLY       = { setting = "gluetun:port-forwarding", default = "off", needs = { "gluetun:provider" = ["private internet access", "protonvpn"] } }
+WIREGUARD_ADDRESSES     = { setting = "gluetun:addresses", default = "", recorded_with = "10.64.0.2/32", needs = { "gluetun:vpn-type" = ["wireguard"] } }
+WIREGUARD_ENDPOINT_IP   = { setting = "gluetun:endpoint-ip", default = "", recorded_with = "192.0.2.1", needs = { "gluetun:provider" = ["custom"] } }
+WIREGUARD_PRIVATE_KEY   = { secret = "wireguard-key" }
+OPENVPN_USER            = { secret = "openvpn-user" }
+
+[service.env.VPN_SERVICE_PROVIDER]
+setting       = "gluetun:provider"
+default       = ""
+recorded_with = "custom"
+one_of        = [
+    "fastestvpn", "ivpn", "mullvad", "nordvpn", "protonvpn", "surfshark", "windscribe",
+    { values = ["airvpn", "custom"], needs = { "gluetun:vpn-type" = ["wireguard"] } },
+    { values = ["expressvpn", "private internet access", "privatevpn"], needs = { "gluetun:vpn-type" = ["openvpn"] } },
+]
+
+[[secret]]
+id            = "wireguard-key"
+of            = "gluetun"
+why           = "Dial the tunnel to your VPN provider, which knows this machine by the key"
+recorded_with = "minted"
+needs         = { "gluetun:vpn-type" = ["wireguard"] }
+
+[[secret]]
+id            = "openvpn-user"
+of            = "gluetun"
+why           = "Sign in to your VPN provider, which knows your account by this name"
+recorded_with = "minted"
+needs         = { "gluetun:vpn-type" = ["openvpn"] }
+```
+
+A table under `[service.env]` is the same reference written over several lines, for one
+whose choices would not fit on one.
+
+The manifest is held to them when it is validated: `one_of` is not empty and lists no
+value twice, at most one reference to a setting declares it, a reference's `default` is
+one of its setting's values unless it declares `recorded_with`, and every setting a
+`needs` names is one the same service reads, other than the one the reference itself
+reads, listing only values that setting's choices hold where it declares them. A
+manifest failing any is refused naming the variable or the secret and the setting
+(`ARCH-R348`).
+
+**A value outside the choices is refused by name.** A setting's choices are the values
+its `one_of` lists whose `needs` the other settings' values meet. Setting a value that is
+not one of them, or a change that leaves another setting's recorded value outside its
+own, is refused, naming the setting, the value and the choices it has. `settings set`
+takes several settings in one act and checks them together, so the VPN type and the
+provider move at once; `settings clear` takes several the same way (`ARCH-R350`).
+
+**A service waits for what it needs, and says so.** A reference that declares
+`recorded_with` names a value only the operator holds and the service needs to start
+(`ARCH-R336`). Where its `needs` are met and no operator value is recorded, or where a
+setting the service reads holds a value outside its choices, such as one filed from an
+earlier release's environment file, lemonfiber writes the rest of the project and does
+not start that service or any service that runs through it. Status, the doctor and each
+rehearsal of an install, an update or a settings change name the service and each
+setting or secret it waits for, never by value, with the choices where it has them; the
+act that gives the last of them starts it (`ARCH-R351`). So a guard with no provider
+waits, named, rather than restarting in a loop.
+
+Settings live in the core's settings store, and the operator reads and changes them from
+the command line, the web surface and the companion's operator screens alike, through
+`lemonfiber settings` and [`GET /api/settings`](web-api.md#settings). Each change
+is journalled and regenerates the entries that read it. A secret lives in the secret
+store, never in the settings store (`ARCH-R248`). Neither is the stack's environment
+file: the first run of the release that stops reading the stack's static Compose files
+reads that file once, files every value the assembled parts and the published settings
+read from it under their setting or secret, journals each, and lemonfiber does not read
+the file for them again. A part's later move in place keeps those names (`ARCH-R273`),
+so it migrates nothing. The file stays the one `lemonfiber config` reads and writes, for
+lemonfiber's own keys such as `DATA_ROOT` and `PUID` (`ARCH-R249`).
+
+**A setting names the key it was.** That filing reads each value from the key the
+manifest names in its `was`, never from a list the core keeps: `{ setting =
+"gluetun:countries", default = "Netherlands", was = "VPN_COUNTRIES" }` is filed from
+`VPN_COUNTRIES`, and a [`[[secret]]`](plugin-manifest-secret.md#secret-and-override--declared-before-they-are-held)
+declares its `was` the same way. `was` is a variable's name, held to the rules a
+variable's name is, and two settings or secrets naming one key, across the stack and
+every installed plugin, are refused naming both (`ARCH-R337`).
+
+**A URL is an ask.** `url_of` names a core capability, as an `[[ask]]` does, and is
+settled, shown and counted as one (`F14-R22` to `F14-R25`): the reading says what it
+would reach, and a substitution rewrites it. It asks for one filler and never for
+`each`, because a variable holds one address, so a variable naming a capability its
+service asks `each` of is refused. `files` narrows the ask to the filler that files that
+medium, which is how a service told about each curator in its own variable names each
+one: one `url_of` for each, by the medium it files, never by its id. Two variables naming
+one capability and medium, or a variable and an `[[ask]]` naming them, are one ask. While
+nothing fills it, the variable is left out and the ask is reported unfilled (`F4-R9`). It
+never names a service: that would be a link by name, which a plugin may not introduce
+(`F4-R12`, `ARCH-R232`).
+
+**An ask reaches the adapter, unless it says otherwise.** The core speaks contracts, so
+what fills a capability is, by default, the service that speaks its contract. A service
+that talks to the upstream in the upstream's own API says so with `native`, naming the API
+the upstream declares (`native = "servarr"`), and its ask then reaches the service the
+adapter `fronts`. An ask may name a list of APIs it talks in any of
+(`native = ["jellyfin", "emby", "plex"]`), as the request gate does, and is then filled by an
+upstream declaring any one of them, reached in the API that upstream declares. A filler
+whose upstream declares none of them leaves the ask unfilled, naming every API it names. Where the filler speaks no contract, as the stack's own services do, the
+ask reaches the filler itself (`ARCH-R253`).
+
+**A secret is declared, held, and written apart.** `{ secret = "<name>" }` names a
+[`[[secret]]`](plugin-manifest-secret.md#secret-and-override--declared-before-they-are-held) the manifest
+declares: a value lemonfiber mints, one the operator enters, one its recipe captures,
+or a credential `F14-R18` or `F14-R20` lets cross to it. lemonfiber writes it to an environment file of
+the service's own, readable by the owner alone (`0600`), names that file in the entry,
+and never writes the value into the project. Every rehearsal, reading and diagnostic
+shows the variable and the secret's name, never its value (`ARCH-R247`). A crossing
+credential is read from where it is held whenever the entry is written, never copied
+(`ARCH-R277`), and the journal keeps a secret's fingerprint, never its value
+(`ARCH-R276`).
+
+## Related
+
+- [The `[[service]]` table](plugin-manifest-service.md) — the service this environment is part of
+- [The `plugin.toml` contract](plugin-manifest.md) — the manifest the table is part of
