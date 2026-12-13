@@ -154,8 +154,29 @@ class Settle(unittest.TestCase):
                 self.assertIn("REPO-R112", printed)
 
     def test_a_manifest_naming_another_image_for_its_adapter_is_refused(self):
+        for other in ("lemonfiber/jellyfin", "else/jellyfin-adapter", "lemonfiber/sonarr-adapter"):
+            with self.subTest(other):
+                self.commit({"plugin.toml": MANIFEST.replace("lemonfiber-plugins/jellyfin", other)})
+                code, _, printed = self.settled("refs/heads/main")
+                self.assertNotEqual(code, 0)
+                self.assertIn("does not name ghcr.io/lemonfiber-plugins/jellyfin", printed)
+
+    def test_main_publishes_beside_the_adapter_published_before_the_repository_moved(self):
+        self.commit(
+            {
+                "plugin.toml": MANIFEST.replace("lemonfiber-plugins/jellyfin", "lemonfiber/jellyfin-adapter"),
+                "src/main.rs": "fn main() {}",
+            }
+        )
+        code, said, printed = self.settled("refs/heads/main")
+        self.assertEqual(code, 0, printed)
+        self.assertEqual((said["image"], said["publish"]), ("ghcr.io/lemonfiber-plugins/jellyfin", "yes"))
+        self.assertIn("nothing will pin ghcr.io/lemonfiber-plugins/jellyfin", printed)
+
+    def test_a_train_tag_is_refused_while_the_manifest_runs_the_earlier_adapter(self):
+        subprocess.run(["git", "remote", "add", "origin", str(self.root)], cwd=self.root, check=True)
         self.commit({"plugin.toml": MANIFEST.replace("lemonfiber-plugins/jellyfin", "lemonfiber/jellyfin-adapter")})
-        code, _, printed = self.settled("refs/heads/main")
+        code, _, printed = self.settled("refs/tags/v0.18.0")
         self.assertNotEqual(code, 0)
         self.assertIn("does not name ghcr.io/lemonfiber-plugins/jellyfin", printed)
 

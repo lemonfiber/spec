@@ -16,7 +16,10 @@
 # `ghcr.io/lemonfiber-plugins/<repository>:<tag>`, named after the plugin's repository and
 # not its crate (REPO-R112), which carries BuildKit's SBOM and provenance, and
 # gets a build-provenance attestation and an SBOM attestation per platform from GitHub.
-# A tag already published is kept, never moved.
+# A tag already published is kept, never moved. A commit on `main` whose adapter
+# service still runs `ghcr.io/lemonfiber/<id>-adapter`, the name the adapter had before
+# its repository moved to lemonfiber-plugins, publishes all the same, and nothing pins
+# it until the manifest names the image it is published as; a tag is refused there.
 #
 # The manifest names the adapter by digest, so the digest reaches it after the publish:
 # `manifest-pin`, called with `pin: adapter`, updates one rolling pull request on the
@@ -135,7 +138,11 @@ jobs:
           if adapters:
               if tagged and manifest["plugin"]["version"] != crate["version"]:
                   sys.exit(f"::error::the manifest declares {manifest['plugin']['version']}, so it is not tagged {tag}")
-              if [one["image"] for one in adapters] != [image]:
+              named = [one["image"] for one in adapters]
+              legacy = image.replace("ghcr.io/lemonfiber-plugins/", "ghcr.io/lemonfiber/", 1) + "-adapter"
+              if not tagged and named == [legacy]:
+                  print(f"::notice::the manifest's adapter service still runs {legacy}, so nothing will pin {image}")
+              elif named != [image]:
                   sys.exit(f"::error::the manifest's adapter service does not name {image}")
           else:
               print(f"::notice::plugin.toml declares no adapter service yet, so nothing will pin {image}")
