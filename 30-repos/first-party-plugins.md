@@ -88,6 +88,17 @@ runs Configarr's own image as a scheduled service, which runs to completion at t
 schedule names, and builds an adapter image, so the train tags it, and its repository is held
 to everything below as a part's is.
 
+`lemonfiber-plugins/cross-seed` and `lemonfiber-plugins/autobrr` are offered the same way, each filling a
+capability no part fills: cross-seed as the cross-seeding tool over `torrent.crossseed`
+([H1](../10-functional/features/h-glue/h1-cross-seed.md)), and autobrr as the announce watcher
+over `release.announce` ([H2](../10-functional/features/h-glue/h2-autobrr.md)). Each runs its
+upstream's image, which it pins, beside a second instance of it: cross-seed's rehearsal instance
+answers a dry run ([ARCH-R532](../20-architecture/contracts/capability-contracts-cross-seed.md)),
+and autobrr's decider answers a replay
+([ARCH-R531](../20-architecture/contracts/capability-contracts-announce.md)). Each builds an
+adapter image, so the train tags it, and each repository is held to everything below as a part's
+is.
+
 `lemonfiber-plugins/uptime-kuma` puts Uptime Kuma in the outside watcher's place, filling `status.watch`
 ([ADR-0061](../00-overview/decisions/0061-the-outside-watcher-is-a-capability-the-core-provisions.md)),
 and is neither shipped nor offered, as Plex is: the operator installs it from its repository.

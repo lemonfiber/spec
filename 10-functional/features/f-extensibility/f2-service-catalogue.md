@@ -133,7 +133,7 @@ stack rather than with this document.
 | Readarr | Discontinued upstream in 2025; Bindery replaces it |
 | **Melodarr** | Presents itself as an actively maintained Lidarr successor. It is a fork with **two days of commits, no releases, no published image, and no activity since April 2026**. Investigated and rejected — a dead fork is worse than a slow-moving working project. |
 | Beets, Headphones | Beets is a tagger and organiser, not acquisition automation; Headphones is effectively dead. Neither replaces Lidarr. |
-| Autobrr, cross-seed | Substantial sub-projects; deferred |
+| Autobrr, cross-seed | Automations of torrent grabbing that a stack without a torrent client has no use for; offered as first-party plugins ([H1](../h-glue/h1-cross-seed.md), [H2](../h-glue/h2-autobrr.md)) and not shipped |
 | Tdarr | Transcode automation; weak fit without hardware acceleration on two of three platforms |
 | Authelia, Authentik | Admin surfaces are loopback-only, so SSO solves a problem the stack doesn't have |
 | Watchtower | Automatic updates of state-migrating services is the failure mode [E1](../e-maintenance/e1-stack-updates.md) exists to prevent |
