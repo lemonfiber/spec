@@ -71,6 +71,10 @@ It is not only the end of setup (`D3-R13`). The operator names something to
 fetch, or names nothing and lets the stack pick something likely to work, and
 starts it. A stack that acquires nothing is offered the walk that fits it.
 
+Before a walk starts, the app reads the stack's offer: the walk it would give, or
+what is missing first, said as the reason a walk would stop at. The start stays
+offered either way.
+
 ### Leaving does not stop it
 
 A walkthrough the operator walks away from goes on: whatever was downloading keeps
@@ -125,6 +129,7 @@ every import costs its size again. The app shows which happened (`D3-R8`).
 | **N24-R8** | A walkthrough that stopped MUST show the step, the reason, the remedy and the services' logs together, and *nothing matched* MUST NOT be rendered as the indexers failing (`D3-R4`, `D3-R5`). |
 | **N24-R9** | Where an import copied rather than linked, the app MUST say so (`D3-R8`). |
 | **N24-R10** | A rehearsed choice MUST be labelled as a rehearsal (`N6-R1`), and MUST NOT be presented as recorded. |
+| **N24-R11** | Before a walkthrough starts, the app MUST show the operator the stack's offer: the shape of walk the stack would give, or what is missing first, in the sentence a walk that stopped there is shown with (`D3-R4`, `ARCH-R512`). The offer MUST NOT withhold starting a walk (`N24-R6`), and MUST NOT be shown to a member. |
 
 ## Notes
 
@@ -142,6 +147,7 @@ every import costs its size again. The app shows which happened (`D3-R8`).
 | `N24-R8` | `stopped`: `step`, `reason`, `remedy`, `logs`; `reason` keeps `nothing-matched` apart from `indexers-failed` | — |
 | `N24-R9` | `link`: `hardlinked` or `copied` | — |
 | `N24-R10` | `disposition: rehearsed` | — |
+| `N24-R11` | `walkthrough-offer`: `offer`, `pipeline` or `library-only`, or `not` with the `reason` a walk would stop at | — |
 
 **D2-R10 is not a row.** Comparing a preset's projected size with the room
 there is asks for a sum the contract does not carry: `size_per_hour` is a rate,

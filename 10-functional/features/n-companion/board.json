@@ -454,13 +454,15 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": [],
-      "milestone": null,
+      "milestones": ["M11"],
+      "milestone": "M11",
       "priority": "P2",
       "labels": ["mobile", "quality", "transcoding", "ux"],
       "requires": ["N1", "D2", "D3"],
       "relates": ["N8", "N15", "N19"],
-      "versions": [],
+      "versions": [
+        {"version": "0.20.0", "status": "planned"}
+      ],
       "path": "n-companion/n24-choosing-and-trying.md"
     },
     {
