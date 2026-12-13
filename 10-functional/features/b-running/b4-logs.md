@@ -69,6 +69,24 @@ A filtered view can be exported for a forum post or issue, passing through
 [support bundle redaction](../c-trust/c4-support-bundle.md) so API keys and
 credentials never leave the machine.
 
+### lemonfiber's own lines
+
+lemonfiber keeps a log of its own beside its configuration, `lemonfiber.log`, read
+as the service `lemonfiber` beside the stack's services. It holds what a household
+member was not told: each refusal the web interface words for a member, with the
+operation the member asked and the words the operator would have read. A member is
+told what to do next; the operator reads why it happened here.
+
+The file is capped at 1 MiB. A line that would take it past the cap first moves it
+to `lemonfiber.log.1`, in place of any earlier one, so at most 2 MiB is kept.
+Uninstall removes both, and the listing of what lemonfiber stores names both.
+
+A line carries the instant it was written, the operation, the error code the member
+was shown and the words: a service's own words where a service answered, with every
+credential withheld as a problem's detail withholds it. It never carries a sign-in,
+device or approval code a member typed or a device showed, a credential, a token, a
+password or a PIN.
+
 ## States
 
 | State | Meaning |
@@ -113,6 +131,9 @@ credentials never leave the machine.
 | **B4-R11** | A service restarting mid-view MUST be noted in the stream without ending the view. |
 | **B4-R12** | An empty result MUST be stated, with the number of lines scanned. |
 | **B4-R13** | Historical logs MUST be read from the tail backwards, not by loading the whole file. |
+| **B4-R14** | lemonfiber MUST keep its own log, `lemonfiber.log`, beside the environment file in its configuration directory. It MUST be named in the listing of what lemonfiber stores (`G8-R7`) and removed on uninstall (`G8-R8`). A line that would take the file past 1 MiB MUST first move the file to `lemonfiber.log.1`, replacing any earlier one, so that no more than those two files are ever kept. |
+| **B4-R15** | Each line of lemonfiber's own log MUST be one JSON object holding `at`, the instant it was written in RFC 3339 UTC with nine fractional digits as the engine stamps a line; `operation`, what was asked; `code`, the error code the member was answered with; and `said`, the words, with every credential withheld as a problem's detail withholds it. A line MUST NOT carry a sign-in, device or approval code a member typed or a device showed, a credential, a token, a password or a PIN. |
+| **B4-R16** | `lemonfiber logs` and `GET /api/logs` MUST read lemonfiber's own log as the service `lemonfiber` where a read names it among its services, or names no service and no form. Its lines MUST be interleaved by their instant with the services' lines (`B4-R1`), its `tail` taken from its lines as from each service's, read from the tail backwards (`B4-R13`). A read that follows MUST carry each line written while it follows. |
 
 ## Related
 

@@ -81,13 +81,14 @@
       "status": "accepted",
       "maturity": "shipped",
       "shipped": "0.8.0",
-      "milestones": ["M6"],
+      "milestones": ["M6", "M11"],
       "milestone": "M6",
       "priority": null,
       "labels": ["tui"],
       "requires": ["G4"],
       "relates": ["B3", "C1", "C4"],
       "versions": [
+        {"version": "0.21.0", "status": "planned"},
         {"version": "0.8.0", "status": "released"}
       ],
       "path": "b-running/b4-logs.md"
