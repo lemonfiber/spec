@@ -77,7 +77,6 @@ GET /api/requests/{reference}/poster?…        GET /api/notify
 GET /api/notify/mine    GET /api/settled
 GET /api/in-flight?…    GET /api/served
 GET /api/copying       GET /api/automations
-GET /api/cross-seed     GET /api/announce
 GET /api/subtitles      GET /api/subtitles/languages
 GET /api/walkthrough/offer
 ```
