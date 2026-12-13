@@ -312,6 +312,14 @@ that this run never drew is refused as an unknown session is, and the answer cle
 cookie, so a browser stops sending a secret nothing admits (`ARCH-R907`). Two runs reached
 at the same loopback name share one cookie, and the newest sign-in's replaces the other's.
 
+What that leaves is stated rather than hoped away. A service on the surface's host that
+reads the cookie from a request the browser sent it can replay the wake secret: it can
+confirm a wake falsely, which marks that sign-in's browser endpoint proven
+(`ARCH-R402`, `ARCH-R505`) though the browser never showed it, and it can read what each wake
+sent to that sign-in's endpoints said in the last 24 hours. It can do nothing else, and it
+cannot find a wake it was not told of: every wake id is drawn from at least 128 random
+bits (`ARCH-R908`), so a wake secret enumerates nothing.
+
 ### Wrong answers are counted
 
 Failed answers are rate-limited, and the limit is on the surface rather than on the caller's
