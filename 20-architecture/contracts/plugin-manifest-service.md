@@ -281,8 +281,9 @@ rehearsal     = { service = "cross-seed-rehearsal", at = "/rehearsal" }
 ```
 
 - **A sibling and nothing more.** `service` names another service of the same plugin, pinned
-  to the same image digest as the service `fronts` names, speaking no contract and publishing
-  no port. A sibling breaking any of these is refused naming the field.
+  to the same image digest as the service `fronts` names, speaking no contract, publishing
+  no port, and held inside the stack by `network.internal = true`. A sibling breaking any of
+  these is refused naming the field.
 - **The whole directory, read-write.** lemonfiber mounts the sibling's whole configuration
   directory at `at`, held to the rules `shares_config` is held to and not its path, and no
   path inside it.
