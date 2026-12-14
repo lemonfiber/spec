@@ -275,7 +275,7 @@ class PluginReposTests(Workspace):
     def test_the_registry_this_repository_holds_names_its_plugins(self):
         registry = tomllib.loads((HERE.parent / "30-repos/repos.toml").read_text(encoding="utf-8"))
         published = manifest_repos.plugin_repos(registry)
-        self.assertEqual(len(published), 35)
+        self.assertEqual(len(published), 36)
         self.assertTrue(all(name == plugin for name, plugin in published.items()))
         self.assertTrue(
             all(entry.get("org") == PLUGINS for entry in registry["repo"] if "plugin" in entry), published
@@ -314,6 +314,7 @@ class PluginReposTests(Workspace):
             "cross-seed",
             "autobrr",
             "grafana",
+            "gatus",
         ]
         self.assertEqual(
             manifest_repos.train_plugins(registry),
