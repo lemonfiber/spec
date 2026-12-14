@@ -45,7 +45,7 @@ on:
     # right on the day it becomes one. A gating workflow left out can be the last
     # to finish, with nothing afterwards to notice the pull request became
     # mergeable.
-    workflows: [codeql, commitlint, coverage, dco, docs, hygiene, integrity, security, sonar]
+    workflows: [codeql, commitlint, coverage, dco, hygiene, integrity, security, sonar]
     types: [completed]
   pull_request_review:
     types: [submitted]
