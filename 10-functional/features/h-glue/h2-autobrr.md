@@ -5,7 +5,7 @@ kind: feature
 area: H
 audience: operator
 status: accepted
-maturity: planned
+maturity: building
 priority: P1
 labels: [wiring, queue, verification, notifications]
 relates: [D1, C7]
