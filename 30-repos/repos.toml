@@ -562,6 +562,16 @@ plugin = "gatus"
 image = true
 
 [[repo]]
+name = "ombi"
+org = "lemonfiber-plugins"
+group = "impl"
+spec = ["first-party-plugins.md"]
+lang = "Rust"
+note = "Ombi as the request service, which the bundle neither ships nor offers, standing in for Seerr: the adapter speaking request.intake beside the upstream's image, through the API Ombi answers to the key lemonfiber minted, so the train tags it"
+plugin = "ombi"
+image = true
+
+[[repo]]
 name = "cross-seed"
 org = "lemonfiber-plugins"
 group = "impl"
@@ -806,11 +816,6 @@ note = "The plugin an author copies; the catalogue lists it, this map does not"
 name = "komga"
 org = "lemonfiber-plugins"
 note = "A plugin, and the catalogue is where a plugin is found"
-
-[[ungoverned]]
-name = "ombi"
-org = "lemonfiber-plugins"
-note = "Made from the template for a first-party plugin not yet built, and on the map once it is"
 
 [[ungoverned]]
 name = "lazylibrarian"
