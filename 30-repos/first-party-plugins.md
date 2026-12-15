@@ -130,6 +130,16 @@ administrator of its own that nobody signs in as, writes the key lemonfiber mint
 Ombi answers its API to, and turns Ombi's analytics off. It builds an adapter image, so the
 train tags it, and its repository is held to everything below as a part's is.
 
+`lemonfiber-plugins/lazylibrarian` puts LazyLibrarian in the book curator's place in Bindery's
+stead, the substitute that proves `books.curate`
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
+neither shipped nor offered either. LazyLibrarian starts from a configuration written once at
+install, holding the key lemonfiber minted as the one its API answers to and an account
+lemonfiber minted for its web interface, with its telemetry off; nothing writes it while
+LazyLibrarian runs. Its adapter speaks `library.curate` and `books.curate` through that API, and
+answers what the API cannot do as unsupported. It builds an adapter image, so the train tags
+it, and its repository is held to everything below as a part's is.
+
 ## What each holds
 
 | Path | What it is |
