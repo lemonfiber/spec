@@ -39,7 +39,9 @@ checking in at every beat it acts on:
 - the guard on the data location, which passes the forwarded port on each minute, checks
   in each minute under `lemonfiber:job:guard`;
 - the clock that closes requests nobody ruled on, which wakes each hour, checks in at each
-  wake under `lemonfiber:job:expiring`.
+  wake under `lemonfiber:job:expiring`;
+- the upkeep, which wakes each hour to learn what the line carried and run the update check,
+  checks in at each wake under `lemonfiber:job:upkeep`.
 
 A job's heartbeat is provisioned only where the service manager hosts its command, since a
 command nobody hosts is not expected to run.

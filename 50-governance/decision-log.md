@@ -876,6 +876,12 @@ Decisions about a repository outside this organisation, such as
 | `release.announce` and `music.curate` are exempt from proof by a substitute, as no maintained second filler exists for either: Trackarr is a private BitTorrent tracker, not a tool that reads announce channels, and autodl-irssi is an irssi plugin last pushed in 2021; Headphones' last release is 2025-07-01 and its last push 2025-08-08. Decided by main on the recommendation, the user not answering within the question's time | [F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md) |
 | lemonfiber keeps a log of its own, a JSON-lines file beside its configuration capped at 1 MiB with one earlier file kept, read as the service `lemonfiber` beside the stack's services and interleaved with them by instant. The web API writes one line to it for each refusal it words for a household member, holding the operation, the error code the member was shown and the words they were not told, and never a sign-in, device or approval code, a credential or a member's secret; no service may take the id `lemonfiber`. Decided by main, refining the choice main made when the question went unanswered | [B4-R14, B4-R15, B4-R16](../10-functional/features/b-running/b4-logs.md), [ARCH-R555](../20-architecture/contracts/plugin-manifest.md), [ARCH-R556](../20-architecture/contracts/web-api.md) |
 
+## 2026-12-15
+
+| Decision | Where it lives |
+|---|---|
+| `lemonfiber upkeep` is a fourth hostable command and a third job: it wakes each hour, reads the line as a run asking nothing does, keeping what it carried and applying a spent cap, runs the update check, and checks in under `lemonfiber:job:upkeep`, since every `GET` is carried out as a rehearsal and keeps nothing; ADR-0062's list of jobs is amended in place | [ADR-0062](../00-overview/decisions/0062-a-job-checks-in-to-the-outside-watcher-over-its-contract.md), [ARCH-R905](../20-architecture/contracts/web-api.md), [D10-R8](../10-functional/features/d-content/d10-bandwidth.md), [K2-R15](../10-functional/features/k-observability/k2-uptime.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)
