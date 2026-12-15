@@ -110,6 +110,28 @@ class AwaitingMaintainer(unittest.TestCase):
     def test_a_review_on_a_pull_request_with_no_label_starts_nothing(self):
         self.assertFalse(self.starts(labelled("pull_request_review", [], "approved")))
 
+    def test_a_head_the_verdict_asks_about_is_evaluated(self):
+        self.assertTrue(self.starts({"github": {"event_name": "workflow_dispatch", "repository": REPO, "event": {}}}))
+
+
+class TheVerdictAsksTheGate(unittest.TestCase):
+    """Whose judged head the verdict asks awaiting-maintainer about: those it would read in full."""
+
+    def setUp(self):
+        self.held = condition("pin-only-verdict.yml", "ask-the-gate")
+
+    def asks(self, context: dict) -> bool:
+        return decides(self.held, context)
+
+    def test_a_fork_s_head_is_asked_about(self):
+        self.assertTrue(self.asks(run(head="someone/core")))
+
+    def test_a_head_a_bot_pushed_here_is_asked_about(self):
+        self.assertTrue(self.asks(run(actor="Bot")))
+
+    def test_a_head_a_person_pushed_here_is_not(self):
+        self.assertFalse(self.asks(run(actor="User")))
+
 
 class PinOnlyVerdict(unittest.TestCase):
     """Which runs the verdict judges: the relay's, on a pull request, and no other (Q-R83, Q-R84)."""

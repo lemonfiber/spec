@@ -26,3 +26,26 @@ jobs:
       check-source: app
     secrets:
       RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
+  # Posting the check can be the last thing a pull request waits for, and this
+  # run stands at the default branch, not at the head it judged, so nothing
+  # awaiting-maintainer waits for re-asks after it. This asks, naming that head,
+  # where awaiting-maintainer would read a finished run in full.
+  ask-the-gate:
+    needs: verdict
+    if: >-
+      github.event.workflow_run.head_repository.full_name != github.repository
+      || github.event.workflow_run.actor.type == 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Ask awaiting-maintainer about the head just judged
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: >-
+          gh api --method POST "repos/${REPO}/actions/workflows/awaiting-maintainer.yml/dispatches"
+          -f ref="$DEFAULT_BRANCH" -f "inputs[head_sha]=$HEAD_SHA"
