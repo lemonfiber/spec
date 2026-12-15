@@ -79,6 +79,11 @@ chooses it as the filler, and everything that asked for that capability now reac
 new service. What changes is a setting, and it is journalled like any other change, so it
 appears in the history and can be put back.
 
+A capability the core asks over its contract for its own use — the watcher it provisions
+monitors on is one — has an asker even where nothing in the stack and no installed plugin
+asks for it: the core. Choosing another filler for it is the same substitution, recorded,
+journalled and put back as any other, rather than refused for want of an asker.
+
 ### Two claimants is a refusal, not a race
 
 Where two plugins claim the same capability, or two would override the same thing,
@@ -269,6 +274,7 @@ change rather than reported after it.
 | **F4-R28** | Choosing which service fills a capability MUST be rehearsable over the web API, MUST write nothing when rehearsed, and MUST answer with what fills the capability now, what would fill it and what the change would leave unfilled (`F4-R11`). |
 | **F4-R29** | Choosing which service fills a capability MUST take an optional reason, alike at the command line and as the web API action (`ARCH-R48`); a reason given MUST be recorded with the choice and read back as the choice's `why` wherever the choice is read, and a choice given none MUST be read back with none. |
 | **F4-R30** | Rehearsing a choice of which service fills a capability MUST answer with an offer naming what it read; the choice MUST take that offer as its yes, alike at the command line and over the web API (`ARCH-R48`), MUST build it again from the wiring as it stands when it runs, and MUST be refused, naming what moved, where the two differ ([ADR-0031](../../../00-overview/decisions/0031-a-plugin-and-a-choice-are-web-writes-a-credential-is-not.md)). |
+| **F4-R31** | A capability the core asks over its contract for its own use MUST be choosable as a substitution where nothing in the stack and no installed plugin asks for it, and the choice MUST be recorded, journalled and undone as any other (`F4-R10`, `F4-R27`). |
 
 ## Related
 
