@@ -806,3 +806,28 @@ note = "The plugin an author copies; the catalogue lists it, this map does not"
 name = "komga"
 org = "lemonfiber-plugins"
 note = "A plugin, and the catalogue is where a plugin is found"
+
+[[ungoverned]]
+name = "ombi"
+org = "lemonfiber-plugins"
+note = "Made from the template for a first-party plugin not yet built, and on the map once it is"
+
+[[ungoverned]]
+name = "lazylibrarian"
+org = "lemonfiber-plugins"
+note = "Made from the template for a first-party plugin not yet built, and on the map once it is"
+
+[[ungoverned]]
+name = "sublarr"
+org = "lemonfiber-plugins"
+note = "Made from the template for a first-party plugin not yet built, and on the map once it is"
+
+[[ungoverned]]
+name = "headphones"
+org = "lemonfiber-plugins"
+note = "Made from the template for a first-party plugin not yet built, and on the map once it is"
+
+[[ungoverned]]
+name = "trackarr"
+org = "lemonfiber-plugins"
+note = "Made from the template for a first-party plugin not yet built, and on the map once it is"
