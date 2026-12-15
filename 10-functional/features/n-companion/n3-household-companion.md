@@ -90,6 +90,11 @@ approval, and whether they have allowance left
 
 Somebody who has run out is told so before they ask, not after.
 
+An author, an artist or a series the core says was put together from what the search
+found, rather than held by the house's curator as itself, carries a quiet note that it
+is approximate ([D4](../d-content/d4-request-flow.md)). The note is the core's answer;
+the app never decides on its own that a title is approximate.
+
 ### Four tabs, and nothing technical behind any of them
 
 A member's app is Home, Search, Requests and Profile. Home leads with their own
@@ -265,6 +270,7 @@ does not hold a second copy of them.
 | **N3-R45** | A title MUST play through the grant the core gave this device, at the location the core states for it ([ADR-0027](../../../00-overview/decisions/0027-a-member-plays-what-the-core-authorised.md)), and MUST NOT play on a pass carried in an address: the app MUST NOT send `play`, which answers a browser such a pass (`ARCH-R420`). |
 | **N3-R46** | Where `GET /api/capabilities` lists `device-approve` for the member (`ARCH-R511`), Profile MUST offer watching on another device: one field for the code that device's own app shows, sent with `device-approve` (`D11-R21`), and in household words that the device may play now or, in the core's sentence, why not, a code that let no device in, a media server that cannot approve one and too many codes asked (`D11-R22`) among them. It MUST NOT show a token, a session, the media server's name or any step at the media server, and MUST NOT offer it where capabilities does not list `device-approve`. |
 | **N3-R47** | The app MUST say the member's client is in use with `spoke` (`ARCH-R909`) when it is opened or brought back to the foreground and every 24 hours while it stays open, and MUST NOT send it from a wake in the background, so the grant it plays on holds while the phone is used and lapses once it is not (`D11-R23`). |
+| **N3-R48** | A title a member's search finds MUST carry a quiet note that it is approximate, beside what it is, where the core answers it `approximate` (`D4-R28`), and MUST NOT where the core leaves it out. The app MUST NOT decide on its own that a title is approximate. |
 
 ## Related
 

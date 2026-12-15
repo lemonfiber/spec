@@ -61,12 +61,14 @@ Their own requests, in household words. What they may ask for, with approval and
 allowance stated before they ask. What the household holds. And playing it.
 
 Find asks for every kind of title the member may ask for, music and books among
-them, in the units each is asked in. Where to watch is the front door in household
-words, each address also a scannable code, and an address that will not answer from
-where they are is left out. "Tell me when…" lists the ways the operator offers by
-their household names, for the member to tick. Their own requests that changed
-since they last looked are marked new, and what they looked at is kept in their
-browser alone, never on the stack.
+them, in the units each is asked in. An author, an artist or a series the core says
+was put together from what the search found carries a quiet note that it is
+approximate, as it does on the companion. Where to watch is the front door in
+household words, each address also a scannable code, and an address that will not
+answer from where they are is left out. "Tell me when…" lists the ways the operator
+offers by their household names, for the member to tick. Their own requests that
+changed since they last looked are marked new, and what they looked at is kept in
+their browser alone, never on the stack.
 
 ### Playing it
 
@@ -203,6 +205,7 @@ and the household member is the one who finds out.
 | **G10-R23** | While browser waking is on (`ARCH-R504`), the surface MUST offer the member to be told on this device when something they asked for is ready, registering this browser as their own endpoint with the stack's public key (`ARCH-R503`) and waking it as `G11-R40` says, and MUST NOT show a push service, an endpoint or a key; while it is off the surface MUST NOT offer it. |
 | **G10-R24** | Every signed-in surface, a member's, the operator's console and the first-run setup wizard alike, MUST offer signing out. Signing out MUST ask the core to end the session with `DELETE /api/session` (`ARCH-R907`), MUST forget what the tab holds whatever the core answers or whether it answers at all, and MUST return to the one form saying the person signed out. |
 | **G10-R25** | A member's surface MUST say it is in use with `spoke` (`ARCH-R909`) when the page is opened or shown again and every 24 hours while it stays open, and MUST NOT send it from its worker, so the grant its browser plays on holds while the page is used and lapses once it is not (`D11-R23`). |
+| **G10-R26** | Find MUST show a quiet note that a title is approximate, beside what it is, where `GET /api/askable` answers it `approximate` (`D4-R28`), and MUST NOT where the read leaves it out. The surface MUST NOT decide on its own that a title is approximate. |
 
 ## Related
 
