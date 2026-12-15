@@ -84,10 +84,10 @@ GET /api/playback-stats     POST /api/actions/playback-stats-backfill
 
 `/api/playback-stats` answers the operator whether the record of viewing works and nothing of
 what anybody watched: the state (`unconfigured`, `verifying`, `ingesting`, `backfilled`,
-`forward-only` or `degraded`), the proof, when a session was last heard, the backfill's horizon
+`forward-only` or `degraded`), the proof, whether the recorder is hosted, when a session was last heard, the backfill's horizon
 and how far it has come, how many days are kept, and each day's totals of plays and hours, which
-name nobody (`H8-R14`, `H8-R15`, `ARCH-R537`). A backfill starts at once and is read, never
-waited on; the proof queries the most recent play back from the core's own store. All three are
+name nobody (`H8-R14`, `H8-R15`, `ARCH-R537`). A backfill is asked of the recorder, answered at
+once and read, never waited on; the proof queries the most recent play back from the core's own store. All three are
 the operator's, as `lemonfiber playback-stats show`, `backfill` and `prove` are (`ARCH-R538`).
 
 ## Library cleanup
@@ -129,7 +129,7 @@ GET /api/watched        POST /api/actions/watched-hide
 
 `/api/watched` answers a member session, and a key scoped to a member, with that member's own
 viewing history and nobody else's: each title, when it was watched and how far through, in the
-household's words. It is refused to an operator session and to a `read` or `act` key, because
+household's words, and `begins`, where the record's history begins. It is refused to an operator session and to a `read` or `act` key, because
 the operator is answered whether the statistics work, on `/api/automations`, and never what
 anybody watched (`H8-R15`). Where the operator has turned members' history off with
 `LEMONFIBER_MEMBER_HISTORY`, nothing is kept per member while it is off, and it answers that
