@@ -897,6 +897,12 @@ Decisions about a repository outside this organisation, such as
 | A member is told a title their search found is approximate, as a quiet note beside what it is, on the companion and on the web alike, so both surfaces stay in parity: the user chose "Companion and web (Recommended)". The note is the core's `approximate` (`D4-R28`), rendered and never decided by either surface. Decided by the user through main, 2026-12-15. | [N3-R48](../10-functional/features/n-companion/n3-household-companion.md), [G10-R26](../10-functional/features/g-ux/g10-household-web.md) |
 | The bundle offers Uptime Kuma and Gatus in a `watch` profile that runs beside whichever forms run, and cross-seed and autobrr in the `torrent` profile, so an operator installs each by its id. Decided by main, 2026-12-15 | [ARCH-R394](../20-architecture/contracts/bundle.md), [ARCH-R410](../20-architecture/contracts/bundle.md), [first-party plugins](../30-repos/first-party-plugins.md) |
 
+## 2026-12-16
+
+| Decision | Where it lives |
+|---|---|
+| A command whose image pinned by its digest the container engine could not resolve is run again, at most three more times, after 10, 20 and 40 seconds, each wait said, and still unresolved it is reported as the engine answered it; an image named by its tag is not tried again. The retry lives in the core rather than in a workflow pulling ahead, so an operator's install meets it as the substitutes workflow does. Decided by main, 2026-12-16 | [B2-R24](../10-functional/features/b-running/b2-lifecycle.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)
