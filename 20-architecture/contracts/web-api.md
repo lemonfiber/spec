@@ -515,11 +515,11 @@ disruptive checks. An action takes the same request as the argument `dry_run` an
 answers it as its command does. A rehearsal writes nothing and answers with the envelope
 the command's rehearsal renders, and that envelope says it was a rehearsal; an action
 whose command refuses the flag refuses the argument with the same reason (`ARCH-R131`).
-`rehearsed` says an answer is a rehearsal's report of a change, not what a run did, so a read
-asked as a rehearsal answers as it always does, `rehearsed` false. Every `GET` and `HEAD` is
-carried out as a rehearsal (`ARCH-R905`): `/api/space` and `/api/update` answer `rehearsed`
-true, and a storage check's hardlink test, which removes the files it makes, is all a read
-does on disk.
+`rehearsed` says an answer is a rehearsal's report of a change, not what a run did, so a
+read asked as a rehearsal answers as it always does, `rehearsed` false. Every `GET` and
+`HEAD` is carried out as a rehearsal (`ARCH-R905`): one whose command reports a rehearsal,
+such as `/api/space` or `/api/household`, answers `rehearsed` true, and a storage check's
+hardlink test, which removes the files it makes, is all a read does on disk.
 
 A revocation rehearses as an action does. `DELETE /api/keys/{name}`,
 `DELETE /api/device-keys/{name}` and `DELETE /api/push-endpoints/{name}` take
