@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 198 goals, seeded from the roadmap milestone this version serves;
+# 202 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -204,6 +204,7 @@ goals   = [
     "OPS-R98",
     "D11-R21",
     "D11-R22",
+    "D11-R23",
     "C10-R35",
     "C10-R36",
     "C10-R37",
@@ -213,6 +214,7 @@ goals   = [
     "G10-R22",
     "G10-R23",
     "G10-R24",
+    "G10-R25",
     "G11-R38",
     "G11-R39",
     "G11-R40",
@@ -233,6 +235,7 @@ goals   = [
     "ARCH-R906",
     "ARCH-R907",
     "ARCH-R908",
+    "ARCH-R909",
     "ARCH-R507",
     "ARCH-R519",
     "ARCH-R508",
@@ -243,6 +246,7 @@ goals   = [
     "ARCH-R513",
     "N24-R11",
     "N3-R46",
+    "N3-R47",
     "N1-R87",
     "G3-R16",
     "G3-R17",
