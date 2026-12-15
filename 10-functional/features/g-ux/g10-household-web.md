@@ -5,7 +5,7 @@ kind: feature
 area: G
 audience: household
 status: accepted
-maturity: built
+maturity: building
 priority: P2
 labels: [web, household, ux]
 requires: [D4, D6, G1]
@@ -167,6 +167,7 @@ and the household member is the one who finds out.
 | The stack is unreachable | Their own requests are shown from the last read, marked with when. Asking for something new is declined rather than queued. |
 | The media server cannot be reached from this network | Playback is declined, saying the stack cannot be reached from here. Nothing buffers and nothing is queued. |
 | A member is removed from the household while signed in | The next call is refused by the core, and the surface returns to signed-out rather than continuing to render what it had. |
+| The person signs out while the stack cannot be reached | The tab forgets the sign-in anyway, and the form says the house could not be told, so the sign-in keeps working elsewhere until it runs out. |
 | A member opens an address that is not theirs | Refused in the core's words, rather than answered with an empty page. |
 | Parental limits hide a title | It is not shown. The surface does not display a title it then refuses to request. |
 | The core lists no channel for the member | Live TV is not shown, neither empty nor as a way to it. |
@@ -200,6 +201,7 @@ and the household member is the one who finds out.
 | **G10-R21** | The player MUST play a channel from the transcoded playlist the core answers for it at the stack's front door with the pass in it (`D11-R18`), unchanged, MUST ask the core to renew that pass before it lapses and tell the core it stopped when the member leaves the channel, MUST say in household words why where the core refuses to play it or to renew its pass and play nothing more, and MUST NOT hold a media server session or token of the member's. |
 | **G10-R22** | Where the core can approve a code a device shows for the member (`ARCH-R500`), the surface MUST offer watching on another device: one field for the code that device shows, sent with `device-approve`, and in household words that the device may play now or why not. It MUST NOT show a token, a session, the media server's name or any step at the media server, and MUST NOT offer it where the core cannot approve a code. |
 | **G10-R23** | While browser waking is on (`ARCH-R504`), the surface MUST offer the member to be told on this device when something they asked for is ready, registering this browser as their own endpoint with the stack's public key (`ARCH-R503`) and waking it as `G11-R40` says, and MUST NOT show a push service, an endpoint or a key; while it is off the surface MUST NOT offer it. |
+| **G10-R24** | Every signed-in surface, a member's and the operator's console alike, MUST offer signing out. Signing out MUST ask the core to end the session with `DELETE /api/session` (`ARCH-R907`), MUST forget what the tab holds whatever the core answers or whether it answers at all, and MUST return to the one form saying the person signed out. |
 
 ## Related
 
