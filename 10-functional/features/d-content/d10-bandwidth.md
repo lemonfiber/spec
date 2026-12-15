@@ -71,7 +71,9 @@ stopping, and the ratio consequence of any limit is stated.
 
 An operator who declares a monthly cap gets consumption tracked against it, with
 a warning before exhaustion — and seeding is the usual culprit, since it continues
-indefinitely without producing anything visible.
+indefinitely without producing anything visible. `lemonfiber upkeep`, an hourly job, reads
+what the line carried at each wake and applies a spent cap's limits, so once the machine
+hosts it consumption is tracked whether or not anybody is looking.
 
 ### Limits apply to the stack, not the machine
 
@@ -144,14 +146,14 @@ that could not be read are told apart from there being none (`N10-R12`).
 | Clock change or daylight saving | Schedules follow local time and handle the transition without a gap or double application. |
 | Seeding throttled below tracker requirements | State the consequence for ratio; never silently jeopardise standing on a private tracker. |
 | Data cap declared but usage unmeasurable | Track what the stack itself transfers; state that other household usage isn't counted. |
-| Cap exceeded | Apply the configured behaviour — pause, throttle heavily, or continue — as chosen in advance, not decided in the moment. |
+| Cap exceeded | Apply the configured behaviour — pause, throttle heavily, or continue — as chosen in advance, not decided in the moment. The hourly `lemonfiber upkeep` wake applies it; a read changes nothing. |
 | Override left running | Time-boxed by design; expires automatically and reports that it did. |
 | Download client ignores a limit | Verify the limit was accepted; report if actual throughput exceeds it. |
 | VPN adds overhead | Note that measured throughput through the tunnel is lower than raw connection speed. |
 | Household member streaming from Jellyfin | Local traffic isn't limited. Only external transfers are shaped. |
 | Very slow connection | Warn if limits would make transfers impractically slow. |
 | One client cannot be reached during a pause or resume | The others are paused or resumed anyway, and the outcome names the unreachable one as not reached. |
-| Resumed while a spent cap holds the clients stopped | Resumed as asked. The outcome says the cap is spent, so its configured behaviour applies again at the next check. |
+| Resumed while a spent cap holds the clients stopped | Resumed as asked. The outcome says the cap is spent, so its configured behaviour applies again at the next `lemonfiber upkeep` wake. |
 | Paused, then the month turns over or the cap is lifted | Stays paused until resumed. |
 
 ## Acceptance criteria
