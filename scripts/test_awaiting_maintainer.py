@@ -655,7 +655,7 @@ class ThisRepositoryWaitsForItsOwn(unittest.TestCase):
 
     def test_it_triggers_on_more_than_one_workflow(self):
         """The defect was a list of one. A list of one cannot be complete here:
-        `main` requires sixteen checks and no single workflow supplies them."""
+        `main` requires twenty-two checks and no single workflow supplies them."""
         self.assertGreater(len(declared_triggers()), 1, declared_triggers())
 
     def test_it_names_the_workflows_that_supply_this_repos_required_checks(self):
@@ -665,13 +665,17 @@ class ThisRepositoryWaitsForItsOwn(unittest.TestCase):
         the flag would wait forever on a check that had already gone green.
         """
         supplies = {
+            "codeql",
             "commitlint",
             "coverage",
             "dco",
+            "goals-change",
             "hygiene",
             "integrity",
             "security",
             "sonar",
+            "squash-message",
+            "workflow-pins",
         }
         self.assertEqual(supplies - set(declared_triggers()), set())
 
