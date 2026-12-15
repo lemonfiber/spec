@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 207 goals, seeded from the roadmap milestone this version serves;
+# 208 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -46,6 +46,8 @@
 # `ARCH-R913` and `D4-R28` are a candidate's `approximate`, which a curator's adapter sets
 # where it derived an author, an artist or a series from what a lookup found, and the member's
 # search passes on, by the user's decision of 2026-12-15.
+# `ARCH-R914` is a field's own minor, which a major's highest minor counts, so an adapter
+# names the minor a field it answers was added at, by the user's decision of 2026-12-15.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -172,6 +174,7 @@ goals   = [
     "ARCH-R911",
     "ARCH-R912",
     "ARCH-R913",
+    "ARCH-R914",
     "D4-R28",
     "G11-R27",
     "F14-R31",
