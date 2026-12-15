@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: both
 status: accepted
-maturity: built
+maturity: building
 priority: P1
 labels: [mobile, security, ux]
 requires: [C6, D6, G1, G4]
@@ -148,6 +148,16 @@ Whatever the route, the app exchanges the credential **once** at `/api/session`
 for a session, and carries that session in `X-Lemonfiber-Token` afterwards. The
 credential is not kept to be re-sent: a secret held for one exchange is a smaller
 secret than one held for every request.
+
+Signing out is offered on every screen that is about a stack the phone is signed
+in to, as an action in the top bar labelled "Sign out", with nothing to confirm.
+It asks the stack to end the session with `DELETE /api/session` (`ARCH-R907`),
+and the app forgets the session it held for that stack whatever the stack
+answers, or where it answers nothing at all. The pairing and its pinned
+fingerprint stay (`N1-R45`): signing out ends a sign-in, not the app's knowledge
+of the machine. The app then returns to signing in, saying the person signed
+out; where the stack could not be told, it says that the sign-in it held keeps
+working until it runs out (`N1-R87`).
 
 ### Re-pairing is the same machine, said again
 
@@ -374,6 +384,7 @@ session travels the overlay instead. The app's conversation does not change.
 | The operator switches away from the app with a subscription open | Closed, and not reopened until the app is in front again with a screen that shows what it carries. |
 | The stack stops sending, and the connection stays open | Broken after twice the heartbeat interval in silence, not after the operating system gives up on the socket. |
 | A subscription is reopened after a break | What was held from before the break stays stale until the stream's first value since replaces it. |
+| The person signs out while the stack cannot be reached | The app forgets the session anyway, and says the house could not be told, so the sign-in keeps working elsewhere until it runs out. The pairing stays. |
 | The API answers a wire version the app does not know | Refused loudly, naming both versions. An app that guessed at a newer envelope would render a stale shape as current. |
 
 ## Acceptance criteria
@@ -466,6 +477,7 @@ session travels the overlay instead. The app's conversation does not change.
 | **N1-R84** | The app MUST NOT offer exporting the logs (`ARCH-R513`) or read its `logs-exported` answer: the export is a file written beneath the stack's directory on the machine, which the app cannot open, and the app reads the lines it holds through `GET /api/logs`. The app's check of `N1-R2` MUST list the action and its answer under this requirement. |
 | **N1-R85** | The app MUST NOT offer importing authenticator metadata (`C10-R39`, `ARCH-R519`) or read its `device-key-metadata` answer: the file verifies a browser's security key or platform authenticator alone (`C10-R31`, `C10-R36`), a phone's key being verified against the platform roots the core's build ships, and the web console imports it (`G11-R38`). The app's check of `N1-R2` MUST list that answer under this requirement. |
 | **N1-R86** | The app MUST NOT read the stack's WebPush key (`ARCH-R503`) or what a wake was sent to say (`ARCH-R506`): the key is for a browser to subscribe with, while the app registers the endpoint its distributor gives with the key pair it made (`N4-R26`, `N4-R29`), and a wake is asked about by the id inside its sealed payload (`ARCH-R404`), which the app never opens (`N4-R31`). The app's check of `N1-R2` MUST list the `push-key` and `wake` answers under this requirement. |
+| **N1-R87** | Every screen about a stack the app is signed in to, an operator's and a member's alike, MUST offer signing out without asking to confirm. Signing out MUST ask the stack to end the session with `DELETE /api/session` (`ARCH-R907`), MUST forget the session the app holds for that stack whatever the stack answers or whether it answers at all, MUST NOT discard the pairing or its pinned fingerprint (`N1-R45`), and MUST return to signing in saying the person signed out; where the stack could not be reached, it MUST also say that the house could not be told, so the sign-in keeps working elsewhere until it runs out. |
 
 ## Related
 
