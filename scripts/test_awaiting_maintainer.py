@@ -31,6 +31,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -40,6 +41,8 @@ import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
 WORKFLOW = HERE.parent / ".github" / "workflows" / "awaiting-maintainer.yml"
+VERDICT = HERE.parent / ".github" / "workflows" / "pin-only-verdict.yml"
+ASKED = "fedcba9876543210fedcba9876543210fedcba98"
 STEP = "Toggle label"
 LABEL = "awaiting-maintainer"
 
@@ -161,12 +164,15 @@ def step_script() -> str:
     return named[0]["run"]
 
 
+def triggers_of(path: pathlib.Path) -> dict:
+    """A workflow's `on:` block, which PyYAML reads under the boolean it is in YAML 1.1."""
+    workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return workflow.get("on", workflow.get(True))
+
+
 def declared_triggers() -> list[str]:
     """The workflows this repo's own copy triggers on, read the same way."""
-    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    # PyYAML reads a bare `on:` key as the boolean it is in YAML 1.1.
-    triggers = workflow.get("on", workflow.get(True))
-    return list(triggers["workflow_run"]["workflows"])
+    return list(triggers_of(WORKFLOW)["workflow_run"]["workflows"])
 
 
 def runs(**named: str) -> str:
@@ -256,6 +262,7 @@ class Gate(unittest.TestCase):
         merge="CLEAN",
         workflows=("ci", "build", "codeql", "sonar", "release-workflow"),
         closed=(),
+        head_asked="",
     ):
         work = self.tmp / "work"
         work.mkdir(exist_ok=True)
@@ -267,6 +274,7 @@ class Gate(unittest.TestCase):
             "EVENT": event,
             "CONCLUSION": conclusion,
             "HEAD_SHA": "0123456789abcdef0123456789abcdef01234567",
+            "HEAD_ASKED": head_asked,
             "REVIEW_STATE": review_state,
             "PR_NUMBER": pr_number,
             "WORKFLOW_REF": (
@@ -606,6 +614,41 @@ class Gate(unittest.TestCase):
         """OPS-R28: event-derived text reaches the shell through the environment."""
         self.assertNotIn("${{", step_script())
 
+    # --- a head the verdict asks about directly ------------------------------
+
+    def test_a_head_asked_about_directly_is_read_in_full_and_flags(self):
+        code, out = self.run_step(event="workflow_dispatch", conclusion="", head_asked=ASKED)
+        self.assertFlagged(code, out)
+        self.assertIn(f"head_sha={ASKED}", self.asked())
+        self.assertIn(f"commits/{ASKED}/pulls", self.asked())
+        self.assertNotIn("0123456789abcdef0123456789abcdef01234567", self.asked())
+
+    def test_a_head_asked_about_directly_still_holds_on_a_pending_check(self):
+        code, out = self.run_step(
+            event="workflow_dispatch",
+            conclusion="",
+            head_asked=ASKED,
+            checks_json=checks(**{"pin-only / pin-only": "pending", "check": "pass"}),
+        )
+        self.assertNotFlagged(code, out)
+        self.assertIn("pin-only / pin-only (pending)", out)
+
+    def test_anything_but_a_full_commit_id_is_refused_before_anything_is_asked(self):
+        for given in (
+            "",
+            ASKED[:7],
+            ASKED.upper(),
+            ASKED + "0",
+            ASKED[:-1] + "g",
+            ASKED + "\n::warning::injected",
+            "main",
+        ):
+            code, out = self.run_step(event="workflow_dispatch", conclusion="", head_asked=given)
+            self.assertEqual(code, 1, given)
+            self.assertIn("head_sha is not a full commit id", out, given)
+            self.assertNotIn("injected", out, given)
+            self.assertEqual(self.asked(), "", given)
+
     # --- clearing the flag ---------------------------------------------------
 
     def test_a_closed_pull_request_clears_the_label(self):
@@ -690,6 +733,47 @@ class ThisRepositoryWaitsForItsOwn(unittest.TestCase):
         already right on the day it becomes required.
         """
         self.assertIn("codeql", declared_triggers())
+
+    def test_the_trigger_list_stays_the_one_bracketed_line_the_step_reads(self):
+        shape = re.compile(r"^[ \t]*workflows:[ \t]*\[[^]]*\][ \t]*$", re.MULTILINE)
+        self.assertEqual(len(shape.findall(WORKFLOW.read_text(encoding="utf-8"))), 1)
+
+    def test_it_can_be_asked_about_one_head_directly(self):
+        asked = triggers_of(WORKFLOW)["workflow_dispatch"]["inputs"]["head_sha"]
+        self.assertEqual((asked["type"], asked["required"]), ("string", True))
+
+    def test_the_verdict_is_not_waited_for_since_no_run_of_it_stands_at_a_head(self):
+        self.assertNotIn("pin-only verdict", declared_triggers())
+
+
+class TheVerdictAsksOnceItHasPosted(unittest.TestCase):
+    """`pin-only verdict` runs on the default branch, so it asks for the head it judged."""
+
+    def setUp(self):
+        workflow = yaml.safe_load(VERDICT.read_text(encoding="utf-8"))
+        self.jobs = workflow["jobs"]
+        self.job = self.jobs["ask-the-gate"]
+
+    def test_it_asks_after_the_verdict_and_only_then(self):
+        self.assertEqual(self.job["needs"], "verdict")
+        self.assertNotIn("always()", self.job["if"])
+
+    def test_it_may_start_a_workflow_and_do_nothing_else(self):
+        self.assertEqual(self.job["permissions"], {"actions": "write"})
+        self.assertNotIn("actions", {k for k, v in self.jobs["verdict"]["permissions"].items() if v == "write"})
+
+    def test_it_names_awaiting_maintainer_and_the_head_the_verdict_judged(self):
+        (step,) = self.job["steps"]
+        self.assertEqual(step["env"]["HEAD_SHA"], "${{ github.event.workflow_run.head_sha }}")
+        self.assertEqual(step["env"]["GH_TOKEN"], "${{ github.token }}")
+        self.assertIn("actions/workflows/awaiting-maintainer.yml/dispatches", step["run"])
+        self.assertIn('"inputs[head_sha]=$HEAD_SHA"', step["run"])
+        self.assertIn('ref="$DEFAULT_BRANCH"', step["run"])
+        self.assertNotIn("${{", step["run"])
+
+    def test_the_workflow_it_names_takes_that_head(self):
+        self.assertIn("head_sha", triggers_of(WORKFLOW)["workflow_dispatch"]["inputs"])
+        self.assertEqual(yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["name"], "awaiting-maintainer")
 
 
 if __name__ == "__main__":
