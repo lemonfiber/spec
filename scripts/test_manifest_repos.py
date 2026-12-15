@@ -307,6 +307,7 @@ class PluginReposTests(Workspace):
             "grafana",
             "gatus",
             "ombi",
+            "lazylibrarian",
         ]
         self.assertEqual(
             manifest_repos.train_plugins(registry),
