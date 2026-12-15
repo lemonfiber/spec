@@ -23,6 +23,14 @@ statistics read `unconfigured`, saying the media server does not answer what is 
 
 The core asks `sessions` every 30 seconds while a filler of `media.serve` is settled, and keeps
 what it hears in its own walled store, beside nothing any service holds (`H8-R1`, `H8-R6`).
+The asking is a job: `lemonfiber playback-stats record`, which the machine's service manager
+hosts once it is installed with `lemonfiber hosting install playback`, and which checks in at
+each wake under `lemonfiber:job:playback`
+([ADR-0062](../../00-overview/decisions/0062-a-job-checks-in-to-the-outside-watcher-over-its-contract.md)).
+Where nothing hosts it, nothing is recorded, and the statistics say the recorder is not hosted
+rather than read as a household that watched nothing (`B10-R16`). The store is one file a day
+in lemonfiber's own data directory, holding that day's plays by session id and its totals,
+listed by `lemonfiber stored` and removed by `lemonfiber forget`.
 One session id is one play, however often it is heard and whichever client repeats it, so a
 duplicated or overlapping session is never counted twice (`H8-R9`). A session paused longer
 than ten minutes counts no time after the first ten, so a pause left open does not read as
@@ -32,13 +40,16 @@ never assumed watched or unwatched (`H8-R7`, `H8-R8`).
 
 Backfill asks `played` a page at a time from the oldest play the core does not yet hold, one
 page every few seconds, so years of history never block or exhaust the host, and a backfill
-stopped part-way resumes where it stopped (`H8-R3`, `H8-R11`). Where the server keeps no
+stopped part-way resumes where it stopped (`H8-R3`, `H8-R11`). The recorder backfills between
+its wakes until it holds the newest play; asking for a backfill has it look again at its next
+wake, as after the server's playback reporting was turned on. Where the server keeps no
 playback reporting, the statistics read `forward-only`: only what was heard since the core
 began listening is held, and the horizon says so rather than a history that begins quietly in
 the middle (`N11-R1`).
 
 What is kept is kept for `LEMONFIBER_PLAYBACK_KEEP_DAYS`, a whole number from 1 to 3650 and 365
-where none is recorded; each play, and each day's total, goes once it is older than that.
+where none is recorded; each play, and each day's total, goes once it is older than that, a
+day's file going whole.
 
 ## Whose it is
 
@@ -63,7 +74,7 @@ so, and `unknown` where the store or the media server could not be asked.
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R533** | `media.serve@1` MUST declare `sessions` from minor `10`, answering each session playing now with its id, the account it plays under, the item, the position and the runtime where the server reports them, whether it is paused, and the device and client; and `played` from minor `10`, taking an instant and how many at most and answering the plays the server's playback reporting holds since that instant, oldest first, each with the account, the item, when it started, the furthest position and the runtime where reported, and the device, or answering that the server keeps no playback reporting. |
-| **ARCH-R534** | The core MUST record viewing history in its own walled store, asking `sessions` every 30 seconds while a filler of `media.serve` that declares minor `10` is settled, and MUST NOT hand what it records to any service or send it off the machine. It MUST count one play per session id, MUST count no time a session spent paused after its first ten minutes paused, and MUST answer a play's completion as the furthest position over the runtime, `finished` from 90 % on, and `unknown` where no position was reported. |
+| **ARCH-R534** | The core MUST record viewing history in its own walled store, asking `sessions` every 30 seconds from the hosted job `lemonfiber playback-stats record`, which checks in under `lemonfiber:job:playback`, while a filler of `media.serve` that declares minor `10` is settled, and MUST NOT hand what it records to any service or send it off the machine. It MUST count one play per session id, MUST count no time a session spent paused after its first ten minutes paused, and MUST answer a play's completion as the furthest position over the runtime, `finished` from 90 % on, and `unknown` where no position was reported. |
 | **ARCH-R535** | The core MUST backfill from `played` a page at a time, from the oldest play it does not hold, pausing between pages, and MUST resume a stopped backfill where it stopped; where the server keeps no playback reporting, it MUST answer the statistics `forward-only` with the instant it began listening as the horizon. It MUST delete each play, and each day's total, older than `LEMONFIBER_PLAYBACK_KEEP_DAYS`, a whole number from 1 to 3650 and 365 where none is recorded, refusing a value outside that with a message naming the setting. |
 | **ARCH-R536** | Where `LEMONFIBER_MEMBER_HISTORY` is `off`, the core MUST keep no play under any member, MUST count each play only into a day's totals that name no member, and MUST delete every play kept per member when it is turned off. While a member has hidden their history, the core MUST answer it to nobody, that member included, and MUST still keep it and count it into the totals. |
 | **ARCH-R537** | The core's proof of playback statistics MUST query back from its own store the most recent play it recorded, by its session id, and MUST answer `working` only where its item and account agree with what the media server said of it; `unproven`, saying so, until a play has been recorded; and `unknown` where the store or the media server could not be asked. The statistics' state MUST be `unconfigured` where no filler of `media.serve` declares minor `10`, `verifying` while the proof is not `working`, `degraded` while the media server does not answer, with the last-known figures marked as such, `forward-only` where the server keeps no playback reporting, `backfilled` once a backfill has reached the newest play, and `ingesting` otherwise. |

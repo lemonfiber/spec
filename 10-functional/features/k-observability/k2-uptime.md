@@ -58,8 +58,9 @@ stack performs — are watched by heartbeat checks: the job is expected to check
 each interval, and a missed check-in is itself an alarm. A cron job that silently
 stops is caught by its silence, not only by a downstream symptom appearing days
 later. The jobs are the commands the machine's service manager hosts that act on a beat:
-the guard checks in each minute while it holds, and the clock that closes requests and the
-upkeep that learns the line and looks for an update each check in at every hourly wake ([ADR-0062](../../../00-overview/decisions/0062-a-job-checks-in-to-the-outside-watcher-over-its-contract.md)).
+the guard checks in each minute while it holds, the clock that closes requests and the
+upkeep that learns the line and looks for an update at each hourly wake, and the playback
+recorder at each wake every 30 seconds ([ADR-0062](../../../00-overview/decisions/0062-a-job-checks-in-to-the-outside-watcher-over-its-contract.md)).
 
 ### It is honest about how it can be configured
 

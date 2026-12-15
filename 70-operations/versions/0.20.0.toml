@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 195 goals, seeded from the roadmap milestone this version serves;
+# 198 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -45,7 +45,7 @@ version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
-repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "cross-seed", "autobrr", "grafana"]
+repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "cross-seed", "autobrr", "grafana"]
 satisfied_in = ["lemonfiber", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr", "prowlarr"]
 goals   = [
     "H1-R1",
@@ -164,6 +164,7 @@ goals   = [
     "ARCH-R554",
     "G11-R27",
     "F14-R31",
+    "F4-R31",
     "D11-R20",
     "B2-R23",
     "ARCH-R476",
@@ -211,6 +212,7 @@ goals   = [
     "C6-R35",
     "G10-R22",
     "G10-R23",
+    "G10-R24",
     "G11-R38",
     "G11-R39",
     "G11-R40",
@@ -241,6 +243,7 @@ goals   = [
     "ARCH-R513",
     "N24-R11",
     "N3-R46",
+    "N1-R87",
     "G3-R16",
     "G3-R17",
 ]

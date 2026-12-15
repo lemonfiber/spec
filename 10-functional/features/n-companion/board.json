@@ -9,9 +9,9 @@
       "audience": "both",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
+      "maturity": "building",
       "shipped": null,
-      "milestones": ["M14", "M16", "M6"],
+      "milestones": ["M14", "M16", "M11", "M6"],
       "milestone": "M14",
       "priority": "P1",
       "labels": ["mobile", "security", "ux"],
@@ -21,6 +21,7 @@
         {"version": "0.17.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
         {"version": "0.19.2", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "1.0.0", "status": "planned"}
       ],
       "path": "n-companion/n1-companion-app.md"

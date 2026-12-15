@@ -668,7 +668,6 @@ class ThisRepositoryWaitsForItsOwn(unittest.TestCase):
             "commitlint",
             "coverage",
             "dco",
-            "docs",
             "hygiene",
             "integrity",
             "security",

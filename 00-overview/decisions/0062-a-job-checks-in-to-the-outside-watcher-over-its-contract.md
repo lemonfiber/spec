@@ -41,7 +41,9 @@ checking in at every beat it acts on:
 - the clock that closes requests nobody ruled on, which wakes each hour, checks in at each
   wake under `lemonfiber:job:expiring`;
 - the upkeep, which wakes each hour to learn what the line carried and run the update check,
-  checks in at each wake under `lemonfiber:job:upkeep`.
+  checks in at each wake under `lemonfiber:job:upkeep`;
+- the playback recorder, which wakes every 30 seconds to record what the media server is
+  playing, checks in at each wake under `lemonfiber:job:playback`.
 
 A job's heartbeat is provisioned only where the service manager hosts its command, since a
 command nobody hosts is not expected to run.
