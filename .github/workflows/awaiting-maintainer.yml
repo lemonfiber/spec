@@ -47,6 +47,16 @@ on:
     # mergeable.
     workflows: [codeql, commitlint, coverage, dco, goals-change, hygiene, integrity, security, sonar, squash-message, workflow-pins]
     types: [completed]
+  # `pin-only verdict` runs on the default branch for the head it reads off the
+  # relay's run, so no run of it stands at a pull request's head for the list
+  # above to wait for. Once it has posted `pin-only / pin-only` it asks here
+  # directly, naming that head.
+  workflow_dispatch:
+    inputs:
+      head_sha:
+        description: The head commit of the pull request to ask about, as a full commit id.
+        type: string
+        required: true
   pull_request_review:
     types: [submitted]
   # A fork's pull request hands the close event a token that cannot write, so
@@ -61,6 +71,7 @@ jobs:
     # started to read it and stop holds a slot the organisation's twenty are short
     # of (Q-R76). So the event decides first, before a runner is assigned:
     #
+    #   a head asked about directly is read in full;
     #   a run that did not succeed cannot complete the required set;
     #   a run on a branch of this repository that a person started cannot flag,
     #   because only someone with write access pushes one, and a head a
@@ -74,7 +85,8 @@ jobs:
     # The label is named here as well as in LABEL below because a job's
     # condition is decided before its environment exists.
     if: >-
-      (github.event_name == 'workflow_run'
+      github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_run'
         && github.event.workflow_run.conclusion == 'success'
         && (github.event.workflow_run.head_repository.full_name != github.repository
           || github.event.workflow_run.actor.type == 'Bot'))
@@ -96,6 +108,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_ASKED: ${{ inputs.head_sha }}
           REVIEW_STATE: ${{ github.event.review.state }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           # owner/repo/path@ref of the workflow that started this run — the
@@ -127,6 +140,19 @@ jobs:
             *) ;;
             esac
             exit 0
+          fi
+
+          # --- a head asked about directly ------------------------------------
+          # `pin-only verdict` names the head it judged once its check is
+          # posted. That stands where a finished workflow would, and only a full
+          # commit id names a head.
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if ! [[ "$HEAD_ASKED" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::head_sha is not a full commit id, 40 lowercase hexadecimal characters; there is no head to ask about."
+              exit 1
+            fi
+            HEAD_SHA=$HEAD_ASKED
+            CONCLUSION=success
           fi
 
           # --- a closed pull request still flagged ---------------------------
