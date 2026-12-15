@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 208 goals, seeded from the roadmap milestone this version serves;
+# 210 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -264,6 +264,8 @@ goals   = [
     "N1-R87",
     "G3-R16",
     "G3-R17",
+    "N3-R48",
+    "G10-R26",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.2 touches and no version locked.
@@ -357,5 +359,9 @@ goals   = [
 # platform's own minimum, and the section being shown marked as current and no other.
 # `lemonfiber-native` builds `G3-R16` and `lemonfiber-web` builds `G3-R17`, and both
 # are searched here, by the maintainer's decision of 2026-12-08 (OPS-R31).
+
+# `N3-R48` and `G10-R26` are the companion's and the web's side of `D4-R28`: a title a
+# member's search finds carries a quiet note that it is approximate where the core answers
+# it so, on both surfaces alike, by the user's decision of 2026-12-15 (OPS-R31).
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.

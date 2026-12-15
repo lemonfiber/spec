@@ -293,11 +293,11 @@ every search is a live question to the request service and to the catalogue behi
 - **One page at a time.** A page holds the titles in the request service's order and `next`,
   the place the following page begins, absent on the last; no title is on two pages of one
   search (`D4-R17`).
-- **What each title says.** Its id, kind, title, year where known, and where it stands: `here`,
-  `partly-here`, `on-its-way` or `askable` (`D4-R5`, `D4-R10`). No title carries the location
-  of its artwork; the core serves that itself (`D11-R10`). Each carries `found`, a token the core
-  signs binding the member, the kind, the id and an expiry an hour on, for the ask to hand back
-  (`D4-R27`).
+- **What each title says.** Its id, kind, title, year where known, where it stands (`here`,
+  `partly-here`, `on-its-way` or `askable`, `D4-R5`, `D4-R10`), and `approximate`, true where its
+  curator put it together from what the search found, else left out (`D4-R28`). No title carries
+  where its artwork is; the core serves it (`D11-R10`). Each carries `found`, a token the core signs
+  binding the member, kind, id and an expiry an hour on, for the ask to hand back (`D4-R27`).
 - **What the member may ask for.** Beside the titles, `asking`: what their period allows and has
   left of each kind and when it next frees up, as the household read says it, and `approval`, a
   household sentence saying whether what they ask for waits for whoever runs the house.
