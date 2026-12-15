@@ -69,7 +69,7 @@ GET /api/news
 GET /api/plugins       GET /api/wiring       GET /api/settings
 GET /api/plugins/catalogue
 GET /api/playing       GET /api/watching?…    GET /api/channels?…
-GET /api/guide?…
+GET /api/guide?…       GET /api/watched?…
 GET /api/boot          GET /api/watcher      GET /api/queue
 GET /api/askable?…      GET /api/askable/{id}/poster?…
 GET /api/askable/kinds?…                      GET /api/stack
@@ -77,7 +77,7 @@ GET /api/requests/{reference}/poster?…        GET /api/notify
 GET /api/notify/mine    GET /api/settled
 GET /api/in-flight?…    GET /api/served
 GET /api/copying       GET /api/automations
-GET /api/cross-seed     GET /api/announce
+GET /api/cross-seed     GET /api/announce       GET /api/playback-stats
 GET /api/subtitles      GET /api/subtitles/languages
 GET /api/walkthrough/offer
 ```
