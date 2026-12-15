@@ -110,16 +110,16 @@ image, so the train tags it, and its repository is held to everything below as a
 
 `lemonfiber-plugins/uptime-kuma` puts Uptime Kuma in the outside watcher's place, filling `status.watch`
 ([ADR-0061](../00-overview/decisions/0061-the-outside-watcher-is-a-capability-the-core-provisions.md)),
-and is neither shipped nor offered, as Plex is: the operator installs it from its repository.
+and is offered the same way, in the `watch` profile, which runs beside whichever forms run.
 It builds an adapter image, so the train tags it, and its repository is held to everything
 below as a part's is.
 
 `lemonfiber-plugins/gatus` puts Gatus in the outside watcher's place in Uptime Kuma's stead,
 the substitute that proves `status.watch`
 ([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
-neither shipped nor offered either. Its adapter provisions the monitors lemonfiber asks for by
-writing the configuration file Gatus reloads, and records a job's check-in on the external
-endpoint that holds its tag. It builds an adapter image, so the train tags it, and its
+offered the same way, in the `watch` profile too. Its adapter provisions the monitors
+lemonfiber asks for by writing the configuration file Gatus reloads, and records a job's
+check-in on the external endpoint that holds its tag. It builds an adapter image, so the train tags it, and its
 repository is held to everything below as a part's is.
 
 `lemonfiber-plugins/ombi` puts Ombi in the request service's place in Seerr's stead, the
