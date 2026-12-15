@@ -277,9 +277,8 @@ class PluginReposTests(Workspace):
         published = manifest_repos.plugin_repos(registry)
         self.assertEqual(len(published), 37)
         self.assertTrue(all(name == plugin for name, plugin in published.items()))
-        self.assertTrue(
-            all(entry.get("org") == PLUGINS for entry in registry["repo"] if "plugin" in entry), published
-        )
+        entries = [entry for entry in registry["repo"] if "plugin" in entry]
+        self.assertTrue(all(entry.get("org") == PLUGINS for entry in entries), published)
         built = [
             "jellyfin",
             "caddy",
