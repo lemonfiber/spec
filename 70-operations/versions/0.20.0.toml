@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 202 goals, seeded from the roadmap milestone this version serves;
+# 205 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -40,6 +40,9 @@
 # `ARCH-R551` and `ARCH-R552` are the wiring the core hands those tools, and `ARCH-R553`
 # and `ARCH-R554` the read-only data and the rehearsal instance `ARCH-R532` asks of a
 # plugin, by the maintainer's decisions of 2026-12-13.
+# `ARCH-R910` to `ARCH-R912` are the indexer source, a Torznab API the core registers with the
+# indexer search, so Trackarr's tracker is searched as every other indexer is, by the user's
+# decision of 2026-12-15.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -162,6 +165,9 @@ goals   = [
     "ARCH-R552",
     "ARCH-R553",
     "ARCH-R554",
+    "ARCH-R910",
+    "ARCH-R911",
+    "ARCH-R912",
     "G11-R27",
     "F14-R31",
     "F4-R31",
