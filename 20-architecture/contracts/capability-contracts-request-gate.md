@@ -92,6 +92,13 @@ book the format the household files it in, and its state: `here` where the house
 it, `partly-here` where it holds some of an artist, an author or a series, `asked` where the
 curator already wants it, or `may-ask`.
 
+From minor `2` of each, a candidate also carries `approximate`, true where the curator's adapter
+derived it from what a lookup found of another unit, such as an author from the books found,
+rather than its curator holding it in its catalogue as itself. Its name, the titles its state
+counts and whether `candidate` finds it again are then only as complete as that lookup. It is
+left out where false, which is every candidate of an adapter declaring a minor before `2`, and
+the core passes it to the member's search unchanged.
+
 | Operation | Answers or does |
 |---|---|
 | `lookup` | A page of candidates of one unit found by words, each with where the next page begins until there is none |
