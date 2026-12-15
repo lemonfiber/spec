@@ -71,7 +71,8 @@ stopping, and the ratio consequence of any limit is stated.
 
 An operator who declares a monthly cap gets consumption tracked against it, with
 a warning before exhaustion — and seeding is the usual culprit, since it continues
-indefinitely without producing anything visible.
+indefinitely without producing anything visible. The stack's hourly wake reads what the
+line carried, so consumption is tracked whether or not anybody is looking.
 
 ### Limits apply to the stack, not the machine
 
