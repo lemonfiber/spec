@@ -301,7 +301,10 @@ reads no cookie at all. Where a request carries `X-Lemonfiber-Token`, that heade
 credential it presented and the cookie is not read, whether the header is admitted or
 refused (`ARCH-R903`). The cookie admits a request only where its `Origin`, where it carries
 one, is the surface's own, and its `Sec-Fetch-Site`, where it carries one, is `same-origin`
-(`ARCH-R904`). No `GET` or `HEAD` changes anything, for any credential (`ARCH-R905`).
+(`ARCH-R904`). No `GET` or `HEAD` changes anything, for any credential (`ARCH-R905`), and
+that includes a member's grant to play: `POST /api/actions/spoke` is the one request that renews
+it, taken from a member session or a key naming a member and refused to the operator and to a
+key naming nobody, and it answers `renewed` with the day the grant holds until (`ARCH-R909`).
 Confirming a wake by the cookie also takes `X-Lemonfiber-Session: cookie`, a header a page
 on another origin cannot add without the surface's leave, which it never gives; without it
 the request is refused under a code of its own, and nothing is confirmed (`ARCH-R906`).

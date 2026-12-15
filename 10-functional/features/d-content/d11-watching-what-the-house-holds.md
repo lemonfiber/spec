@@ -43,9 +43,11 @@ of its own. The session is the member's, so every question asked with
 it is answered under the member's age limit and library access
 ([D8](d8-parental-controls.md)). Nobody learns the member's password
 ([D6](d6-household-identity.md)). A grant lasts thirty days from the last time the
-member's client spoke to the core, so a phone in use keeps playing and one left in a
-drawer stops. The core ends it when it lapses and at once when the member is removed
-from the household.
+member's client said it is in use, which it says with the `spoke` action when it is
+opened or brought back to the foreground and every 24 hours while it stays open, and
+never from a wake in the background, so a phone in use keeps playing and one left in a
+drawer stops. Nothing else a member asks renews it, no read and no other action. The
+core ends it when it lapses and at once when the member is removed from the household.
 
 The core keeps, for each member, the device ids it signed sessions in under for them,
 for a grant and for a browser's play, and those are the sessions it ends: never one
@@ -253,6 +255,7 @@ refused on the tuner's own stream.
 | **D11-R20** | The core MUST keep, for each member, every device id it opened a session under on that member's own account for a grant or a browser's play (`D11-R1`, `D11-R14`), and when that member's grant lapses or they are removed MUST end the sessions under those ids and no other, never a session because the media server lists it as the member's, so that no member can have the core end a session it did not open, their own or anybody else's; it MUST forget an id once the media server confirms its session ended, MUST keep one it could not end so that the next run asks again, and MUST forget every id of a member who is removed (`D6-R8`). |
 | **D11-R21** | A member MUST be able to let a device of theirs play on their own media-server account by typing, on a surface their own session holds, the code that device's media-server app shows. The core MUST approve that code at the media server for the asking member's own account alone (`ARCH-R499`), so the session opened is the member's, with the member's limits, and ends when their access is revoked (`D6-R8`); it MUST NOT approve a code for any other account, and MUST NOT learn, answer, log or keep the session's token, which the media server hands the device itself. Where the media server's filler cannot approve a code a device shows, the core MUST refuse with a code of its own, and a member's surface MUST NOT offer it. Every approval MUST be journaled naming the member, never the code. |
 | **D11-R22** | The core MUST limit the codes one member asks to approve to `LEMONFIBER_SIGN_IN_CODES_PER_PERIOD` within `LEMONFIBER_SIGN_IN_CODES_PERIOD`, refusing past it with `429` and how long is left (`ARCH-R138`), and MUST refuse a code the media server does not hold or has let lapse with one code, telling neither apart. A code the media server has approved already MUST be refused the same way where its answer is told apart from the media server's own failure, and otherwise MUST be reported as that failure, never as a code it does not hold. |
+| **D11-R23** | A member's grant to play MUST lapse thirty days after it was last renewed, and the core MUST renew it only when the member's client says it is in use with `spoke` (`ARCH-R909`), never on a read or on any other action. |
 
 ## Related
 

@@ -515,11 +515,11 @@ disruptive checks. An action takes the same request as the argument `dry_run` an
 answers it as its command does. A rehearsal writes nothing and answers with the envelope
 the command's rehearsal renders, and that envelope says it was a rehearsal; an action
 whose command refuses the flag refuses the argument with the same reason (`ARCH-R131`).
-`rehearsed` says an answer is a rehearsal's report of a change, not what a run did, so a
-read asked as a rehearsal answers as it always does, `rehearsed` false. Every `GET` and
-`HEAD` is carried out as a rehearsal (`ARCH-R905`): one whose command reports a rehearsal,
-such as `/api/space` or `/api/household`, answers `rehearsed` true, and a storage check's
-hardlink test, which removes the files it makes, is all a read does on disk.
+`rehearsed` says an answer is a rehearsal's report of a change, so a read asked as a
+rehearsal answers as it always does, `rehearsed` false. Every `GET` and `HEAD` is carried out
+as a rehearsal (`ARCH-R905`): one whose command reports a rehearsal, such as `/api/space`,
+answers `rehearsed` true, a storage check's hardlink test is all a read does on disk, and no
+read renews a member's grant to play, which `spoke` alone does (`ARCH-R909`).
 
 A revocation rehearses as an action does. `DELETE /api/keys/{name}`,
 `DELETE /api/device-keys/{name}` and `DELETE /api/push-endpoints/{name}` take
@@ -941,6 +941,7 @@ again, the payload's type and how an instant is written — are on
 | **ARCH-R903** | The wake secret MUST admit `POST /api/actions/push-woken` and `GET /api/wakes/{id}` alone, as the session it is bound to, and every other route MUST read no cookie; where a request carries `X-Lemonfiber-Token`, that header MUST be the credential it is admitted or refused by, and the cookie MUST NOT be read. |
 | **ARCH-R904** | A cookie MUST admit a request only where its `Origin`, where it carries one, is the surface's own and its `Sec-Fetch-Site`, where it carries one, is `same-origin`; a cookie arriving with any other MUST admit nothing. |
 | **ARCH-R905** | No `GET` or `HEAD` the web API answers MUST change state, whatever credential it carries. |
+| **ARCH-R909** | `POST /api/actions/spoke` MUST be taken from a member session or a key naming a member alone, refusing the operator session and every key naming no member, MUST renew the grant to play of that member and no other whatever the request names, and MUST answer `renewed` carrying `member`, `lasts_until` and `rehearsed`; nothing else the web API answers MUST renew a grant (`D11-R23`). |
 | **ARCH-R906** | Confirming a wake by the cookie MUST also carry `X-Lemonfiber-Session: cookie`, and one without it MUST be refused under a code of its own with nothing confirmed; the surface MUST NOT allow that header to another origin. |
 | **ARCH-R907** | `DELETE /api/session` MUST end the session the request presents and answer `signed-out`, carrying `ended`, with the cookie cleared; a refused wake secret, whether its session expired, was voided or was never drawn by this run, MUST be answered with the cookie cleared too. |
 | **ARCH-R908** | Every wake id (`ARCH-R404`) MUST be drawn from at least 128 random bits, so neither a wake secret nor a session can find a wake it was not sent. |

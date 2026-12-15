@@ -202,6 +202,7 @@ and the household member is the one who finds out.
 | **G10-R22** | Where the core can approve a code a device shows for the member (`ARCH-R500`), the surface MUST offer watching on another device: one field for the code that device shows, sent with `device-approve`, and in household words that the device may play now or why not. It MUST NOT show a token, a session, the media server's name or any step at the media server, and MUST NOT offer it where the core cannot approve a code. |
 | **G10-R23** | While browser waking is on (`ARCH-R504`), the surface MUST offer the member to be told on this device when something they asked for is ready, registering this browser as their own endpoint with the stack's public key (`ARCH-R503`) and waking it as `G11-R40` says, and MUST NOT show a push service, an endpoint or a key; while it is off the surface MUST NOT offer it. |
 | **G10-R24** | Every signed-in surface, a member's, the operator's console and the first-run setup wizard alike, MUST offer signing out. Signing out MUST ask the core to end the session with `DELETE /api/session` (`ARCH-R907`), MUST forget what the tab holds whatever the core answers or whether it answers at all, and MUST return to the one form saying the person signed out. |
+| **G10-R25** | A member's surface MUST say it is in use with `spoke` (`ARCH-R909`) when the page is opened or shown again and every 24 hours while it stays open, and MUST NOT send it from its worker, so the grant its browser plays on holds while the page is used and lapses once it is not (`D11-R23`). |
 
 ## Related
 
