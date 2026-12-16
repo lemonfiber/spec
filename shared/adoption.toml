@@ -189,7 +189,7 @@ gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
-name = "headphones"
+name = "droppedneedle"
 gates = []
 hooks = ["commit-msg", "pre-push"]
 
