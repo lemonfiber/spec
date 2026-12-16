@@ -157,6 +157,14 @@ now or why not. Where the house cannot approve one, Profile does not offer it.
 Nothing on it names a token, a session or the media server
 ([D11](../d-content/d11-watching-what-the-house-holds.md)).
 
+**A wrong subtitle is theirs to flag.** Where the house can take a flag, a film or
+an episode on a member's shelf offers saying its subtitles are wrong: the member
+picks the language from the household's subtitle languages, by the names the house
+gives them, and the answer is in household words, that a new one is being looked
+for or that there were none in that language to replace. Nothing on it names a
+placement, a provider, a file or a language code
+([H4](../h-glue/h4-subtitles.md)).
+
 ### Live TV, where the house offers it
 
 Where the house lets a member watch live TV, Home carries a *Live TV* shelf after
@@ -271,6 +279,7 @@ does not hold a second copy of them.
 | **N3-R46** | Where `GET /api/capabilities` lists `device-approve` for the member (`ARCH-R511`), Profile MUST offer watching on another device: one field for the code that device's own app shows, sent with `device-approve` (`D11-R21`), and in household words that the device may play now or, in the core's sentence, why not, a code that let no device in, a media server that cannot approve one and too many codes asked (`D11-R22`) among them. It MUST NOT show a token, a session, the media server's name or any step at the media server, and MUST NOT offer it where capabilities does not list `device-approve`. |
 | **N3-R47** | The app MUST say the member's client is in use with `spoke` (`ARCH-R909`) when it is opened or brought back to the foreground and every 24 hours while it stays open, and MUST NOT send it from a wake in the background, so the grant it plays on holds while the phone is used and lapses once it is not (`D11-R23`). |
 | **N3-R48** | A title a member's search finds MUST carry a quiet note that it is approximate, beside what it is, where the core answers it `approximate` (`D4-R28`), and MUST NOT where the core leaves it out. The app MUST NOT decide on its own that a title is approximate. |
+| **N3-R49** | Where `GET /api/capabilities` lists `subtitle-flag` for the member and `GET /api/subtitles/languages` names at least one language (`ARCH-R495`), a film and every episode on the member's shelf MUST offer flagging its subtitle as wrong: the member picks one of those languages by its name, and the app sends `subtitle-flag` with the title or episode by the identifier the shelf lists it under and that name (`ARCH-R488`, `H4-R12`). It MUST say in household words that a new subtitle is being looked for, that none was placed in that language, or, where the house refused the flag, that it could not be flagged. It MUST NOT show a placement, a provider, a file or a language code, MUST NOT offer it on a series as a whole, and MUST NOT offer it where either read does not allow it. |
 
 ## Related
 
