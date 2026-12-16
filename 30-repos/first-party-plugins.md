@@ -140,6 +140,16 @@ LazyLibrarian runs. Its adapter speaks `library.curate` and `books.curate` throu
 answers what the API cannot do as unsupported. It builds an adapter image, so the train tags
 it, and its repository is held to everything below as a part's is.
 
+`lemonfiber-plugins/droppedneedle` puts DroppedNeedle in the music curator's place in Lidarr's
+stead, the substitute that proves `music.curate`
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
+neither shipped nor offered either. DroppedNeedle takes no key it is given, so its adapter makes
+its first run itself, for an administrator lemonfiber minted, and keeps the one full-access API
+key it then creates owner-only in its configuration. Its adapter speaks `library.curate` and
+`music.curate` through that API, and answers what the API cannot do as unsupported. It builds an
+adapter image, so the train tags it, and its repository is held to everything below as a part's
+is.
+
 ## What each holds
 
 | Path | What it is |
