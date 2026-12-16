@@ -316,6 +316,9 @@ it ([ADR-0050](../../00-overview/decisions/0050-a-contract-hands-its-filler-all-
 - [The request gate page](capability-contracts-request-gate.md): the routes the filler of
   `request.gate` admits, what a curator and a member reach through it, and what a filler
   tells the core
+- [The request service's identity page](capability-contracts-request-identity.md): the owner
+  a request service is established with, the credential it finishes its setup with, how it
+  is linked to Plex, and the key it mints for itself
 
 ## The completed folders
 
@@ -398,69 +401,6 @@ guard already holds it. The core asks `secure` after the guard's plugin is insta
 updated, after every start of the guard, and after it rotates the credential, so a
 rotated credential or a hand-edited file is put right without anybody asking.
 
-## A request service's owner
-
-A request service may answer its own key only once it holds an owner, and the owner is
-made by the first sign-in through the identity source, which nothing holding only the
-key can do. `establish` is that step: it carries the identity source `configure
-identity` carries, and the adapter makes its upstream hold an owner through it, so the
-upstream answers the key the core minted for it. An upstream that already holds one, or
-that answers its key from its first start, is answered `204` and left as it was. The
-core asks it each time it sets up the request service's identity, before anything else
-it asks the request service, and
-`lemonfiber plugin record` asks it as the contract's first case. `configure identity`
-still finishes the setting up (`ARCH-R319`).
-
-The two carry different credentials where the media server is spoken to in its own API
-and is not Plex. `establish` carries the administrator's name and password lemonfiber
-minted, because a request service such as Seerr makes its owner only from a sign-in.
-`configure identity` carries a key the request service reaches the media server with
-from then on, so it never needs that password to finish. Where the request gate answers
-for the server, the key is the gate token for the server's route, so the gate stays the
-only holder of the media server's own key. Where it does not, the core mints a key over
-`media.serve`, files it under the name `minted_as` answers, and revokes every other key
-filed under that name once the request service takes it. The core makes either key only
-for a request service it finds not yet initialised (`ARCH-R915`).
-
-The conformance cases name the member they link, find and ask for by 32 lowercase
-hexadecimal digits, the shape a media server's account id takes, so an upstream that
-holds members only by that id is asked about one it can hold.
-
-## A request service linked to Plex
-
-Where Plex is the media server, the identity source `establish` and `configure identity`
-carry is spoken to as `plex`, at the request gate's Plex route, served at a bare host and
-port, with the key the request service's owner signs in with as its credential, where one
-is carried (`ARCH-R379`). An identity source's credential is optional for this:
-
-| Mode (`C6-R26`) | The credential carried |
-|---|---|
-| `managed` | The token of the request service's own managed account (`ARCH-R370`) |
-| `fronted` | The gate token |
-| `owner` | None: the operator signs in through Plex's own sign-in on the request service's page |
-
-The adapter signs its upstream in with the key, which makes the owner on a fresh request
-service, then points it at the route. In `owner` mode, `establish` answers `204` once the
-operator's sign-in has made the owner, and is refused naming that sign-in until then.
-
-Members are linked by their Plex ids from the accounts plex.tv lists on the owner, and
-found by them. `link_members` imports them, then answers `unsupported` where the request
-service holds none of them by Plex id, as in `managed` mode, where the owner shares
-nothing and plex.tv lists nobody. A member it holds no account for, such as a managed Home
-account with no email, is answered none by `member_for`, and lemonfiber asks the request
-service as its owner on their behalf (`D1-R28`). An owner's ask never waits, so where that
-member's asks wait for approval lemonfiber keeps the ask on the household's approval list
-itself and asks the request service only once the operator approves it (`ARCH-R423`).
-A second member whose ask for the same title would wait joins that ask: they are told it
-waits for approval and never who else asked, approving it files it once for both, and
-declining it or its expiry reaches each of them. An ask for a title another member's
-request waits on at the request service is kept beside that request the same way, and asked
-for as the member's own only if that request is declined.
-
-The media server link over Plex is the route alone: `media_server_link` answers it with an
-empty key, and `link_media_server` writes the host, port and whether it is encrypted, and
-refuses a key or a path, since the request service reaches Plex with its owner's token.
-
 ## What a media server holds under an app's name
 
 `astray` lists what the media server holds under an app's name that its filler did not
@@ -521,17 +461,6 @@ is said in Plex's own terms (`ARCH-R378`):
 | `startup_completed` | Whether the server is claimed |
 | `create_admin`, `replace_admin_password` | `unsupported`: the server's setup is `owner.claim`'s, and its owner's password is plex.tv's |
 | `signs_devices_in` | True |
-
-## The key a request service mints for itself
-
-A request service set up against the media server in the server's native API may mint
-itself a key there, on the sign-in that sets it up, filed under a name of its own.
-`minted_as` answers that name, or `unsupported` where the upstream mints none. Once the
-request service reaches the media server through the gate, the core revokes every key
-the media server holds under that name, so a key nothing uses is not left standing
-([ADR-0032](../../00-overview/decisions/0032-the-request-service-reaches-the-arrs-through-a-gate.md)).
-The core finds the name only this way, and holds no request service's name of its own
-(`ARCH-R340`).
 
 ## Decline, extraction and the dashboard
 
@@ -931,7 +860,6 @@ the first stays spoken until it is deprecated by announcement and then removed, 
 | **ARCH-R379** | An identity source `request.intake`'s `establish` and `configure_identity` carry MUST take its credential as optional. Where Plex is the media server it MUST name the protocol `plex`, the request gate's Plex route, served at a bare host and port, as where it is, and as its credential the key the request service's owner signs in with: the request service's own managed account token in `managed` mode, the gate token in `fronted` mode, and none in `owner` mode, where `establish` MUST answer `204` once the operator's own sign-in has made the owner and MUST be refused naming that sign-in until then; a filler MUST sign its upstream in with the key and then point it at the route. `link_members` MUST import the members plex.tv lists on the owner by their Plex ids and MUST answer `unsupported` where the request service then holds none of them by Plex id; `member_for` and `requesting` MUST find a member by their Plex id and answer none for one it holds no account for, for whom the core MUST ask as the request service's owner. Over Plex, `media_server_link` MUST answer the route with an empty key, and `link_media_server` MUST write the route's host, port and encryption and MUST refuse a key or a path, naming that the request service reaches Plex with its owner's token. |
 | **ARCH-R423** | `request.intake@1`'s `ask` MUST take its member as optional, and a filler MUST file an ask carrying none as the account its own credential is, the request service's owner. Where the core asks for a member the request service holds no account for (`ARCH-R379`), it MUST ask carrying none, MUST keep the request's id beside that member's id at the media server, MUST count each such request toward that member's allowance as an ask of their own, and, for a member whose asks wait for approval, MUST file nothing at once but keep the ask itself on the household's list of asks waiting for approval, among the others (`D7-R16`) and named there by a reference it keeps as `tv-<n>` or `movies-<n>`, filing it as the owner only once it is approved, and filing nothing where it is declined or expires. Another such ask for a title the core already keeps a waiting ask for MUST join that ask rather than be kept apart: the core MUST keep each member on it with the seasons they asked for and what it counts toward their allowance, MUST answer each as waiting for approval without naming any other member on it, MUST file it once where it is approved, for every season any member on it asked for, keeping the request beside each of them, and MUST close it for every member on it, each told on their own line of the household list, where it is declined or expires. Where a member asks for a title, or seasons of it, that only another member's request the request service holds waiting for approval asks for, the core MUST NOT answer it as on its way: it MUST keep the ask beside that request, by the member's id, the request's id and the seasons, MUST answer it as waiting for approval without naming who made that request, and MUST count it toward the member's allowance on top of what the request service counts while it waits. Where that request is approved, the core MUST keep it beside the member as theirs too; where it is declined or gone, the core MUST ask for the member's own on its next reading of the household or expiry run, as any ask of theirs is asked, and where that cannot be asked MUST list the member's ask as declined with why. The operator's line for that request MUST name each member kept beside it. |
 | **ARCH-R424** | An identity source `request.intake`'s `establish` and `configure_identity` carry MUST carry `members_sign_in`, whether the request service's own page offers members sign-in through the identity source; where Plex is the media server the core MUST carry it false in `managed` and true in `owner` and `fronted` (`D1-R28`). A filler MUST set its page to offer that sign-in exactly where it is true, on every call, and MUST still sign its owner in with the credential carried where it is false. |
-| **ARCH-R915** | Where the identity source is a media server spoken to in its own API other than Plex's, `establish` MUST carry the administrator's name and password lemonfiber minted for it (`F14-R26`), and `configure_identity` MUST carry as its credential a key the request service reaches the media server with from then on, never that password: where the request gate answers for the server, the gate token for the server's route, presented to the gate before the call, kept where the request service takes it and withdrawn where it does not; and otherwise a key the core mints over `media.serve` filed under the name `minted_as` answers (`ARCH-R340`), revoked again where the request service does not take it, with every other key filed under that name revoked once it does. The core MUST make the key only once it finds the request service not yet initialised, and a rehearsal MUST make none. Where `minted_as` answers `unsupported`, an empty name or a name of the core's own, the core MUST NOT ask `configure_identity` and MUST say so, naming the request service. A filler MUST finish setting its upstream up with that key without signing in to the media server, and MUST refuse a `configure_identity` carrying any other credential for that protocol. The conformance case for `configure_identity` MUST carry a key as its credential, and the one for `establish` the owner's name and password. |
 | **ARCH-R380** | Where Plex is the media server, `apply the routes it admits` MUST give the filler of `request.gate` one Plex route in place of the media server's route. The gate MUST answer it in Plex's own API at port `32400`, with no path segment. It MUST hold the request service's own managed account token as its credential (`ARCH-R370`), the SHA-256 of each certificate Plex's internal TLS port may present, and the `PLEX_LINK_MODE` (`C6-R26`). In `managed` it MUST hold that token's hash as the one token admitted. In `owner` it MUST hold the plex.tv account id `claimed_by` answers (`ARCH-R382`). In `fronted` it MUST hold the gate token's hash, the request service's own account as `account` answers it (`ARCH-R381`), each household member as its plex.tv id and its name, as `identity.source`'s `household` answers them, and the server's name and identifier as `listed_as` answers them (`ARCH-R384`); the gate MUST answer each member with this server's identifier. The core MUST hand the gate the route kind for the API the media server declares as its `native`, among those the gate's ask names (`ARCH-R253`): the Plex route where it declares `plex`, the Emby route where it declares `emby` (`ARCH-R387`), and the Jellyfin route where it declares `jellyfin`. The core MUST apply it on every seed. |
 | **ARCH-R381** | `media.serve@1` MUST declare `account` from minor `2`, answering, for a key filed under an app, that app's account as the outside service holding the media server's accounts knows it: on Plex, the managed account's plex.tv id, uuid, user name and title. It MUST answer `unsupported` on a server whose accounts no outside service holds, and MUST NOT answer a token. |
 | **ARCH-R382** | `owner.claim@1` MUST declare `claimed_by` from minor `1`, answering, for a part claimed against an account outside the house, that account's id at the outside service once `owner` answers `Ours`, and none before. It MUST answer `unsupported` for a part claimed with the plugin's own secret. |
