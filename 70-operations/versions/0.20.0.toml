@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 211 goals, seeded from the roadmap milestone this version serves;
+# 212 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -48,6 +48,9 @@
 # search passes on, by the user's decision of 2026-12-15.
 # `ARCH-R914` is a field's own minor, which a major's highest minor counts, so an adapter
 # names the minor a field it answers was added at, by the user's decision of 2026-12-15.
+# `ARCH-R915` is the credential the request service finishes its setup with: the gate token
+# for the media server's route where the request gate answers for it, and otherwise a key the
+# core mints, never the administrator's password, by the user's decision of 2026-12-16.
 # `B2-R24` runs a command again where the engine could not fetch an image pinned by its
 # digest, a bounded number of times, by main's decision of 2026-12-16.
 #
@@ -177,6 +180,7 @@ goals   = [
     "ARCH-R912",
     "ARCH-R913",
     "ARCH-R914",
+    "ARCH-R915",
     "D4-R28",
     "G11-R27",
     "F14-R31",
