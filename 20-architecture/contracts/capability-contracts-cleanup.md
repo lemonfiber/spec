@@ -28,7 +28,9 @@ An item nobody has played is never a candidate, however old: deciding on age alo
 exists to replace. A series or a collection is judged item by item and answered
 whole, each item with its own evidence, and is never removed wholesale on one member's match
 (`H6-R13`). Where the record of playback cannot be read, or its proof is not `working`, no
-candidate is chosen and the plan is refused, never drawn from age instead (`H6-R7`).
+candidate is chosen and the plan is refused, never drawn from age instead (`H6-R7`). So too
+where members' history is off (`LEMONFIBER_MEMBER_HISTORY`): the record then keeps no play per
+member or per item, so who has yet to finish an item cannot be told.
 
 The evidence a candidate carries names nobody: the household's last play of it and how many
 plays were finished, never which member, and a child's plays are counted the same way and never
@@ -38,7 +40,8 @@ shown apart (`H6-R9`).
 
 `cleanup-plan` answers a plan: each candidate with the space it reclaims, the rule that chose it
 and its evidence, and the plan's id, the SHA-256 of the candidates with each one's files, sizes
-and evidence (`H6-R2`). Where nothing is a candidate it answers so, never an empty plan to confirm
+and evidence (`H6-R2`). A candidate's files and their sizes are what the curator's `files`
+answers of it. Where nothing is a candidate it answers so, never an empty plan to confirm
 (`H6-R15`). `cleanup-apply` takes the id and draws the plan again before it removes anything:
 where the candidates differ in any way, it removes nothing and is refused with
 `CLEANUP.PLAN_CHANGED`, answering the plan as it now stands, to be confirmed afresh (`H6-R3`,
@@ -50,12 +53,23 @@ when, the rule and the evidence (`H6-R4`), and a file already gone by other mean
 When the storage survey answers `space-critical` (`C5`), the core draws a
 plan and raises an alert that one is ready; it never applies one (`H6-R10`).
 
+The operator pauses cleanup with `LEMONFIBER_CLEANUP`, `on` where none is recorded or `held`.
+While it is `held`, plans are still drawn and answered, so what would go can still be read,
+but `cleanup-apply` removes nothing and is refused with `CLEANUP.HELD`, and `space-critical`
+draws no plan.
+
 ## How a curator removes it
 
-`library.curate` declares `delete_files` from minor `7`, taking a kind and the curator's id of a
-title, and deleting that title's files while keeping it followed, so the curator reads it as
-missing and wanted again and the request that brought it stays answered (`H6-R5`). `remove`,
-which stops following a title, is never what cleanup asks.
+`library.curate` declares `files` and `delete_files` from minor `9`. `files` takes a kind and
+the curator's id of a title and answers each file the curator holds of it: the curator's id
+for the file, what it is of (the film, or an episode by its season and number), its path and
+its size in bytes. `delete_files` takes a kind, the curator's id of a title and the ids of some
+of its files, deletes those files and no other, stops the curator monitoring what each was of,
+and keeps the title followed and the request that brought it answered, answering each file
+`deleted` or `already-gone`. So the curator does not fetch it again by itself, which would undo
+the cleanup unasked, and a fresh request fetches it again (`H6-R5`). Cleanup deletes only the
+files of the candidates it applies, never a title's other files. `remove`, which stops following
+a title, is never what cleanup asks.
 
 ## The proof
 
@@ -68,10 +82,10 @@ naming which did not hold, otherwise, and `unknown` where they could not be aske
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R539** | The core MUST choose cleanup candidates itself from its record of playback and the request service, and MUST answer an item a candidate only where it has been played at least once, no play of it is within `LEMONFIBER_CLEANUP_IDLE_DAYS`, a whole number from 30 to 3650 and 180 where none is recorded, no member has a part-way play of it within that window, no request for it is open, and no member who asked for it has left it unfinished within the window. A part-way play older than the window MUST count as abandoned. An item nobody has played MUST NOT be a candidate. A series or collection MUST be judged item by item and answered whole, each item with its own evidence. |
-| **ARCH-R540** | Where the record of playback cannot be read or its proof is not `working`, the core MUST choose no candidate and MUST refuse the plan with `CLEANUP.NO_WATCH_DATA` (`409`), naming why. A candidate's evidence MUST name no member, a child included: the household's last play of it and how many plays were finished. |
+| **ARCH-R540** | Where the record of playback cannot be read or its proof is not `working`, the core MUST choose no candidate and MUST refuse the plan with `CLEANUP.NO_WATCH_DATA` (`409`), naming why; so too where `LEMONFIBER_MEMBER_HISTORY` is `off`, naming that members' history is off. A candidate's evidence MUST name no member, a child included: the household's last play of it and how many plays were finished. |
 | **ARCH-R541** | A plan MUST carry each candidate with the space it reclaims, the rule that chose it and its evidence, and an id that is the SHA-256 of the candidates with each one's files, sizes and evidence; with no candidate it MUST answer that nothing matches. Applying a plan MUST draw it again first and, where the candidates differ in any way, remove nothing and be refused with `CLEANUP.PLAN_CHANGED` (`409`), answering the plan as it stands. An id applied once, or never drawn, MUST be refused with `CLEANUP.NO_SUCH_PLAN` (`404`). Each item MUST be journalled, naming what went, when, the rule and the evidence, before its files are deleted, and a file already gone MUST be answered `already-gone`. |
-| **ARCH-R542** | `library.curate@1` MUST declare `delete_files` from minor `7`, taking a kind and the curator's id of a title, deleting that title's files and keeping it followed, so it reads as missing and wanted again; cleanup MUST NOT ask `remove`. |
-| **ARCH-R543** | Where the storage survey answers `space-critical`, the core MUST draw a cleanup plan and raise an alert that one is ready, and MUST NOT apply it. The core's proof of cleanup MUST answer `working` only where the playback statistics' proof is `working`, the request service and every curator answer with the keys the core holds and a plan can be drawn; otherwise `unproven`, naming which did not hold, and `unknown` where they could not be asked. |
+| **ARCH-R542** | `library.curate@1` MUST declare `files` and `delete_files` from minor `9`: `files` taking a kind and the curator's id of a title and answering each file the curator holds of it with the curator's id for it, what it is of, the film or an episode by its season and number, its path and its size in bytes; `delete_files` taking a kind, the curator's id of a title and the ids of some of its files, deleting those files and no other, stopping the curator monitoring what each was of, keeping the title followed, and answering each file `deleted` or `already-gone`. Cleanup MUST take a candidate's files and sizes from `files`, MUST delete only the files of the candidates it applies, and MUST NOT ask `remove`. |
+| **ARCH-R543** | Where the storage survey answers `space-critical`, the core MUST draw a cleanup plan and raise an alert that one is ready, and MUST NOT apply it. While `LEMONFIBER_CLEANUP` is `held`, `on` where none is recorded, the core MUST still draw and answer plans, MUST refuse `cleanup-apply` with `CLEANUP.HELD` (`409`), removing nothing, MUST answer the automation's state `held`, and MUST NOT draw a plan on `space-critical`. The core's proof of cleanup MUST answer `working` only where the playback statistics' proof is `working`, the request service and every curator answer with the keys the core holds and a plan can be drawn; otherwise `unproven`, naming which did not hold, and `unknown` where they could not be asked. |
 
 ## Related
 

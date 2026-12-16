@@ -59,6 +59,7 @@ each read back as the core's:
 | `LEMONFIBER_MEMBER_HISTORY` | `off` to keep no viewing history per member and answer none, `on` where none is recorded (`H8-R16`) |
 | `LEMONFIBER_METRICS_KEEP_DAYS` | How many days of metrics the core's store keeps, from 1 to 365, 30 where none is recorded (`ARCH-R546`) |
 | `LEMONFIBER_PLAYBACK_KEEP_DAYS` | How many days of plays and daily totals are kept, from 1 to 3650, 365 where none is recorded (`ARCH-R535`) |
+| `LEMONFIBER_CLEANUP` | `held` to pause library cleanup, drawing plans but applying none, `on` where none is recorded (`ARCH-R543`) |
 | `LEMONFIBER_CLEANUP_IDLE_DAYS` | How many days without a play keep an item from being a cleanup candidate, from 30 to 3650, 180 where none is recorded (`ARCH-R539`) |
 | `LEMONFIBER_BROWSER_PUSH` | `on` to let browsers register to be woken through their vendor's push service, which leaves the self-hosted posture through that vendor, `off` where none is recorded (`ARCH-R504`) |
 | `LEMONFIBER_SUBTITLE_LANGUAGES` | The household's subtitle language profile: ISO 639-1 codes, comma-separated, in preference order; none where none is recorded, and no subtitle is fetched until one is (`H4-R3`, `ARCH-R484`) |
