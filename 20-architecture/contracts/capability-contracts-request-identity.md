@@ -13,8 +13,8 @@ page adds is listed under [Requirements](#requirements) below.
 
 A request service may answer its own key only once it holds an owner, and the owner is
 made by the first sign-in through the identity source, which nothing holding only the
-key can do. `establish` is that step: it carries the identity source `configure
-identity` carries, and the adapter makes its upstream hold an owner through it, so the
+key can do. `establish` is that step: it carries an identity source as `configure
+identity` does, and the adapter makes its upstream hold an owner through it, so the
 upstream answers the key the core minted for it. An upstream that already holds one, or
 that answers its key from its first start, is answered `204` and left as it was. The
 core asks it each time it sets up the request service's identity, before anything else
