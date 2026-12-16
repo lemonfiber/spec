@@ -37,6 +37,15 @@ source answering any other address stays unregistered, and the wiring pass says 
 source and the host and port it answered, so a source cannot point the indexer search, and the
 key, at another service.
 
+An indexer search may hand back no key it holds, as Prowlarr masks each, so the core never
+reads one back. It keeps, for each source it registered, a keyed fingerprint of the key it last
+handed on: an HMAC-SHA256 under a random key only the secret store holds, from which nobody
+recovers the key. Where it keeps none for a source, or the key `torznab` answers no longer
+matches the one it keeps, it asks `add_indexer` with `rekey`, which writes the key over the one
+the indexer search holds and answers `changed`. `rekey` is `add_indexer`'s from minor `4`; where
+the indexer search declares a lower minor and the key no longer matches, the wiring pass says the
+indexer search may still hold the earlier key.
+
 `add_indexer` is declared from minor `3` of `indexer.search@1`. Where the indexer search
 declares a lower minor, or answers `unsupported` or `untagged`, the source stays unregistered and
 the wiring pass says so, naming the source and the indexer search. A source that does not answer
@@ -49,6 +58,7 @@ leaves what the indexer search holds as it is.
 | **ARCH-R910** | `indexer.source@1` MUST declare `identity` and `torznab` from minor `0`: `identity` answering the source's name for itself and the version it reports; `torznab` answering the Torznab API it serves, its address as reachable on the stack's network, the key that API takes, and each Torznab category it serves by number, at least one. The core MUST NOT write the key into any log, report or answer of its own. |
 | **ARCH-R911** | From minor `3`, `indexer.search@1` MUST declare `add_indexer`, taking a Torznab indexer by its name, address, key, categories and tag, and `dry_run`: adding it under that tag to the indexers it searches, or bringing the Torznab indexer it holds by that name to what it was given where that indexer carries the tag, and answering `added`, `changed` or `unchanged`. A Torznab indexer it holds by that name that does not carry the tag MUST be left as it is, answering `untagged`. Given `dry_run` it MUST change nothing. |
 | **ARCH-R912** | On every wiring pass the core MUST hand each filler of `indexer.source` to the filler of `indexer.search` through `add_indexer`, with what `torznab` answered, named `lemonfiber: <plugin>/<service>` after the id of the plugin that brought the source's service and that service's id (`lemonfiber: <service>` for a service the stack ships), never by the name `identity` answers or a name the operator knows the service by, under the tag `lemonfiber-source`. The core MUST NOT hand on an address whose host and port are not the source service's own on the stack's network, as the core knows them; such a source MUST be left unregistered and the pass MUST say so, naming the source and the host and port it answered. Where the filler of `indexer.search` declares a minor below `3` or answers `unsupported` or `untagged`, the source MUST be left unregistered and the pass MUST say so, naming the source and the indexer search; where two sources resolve to one name, letter case aside, neither MUST be registered and the pass MUST say so, naming both; where the source does not answer, what the indexer search holds MUST be left as it is. |
+| **ARCH-R916** | From minor `4`, `add_indexer` MUST take `rekey`: where it is true, a filler holding a Torznab indexer by that name under the tag MUST write the key it was given over the one it holds, whether or not it can read that one, and answer `changed`. The core MUST keep, for each filler of `indexer.source` it registered with each filler of `indexer.search`, a keyed fingerprint of the key it last handed on and saw answered `added`, `changed` or `unchanged`: an HMAC-SHA256 under a random key only the secret store holds (`ARCH-R276`), never the key or a fingerprint anybody without that key can compute. On every wiring pass the core MUST ask `add_indexer` with `rekey` true where it keeps no fingerprint for that source or the key `torznab` answers no longer matches the one it keeps, and false otherwise, MUST NOT read back the key the indexer search holds, and MUST NOT keep a fingerprint on a rehearsal. Where the filler of `indexer.search` declares a minor below `4` and the key no longer matches, the pass MUST say the indexer search may still hold the earlier key, naming the source and the indexer search. |
 
 ## Related
 
