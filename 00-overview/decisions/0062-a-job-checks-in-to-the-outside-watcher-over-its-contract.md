@@ -43,7 +43,9 @@ checking in at every beat it acts on:
 - the upkeep, which wakes each hour to learn what the line carried and run the update check,
   checks in at each wake under `lemonfiber:job:upkeep`;
 - the playback recorder, which wakes every 30 seconds to record what the media server is
-  playing, checks in at each wake under `lemonfiber:job:playback`.
+  playing, checks in at each wake under `lemonfiber:job:playback`;
+- the metrics scraper, which wakes every 30 seconds to scrape each exporter the stack declares,
+  checks in at each wake under `lemonfiber:job:metrics`.
 
 A job's heartbeat is provisioned only where the service manager hosts its command, since a
 command nobody hosts is not expected to run.

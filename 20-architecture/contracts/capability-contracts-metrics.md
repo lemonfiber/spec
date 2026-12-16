@@ -30,30 +30,73 @@ never written by hand: a service settled with an exporter is a target, one settl
 
 The core scrapes every target every 30 seconds, over the network path its topology already gives
 that service, so a target inside the VPN namespace is reached through the namespace and never
-reported down for being asked from outside it (`K1-R2`, `K1-R10`). What it reads goes into an
-append-only time-series store in the core's own data directory, beside nothing any service
-holds. It is kept for `LEMONFIBER_METRICS_KEEP_DAYS`, a whole number from 1 to 365 and 30 where
-none is recorded, and its projected growth is the last seven days' bytes per day carried over
-the days kept (`K1-R9`). A target emitting more than 10 000 series keeps its first 10 000, and
-the rest are dropped and counted rather than slowing every other target. Where the store cannot
-be written, the core keeps scraping and answers `unconfigured-store`, never `healthy` (`K1-R11`).
+reported down for being asked from outside it (`K1-R2`, `K1-R10`). The scraping is a job:
+`lemonfiber metrics scrape`, which the machine's service manager hosts once it is installed with
+`lemonfiber hosting install metrics`, and which checks in at each wake under
+`lemonfiber:job:metrics`
+([ADR-0062](../../00-overview/decisions/0062-a-job-checks-in-to-the-outside-watcher-over-its-contract.md)).
+Beside what a target emits, the core records for it the series `up`, 1 where it answered the scrape
+and 0 where it did not, and `scrape_duration_seconds`, as Prometheus does.
+
+What it reads goes into an append-only time-series store in the core's own data directory, beside
+nothing any service holds: one file per target per day, appended to at each scrape, its timestamps
+and values compressed and an index of the series it holds beside them. No storage service and no
+embedded database stand behind it, and a day's files are deleted whole once they are older than the
+days kept. It is kept for `LEMONFIBER_METRICS_KEEP_DAYS`, a whole number from 1 to 365 and 30 where
+none is recorded, and its projected growth is the last seven days' bytes per day carried over the
+days kept (`K1-R9`). A target emitting more than 10 000 series keeps its first 10 000, and the rest
+are dropped and counted rather than slowing every other target. Where the store cannot be written,
+the core keeps scraping and answers `unconfigured-store`, never `healthy` (`K1-R11`).
 
 ## The dashboards
 
-The curated dashboards are files the core generates from the stack's definition, one per
-dashboard, each panel a query over stored series; adding a service with an exporter adds its
-panels where a dashboard covers it. Regenerating writes them again, and a generated file changed
-by hand is reported as drift and put back (`K1-R4`). The core answers each dashboard as data, its
-panels with their series over a range, and the web surface draws them; no surface holds a copy
-of a dashboard's queries.
+The curated dashboards are files the core generates from the stack's definition, one per dashboard,
+each panel a query over stored series: one dashboard per service that declares `metrics`, a panel
+per series it declares, a series its exporter types `counter` drawn as `rate(<series>[5m])` and any
+other as it is, and one `stack` dashboard of each target's `up` and `scrape_duration_seconds`.
+Adding a service with an exporter adds its dashboard. Regenerating writes them again, and a
+generated file changed by hand is reported as drift and put back (`K1-R4`). The core answers each
+dashboard as data, its panels with their series over a range, and the web surface draws them; no
+surface holds a copy of a dashboard's queries.
 
-A renderer is optional. A filler of `metrics.render`, such as Grafana installed as a plugin, has
-its dashboards and its datasource provisioned from the generated files, read-only, and
-regenerating overwrites them. It reads the store through a query endpoint the core serves in the
-Prometheus query language, reachable only on the stack's own network, never published to the
-host and never sent off the machine (`K1-R1`). `metrics.render@1` declares `dashboards` from
-minor `0`, answering each dashboard the renderer holds and its panels' queries, so a dashboard
-it saved outside the generated files, or one changed from them, is drift.
+A renderer is optional. A filler of `metrics.render`, such as Grafana installed as a plugin, has its
+dashboards and its datasource provisioned from the generated files, read-only, and regenerating
+overwrites them. It reads the store through the query endpoint the web surface serves at
+`/api/metrics/query`, with the instant and range queries of Prometheus' HTTP API, on the address an
+adapter tells the core what happened at: `https://host.docker.internal:<port>`, or
+`LEMONFIBER_EVENTS_ADDRESS` where it is set (`ARCH-R409`). The endpoint answers only a key the core
+mints for the renderer, whose scope reaches that endpoint and nothing else. The renderer's
+datasource is provisioned with the certificate the web surface presents as the only one it trusts,
+and the renderer is given `host.docker.internal` as the engine's host gateway. Nothing it reads is
+sent off the machine (`K1-R1`). `metrics.render@1` declares `dashboards` from minor `0`, answering
+each dashboard the renderer holds and its panels' queries, so a dashboard it saved outside the
+generated files, or one changed from them, is drift.
+
+## The query language
+
+A panel's query and the renderer's are PromQL as Prometheus documents it, parsed by the
+`promql-parser` crate and evaluated by the core, each function and operator answering as
+Prometheus' documentation of it says. What the core does not evaluate is refused with
+Prometheus' `bad_data`, naming it:
+
+- native histogram samples, which the core does not store, keeping float samples alone, and
+  `histogram_avg`, `histogram_count`, `histogram_sum`, `histogram_fraction`, `histogram_stddev`
+  and `histogram_stdvar`, which read only them; `histogram_quantile` reads a classic histogram's
+  buckets;
+- duration expressions, such as `[5m * 2]`, and the `anchored` and `smoothed` modifiers of a range
+  selector, which `promql-parser` does not read;
+- what Prometheus evaluates only with `promql-experimental-functions`: the functions `end`,
+  `double_exponential_smoothing`, `histogram_quantiles`, `info`, `integral`, `max_of`, `min_of`,
+  `range`, `sort_by_label`, `sort_by_label_desc`, `start`, `step`, `mad_over_time`,
+  `ts_of_min_over_time`, `ts_of_max_over_time`, `ts_of_last_over_time` and
+  `ts_of_first_over_time`, and the aggregations `limitk` and `limit_ratio`;
+- the fill modifiers of a binary operation, which Prometheus evaluates only with
+  `promql-binop-fill-modifiers`.
+
+Where a feature flag changes how Prometheus answers what it evaluates without one, the core
+answers as Prometheus does with the flag off: `promql-delayed-name-removal`,
+`type-and-unit-labels`, `use-start-timestamps`, which leaves `start_timestamp` answering nothing,
+and `promql-native-histograms-as-classic`.
 
 ## The proof
 
@@ -68,9 +111,9 @@ It names each target down, each series missing and each panel that resolves noth
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R545** | A `[[service]]` in `stack.toml` or `plugin.toml` MAY declare `metrics`, with the `port` and `path` its exporter answers on inside the stack and the `series` it is expected to emit. The core MUST derive the scrape targets from the services settled in the stack, MUST scrape each service settled with `metrics` and MUST answer each one settled without it `unmonitored`, and MUST NOT take a target from anywhere but the stack's definition. |
-| **ARCH-R546** | The core MUST scrape every target every 30 seconds over the network path the stack's topology gives that service, and MUST keep what it reads in an append-only time-series store in its own data directory, for `LEMONFIBER_METRICS_KEEP_DAYS`, a whole number from 1 to 365 and 30 where none is recorded, refusing a value outside that with a message naming the setting. It MUST answer the store's projected growth as the last seven days' bytes per day over the days kept, MUST keep at most 10 000 series per target, dropping and counting the rest, and MUST answer `unconfigured-store` while the store cannot be written. |
-| **ARCH-R547** | The core MUST generate each curated dashboard as a file from the stack's definition, each panel a query over stored series, MUST write them again on regenerating, and MUST answer a generated file changed by hand as drift and put it back on regenerating. It MUST answer each dashboard as data, its panels with their series over a range, for the web surface to draw. |
-| **ARCH-R548** | `metrics.render@1` MUST declare `dashboards` from minor `0`, answering each dashboard the renderer holds and its panels' queries. Where a filler of `metrics.render` is settled, the core MUST provision its dashboards and its datasource from the generated files, read-only, overwriting them on regenerating, MUST answer a dashboard it holds outside them or changed from them as drift, and MUST serve its store to it through a Prometheus-compatible query endpoint reachable only on the stack's own network, never published to the host. |
+| **ARCH-R546** | The core MUST scrape every target every 30 seconds from the hosted job `lemonfiber metrics scrape`, which checks in under `lemonfiber:job:metrics`, over the network path the stack's topology gives that service, MUST record for each target `up` and `scrape_duration_seconds` as Prometheus does, and MUST keep what it reads in an append-only time-series store in its own data directory, one file per target per day with its timestamps and values compressed and an index of its series, with no storage service or embedded database, deleting a day's files whole once older than the days kept, for `LEMONFIBER_METRICS_KEEP_DAYS`, a whole number from 1 to 365 and 30 where none is recorded, refusing a value outside that with a message naming the setting. It MUST answer the store's projected growth as the last seven days' bytes per day over the days kept, MUST keep at most 10 000 series per target, dropping and counting the rest, and MUST answer `unconfigured-store` while the store cannot be written. |
+| **ARCH-R547** | The core MUST generate each curated dashboard as a file from the stack's definition, each panel a query over stored series: one dashboard per service that declares `metrics`, a panel per series it declares, a series its exporter types `counter` drawn as `rate(<series>[5m])` and any other as it is, and a `stack` dashboard of each target's `up` and `scrape_duration_seconds`, MUST write them again on regenerating, and MUST answer a generated file changed by hand as drift and put it back on regenerating. It MUST answer each dashboard as data, its panels with their series over a range, for the web surface to draw. |
+| **ARCH-R548** | `metrics.render@1` MUST declare `dashboards` from minor `0`, answering each dashboard the renderer holds and its panels' queries. Where a filler of `metrics.render` is settled, the core MUST provision its dashboards and its datasource from the generated files, read-only, overwriting them on regenerating, and MUST answer a dashboard it holds outside them or changed from them as drift. The web surface MUST serve the store to it at `/api/metrics/query` on the address `ARCH-R409` gives an adapter for `events`, answering Prometheus' instant and range queries only to a key the core mints for the renderer, whose scope reaches that endpoint and nothing else; the datasource MUST be provisioned with the certificate the web surface presents as the only one it trusts. A query MUST be PromQL as Prometheus documents it, parsed by `promql-parser` and evaluated by the core as Prometheus' documentation of each function and operator says, and what the contract lists as not evaluated MUST be refused with `bad_data`, naming it. |
 | **ARCH-R549** | The core's proof of the metrics pipeline MUST answer `working` only where every target answered its last scrape, every series a target declares is present in the store, every panel's query resolves against stored data and, where a renderer is settled, the dashboards it holds are the generated files; otherwise `unproven`, naming each target down, series missing and panel resolving nothing; and `unknown` where the store could not be read. The pipeline's state MUST be `unconfigured` where no service declares `metrics`, `unconfigured-store` while the store cannot be written, `stale` where no sample is newer than two intervals, `partial`, naming which, while the proof is not `working`, and `healthy` otherwise. |
 
 ## Related
