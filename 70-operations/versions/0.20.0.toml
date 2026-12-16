@@ -48,7 +48,7 @@
 # search passes on, by the user's decision of 2026-12-15.
 # `ARCH-R914` is a field's own minor, which a major's highest minor counts, so an adapter
 # names the minor a field it answers was added at, by the user's decision of 2026-12-15.
-# `B2-R24` runs a command again where the engine could not resolve an image pinned by its
+# `B2-R24` runs a command again where the engine could not fetch an image pinned by its
 # digest, a bounded number of times, by main's decision of 2026-12-16.
 #
 version = "0.20.0"

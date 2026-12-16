@@ -65,14 +65,15 @@ runs the command again, at most three more times, and says each wait as it start
 Where the registry is still refusing after the last try, the refusal says so plainly
 (`B2-R22`).
 
-The engine may also fail to resolve an image the stack pins by its digest, in its own
-words `failed to resolve reference` naming that digest. A digest names one image for
-good, so a registry that cannot resolve it now may well resolve it a moment later: the
-core runs the command again, at most three more times, a little later each time, and
-says each wait. Where it is still unresolved after the last try, the command is
-reported as the engine answered it, its own account of the image kept (`B2-R24`). An
-image named by its tag is not tried again, since a tag that resolves to nothing names
-no image to wait for. Every other failure is reported the first time, because running
+The engine may also fail to fetch an image the stack pins by its digest: it says
+`failed to resolve reference` naming that digest, or a request for a manifest the digest
+names failed on the way, as `failed to do request` with a TLS handshake that timed out.
+A digest names one image for good, so a registry that cannot be reached for it now may
+well answer a moment later: the core runs the command again, at most three more times,
+a little later each time, and says each wait. Where it is still not fetched after the
+last try, the command is reported as the engine answered it, its own account of the
+image kept (`B2-R24`). An image named by its tag is not tried again, since a tag that
+resolves to nothing names no image to wait for. Every other failure is reported the first time, because running
 again a command that failed for another reason only delays the report.
 
 ### Every operation states what it will affect before doing it
@@ -189,7 +190,7 @@ Per form: `inactive`, `partial` (some services healthy), `active` (all healthy),
 | Image missing locally | Pull it, with progress. Don't fail with "no such image". |
 | Image pull fails | Report which image and why; leave already-started services running. |
 | A registry refuses an image for its rate limit | Wait and run the command again, at most three more times, saying each wait; then refuse as `LIFE-16`. |
-| The engine cannot resolve an image pinned by its digest | Wait and run the command again, at most three more times, saying each wait; then report the engine's own account. Never run again on any other failure. |
+| The engine cannot fetch an image pinned by its digest | Wait and run the command again, at most three more times, saying each wait; then report the engine's own account. Never run again on any other failure. |
 | A dependency never becomes ready, and the service needing it is left created | Report the dependency as it stands and the service as `failed`, not stopped, and keep counting the form the operator asked for. |
 | The start command itself fails | Read every addressed service and its dependencies once, and report each one's state; never report that no service fell short. |
 | Stopping a shared service | Refuse if another active form requires it; name that form. |
@@ -226,7 +227,7 @@ Per form: `inactive`, `partial` (some services healthy), `active` (all healthy),
 | **B2-R21** | A container a start created and that never ran MUST be reported as `failed`, not `stopped`, and a form holding it MUST go on counting as brought (`B2-R10`). |
 | **B2-R22** | Where the container engine's output for a start, a fetch or a one-off run the core makes, a plugin's install and update among them, says a registry refused an image for its rate limit (`error from registry: retry-after:`), the core MUST run that command again, at most three more times, waiting before each 30, 60 and then 120 seconds or the longer wait the registry named, never more than 300 seconds, and MUST say each wait to the operator as it starts it, naming the rate limit, how long and which try follows; it MUST NOT run a command again for any other failure than this and `B2-R24`. Where the last try is refused for the rate limit too, a start, fetch or run MUST be refused as `LIFE-16`, naming the engine's line and the number of tries, a plugin's install MUST carry `LIFE-16` as the cause beneath its own refusal, and a plugin's update MUST name `LIFE-16` and the rate limit in why it stopped. |
 | **B2-R23** | Where the core brings running services up again after a change it wrote to the project, a substitution chosen with `wiring fill` and a changed setting among them, it MUST wait, within a bounded period, for each service it starts and each the engine created again to become healthy and, where an adapter stands in front of it, for that adapter's `ready` to answer that its upstream answers, before it reports the change applied, and MUST name each one that did not, with why, rather than report it brought up (`B2-R1`, `B2-R8`). |
-| **B2-R24** | Where the container engine's output for a start, a fetch or a one-off run the core makes, a plugin's install and update among them, says it could not resolve an image pinned by its digest (`failed to resolve reference` naming a reference carrying `@sha256:`), the core MUST run that command again, at most three more times, waiting before each 10, 20 and then 40 seconds, and MUST say each wait to the operator as it starts it, naming the unresolved digest, how long and which try follows; it MUST NOT do so for an image named by its tag. Each of this and `B2-R22` counts its own tries. Where the last try is unresolved too, the command MUST be reported as the engine answered it, and a plugin's install refused for its service not starting MUST carry the engine's own account as its detail. |
+| **B2-R24** | Where the container engine's output for a start, a fetch or a one-off run the core makes, a plugin's install and update among them, says it could not fetch an image pinned by its digest, either as `failed to resolve reference` naming a reference carrying `@sha256:` or as a request that failed for an address naming a manifest by its digest (`/manifests/sha256:`, or the `sha256-` tag a digest's referrers are listed under), whatever the transport said of it, a TLS handshake timing out among them, the core MUST run that command again, at most three more times, waiting before each 10, 20 and then 40 seconds, and MUST say each wait to the operator as it starts it, naming that an image pinned by its digest could not be fetched, how long and which try follows; it MUST NOT do so for an image named by its tag. Each of this and `B2-R22` counts its own tries. Where the last try fails to fetch it too, the command MUST be reported as the engine answered it, and a plugin's install refused for its service not starting MUST carry the engine's own account as its detail. |
 
 ## Related
 
