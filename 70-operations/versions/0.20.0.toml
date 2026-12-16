@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 212 goals, seeded from the roadmap milestone this version serves;
+# 213 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -51,6 +51,9 @@
 # `ARCH-R915` is the credential the request service finishes its setup with: the gate token
 # for the media server's route where the request gate answers for it, and otherwise a key the
 # core mints, never the administrator's password, by the user's decision of 2026-12-16.
+# `ARCH-R916` puts an indexer source's key right in the indexer search by a keyed fingerprint
+# of the key the core last wrote and `add_indexer`'s `rekey`, never by reading the key back, by
+# the user's decision of 2026-12-16.
 # `B2-R24` runs a command again where the engine could not fetch an image pinned by its
 # digest, a bounded number of times, by main's decision of 2026-12-16.
 #
@@ -181,6 +184,7 @@ goals   = [
     "ARCH-R913",
     "ARCH-R914",
     "ARCH-R915",
+    "ARCH-R916",
     "D4-R28",
     "G11-R27",
     "F14-R31",
