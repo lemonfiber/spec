@@ -901,6 +901,7 @@ Decisions about a repository outside this organisation, such as
 
 | Decision | Where it lives |
 |---|---|
+| A command whose image pinned by its digest the container engine could not fetch is run again as one it could not resolve is: a request for a manifest named by its digest that failed on the way, a TLS handshake timing out among them, counts as not fetched, with the same three tries after 10, 20 and 40 seconds, and an image named by its tag is still not tried again. Decided by main, 2026-12-16 | [B2-R24](../10-functional/features/b-running/b2-lifecycle.md) |
 | A command whose image pinned by its digest the container engine could not resolve is run again, at most three more times, after 10, 20 and 40 seconds, each wait said, and still unresolved it is reported as the engine answered it; an image named by its tag is not tried again. The retry lives in the core rather than in a workflow pulling ahead, so an operator's install meets it as the substitutes workflow does. Decided by main, 2026-12-16 | [B2-R24](../10-functional/features/b-running/b2-lifecycle.md) |
 
 ## Related
