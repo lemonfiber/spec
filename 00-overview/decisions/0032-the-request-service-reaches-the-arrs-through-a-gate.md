@@ -230,10 +230,10 @@ The gate answers two calls itself, and forwards neither:
 
 Seerr's initialising sign-in mints its Jellyfin key through these two calls. It stores
 the placeholder, and Jellyfin never issues Seerr a key. The gate holds tokens only as
-hashes, so it cannot hand over the real one. The core writes it straight after
-initialisation (`POST /api/v1/settings/jellyfin`), which Seerr proves with
-`GET /System/Info` through the gate before it saves. Until then, Seerr's Jellyfin
-calls answer `401`.
+hashes, so it cannot hand over the real one. The core hands it over as it configures
+Seerr's identity, before initialisation (`POST /api/v1/settings/jellyfin`,
+`ARCH-R915`), which Seerr proves with `GET /System/Info` through the gate before it
+saves. Until then, Seerr's Jellyfin calls answer `401`.
 
 **Removals are forwarded.** Seerr's *remove from Radarr* and *remove from Sonarr*
 remove a title, and with `deleteFiles` its files, one id at a time. The gate builds

@@ -70,10 +70,12 @@ minted password are what it then hands to Seerr.
 
 ## Configuring Seerr against Jellyfin
 
-Seerr is set up in two steps: sign in through Jellyfin, which on a fresh instance
-creates the owner and sets the media server, and then a finish step, which is what
-actually marks Seerr initialised. The sign-in alone does not complete setup, so
-both are the identity wiring.
+Seerr is set up in three steps: sign in through Jellyfin, which on a fresh instance
+creates the owner and sets the media server; hand it the key it reaches Jellyfin with
+from then on; and a finish step, which is what actually marks Seerr initialised. The
+sign-in alone does not complete setup, so all three are the identity wiring. The
+sign-in is `establish`, carrying the administrator's name and password; the key and the
+finish are `configure identity`, carrying the key and no password (`ARCH-R915`).
 
 1. `GET /api/v1/settings/public` → `{ "initialized": <bool>, … }`. It needs no
    session. The idempotency and consent gate: an already-initialised Seerr is
@@ -113,7 +115,16 @@ both are the identity wiring.
      address fields to `settings.json` as `jellyfin.apiKey`, `jellyfin.ip`,
      `jellyfin.port`, `jellyfin.useSsl` and `jellyfin.urlBase`.
 
-3. `POST /api/v1/settings/initialize` — finishes setup, the step that flips
+3. `POST /api/v1/settings/jellyfin`, JSON `{ "ip": …, "port": …, "useSsl": false,
+   "urlBase": …, "apiKey": "<the key>" }`, with the address the sign-in named. Seerr
+   merges the body over the Jellyfin settings it holds, asks
+   `GET /System/Info` of the address with that key, and keeps the settings only where
+   Jellyfin answers, filing the server's id and name beside them. The key is the gate
+   token for Jellyfin's route where the request gate answers for Jellyfin, and otherwise
+   one lemonfiber minted filed under `Seerr`, the name `minted_as` answers, whereupon the
+   key the sign-in minted under that name is revoked.
+
+4. `POST /api/v1/settings/initialize` — finishes setup, the step that flips
    `initialized` to true, and answers `200` with the public settings. It answers
    only an administrator: the session cookie the sign-in set, carried by the
    transport onto this call, is what authorises it.
@@ -153,8 +164,9 @@ puts a request gate between Seerr and Jellyfin
 ([D1-R19](../../10-functional/features/d-content/d1-seed.md),
 [D1-R20](../../10-functional/features/d-content/d1-seed.md)). Where the gate runs,
 the address in step 2 is the gate's Jellyfin route, the gate answers the key mint
-itself so Seerr holds no Jellyfin key, and lemonfiber's later calls carry Seerr's
-own API key in place of the owner's sign-in. The calls above are the ones the core
+itself so Seerr holds no Jellyfin key, step 3 hands Seerr the gate token for that
+route, and lemonfiber's later calls carry Seerr's own API key in place of the owner's
+sign-in. The calls above are the ones the core
 on `lemonfiber` main makes.
 
 ## Related
