@@ -140,6 +140,17 @@ LazyLibrarian runs. Its adapter speaks `library.curate` and `books.curate` throu
 answers what the API cannot do as unsupported. It builds an adapter image, so the train tags
 it, and its repository is held to everything below as a part's is.
 
+`lemonfiber-plugins/jackett` puts Jackett in the indexer source's place in Trackarr's stead, the
+substitute that proves `indexer.source`
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
+neither shipped nor offered either. Its adapter hands on the Torznab API Jackett serves for
+every indexer it holds at once, with the key Jackett answers it to and each category those
+indexers serve, and refuses the API while Jackett holds no indexer, since it then serves no
+category. It sets a password lemonfiber minted on Jackett's web interface, which is open to
+whoever reaches it until one is set, and reads Jackett's key and release behind it. It builds an
+adapter image, so the train tags it, and its repository is held to everything below as a part's
+is.
+
 ## What each holds
 
 | Path | What it is |

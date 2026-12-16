@@ -924,3 +924,4 @@ Decisions about a repository outside this organisation, such as
 
 - [Change lifecycle](change-lifecycle.md)
 - [Architecture decision records](../00-overview/decisions/README.md)
+| `indexer.source` is proved by Jackett standing in for Trackarr, through `lemonfiber-plugins/jackett`: its adapter hands on the Torznab API Jackett serves for every indexer it holds at once, refuses it while Jackett holds none, since it then serves no category, and sets a password lemonfiber minted on Jackett's web interface before reading Jackett's key and release behind it. Decided by the user on 2026-12-15; the refusal while Jackett holds no indexer and the repository decided by main, 2026-12-16 | [F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md), [ARCH-R910](../20-architecture/contracts/capability-contracts-indexer-source.md) |

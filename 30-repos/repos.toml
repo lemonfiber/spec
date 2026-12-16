@@ -572,6 +572,16 @@ plugin = "ombi"
 image = true
 
 [[repo]]
+name = "jackett"
+org = "lemonfiber-plugins"
+group = "impl"
+spec = ["first-party-plugins.md"]
+lang = "Rust"
+note = "Jackett as an indexer source, which the bundle neither ships nor offers, standing in for Trackarr: the adapter speaking indexer.source beside the upstream's image, handing on the Torznab API of every indexer Jackett holds, so the train tags it"
+plugin = "jackett"
+image = true
+
+[[repo]]
 name = "lazylibrarian"
 org = "lemonfiber-plugins"
 group = "impl"
