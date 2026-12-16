@@ -28,11 +28,17 @@ never written by hand: a service settled with an exporter is a target, one settl
 
 ## The store
 
-The core scrapes every target every 30 seconds, over the network path its topology already gives
-that service, so a target inside the VPN namespace is reached through the namespace and never
-reported down for being asked from outside it (`K1-R2`, `K1-R10`). The scraping is a job:
-`lemonfiber metrics scrape`, which the machine's service manager hosts once it is installed with
-`lemonfiber hosting install metrics`, and which checks in at each wake under
+The core scrapes every target every 30 seconds. It runs on the host, so each declared `metrics.port`
+is published on `127.0.0.1` at a port the engine chooses, as an adapter's contract port is, and a
+service running inside another's network, the VPN namespace among them, has it published on the
+entry of the service whose network it shares. The core finds that port through the engine and
+scrapes `http://127.0.0.1:<port><path>`, so a target inside the VPN namespace is reached through the
+namespace and never reported down for being asked from outside it (`K1-R2`, `K1-R10`). An exporter
+answers without a key, so any process on this machine can read the metrics it serves; nothing off
+the machine can.
+
+The scraping is a job: `lemonfiber metrics scrape`, which the machine's service manager hosts once
+it is installed with `lemonfiber hosting install metrics`, and which checks in at each wake under
 `lemonfiber:job:metrics`
 ([ADR-0062](../../00-overview/decisions/0062-a-job-checks-in-to-the-outside-watcher-over-its-contract.md)).
 Beside what a target emits, the core records for it the series `up`, 1 where it answered the scrape
@@ -60,17 +66,22 @@ dashboard as data, its panels with their series over a range, and the web surfac
 surface holds a copy of a dashboard's queries.
 
 A renderer is optional. A filler of `metrics.render`, such as Grafana installed as a plugin, has its
-dashboards and its datasource provisioned from the generated files, read-only, and regenerating
-overwrites them. It reads the store through the query endpoint the web surface serves at
-`/api/metrics/query`, with the instant and range queries of Prometheus' HTTP API, on the address an
-adapter tells the core what happened at: `https://host.docker.internal:<port>`, or
-`LEMONFIBER_EVENTS_ADDRESS` where it is set (`ARCH-R409`). The endpoint answers only a key the core
-mints for the renderer, whose scope reaches that endpoint and nothing else. The renderer's
-datasource is provisioned with the certificate the web surface presents as the only one it trusts,
-and the renderer is given `host.docker.internal` as the engine's host gateway. Nothing it reads is
-sent off the machine (`K1-R1`). `metrics.render@1` declares `dashboards` from minor `0`, answering
-each dashboard the renderer holds and its panels' queries, so a dashboard it saved outside the
-generated files, or one changed from them, is drift.
+dashboards and its datasource provisioned from the generated files: `metrics.render@1` declares
+`provision` from minor `0`, which takes every generated dashboard, its name, its title and each
+panel's query, and the datasource, the query address, the key the core minted for the renderer and
+the SHA-256 digest of the certificate the web surface presents, to pin. It takes `dry_run` and
+answers `unchanged`, `changed` or `on-restart`, and the adapter writes what it is handed as the
+renderer's own provisioning, read-only, so regenerating overwrites it. The key crosses only that
+call, and the core leaves it in no file. The renderer reads the store through the query endpoint the
+web surface serves at `/api/metrics/query`, with the instant and range queries of Prometheus' HTTP
+API, on the address an adapter tells the core what happened at:
+`https://host.docker.internal:<port>`, or `LEMONFIBER_EVENTS_ADDRESS` where it is set (`ARCH-R409`).
+The endpoint answers only the key minted for the renderer, whose scope reaches that endpoint and
+nothing else, the datasource trusts no certificate but the one pinned, and the renderer is given
+`host.docker.internal` as the engine's host gateway. Nothing it reads is sent off the machine
+(`K1-R1`). `metrics.render@1` also declares `dashboards` from minor `0`, answering each dashboard
+the renderer holds and its panels' queries, so a dashboard it saved outside the generated files, or
+one changed from them, is drift.
 
 ## The query language
 
@@ -111,9 +122,9 @@ It names each target down, each series missing and each panel that resolves noth
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R545** | A `[[service]]` in `stack.toml` or `plugin.toml` MAY declare `metrics`, with the `port` and `path` its exporter answers on inside the stack and the `series` it is expected to emit. The core MUST derive the scrape targets from the services settled in the stack, MUST scrape each service settled with `metrics` and MUST answer each one settled without it `unmonitored`, and MUST NOT take a target from anywhere but the stack's definition. |
-| **ARCH-R546** | The core MUST scrape every target every 30 seconds from the hosted job `lemonfiber metrics scrape`, which checks in under `lemonfiber:job:metrics`, over the network path the stack's topology gives that service, MUST record for each target `up` and `scrape_duration_seconds` as Prometheus does, and MUST keep what it reads in an append-only time-series store in its own data directory, one file per target per day with its timestamps and values compressed and an index of its series, with no storage service or embedded database, deleting a day's files whole once older than the days kept, for `LEMONFIBER_METRICS_KEEP_DAYS`, a whole number from 1 to 365 and 30 where none is recorded, refusing a value outside that with a message naming the setting. It MUST answer the store's projected growth as the last seven days' bytes per day over the days kept, MUST keep at most 10 000 series per target, dropping and counting the rest, and MUST answer `unconfigured-store` while the store cannot be written. |
+| **ARCH-R546** | The core MUST scrape every target every 30 seconds from the hosted job `lemonfiber metrics scrape`, which checks in under `lemonfiber:job:metrics`, over the network path the stack's topology gives that service: each declared `metrics.port` published on `127.0.0.1` at a port the engine chooses, on the entry of the service whose network it shares where it runs inside another's, and scraped there, MUST record for each target `up` and `scrape_duration_seconds` as Prometheus does, and MUST keep what it reads in an append-only time-series store in its own data directory, one file per target per day with its timestamps and values compressed and an index of its series, with no storage service or embedded database, deleting a day's files whole once older than the days kept, for `LEMONFIBER_METRICS_KEEP_DAYS`, a whole number from 1 to 365 and 30 where none is recorded, refusing a value outside that with a message naming the setting. It MUST answer the store's projected growth as the last seven days' bytes per day over the days kept, MUST keep at most 10 000 series per target, dropping and counting the rest, and MUST answer `unconfigured-store` while the store cannot be written. |
 | **ARCH-R547** | The core MUST generate each curated dashboard as a file from the stack's definition, each panel a query over stored series: one dashboard per service that declares `metrics`, a panel per series it declares, a series its exporter types `counter` drawn as `rate(<series>[5m])` and any other as it is, and a `stack` dashboard of each target's `up` and `scrape_duration_seconds`, MUST write them again on regenerating, and MUST answer a generated file changed by hand as drift and put it back on regenerating. It MUST answer each dashboard as data, its panels with their series over a range, for the web surface to draw. |
-| **ARCH-R548** | `metrics.render@1` MUST declare `dashboards` from minor `0`, answering each dashboard the renderer holds and its panels' queries. Where a filler of `metrics.render` is settled, the core MUST provision its dashboards and its datasource from the generated files, read-only, overwriting them on regenerating, and MUST answer a dashboard it holds outside them or changed from them as drift. The web surface MUST serve the store to it at `/api/metrics/query` on the address `ARCH-R409` gives an adapter for `events`, answering Prometheus' instant and range queries only to a key the core mints for the renderer, whose scope reaches that endpoint and nothing else; the datasource MUST be provisioned with the certificate the web surface presents as the only one it trusts. A query MUST be PromQL as Prometheus documents it, parsed by `promql-parser` and evaluated by the core as Prometheus' documentation of each function and operator says, and what the contract lists as not evaluated MUST be refused with `bad_data`, naming it. |
+| **ARCH-R548** | `metrics.render@1` MUST declare `dashboards` from minor `0`, answering each dashboard the renderer holds and its panels' queries, and `provision` from minor `0`, taking every generated dashboard and the datasource (the query address, the key minted for the renderer and the digest of the web surface's certificate to pin) with `dry_run`, and answering `unchanged`, `changed` or `on-restart`. Where a filler of `metrics.render` is settled, the core MUST provision its dashboards and its datasource from the generated files through `provision`, read-only, overwriting them on regenerating, MUST NOT leave the renderer's key in any file, and MUST answer a dashboard it holds outside them or changed from them as drift. The web surface MUST serve the store to it at `/api/metrics/query` on the address `ARCH-R409` gives an adapter for `events`, answering Prometheus' instant and range queries only to a key the core mints for the renderer, whose scope reaches that endpoint and nothing else; the datasource MUST be provisioned with the certificate the web surface presents as the only one it trusts. A query MUST be PromQL as Prometheus documents it, parsed by `promql-parser` and evaluated by the core as Prometheus' documentation of each function and operator says, and what the contract lists as not evaluated MUST be refused with `bad_data`, naming it. |
 | **ARCH-R549** | The core's proof of the metrics pipeline MUST answer `working` only where every target answered its last scrape, every series a target declares is present in the store, every panel's query resolves against stored data and, where a renderer is settled, the dashboards it holds are the generated files; otherwise `unproven`, naming each target down, series missing and panel resolving nothing; and `unknown` where the store could not be read. The pipeline's state MUST be `unconfigured` where no service declares `metrics`, `unconfigured-store` while the store cannot be written, `stale` where no sample is newer than two intervals, `partial`, naming which, while the proof is not `working`, and `healthy` otherwise. |
 
 ## Related
