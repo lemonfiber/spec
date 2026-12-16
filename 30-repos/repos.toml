@@ -602,6 +602,16 @@ plugin = "droppedneedle"
 image = true
 
 [[repo]]
+name = "sublarr"
+org = "lemonfiber-plugins"
+group = "impl"
+spec = ["first-party-plugins.md"]
+lang = "Rust"
+note = "Sublarr as the subtitle finder, which the bundle neither ships nor offers, standing in for Bazarr: the adapter speaking subtitles.fetch beside the upstream's image, through the API Sublarr answers to the key lemonfiber minted, with translation never switched on, so the train tags it"
+plugin = "sublarr"
+image = true
+
+[[repo]]
 name = "cross-seed"
 org = "lemonfiber-plugins"
 group = "impl"
@@ -846,11 +856,6 @@ note = "The plugin an author copies; the catalogue lists it, this map does not"
 name = "komga"
 org = "lemonfiber-plugins"
 note = "A plugin, and the catalogue is where a plugin is found"
-
-[[ungoverned]]
-name = "sublarr"
-org = "lemonfiber-plugins"
-note = "Made from the template for a first-party plugin not yet built, and on the map once it is"
 
 [[ungoverned]]
 name = "trackarr"

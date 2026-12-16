@@ -310,6 +310,7 @@ class PluginReposTests(Workspace):
             "jackett",
             "lazylibrarian",
             "droppedneedle",
+            "sublarr",
         ]
         self.assertEqual(
             manifest_repos.train_plugins(registry),
