@@ -54,8 +54,9 @@ licence to delete whatever future runs select.
 Each deletion is written to a record the household can read back: what was removed,
 when, which rule fired, and what evidence justified it. Where the media manager and
 request manager support re-acquisition, a removed item can be re-requested and
-pulled again — deletion returns an item to "wanted", it does not erase the wish for
-it.
+pulled again. Deletion stops the \*arr fetching the item again by itself, which would
+quietly undo the cleanup, and keeps the title and the request that brought it, so a
+fresh request fetches it again: it does not erase the wish for it.
 
 ### It proves every connection before it deletes
 
@@ -123,7 +124,7 @@ something the operator needs to see — not a row quietly missing from a list.
 | `awaiting-confirmation` | A plan presented; deletion blocked until the operator confirms |
 | `cleaning` | A confirmed plan being applied, each removal recorded |
 | `degraded` | Media server, request manager or an \*arr unreachable; selection refused until connections are proven |
-| `held` | Cleanup paused; candidate reporting still readable |
+| `held` | Cleanup paused by the operator; plans still drawn and readable, none applied |
 
 ## Edge cases
 
@@ -133,6 +134,7 @@ something the operator needs to see — not a row quietly missing from a list.
 | Shared/household watch state disagreement | An item counts as watched only when every member who wanted it has watched it; one viewer is not the household. |
 | Request re-adds an item after deletion | Honoured — the deletion record enables re-acquisition, and a fresh request pulls it again rather than being blocked by its former presence. |
 | Watch data unreadable | Refuse to select candidates and say why; never fall back to deleting on age alone. |
+| Members' viewing history turned off | Refuse to select candidates and say that history is off; whose plays protect an item cannot be told without it. |
 | Confirmation given, then the plan is stale | Re-validate the plan at apply time; if candidates changed, re-present rather than delete against an outdated list. |
 | Disk critically full | Cleanup may be *proposed* more urgently, but the dry-run-and-confirm gate still holds; pressure never authorises silent deletion. |
 | Child's viewing would justify a deletion | Parental watch data stays governed by [D8](../d-content/d8-parental-controls.md); it is not surfaced to the household to explain a candidate. |
@@ -148,7 +150,7 @@ something the operator needs to see — not a row quietly missing from a list.
 | **H6-R2** | No media MUST be deleted without first producing a dry-run listing every candidate, the space it reclaims, the rule that selected it, and the evidence behind it. |
 | **H6-R3** | Deletion MUST require an explicit operator confirmation of the reviewed plan, and a confirmation MUST NOT authorise deletions in later runs. |
 | **H6-R4** | Every deletion MUST be written to an auditable record naming what was removed, when, the rule, and the justifying evidence. |
-| **H6-R5** | A removed item MUST remain re-acquirable through the request manager and \*arr, so deletion returns it to "wanted" rather than erasing the wish for it. |
+| **H6-R5** | A removed item MUST remain re-acquirable through the request manager and \*arr: deletion MUST stop the \*arr fetching it again by itself and MUST keep the title and the request that brought it, so a fresh request fetches it again rather than the wish for it being erased. |
 | **H6-R6** | The tool MUST authenticate to the media server, the request manager, and the \*arr apps, and MUST report any it cannot reach. |
 | **H6-R7** | When watch data cannot be read, the tool MUST refuse to select candidates and MUST NOT fall back to deleting on age. |
 | **H6-R8** | An item still wanted by any household member MUST NOT be a candidate, and watch state MUST be evaluated across the household, not from a single account. |

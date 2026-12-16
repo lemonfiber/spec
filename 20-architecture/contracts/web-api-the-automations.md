@@ -101,7 +101,8 @@ GET /api/cleanup        POST /api/actions/cleanup-plan      POST /api/actions/cl
 rule and evidence, which names nobody, and what the last apply removed, kept or found already
 gone (`H6-R2`, `H6-R12`). `cleanup-plan` draws a plan and answers it with its id; `cleanup-apply`
 takes that id, draws the plan again and removes only where nothing changed, refusing with
-`CLEANUP.PLAN_CHANGED` and the plan as it stands where anything did (`H6-R3`, `H6-R11`). All four
+`CLEANUP.PLAN_CHANGED` and the plan as it stands where anything did (`H6-R3`, `H6-R11`), and
+refusing with `CLEANUP.HELD` while the operator holds cleanup (`ARCH-R543`). All four
 are the operator's, as `lemonfiber cleanup show`, `plan`, `apply` and `prove` are (`ARCH-R544`).
 
 ## The metrics pipeline
