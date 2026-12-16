@@ -5,7 +5,7 @@ kind: feature
 area: H
 audience: both
 status: accepted
-maturity: planned
+maturity: built
 priority: P3
 labels: [stats, verification, wiring]
 relates: [D6, G8]
