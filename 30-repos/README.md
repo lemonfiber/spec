@@ -47,7 +47,7 @@ flowchart TD
         docs["website-docs.lemonfiber.app<br/>the documentation text"]
         lfdev["tool-lfdev<br/>the developer command line"]
         brand["brand<br/>design tokens"]
-        parts["lemonfiber-plugins/*<br/>thirty-nine first-party plugins"]
+        parts["lemonfiber-plugins/*<br/>forty first-party plugins"]
     end
 
     web -->|submodule, pinned| lemonfiber
@@ -131,6 +131,7 @@ flowchart TD
 | `lemonfiber-plugins/uptime-kuma` | [first-party-plugins.md](first-party-plugins.md) | Rust | Uptime Kuma as the outside watcher, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
 | `lemonfiber-plugins/gatus` | [first-party-plugins.md](first-party-plugins.md) | Rust | Gatus as the outside watcher, which the bundle offers and does not ship, standing in for Uptime Kuma: the adapter speaking status.watch beside the upstream's image, provisioning its monitors through the configuration file it reloads, so the train tags it |
 | `lemonfiber-plugins/ombi` | [first-party-plugins.md](first-party-plugins.md) | Rust | Ombi as the request service, which the bundle neither ships nor offers, standing in for Seerr: the adapter speaking request.intake beside the upstream's image, through the API Ombi answers to the key lemonfiber minted, so the train tags it |
+| `lemonfiber-plugins/jackett` | [first-party-plugins.md](first-party-plugins.md) | Rust | Jackett as an indexer source, which the bundle neither ships nor offers, standing in for Trackarr: the adapter speaking indexer.source beside the upstream's image, handing on the Torznab API of every indexer Jackett holds, so the train tags it |
 | `lemonfiber-plugins/lazylibrarian` | [first-party-plugins.md](first-party-plugins.md) | Rust | LazyLibrarian as the book curator, which the bundle neither ships nor offers, standing in for Bindery: the adapter speaking library.curate and books.curate beside the upstream's image, through the API LazyLibrarian answers to the key lemonfiber minted, so the train tags it |
 | `lemonfiber-plugins/droppedneedle` | [first-party-plugins.md](first-party-plugins.md) | Rust | DroppedNeedle as the music curator, which the bundle neither ships nor offers, standing in for Lidarr: the adapter speaking library.curate and music.curate beside the upstream's image, through the API key the adapter mints for itself on the first run it makes, so the train tags it |
 | `lemonfiber-plugins/cross-seed` | [first-party-plugins.md](first-party-plugins.md) | Rust | cross-seed as the cross-seeding tool, which the bundle offers and does not ship: the adapter speaking torrent.crossseed beside the upstream's image and a rehearsal instance for a dry run, so the train tags it |
@@ -144,7 +145,7 @@ flowchart TD
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those sixty-six are the repositories this specification governs, which is not the
+Those sixty-seven are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))
