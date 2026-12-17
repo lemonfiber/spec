@@ -286,7 +286,7 @@ Being an input to the gate and being a stream the gate tags are different things
 and `OPS-R59` is about the second.
 
 A plugin builds an image where one of its services runs the image its own repository
-publishes, `ghcr.io/lemonfiber-plugins/<id>` (`REPO-R112`), an upstream image a
+publishes, `ghcr.io/lemonfiber-plugins/<id>` or one under it (`REPO-R112`), an upstream image a
 repository of its own builds being that repository's (`OPS-R93`, [bundle](../20-architecture/contracts/bundle.md)).
 Only such a plugin is a stream the train tags; one whose image is the upstream's is pinned by
 revision and tree digest, with no release, because a tag adds nothing to a commit pin

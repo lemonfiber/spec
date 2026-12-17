@@ -15,6 +15,11 @@
   address of the old layout is kept working, and the images already published under
   `ghcr.io/lemonfiber/` stay as they are.
 
+**Amended** by `REPO-R112`: §2 and §4. A plugin repository may further build, for each other
+service of its plugin whose upstream publishes no image, one image named after that service
+under its own, `ghcr.io/lemonfiber-plugins/<id>/<service>`, read as built in
+`lemonfiber-plugins/<id>`.
+
 **Amends**:
 
 - [ADR-0041](0041-every-part-is-a-plugin-and-the-core-speaks-contracts.md): §4, each

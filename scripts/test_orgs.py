@@ -74,6 +74,12 @@ class BuiltIn(unittest.TestCase):
             orgs.built_in(f"ghcr.io/lemonfiber-plugins/sonarr@sha256:{'a' * 64}"), "lemonfiber-plugins/sonarr"
         )
 
+    def test_a_service_image_under_a_plugin_is_built_in_the_plugin(self):
+        self.assertEqual(
+            orgs.built_in(f"ghcr.io/lemonfiber-plugins/trackarr/trackarr-tracker:v1.6.1@sha256:{'a' * 64}"),
+            "lemonfiber-plugins/trackarr",
+        )
+
     def test_a_rebuilt_upstream_and_its_plugin_image_are_built_in_two_repositories(self):
         for plugin in REBUILT:
             with self.subTest(plugin):
@@ -89,7 +95,11 @@ class BuiltIn(unittest.TestCase):
             "ghcr.io/else/caddy",
             "ghcr.io/lemonfiber",
             "ghcr.io/lemonfiber/Caddy",
-            "ghcr.io/lemonfiber-plugins/a/b",
+            "ghcr.io/lemonfiber-plugins/a/b/c",
+            "ghcr.io/lemonfiber-plugins/a/",
+            "ghcr.io/lemonfiber-plugins/a/B",
+            "ghcr.io/lemonfiber-plugins/",
+            "ghcr.io/lemonfiber/a/b",
             "lscr.io/linuxserver/sonarr:4.0.17",
         ):
             with self.subTest(image):

@@ -10,7 +10,8 @@ An image lemonfiber builds names the repository it is built in (REPO-R112):
 
 - `ghcr.io/lemonfiber/lemonfiber` is built in `lemonfiber/lemonfiber`;
 - `ghcr.io/lemonfiber/<id>` is built in `lemonfiber/lemonfiber-<id>`;
-- `ghcr.io/lemonfiber-plugins/<id>` is built in `lemonfiber-plugins/<id>`;
+- `ghcr.io/lemonfiber-plugins/<id>`, and `ghcr.io/lemonfiber-plugins/<id>/<service>` under it,
+  are built in `lemonfiber-plugins/<id>`;
 
 and every other image is an upstream's, built in no repository of either organisation.
 
@@ -103,10 +104,13 @@ def built_in(image: str) -> str | None:
         reference = reference[: len(reference) - len(last)] + last.split(":", 1)[0]
     host, _, path = reference.partition("/")
     owner, _, name = path.partition("/")
+    if host == HOST and owner == PLUGINS_ORG:
+        name, nested, service = name.partition("/")
+        if NAME.match(name) and (not nested or NAME.match(service)):
+            return f"{PLUGINS_ORG}/{name}"
+        return None
     if host != HOST or not NAME.match(name):
         return None
-    if owner == PLUGINS_ORG:
-        return f"{PLUGINS_ORG}/{name}"
     if owner == CORE_ORG:
         return f"{CORE_ORG}/{CORE if name == CORE else IMAGE_REPOSITORY + name}"
     return None

@@ -324,7 +324,7 @@ last_release = "2026-10-02"
 | `last_release` | string | ✔ | `YYYY-MM-DD`. The **latest upstream release**, not the pinned one: an abandonment signal, kept by the reviewers who move the pin and refreshed when they do (`F2-R14`) |
 
 A plugin **builds an image** where one of its services runs the image its own
-repository publishes, `ghcr.io/lemonfiber-plugins/<id>` (`REPO-R112`): an adapter's, or
+repository publishes, `ghcr.io/lemonfiber-plugins/<id>` or one under it (`REPO-R112`): an adapter's, or
 the plugin's own where its repository is the image's ([an image lemonfiber builds](../../30-repos/README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own)).
 An upstream image lemonfiber builds in a repository of its own, which `repos.toml` marks
 with `pinned_in`, is that repository's, and the plugin pins it at the image that

@@ -125,6 +125,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `memory_mib` | integer | | The memory it expects to need, in MiB. An estimate, summed into a form's footprint (`B1-R18`) and never written as a limit. |
 | `mem_limit_mib` | integer | | The most memory the container may hold, in MiB, written as its limit. |
 | `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks — see [`network.internal`](#held-inside-the-stack--networkinternal). One of `via`, `fenced` and `internal`, never two. |
+| `joins` | array | | Other services of the same plugin, by id, that share one network with it which nothing else joins, with no route off the host: a database or a cache only its own plugin's services reach. A service it names is a joined sibling, which speaks, provides, asks and publishes nothing and has no network of its own — see [`joins`](#siblings-on-one-network--joins). |
 | `egress` | table | | The hosts outside the machine it reaches, and the only ones: lemonfiber writes an egress service beside it that carries it to those hosts and nowhere else, and gives it no route off the host of its own. `hosts` (✔), those it reaches whenever it runs; `opens`, those it reaches only while one setting or the Plex link's mode opens them; and `read_at`, the version of it they were read from — see [`egress`](#reaching-out-through-an-egress--egress) (`ARCH-R498`, `ARCH-R496`). Not beside `via`, `fenced`, `internal`, `speaks` or `bind = "loopback"`. |
 | `listens` | integer | ✔ if `speaks`, or where it answers on a port other than `port` | The port it answers on inside the container: where `port` is published to, and where the services that ask and the proxy reach it, and lemonfiber where it declares no `contract`. Default `port`. |
 | `contract` | integer | | Only where it `speaks`: the port it speaks its contracts on inside the container, published on the loopback interface alone and reached by lemonfiber and nothing else. Default `listens`. Declared apart from `listens` where the service also answers the household or another service, so neither reaches its contract routes (`ARCH-R343`). |
@@ -682,6 +683,37 @@ the addresses lemonfiber hands it, where an internal network leaves what reaches
 to the engine; the service keeps its published port and the networks its asks derive, so
 nothing else in the stack changes for it; and the rules are the ones `network.fenced`
 already proves. A service may be only one of `via`, `fenced` and `internal`.
+
+### Siblings on one network — `joins`
+
+```toml
+[[service]]
+id    = "trackarr"
+joins = ["trackarr-postgres", "trackarr-redis"]
+```
+
+Some upstreams run as several programs that reach each other and nobody else: an
+application and the database and cache it keeps its state in. No ask joins them, since
+none of them fills a capability for the others, and a plugin introduces no link by name to
+a service the stack or another plugin runs (`F4-R12`). `joins` states a link inside the
+plugin instead, as `rehearsal` names a sibling (`ARCH-R917`):
+
+- **One network, the plugin's own.** Every service of a plugin that declares `joins`, and
+  every service one names, is on one network, which no service of another plugin or of
+  the stack joins, with no route off the host. Two services that each declare `joins`
+  reach each other on it, so an application reaches its tracker's private port without
+  either naming the other.
+- **Only its own plugin's.** A name is another service of the same plugin, never the
+  service itself, and each is named once; anything else is refused naming
+  `service <id>.joins`.
+- **A joined sibling is reached and nothing more** (`ARCH-R918`). A service another names
+  in `joins` speaks, provides and asks nothing, publishes no port, declares neither
+  `network` nor `egress`, is named by no `[[wiring]]`, so the proxy routes no hostname to
+  it and no panel shows it, and no adapter `fronts` it. It has no network of its own, so
+  it is on the plugin's network alone and has no route off the host on any network: a
+  database answers its siblings and can reach nothing, with no fence written for it. A
+  manifest breaking any of these is refused naming `service <id>.joins` of the service
+  naming it.
 
 ### Reaching out through an egress — `egress`
 
