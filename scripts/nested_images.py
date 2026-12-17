@@ -12,11 +12,11 @@ second, so its `tag` names the upstream release (OPS-R90).
 
 `settle` answers, as JSON, one entry per image the push publishes: every image under
 `images/` where `--changed` is not given, and otherwise those whose directory holds a
-changed path. It refuses a directory that is not a service of `plugin.toml` other than
+path standard input names, one a line. It refuses a directory that is not a service of `plugin.toml` other than
 the repository's own, a service whose `image` names another, and a Dockerfile naming no
 release.
 
-    nested_images.py settle --repository <owner>/<name> [--changed <file>]
+    nested_images.py settle --repository <owner>/<name> [--changed < <paths>]
 """
 
 from __future__ import annotations
@@ -52,40 +52,51 @@ def release(dockerfile: str) -> str:
     return named[0]
 
 
-def settled(root: pathlib.Path, repository: str, changed: list[str] | None) -> list[dict[str, str]]:
-    """Each image under `root/images/` the push publishes, with what names it."""
+def plugin_of(repository: str) -> tuple[str, str]:
+    """The image `repository` publishes, and the plugin it is."""
     own = orgs.image_of(repository)
     if own is None or not own.startswith(f"{orgs.HOST}/{orgs.PLUGINS_ORG}/"):
         raise Refused(f"{repository} is not a plugin's repository in {orgs.PLUGINS_ORG}")
+    return own, own.rsplit("/", 1)[-1]
+
+
+def built(directory: pathlib.Path, own: str, services: dict[str, dict]) -> dict[str, str]:
+    """The image `directory` under `images/` builds, with what names it."""
+    service = directory.name
+    at = f"{IMAGES}/{service}"
+    if directory.is_symlink() or not directory.is_dir():
+        raise Refused(f"{at} is not a directory")
     plugin = own.rsplit("/", 1)[-1]
+    if service in (plugin, plugin + ADAPTER):
+        raise Refused(f"{at} names the service that runs {own}, the repository's own image")
+    if not orgs.NAME.match(service) or service not in services:
+        raise Refused(f"{at} names no service of plugin.toml")
+    image = f"{own}/{service}"
+    runs = services[service].get("image")
+    if runs != image:
+        raise Refused(f"{at} builds {image}, and service {service} runs {runs}")
+    dockerfile = directory / DOCKERFILE
+    if dockerfile.is_symlink() or not dockerfile.is_file():
+        raise Refused(f"{at} holds no {DOCKERFILE}")
+    try:
+        version = release(dockerfile.read_text(encoding="utf-8"))
+    except Refused as refused:
+        raise Refused(f"{at}/{DOCKERFILE} {refused}") from None
+    return {"service": service, "context": at, "image": image, "release": version}
+
+
+def settled(root: pathlib.Path, repository: str, changed: list[str] | None) -> list[dict[str, str]]:
+    """Each image under `root/images/` the push publishes, with what names it."""
+    own, _ = plugin_of(repository)
     manifest = tomllib.loads((root / "plugin.toml").read_text(encoding="utf-8"))
     services = {str(one.get("id")): one for one in manifest.get("service", [])}
-    found = []
     beneath = root / IMAGES
-    for directory in sorted(beneath.iterdir()) if beneath.is_dir() else []:
-        service = directory.name
-        at = f"{IMAGES}/{service}"
-        if changed is not None and not any(path.startswith(f"{at}/") for path in changed):
-            continue
-        if directory.is_symlink() or not directory.is_dir():
-            raise Refused(f"{at} is not a directory")
-        if service in (plugin, plugin + ADAPTER):
-            raise Refused(f"{at} names the service that runs {own}, the repository's own image")
-        if not orgs.NAME.match(service) or service not in services:
-            raise Refused(f"{at} names no service of plugin.toml")
-        image = f"{own}/{service}"
-        runs = services[service].get("image")
-        if runs != image:
-            raise Refused(f"{at} builds {image}, and service {service} runs {runs}")
-        dockerfile = directory / DOCKERFILE
-        if dockerfile.is_symlink() or not dockerfile.is_file():
-            raise Refused(f"{at} holds no {DOCKERFILE}")
-        try:
-            version = release(dockerfile.read_text(encoding="utf-8"))
-        except Refused as refused:
-            raise Refused(f"{at}/{DOCKERFILE} {refused}") from None
-        found.append({"service": service, "context": at, "image": image, "release": version})
-    return found
+    directories = sorted(beneath.iterdir()) if beneath.is_dir() else []
+    return [
+        built(directory, own, services)
+        for directory in directories
+        if changed is None or any(path.startswith(f"{IMAGES}/{directory.name}/") for path in changed)
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -93,11 +104,9 @@ def main(argv: list[str] | None = None) -> int:
     asked = parser.add_subparsers(dest="asked", required=True)
     settle = asked.add_parser("settle")
     settle.add_argument("--repository", required=True)
-    settle.add_argument("--changed", type=pathlib.Path)
+    settle.add_argument("--changed", action="store_true")
     args = parser.parse_args(argv)
-    changed = None
-    if args.changed is not None:
-        changed = [line for line in args.changed.read_text(encoding="utf-8").splitlines() if line]
+    changed = [line for line in sys.stdin.read().splitlines() if line] if args.changed else None
     try:
         print(json.dumps(settled(pathlib.Path("."), args.repository, changed)))
     except Refused as refused:

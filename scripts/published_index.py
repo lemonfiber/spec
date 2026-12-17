@@ -8,12 +8,14 @@ run built it:
 
 1. No tag is published: the index is made from this run's platform images under every
    tag, and attested.
-2. A tag is published and its index holds exactly this run's platform images, as it
-   does where the publish job alone runs again: it is attested.
-3. A tag is published and its index holds other images, as it does where the whole run
-   goes again, since a build is not reproducible: nothing is attested. It is taken only
-   where `gh attestation verify` proves the index and each platform image were built by
-   the signing workflow from this repository at this ref and commit.
+2. A tag is published and its index is the one this run's platform images make, every
+   descriptor and platform alike, as `imagetools create --dry-run` gives it from them in
+   the order `create` takes them, as it is where the publish job alone runs again: it is
+   attested.
+3. A tag is published and its index is any other, as it is where the whole run goes
+   again, since a build is not reproducible: nothing is attested. It is taken only where
+   `gh attestation verify` proves the index and each platform image were built by the
+   signing workflow from this repository at this ref and commit.
 4. Anything else fails, naming the tag and the digest: tags naming different indexes, an
    index missing a platform, an image that does not verify, or a registry that did not
    answer, which is never read as holding nothing.
@@ -54,6 +56,15 @@ INDEXES = (
     "application/vnd.oci.image.index.v1+json",
     "application/vnd.docker.distribution.manifest.list.v2+json",
 )
+#: The tag a dry run names, which it never writes.
+DRY_RUN = "dry-run"
+FAILURES = (
+    imagetools.Absent,
+    imagetools.Unanswered,
+    imagetools.Unfit,
+    urllib.error.URLError,
+    subprocess.CalledProcessError,
+)
 
 
 class Refused(Exception):
@@ -62,16 +73,16 @@ class Refused(Exception):
 
 @dataclass(frozen=True)
 class Held:
-    """An index a registry holds: its digest, every manifest it lists and each platform's."""
+    """An index a registry holds: its digest, the index itself and each platform's image."""
 
     digest: str
-    manifests: frozenset[str]
+    index: dict
     platforms: dict[str, str]
 
 
 @dataclass(frozen=True)
 class Decision:
-    """What to do with the tags: `create`, `attest` the one held, `verify` it, or refuse."""
+    """What to do with the tags: `create`, `attest` the one held, `verify` it, or `refuse`."""
 
     act: str
     held: Held | None = None
@@ -79,41 +90,37 @@ class Decision:
 
 
 def held_from(digest: str, index: dict) -> Held:
-    """`index`, held at `digest`, as the manifests it lists and each platform's."""
-    listed = index.get("manifests", [])
+    """`index`, held at `digest`, with each platform's image in it."""
     return Held(
         digest=digest,
-        manifests=frozenset(str(one.get("digest")) for one in listed),
+        index=index,
         platforms={
             f"{one['platform']['os']}/{one['platform']['architecture']}": one["digest"]
-            for one in listed
+            for one in index.get("manifests", [])
             if one.get("platform", {}).get("os") not in (None, "unknown")
         },
     )
 
 
-def decided(held: dict[str, Held | None], built: frozenset[str]) -> Decision:
-    """What publishing `built`, every manifest this run's platform images list, comes to
-    where each tag holds what `held` says, or nothing."""
+def decided(held: dict[str, Held | None], built: dict) -> Decision:
+    """What publishing `built`, the index this run's platform images make, comes to where
+    each tag holds what `held` says, or nothing."""
     present = {tag: one for tag, one in held.items() if one is not None}
     if not present:
         return Decision("create")
-    digests = {one.digest for one in present.values()}
-    if len(digests) != 1:
+    if len({one.digest for one in present.values()}) != 1:
         named = ", ".join(f"{tag} at {one.digest}" for tag, one in sorted(present.items()))
         return Decision("refuse", why=f"the tags of one build name different indexes: {named}")
     tag, one = min(present.items())
     missing = [platform for platform in PLATFORMS if platform not in one.platforms]
     if missing:
         return Decision("refuse", one, f"{tag} at {one.digest} publishes no {', '.join(missing)}")
-    if one.manifests == built:
-        return Decision("attest", one)
-    return Decision("verify", one)
+    return Decision("attest" if one.index == built else "verify", one)
 
 
 class Registry(Protocol):
     def held(self, tag: str) -> Held | None: ...
-    def built(self, sources: list[str]) -> frozenset[str]: ...
+    def built(self, sources: list[str]) -> dict: ...
     def create(self, tags: list[str], sources: list[str]) -> None: ...
     def tag(self, tag: str, digest: str) -> None: ...
     def verified(self, digest: str) -> str | None: ...
@@ -127,39 +134,49 @@ class Taken:
     attest: bool
 
 
+def made(registry: Registry, tags: list[str], sources: list[str], built: dict) -> Taken:
+    """The index made from `sources` under every one of `tags`, read back as this run's."""
+    registry.create(tags, sources)
+    after = decided({tag: registry.held(tag) for tag in tags}, built)
+    if after.act != "attest" or after.held is None:
+        raise Refused(f"the index made under {', '.join(tags)} is not the one this run built: {after.why}")
+    return Taken(after.held, attest=True)
+
+
+def proved(registry: Registry, tags: list[str], one: Held) -> None:
+    """Refused unless the index and each platform image in it verify as this workflow's."""
+    for digest in (one.digest, *(one.platforms[platform] for platform in PLATFORMS)):
+        unproved = registry.verified(digest)
+        if unproved is not None:
+            raise Refused(
+                f"{', '.join(tags)} hold {one.digest}, which this run did not build, and {digest} "
+                f"is not proved built by this workflow from this commit: {unproved}"
+            )
+
+
+def completed(registry: Registry, tags: list[str], one: Held) -> None:
+    """Every one of `tags` not yet published, written at `one` and read back there."""
+    for tag in tags:
+        if registry.held(tag) is not None:
+            continue
+        registry.tag(tag, one.digest)
+        again = registry.held(tag)
+        if again is None or again.digest != one.digest:
+            raise Refused(f"{tag} was written at {one.digest} and reads back otherwise")
+
+
 def published(registry: Registry, tags: list[str], sources: list[str]) -> Taken:
     """The index under every one of `tags`, made from `sources` or taken as `decided` says."""
     built = registry.built(sources)
     decision = decided({tag: registry.held(tag) for tag in tags}, built)
-    if decision.act == "refuse":
-        raise Refused(decision.why)
     if decision.act == "create":
-        registry.create(tags, sources)
-        made = {tag: registry.held(tag) for tag in tags}
-        after = decided(made, built)
-        if after.act != "attest" or after.held is None:
-            raise Refused(
-                f"the index made under {', '.join(tags)} is not the one this run built: {after.why}"
-            )
-        return Taken(after.held, attest=True)
-    one = decision.held
-    if one is None:
-        raise Refused(f"nothing is held under {', '.join(tags)} to take")
+        return made(registry, tags, sources, built)
+    if decision.act == "refuse" or decision.held is None:
+        raise Refused(decision.why or f"nothing is held under {', '.join(tags)} to take")
     if decision.act == "verify":
-        for digest in (one.digest, *(one.platforms[platform] for platform in PLATFORMS)):
-            unproved = registry.verified(digest)
-            if unproved is not None:
-                raise Refused(
-                    f"{', '.join(tags)} hold {one.digest}, which this run did not build, and {digest} "
-                    f"is not proved built by this workflow from this commit: {unproved}"
-                )
-    for tag in tags:
-        if registry.held(tag) is None:
-            registry.tag(tag, one.digest)
-            again = registry.held(tag)
-            if again is None or again.digest != one.digest:
-                raise Refused(f"{tag} was written at {one.digest} and reads back otherwise")
-    return Taken(one, attest=decision.act == "attest")
+        proved(registry, tags, decision.held)
+    completed(registry, tags, decision.held)
+    return Taken(decision.held, attest=decision.act == "attest")
 
 
 class Ghcr:
@@ -181,19 +198,25 @@ class Ghcr:
             raise Refused(f"{self.image}:{tag} is held at {digest!r}, which is no digest")
         return held_from(digest, json.loads(imagetools.raw(f"{self.image}@{digest}")))
 
-    def built(self, sources: list[str]) -> frozenset[str]:
-        listed: set[str] = set()
-        for source in sources:
-            index = json.loads(imagetools.raw(source))
-            if index.get("mediaType") in INDEXES or "manifests" in index:
-                listed.update(str(one.get("digest")) for one in index.get("manifests", []))
-            else:
-                listed.add(source.rsplit("@", 1)[1])
-        return frozenset(listed)
+    def built(self, sources: list[str]) -> dict:
+        return json.loads(self.created([f"{self.image}:{DRY_RUN}"], sources, "--dry-run").stdout)
 
     def create(self, tags: list[str], sources: list[str]) -> None:
-        tagged = [flag for tag in tags for flag in ("--tag", f"{self.image}:{tag}")]
-        subprocess.run(["docker", "buildx", "imagetools", "create", *tagged, *sources], check=True)
+        self.created([f"{self.image}:{tag}" for tag in tags], sources)
+
+    def created(self, references: list[str], sources: list[str], *asking: str) -> subprocess.CompletedProcess:
+        unfit = [one for one in (*references, *sources) if not imagetools.REFERENCE.match(one)]
+        if unfit:
+            raise imagetools.Unfit(
+                f"{unfit!r} are no image references under a registry, at a tag or a digest"
+            )
+        tagged = [flag for reference in references for flag in ("--tag", reference)]
+        return subprocess.run(
+            ["docker", "buildx", "imagetools", "create", *asking, *tagged, *sources],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
 
     def tag(self, tag: str, digest: str) -> None:
         bearer = self.token()
@@ -247,40 +270,31 @@ def proof(repository: str, ref: str, sha: str, signer: str) -> list[str]:
     ]  # fmt: skip
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    asked = parser.add_subparsers(dest="asked", required=True)
-    publish = asked.add_parser("publish")
-    publish.add_argument("--image", required=True)
-    publish.add_argument("--tag", action="append", required=True)
-    publish.add_argument("--digests", type=pathlib.Path, required=True)
-    publish.add_argument("--repository", required=True)
-    publish.add_argument("--ref", required=True)
-    publish.add_argument("--sha", required=True)
-    publish.add_argument("--signer", required=True)
-    args = parser.parse_args(argv)
+def publish(args: argparse.Namespace) -> Taken:
+    """The index under `args.tag`, with each platform's SBOM written where it is attested."""
     sources = [f"{args.image}@sha256:{one.name}" for one in sorted(args.digests.iterdir())]
-    try:
-        if len(sources) != len(PLATFORMS):
-            raise Refused(f"expected {len(PLATFORMS)} platform digests, got {len(sources)}")
-        registry = Ghcr(
-            args.image,
-            os.environ["ACTOR"],
-            os.environ["GH_TOKEN"],
-            proof(args.repository, args.ref, args.sha, args.signer),
-        )
-        taken = published(registry, args.tag, sources)
-        if taken.attest:
-            for platform in PLATFORMS:
-                sbom = imagetools.inspected(
-                    f"{args.image}@{taken.held.digest}",
-                    "--format",
-                    f'{{{{ json (index .SBOM "{platform}").SPDX }}}}',
-                )
-                pathlib.Path(f"sbom-{platform.split('/')[1]}.spdx.json").write_text(sbom, encoding="utf-8")
-    except (Refused, imagetools.Unanswered, urllib.error.URLError, subprocess.CalledProcessError) as refused:
-        print(f"::error::{args.image} under {', '.join(args.tag)}: {refused}", file=sys.stderr)
-        return 1
+    if len(sources) != len(PLATFORMS):
+        raise Refused(f"expected {len(PLATFORMS)} platform digests, got {len(sources)}")
+    registry = Ghcr(
+        args.image,
+        os.environ["ACTOR"],
+        os.environ["GH_TOKEN"],
+        proof(args.repository, args.ref, args.sha, args.signer),
+    )
+    taken = published(registry, args.tag, sources)
+    if taken.attest:
+        for platform in PLATFORMS:
+            sbom = imagetools.inspected(
+                f"{args.image}@{taken.held.digest}",
+                "--format",
+                f'{{{{ json (index .SBOM "{platform}").SPDX }}}}',
+            )
+            pathlib.Path(f"sbom-{platform.split('/')[1]}.spdx.json").write_text(sbom, encoding="utf-8")
+    return taken
+
+
+def reported(args: argparse.Namespace, taken: Taken) -> None:
+    """`taken` written to the step's outputs, its log and its summary."""
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
         out.write(f"digest={taken.held.digest}\n")
         out.write(f"amd64={taken.held.platforms['linux/amd64']}\n")
@@ -292,6 +306,26 @@ def main(argv: list[str] | None = None) -> int:
     if summary:
         with open(summary, "a", encoding="utf-8") as out:
             out.write(f"## {args.image}:{args.tag[-1]}\n\nIndex digest: `{taken.held.digest}`, {said}\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    asked = parser.add_subparsers(dest="asked", required=True)
+    publishing = asked.add_parser("publish")
+    publishing.add_argument("--image", required=True)
+    publishing.add_argument("--tag", action="append", required=True)
+    publishing.add_argument("--digests", type=pathlib.Path, required=True)
+    publishing.add_argument("--repository", required=True)
+    publishing.add_argument("--ref", required=True)
+    publishing.add_argument("--sha", required=True)
+    publishing.add_argument("--signer", required=True)
+    args = parser.parse_args(argv)
+    try:
+        taken = publish(args)
+    except (Refused, *FAILURES) as refused:
+        print(f"::error::{args.image} under {', '.join(args.tag)}: {refused}", file=sys.stderr)
+        return 1
+    reported(args, taken)
     return 0
 
 

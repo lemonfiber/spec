@@ -19,12 +19,24 @@ ATTEMPTS = 4
 FIRST_WAIT_S = 5
 BACKOFF = 3
 
+#: An image reference this hands to docker: a registry host, a repository path beneath
+#: it, and a tag, a digest or both, so nothing it is given reads as an option.
+REFERENCE = re.compile(
+    r"\A[a-z0-9]+(?:[.-][a-z0-9]+)*(?::[0-9]{1,5})?"
+    r"(?:/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*)+"
+    r"(?=[:@])(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(?:@sha256:[0-9a-f]{64})?\Z"
+)
+
 #: What a registry says where it holds no such image, tag or digest.
 ABSENT = re.compile(r"not found|manifest unknown|name unknown", re.IGNORECASE)
 
 
 class Absent(Exception):
     """The registry says it holds no such reference; the message is the last line it said."""
+
+
+class Unfit(ValueError):
+    """What was given is no image reference under a registry, at a tag or a digest."""
 
 
 class Unanswered(Exception):
@@ -43,6 +55,8 @@ def raw(reference: str) -> str:
 
 def inspected(reference: str, *asking: str) -> str:
     """What `docker buildx imagetools inspect` prints for `reference` asked with `asking`."""
+    if not REFERENCE.match(reference):
+        raise Unfit(f"{reference!r} is no image reference under a registry, at a tag or a digest")
     wait = FIRST_WAIT_S
     for attempt in range(1, ATTEMPTS + 1):
         asked = subprocess.run(

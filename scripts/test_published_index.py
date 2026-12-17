@@ -9,11 +9,14 @@ Run:  python3 scripts/test_published_index.py
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import pathlib
 import subprocess
 import unittest
+from unittest import mock
 
 import imagetools
 import published_index
@@ -27,15 +30,46 @@ PUBLISHING = ("adapter-release.yml", "first-party-image.yml", "rust-service-rele
 
 AMD, ARM = "sha256:" + "1" * 64, "sha256:" + "2" * 64
 AMD_PROOF, ARM_PROOF = "sha256:" + "3" * 64, "sha256:" + "4" * 64
-OURS = Held(
-    "sha256:" + "f" * 64,
-    frozenset({AMD, ARM, AMD_PROOF, ARM_PROOF}),
-    {"linux/amd64": AMD, "linux/arm64": ARM},
+
+
+def index_of(*images: tuple[str, str, str]) -> dict:
+    """An index listing each `(digest, architecture, attestation)` and its attestation."""
+    listed = []
+    for digest, architecture, attestation in images:
+        listed.append(
+            {
+                "mediaType": "application/vnd.oci.image.manifest.v1+json",
+                "digest": digest,
+                "size": 2747,
+                "platform": {"architecture": architecture, "os": "linux"},
+            }
+        )
+        listed.append(
+            {
+                "mediaType": "application/vnd.oci.image.manifest.v1+json",
+                "digest": attestation,
+                "size": 1111,
+                "annotations": {
+                    "vnd.docker.reference.digest": digest,
+                    "vnd.docker.reference.type": "attestation-manifest",
+                },
+                "platform": {"architecture": "unknown", "os": "unknown"},
+            }
+        )
+    return {"schemaVersion": 2, "mediaType": "application/vnd.oci.image.index.v1+json", "manifests": listed}
+
+
+BUILT = index_of((ARM, "arm64", ARM_PROOF), (AMD, "amd64", AMD_PROOF))
+OURS = published_index.held_from("sha256:" + "f" * 64, BUILT)
+SWAPPED = published_index.held_from(
+    "sha256:" + "d" * 64, index_of((ARM, "amd64", ARM_PROOF), (AMD, "arm64", AMD_PROOF))
 )
-EARLIER = Held(
+EARLIER = published_index.held_from(
     "sha256:" + "e" * 64,
-    frozenset({"sha256:" + "5" * 64, "sha256:" + "6" * 64}),
-    {"linux/amd64": "sha256:" + "5" * 64, "linux/arm64": "sha256:" + "6" * 64},
+    index_of(
+        ("sha256:" + "5" * 64, "arm64", "sha256:" + "7" * 64),
+        ("sha256:" + "6" * 64, "amd64", "sha256:" + "8" * 64),
+    ),
 )
 SOURCES = [
     "ghcr.io/lemonfiber-plugins/trackarr@sha256:" + "a" * 64,
@@ -60,8 +94,8 @@ class Registry:
             raise imagetools.Unanswered(f"{tag} could not be checked")
         return self.at.get(tag)
 
-    def built(self, sources: list[str]) -> frozenset[str]:
-        return OURS.manifests
+    def built(self, sources: list[str]) -> dict:
+        return BUILT
 
     def create(self, tags: list[str], sources: list[str]) -> None:
         self.created.append(tags)
@@ -111,6 +145,15 @@ class Decided(unittest.TestCase):
                 self.assertEqual((registry.created, registry.tagged), ([], []))
                 self.assertEqual(registry.at["main-0123456789ab"], EARLIER)
 
+    def test_an_index_naming_this_runs_images_under_each_others_platforms_is_not_attested(self):
+        registry = Registry({"main-0123456789ab": SWAPPED})
+        tags = ["main-0123456789ab"]
+        with self.assertRaises(Refused) as raised:
+            published(registry, tags, SOURCES)
+        self.assertIn(SWAPPED.digest, str(raised.exception))
+        self.assertEqual(registry.verifying, [SWAPPED.digest])
+        self.assertEqual((registry.created, registry.tagged), ([], []))
+
     def test_tags_naming_different_indexes_are_refused(self):
         registry = Registry({"main-0123456789ab": OURS, "v1.6.1-0123456789ab": EARLIER}, frozenset())
         with self.assertRaises(Refused) as raised:
@@ -119,9 +162,10 @@ class Decided(unittest.TestCase):
         self.assertEqual((registry.created, registry.tagged, registry.verifying), ([], [], []))
 
     def test_an_index_missing_a_platform_is_refused(self):
-        one = Held(OURS.digest, OURS.manifests, {"linux/amd64": AMD})
+        one = Held(OURS.digest, OURS.index, {"linux/amd64": AMD})
+        registry = Registry({"main-0123456789ab": one})
         with self.assertRaises(Refused) as raised:
-            published(Registry({"main-0123456789ab": one}), ["main-0123456789ab"], SOURCES)
+            published(registry, ["main-0123456789ab"], SOURCES)
         self.assertIn("publishes no linux/arm64", str(raised.exception))
 
     def test_a_missing_second_tag_is_written_only_at_the_digest_taken(self):
@@ -160,6 +204,33 @@ class Decided(unittest.TestCase):
         )  # fmt: skip
 
 
+class Failed(unittest.TestCase):
+    ARGS = (
+        "publish", "--image", "ghcr.io/lemonfiber-plugins/trackarr", "--tag", "main-0123456789ab",
+        "--digests", "digests", "--repository", "lemonfiber-plugins/trackarr", "--ref", "refs/heads/main",
+        "--sha", "0" * 40, "--signer", "lemonfiber/spec/.github/workflows/nested-image.yml",
+    )  # fmt: skip
+
+    def test_every_failure_is_an_error_naming_the_tag_and_never_a_traceback(self):
+        for failure in (
+            imagetools.Absent("ERROR: manifest unknown"),
+            imagetools.Unanswered("could not be checked"),
+            imagetools.Unfit("'-o' is no image reference"),
+            Refused("planted"),
+        ):
+            said = io.StringIO()
+            with (
+                self.subTest(failure=type(failure).__name__),
+                mock.patch.object(published_index, "publish", side_effect=failure),
+                contextlib.redirect_stderr(said),
+            ):
+                self.assertEqual(published_index.main(list(self.ARGS)), 1)
+            self.assertIn(
+                f"::error::ghcr.io/lemonfiber-plugins/trackarr under main-0123456789ab: {failure}",
+                said.getvalue(),
+            )
+
+
 # A `docker` answering the publish step's calls from what `DOCKER_STATE` holds under each
 # tag, and each index by digest from `INDEXES`, logging each call.
 DOCKER = """#!/usr/bin/env python3
@@ -172,6 +243,9 @@ with open(os.environ["DOCKER_LOG"], "a") as log:
     log.write(json.dumps(args) + "\\n")
 if args[:1] == ["login"]:
     sys.stdin.read()
+    sys.exit(0)
+if args[:4] == ["buildx", "imagetools", "create", "--dry-run"]:
+    print(json.dumps(indexes[os.environ["MADE"]]))
     sys.exit(0)
 if args[:3] == ["buildx", "imagetools", "create"]:
     for at, one in enumerate(args):
@@ -200,25 +274,7 @@ sys.exit(0 if os.environ.get("PROVED") else 1)
 """
 
 
-def platform(digest: str, proof: str, arch: str) -> dict:
-    return {
-        "manifests": [
-            {"digest": digest, "platform": {"os": "linux", "architecture": arch}},
-            {"digest": proof, "platform": {"os": "unknown", "architecture": "unknown"}},
-        ]
-    }
-
-
-def index(held: Held) -> dict:
-    platforms = [
-        {"digest": digest, "platform": {"os": "linux", "architecture": name.split("/")[1]}}
-        for name, digest in held.platforms.items()
-    ]
-    others = [
-        {"digest": digest, "platform": {"os": "unknown", "architecture": "unknown"}}
-        for digest in sorted(held.manifests - set(held.platforms.values()))
-    ]
-    return {"manifests": platforms + others}
+CREATE = ["buildx", "imagetools", "create"]
 
 
 class Step(workflow_steps.Scratch):
@@ -236,12 +292,7 @@ class Step(workflow_steps.Scratch):
         for name in ("a" * 64, "b" * 64):
             (self.root / "digests" / name).touch()
         (self.root / "state.json").write_text(json.dumps(held))
-        indexes = {
-            "sha256:" + "a" * 64: platform(AMD, AMD_PROOF, "amd64"),
-            "sha256:" + "b" * 64: platform(ARM, ARM_PROOF, "arm64"),
-            OURS.digest: index(OURS),
-            EARLIER.digest: index(EARLIER),
-        }
+        indexes = {one.digest: one.index for one in (OURS, EARLIER)}
         env = {
             "PATH": f"{bin_dir}:{os.environ['PATH']}",
             "DOCKER_LOG": str(self.root / "docker.log"),
@@ -291,7 +342,7 @@ class Step(workflow_steps.Scratch):
                 self.fresh()
                 done, calls = self.ran(workflow, {}, proved=False)
                 self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-                created = [call for call in calls if call[:3] == ["buildx", "imagetools", "create"]]
+                created = [call for call in calls if call[:3] == CREATE and "--dry-run" not in call]
                 self.assertEqual(len(created), 1)
                 self.assertEqual(
                     [created[0][at + 1] for at, one in enumerate(created[0]) if one == "--tag"],
@@ -309,7 +360,7 @@ class Step(workflow_steps.Scratch):
                 self.assertNotEqual(done.returncode, 0)
                 self.assertIn(EARLIER.digest, done.stderr)
                 self.assertFalse((self.root / ".output").exists())
-                self.assertFalse(any(call[:3] == ["buildx", "imagetools", "create"] for call in calls))
+                self.assertFalse([call for call in calls if call[:3] == CREATE and "--dry-run" not in call])
                 self.assertIn(
                     f"--signer-workflow lemonfiber/spec/.github/workflows/{workflow}",
                     (self.root / "gh.log").read_text(),

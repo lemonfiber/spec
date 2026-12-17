@@ -84,12 +84,12 @@ jobs:
           TOOLING: ${{ github.workspace }}/.spec-tooling
         run: |
           set -euo pipefail
-          changed=()
           if [ "$EVENT" = push ] && [[ ! "$BEFORE" =~ ^0+$ ]]; then
-            git diff --name-only "$BEFORE" "$GITHUB_SHA" -- images > "$RUNNER_TEMP/changed"
-            changed=(--changed "$RUNNER_TEMP/changed")
+            images="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- images \
+              | python3 "$TOOLING/scripts/nested_images.py" settle --repository "$REPOSITORY" --changed)"
+          else
+            images="$(python3 "$TOOLING/scripts/nested_images.py" settle --repository "$REPOSITORY" </dev/null)"
           fi
-          images="$(python3 "$TOOLING/scripts/nested_images.py" settle --repository "$REPOSITORY" "${changed[@]}")"
           python3 -I - "$images" "${GITHUB_SHA:0:12}" <<'PY'
           import json, os, sys
           images, commit = json.loads(sys.argv[1]), sys.argv[2]

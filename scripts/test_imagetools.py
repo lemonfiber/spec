@@ -18,7 +18,9 @@ REFERENCE = "ghcr.io/lemonfiber/fence:v0.18.0"
 DESCRIPTOR = '{"digest": "sha256:' + "a" * 64 + '"}\n'
 HELD = subprocess.CompletedProcess([], 0, stdout=DESCRIPTOR, stderr="")
 ABSENT = subprocess.CompletedProcess([], 1, stdout="", stderr=f"ERROR: {REFERENCE}: not found\n")
-LIMITED = subprocess.CompletedProcess([], 1, stdout="", stderr="ERROR: unexpected status: 429 Too Many Requests\n")
+LIMITED = subprocess.CompletedProcess(
+    [], 1, stdout="", stderr="ERROR: unexpected status: 429 Too Many Requests\n"
+)
 SILENT = subprocess.CompletedProcess([], 1, stdout="", stderr="")
 
 
@@ -61,6 +63,16 @@ class Manifest(unittest.TestCase):
     def test_a_failure_that_says_nothing_names_its_exit(self):
         said, _, _ = self.asked(*[SILENT] * imagetools.ATTEMPTS)
         self.assertIn(f"in {imagetools.ATTEMPTS} attempts (exit 1)", str(said))
+
+    def test_a_reference_that_could_read_as_an_option_never_reaches_docker(self):
+        for reference in ("-o", "--output=x", "ghcr.io/a/b", "ghcr.io/a/b:--x", "ghcr.io/a/b@sha256:zz"):
+            with (
+                self.subTest(reference=reference),
+                mock.patch.object(imagetools.subprocess, "run") as run,
+                self.assertRaises(imagetools.Unfit),
+            ):
+                imagetools.manifest(reference)
+            run.assert_not_called()
 
 
 if __name__ == "__main__":

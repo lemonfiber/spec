@@ -9,7 +9,10 @@ Run:  python3 scripts/test_nested_images.py
 
 from __future__ import annotations
 
+import json
 import pathlib
+import subprocess
+import sys
 
 import nested_images
 import workflow_steps
@@ -97,6 +100,29 @@ class Settled(workflow_steps.Scratch):
         )
         self.assertEqual(self.settled(["images/trackarr-tracker-old/Dockerfile"]), [])
         self.assertEqual(self.settled([]), [])
+
+    def test_settle_reads_the_changed_paths_from_standard_input(self):
+        self.plugin(
+            **{
+                "trackarr-app": "ARG VERSION=v1.6.1\n",
+                "trackarr-tracker": "ARG VERSION=v1.6.1\n",
+            }
+        )
+        script = TOOLING / "scripts/nested_images.py"
+        for changed, expected in (
+            ([], ["trackarr-app", "trackarr-tracker"]),
+            (["--changed"], ["trackarr-app"]),
+        ):
+            with self.subTest(changed=changed):
+                done = subprocess.run(
+                    [sys.executable, str(script), "settle", "--repository", REPOSITORY, *changed],
+                    cwd=self.root,
+                    input="images/trackarr-app/Dockerfile\n",
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertEqual([one["service"] for one in json.loads(done.stdout)], expected)
 
     def test_a_directory_naming_no_service_of_the_plugin_is_refused(self):
         self.plugin(**{"trackarr-web": "ARG VERSION=v1.6.1\n"})
