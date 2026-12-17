@@ -204,6 +204,202 @@ class Decided(unittest.TestCase):
         )  # fmt: skip
 
 
+class Misread(Registry):
+    """A registry that makes or writes something other than it was asked to."""
+
+    def create(self, tags: list[str], sources: list[str]) -> None:
+        self.created.append(tags)
+        for tag in tags:
+            self.at[tag] = EARLIER
+
+    def tag(self, tag: str, digest: str) -> None:
+        self.tagged.append((tag, digest))
+        self.at[tag] = EARLIER
+
+
+class Unread(unittest.TestCase):
+    def test_an_index_made_that_reads_back_as_another_is_refused(self):
+        with self.assertRaises(Refused) as raised:
+            published(Misread({}), ["main-0123456789ab"], SOURCES)
+        self.assertIn("is not the one this run built", str(raised.exception))
+
+    def test_a_tag_written_that_reads_back_at_another_digest_is_refused(self):
+        registry = Misread({"main-0123456789ab": OURS})
+        with self.assertRaises(Refused) as raised:
+            published(registry, ["main-0123456789ab", "v1.6.1-0123456789ab"], SOURCES)
+        self.assertEqual(
+            str(raised.exception),
+            f"v1.6.1-0123456789ab was written at {OURS.digest} and reads back otherwise",
+        )
+
+
+class Answer:
+    """What `urlopen` answers: `body` with `headers`."""
+
+    def __init__(self, body: bytes, headers: dict[str, str]) -> None:
+        self.body, self.headers = body, headers
+
+    def __enter__(self) -> Answer:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        return None
+
+    def read(self) -> bytes:
+        return self.body
+
+
+IMAGE = "ghcr.io/lemonfiber-plugins/trackarr"
+
+
+class Ghcr(unittest.TestCase):
+    def ghcr(self) -> published_index.Ghcr:
+        return published_index.Ghcr(IMAGE, "a", "t", ["--repo", "lemonfiber-plugins/trackarr"])
+
+    def test_a_tag_the_registry_holds_none_of_is_held_by_nothing(self):
+        with mock.patch.object(imagetools, "manifest", side_effect=imagetools.Absent("not found")):
+            self.assertIsNone(self.ghcr().held("main-0123456789ab"))
+
+    def test_a_tag_is_held_as_the_index_at_its_digest(self):
+        with (
+            mock.patch.object(imagetools, "manifest", return_value=json.dumps({"digest": OURS.digest})),
+            mock.patch.object(imagetools, "raw", return_value=json.dumps(BUILT)) as raw,
+        ):
+            self.assertEqual(self.ghcr().held("main-0123456789ab"), OURS)
+        raw.assert_called_once_with(f"{IMAGE}@{OURS.digest}")
+
+    def test_a_tag_held_at_no_digest_is_refused(self):
+        with (
+            mock.patch.object(imagetools, "manifest", return_value=json.dumps({"digest": "-o"})),
+            self.assertRaises(Refused),
+        ):
+            self.ghcr().held("main-0123456789ab")
+
+    def test_what_this_run_built_is_the_dry_run_and_making_it_tags_every_tag(self):
+        made = subprocess.CompletedProcess([], 0, stdout=json.dumps(BUILT), stderr="")
+        with mock.patch.object(published_index.subprocess, "run", return_value=made) as run:
+            self.assertEqual(self.ghcr().built(SOURCES), BUILT)
+            self.ghcr().create(["main-0123456789ab", "v1.6.1-0123456789ab"], SOURCES)
+        self.assertEqual(
+            [call.args[0] for call in run.call_args_list],
+            [
+                ["docker", "buildx", "imagetools", "create", "--dry-run", "--tag", f"{IMAGE}:dry-run", *SOURCES],
+                [
+                    "docker", "buildx", "imagetools", "create",
+                    "--tag", f"{IMAGE}:main-0123456789ab", "--tag", f"{IMAGE}:v1.6.1-0123456789ab", *SOURCES,
+                ],
+            ],
+        )  # fmt: skip
+
+    def test_a_reference_that_could_read_as_an_option_never_reaches_docker(self):
+        with (
+            mock.patch.object(published_index.subprocess, "run") as run,
+            self.assertRaises(imagetools.Unfit),
+        ):
+            self.ghcr().create(["--output=x"], SOURCES)
+        run.assert_not_called()
+
+    def test_a_tag_is_written_with_the_bytes_and_kind_the_digest_holds(self):
+        body = json.dumps(BUILT).encode()
+        answers = [
+            Answer(json.dumps({"token": "b"}).encode(), {}),
+            Answer(body, {"Content-Type": "application/vnd.oci.image.index.v1+json"}),
+            Answer(b"", {"Docker-Content-Digest": OURS.digest}),
+        ]
+        with mock.patch.object(published_index.urllib.request, "urlopen", side_effect=answers) as opened:
+            self.ghcr().tag("v1.6.1-0123456789ab", OURS.digest)
+        put = opened.call_args_list[2].args[0]
+        self.assertEqual(
+            (put.get_method(), put.full_url, put.data),
+            ("PUT", "https://ghcr.io/v2/lemonfiber-plugins/trackarr/manifests/v1.6.1-0123456789ab", body),
+        )
+        self.assertEqual(put.get_header("Content-type"), "application/vnd.oci.image.index.v1+json")
+
+    def test_a_tag_written_at_another_digest_is_refused(self):
+        answers = [
+            Answer(json.dumps({"token": "b"}).encode(), {}),
+            Answer(b"{}", {"Content-Type": "application/vnd.oci.image.index.v1+json"}),
+            Answer(b"", {"Docker-Content-Digest": EARLIER.digest}),
+        ]
+        with (
+            mock.patch.object(published_index.urllib.request, "urlopen", side_effect=answers),
+            self.assertRaises(Refused),
+        ):
+            self.ghcr().tag("v1.6.1-0123456789ab", OURS.digest)
+
+    def test_verify_answers_nothing_where_it_proves_and_its_last_word_where_not(self):
+        for answered, said in (
+            (subprocess.CompletedProcess([], 0, stdout="", stderr=""), None),
+            (
+                subprocess.CompletedProcess([], 1, stdout="", stderr="loading\nno attestation matched\n"),
+                "no attestation matched",
+            ),
+            (subprocess.CompletedProcess([], 1, stdout="", stderr=""), "exit 1"),
+        ):
+            with (
+                self.subTest(said=said),
+                mock.patch.object(published_index.subprocess, "run", return_value=answered) as run,
+            ):
+                self.assertEqual(self.ghcr().verified(OURS.digest), said)
+            self.assertEqual(
+                run.call_args.args[0],
+                [
+                    "gh",
+                    "attestation",
+                    "verify",
+                    f"oci://{IMAGE}@{OURS.digest}",
+                    "--repo",
+                    "lemonfiber-plugins/trackarr",
+                ],
+            )
+
+
+class Main(workflow_steps.Scratch):
+    def main(self, digests: int, taken: published_index.Taken) -> tuple[int, str]:
+        (self.root / "digests").mkdir()
+        for name in ("a" * 64, "b" * 64)[:digests]:
+            (self.root / "digests" / name).touch()
+        said = io.StringIO()
+        env = {
+            "ACTOR": "a",
+            "GH_TOKEN": "t",
+            "GITHUB_OUTPUT": str(self.root / "output"),
+            "GITHUB_STEP_SUMMARY": str(self.root / "summary"),
+        }
+        with (
+            contextlib.chdir(self.root),
+            mock.patch.dict(os.environ, env),
+            mock.patch.object(published_index, "published", return_value=taken),
+            mock.patch.object(imagetools, "inspected", return_value="{}") as inspected,
+            contextlib.redirect_stderr(said),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            code = published_index.main(list(Failed.ARGS))
+        self.inspected = inspected
+        return code, said.getvalue()
+
+    def test_an_index_this_run_built_is_written_out_with_each_platforms_sbom(self):
+        self.assertEqual(self.main(2, published_index.Taken(OURS, attest=True)), (0, ""))
+        self.assertEqual(
+            (self.root / "output").read_text(),
+            f"digest={OURS.digest}\namd64={AMD}\narm64={ARM}\nattest=yes\n",
+        )
+        self.assertEqual((self.root / "sbom-amd64.spdx.json").read_text(), "{}")
+        self.assertEqual((self.root / "sbom-arm64.spdx.json").read_text(), "{}")
+        self.assertIn(f"`{OURS.digest}`, attested", (self.root / "summary").read_text())
+
+    def test_an_index_taken_unattested_writes_no_sbom(self):
+        self.assertEqual(self.main(2, published_index.Taken(EARLIER, attest=False)), (0, ""))
+        self.assertIn("attest=no", (self.root / "output").read_text())
+        self.assertFalse((self.root / "sbom-amd64.spdx.json").exists())
+        self.inspected.assert_not_called()
+
+    def test_a_run_holding_other_than_two_platform_digests_is_refused(self):
+        code, said = self.main(1, published_index.Taken(OURS, attest=True))
+        self.assertEqual(code, 1)
+        self.assertIn("expected 2 platform digests, got 1", said)
+
+
 class Failed(unittest.TestCase):
     ARGS = (
         "publish", "--image", "ghcr.io/lemonfiber-plugins/trackarr", "--tag", "main-0123456789ab",

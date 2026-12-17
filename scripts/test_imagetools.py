@@ -64,6 +64,11 @@ class Manifest(unittest.TestCase):
         said, _, _ = self.asked(*[SILENT] * imagetools.ATTEMPTS)
         self.assertIn(f"in {imagetools.ATTEMPTS} attempts (exit 1)", str(said))
 
+    def test_raw_asks_for_what_the_registry_holds_as_it_holds_it(self):
+        with mock.patch.object(imagetools.subprocess, "run", return_value=HELD) as run:
+            self.assertEqual(imagetools.raw(REFERENCE), DESCRIPTOR)
+        self.assertEqual(run.call_args.args[0], ["docker", "buildx", "imagetools", "inspect", REFERENCE, "--raw"])
+
     def test_a_reference_that_could_read_as_an_option_never_reaches_docker(self):
         for reference in ("-o", "--output=x", "ghcr.io/a/b", "ghcr.io/a/b:--x", "ghcr.io/a/b@sha256:zz"):
             with (

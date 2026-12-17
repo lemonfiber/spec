@@ -9,10 +9,11 @@ Run:  python3 scripts/test_nested_images.py
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import pathlib
-import subprocess
-import sys
+from unittest import mock
 
 import nested_images
 import workflow_steps
@@ -101,6 +102,17 @@ class Settled(workflow_steps.Scratch):
         self.assertEqual(self.settled(["images/trackarr-tracker-old/Dockerfile"]), [])
         self.assertEqual(self.settled([]), [])
 
+    def settle(self, *changed: str, said: str = "images/trackarr-app/Dockerfile\n") -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with (
+            contextlib.chdir(self.root),
+            mock.patch.object(nested_images.sys, "stdin", io.StringIO(said)),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
+            code = nested_images.main(["settle", "--repository", REPOSITORY, *changed])
+        return code, out.getvalue(), err.getvalue()
+
     def test_settle_reads_the_changed_paths_from_standard_input(self):
         self.plugin(
             **{
@@ -108,21 +120,30 @@ class Settled(workflow_steps.Scratch):
                 "trackarr-tracker": "ARG VERSION=v1.6.1\n",
             }
         )
-        script = TOOLING / "scripts/nested_images.py"
         for changed, expected in (
-            ([], ["trackarr-app", "trackarr-tracker"]),
-            (["--changed"], ["trackarr-app"]),
+            ((), ["trackarr-app", "trackarr-tracker"]),
+            (("--changed",), ["trackarr-app"]),
         ):
             with self.subTest(changed=changed):
-                done = subprocess.run(
-                    [sys.executable, str(script), "settle", "--repository", REPOSITORY, *changed],
-                    cwd=self.root,
-                    input="images/trackarr-app/Dockerfile\n",
-                    capture_output=True,
-                    text=True,
-                    check=True,
-                )
-                self.assertEqual([one["service"] for one in json.loads(done.stdout)], expected)
+                code, out, _ = self.settle(*changed)
+                self.assertEqual((code, [one["service"] for one in json.loads(out)]), (0, expected))
+
+    def test_settle_refusing_says_why_as_an_error(self):
+        self.plugin(**{"trackarr-web": "ARG VERSION=v1.6.1\n"})
+        code, out, err = self.settle()
+        self.assertEqual((code, out), (1, ""))
+        self.assertEqual(err, "::error::images/trackarr-web names no service of plugin.toml (REPO-R112)\n")
+
+    def test_a_file_under_images_is_refused(self):
+        self.plugin()
+        (self.root / "images").mkdir()
+        (self.root / "images" / "trackarr-app").write_text("", encoding="utf-8")
+        self.assertIn("images/trackarr-app is not a directory", self.refused())
+
+    def test_a_directory_holding_no_dockerfile_is_refused(self):
+        self.plugin()
+        (self.root / "images" / "trackarr-app").mkdir(parents=True)
+        self.assertIn("images/trackarr-app holds no Dockerfile", self.refused())
 
     def test_a_directory_naming_no_service_of_the_plugin_is_refused(self):
         self.plugin(**{"trackarr-web": "ARG VERSION=v1.6.1\n"})
