@@ -33,10 +33,20 @@ class Unanswered(Exception):
 
 def manifest(reference: str) -> str:
     """The index descriptor the registry answers for `reference`, as the JSON it printed."""
+    return inspected(reference, "--format", "{{json .Manifest}}")
+
+
+def raw(reference: str) -> str:
+    """The manifest or index the registry holds at `reference`, as the JSON it holds."""
+    return inspected(reference, "--raw")
+
+
+def inspected(reference: str, *asking: str) -> str:
+    """What `docker buildx imagetools inspect` prints for `reference` asked with `asking`."""
     wait = FIRST_WAIT_S
     for attempt in range(1, ATTEMPTS + 1):
         asked = subprocess.run(
-            ["docker", "buildx", "imagetools", "inspect", reference, "--format", "{{json .Manifest}}"],
+            ["docker", "buildx", "imagetools", "inspect", reference, *asking],
             capture_output=True,
             text=True,
             check=False,
@@ -50,4 +60,6 @@ def manifest(reference: str) -> str:
         if attempt < ATTEMPTS:
             time.sleep(wait)
             wait *= BACKOFF
-    raise Unanswered(f"{reference} could not be checked: its registry did not answer in {ATTEMPTS} attempts ({last})")
+    raise Unanswered(
+        f"{reference} could not be checked: its registry did not answer in {ATTEMPTS} attempts ({last})"
+    )

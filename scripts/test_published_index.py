@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""`published_index.py` and the publish step of every workflow joining platform images
+under one index: a tag created once and never moved, an index found under a tag attested
+only where this run built it and taken only where it is proved built by this workflow
+from this commit — OPS-R90.
+
+Run:  python3 scripts/test_published_index.py
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import subprocess
+import unittest
+
+import imagetools
+import published_index
+import workflow_steps
+import yaml
+from published_index import Held, Refused, published
+
+TOOLING = pathlib.Path(__file__).resolve().parent.parent
+WORKFLOWS = TOOLING / ".github/workflows"
+PUBLISHING = ("adapter-release.yml", "first-party-image.yml", "rust-service-release.yml", "nested-image.yml")
+
+AMD, ARM = "sha256:" + "1" * 64, "sha256:" + "2" * 64
+AMD_PROOF, ARM_PROOF = "sha256:" + "3" * 64, "sha256:" + "4" * 64
+OURS = Held(
+    "sha256:" + "f" * 64,
+    frozenset({AMD, ARM, AMD_PROOF, ARM_PROOF}),
+    {"linux/amd64": AMD, "linux/arm64": ARM},
+)
+EARLIER = Held(
+    "sha256:" + "e" * 64,
+    frozenset({"sha256:" + "5" * 64, "sha256:" + "6" * 64}),
+    {"linux/amd64": "sha256:" + "5" * 64, "linux/arm64": "sha256:" + "6" * 64},
+)
+SOURCES = [
+    "ghcr.io/lemonfiber-plugins/trackarr@sha256:" + "a" * 64,
+    "ghcr.io/lemonfiber-plugins/trackarr@sha256:" + "b" * 64,
+]
+
+
+class Registry:
+    """A registry holding `held` under each tag, this run having built `OURS`, where each
+    image `proved` names verifies."""
+
+    def __init__(self, held: dict[str, Held | None], proved: frozenset[str] = frozenset()) -> None:
+        self.at = dict(held)
+        self.proved = proved
+        self.created: list[list[str]] = []
+        self.tagged: list[tuple[str, str]] = []
+        self.verifying: list[str] = []
+        self.unanswering = False
+
+    def held(self, tag: str) -> Held | None:
+        if self.unanswering:
+            raise imagetools.Unanswered(f"{tag} could not be checked")
+        return self.at.get(tag)
+
+    def built(self, sources: list[str]) -> frozenset[str]:
+        return OURS.manifests
+
+    def create(self, tags: list[str], sources: list[str]) -> None:
+        self.created.append(tags)
+        for tag in tags:
+            self.at[tag] = OURS
+
+    def tag(self, tag: str, digest: str) -> None:
+        self.tagged.append((tag, digest))
+        self.at[tag] = next(one for one in self.at.values() if one is not None and one.digest == digest)
+
+    def verified(self, digest: str) -> str | None:
+        self.verifying.append(digest)
+        return None if digest in self.proved else "no attestation by this workflow from this commit"
+
+
+class Decided(unittest.TestCase):
+    def test_no_tag_published_makes_the_index_from_this_run_and_attests_it(self):
+        registry = Registry({})
+        taken = published(registry, ["main-0123456789ab", "v1.6.1-0123456789ab"], SOURCES)
+        self.assertEqual(registry.created, [["main-0123456789ab", "v1.6.1-0123456789ab"]])
+        self.assertEqual((taken.held, taken.attest), (OURS, True))
+        self.assertEqual(registry.verifying, [])
+
+    def test_an_index_holding_this_runs_images_is_attested_where_the_publish_job_runs_again(self):
+        registry = Registry({"main-0123456789ab": OURS})
+        taken = published(registry, ["main-0123456789ab"], SOURCES)
+        self.assertEqual((taken.held, taken.attest), (OURS, True))
+        self.assertEqual((registry.created, registry.verifying), ([], []))
+
+    def test_an_earlier_build_proved_by_this_workflow_is_taken_and_not_attested_again(self):
+        proved = frozenset({EARLIER.digest, *EARLIER.platforms.values()})
+        registry = Registry({"main-0123456789ab": EARLIER}, proved)
+        taken = published(registry, ["main-0123456789ab"], SOURCES)
+        self.assertEqual((taken.held, taken.attest), (EARLIER, False))
+        self.assertEqual(sorted(registry.verifying), sorted(proved))
+        self.assertEqual(registry.created, [])
+
+    def test_a_planted_image_is_neither_attested_nor_taken_and_the_tag_is_not_moved(self):
+        for proved in (frozenset(), frozenset({EARLIER.digest}), frozenset(EARLIER.platforms.values())):
+            with self.subTest(proved=sorted(proved)):
+                registry = Registry({"main-0123456789ab": EARLIER}, proved)
+                with self.assertRaises(Refused) as raised:
+                    published(registry, ["main-0123456789ab", "v1.6.1-0123456789ab"], SOURCES)
+                said = str(raised.exception)
+                self.assertIn(EARLIER.digest, said)
+                self.assertIn("main-0123456789ab", said)
+                self.assertEqual((registry.created, registry.tagged), ([], []))
+                self.assertEqual(registry.at["main-0123456789ab"], EARLIER)
+
+    def test_tags_naming_different_indexes_are_refused(self):
+        registry = Registry({"main-0123456789ab": OURS, "v1.6.1-0123456789ab": EARLIER}, frozenset())
+        with self.assertRaises(Refused) as raised:
+            published(registry, ["main-0123456789ab", "v1.6.1-0123456789ab"], SOURCES)
+        self.assertIn("different indexes", str(raised.exception))
+        self.assertEqual((registry.created, registry.tagged, registry.verifying), ([], [], []))
+
+    def test_an_index_missing_a_platform_is_refused(self):
+        one = Held(OURS.digest, OURS.manifests, {"linux/amd64": AMD})
+        with self.assertRaises(Refused) as raised:
+            published(Registry({"main-0123456789ab": one}), ["main-0123456789ab"], SOURCES)
+        self.assertIn("publishes no linux/arm64", str(raised.exception))
+
+    def test_a_missing_second_tag_is_written_only_at_the_digest_taken(self):
+        registry = Registry({"main-0123456789ab": OURS})
+        taken = published(registry, ["main-0123456789ab", "v1.6.1-0123456789ab"], SOURCES)
+        self.assertEqual(registry.tagged, [("v1.6.1-0123456789ab", OURS.digest)])
+        self.assertTrue(taken.attest)
+        proved = frozenset({EARLIER.digest, *EARLIER.platforms.values()})
+        registry = Registry({"v1.6.1-0123456789ab": EARLIER}, proved)
+        taken = published(registry, ["main-0123456789ab", "v1.6.1-0123456789ab"], SOURCES)
+        self.assertEqual(registry.tagged, [("main-0123456789ab", EARLIER.digest)])
+        self.assertFalse(taken.attest)
+
+    def test_a_registry_that_does_not_answer_is_never_read_as_holding_nothing(self):
+        registry = Registry({})
+        registry.unanswering = True
+        with self.assertRaises(imagetools.Unanswered):
+            published(registry, ["main-0123456789ab"], SOURCES)
+        self.assertEqual(registry.created, [])
+
+    def test_verify_holds_the_image_to_the_signer_workflow_repository_ref_and_commit(self):
+        self.assertEqual(
+            published_index.proof(
+                "lemonfiber-plugins/jackett",
+                "refs/heads/main",
+                "f4e79af94924d403ed21e2a33fb9bf3fd44a36c9",
+                "lemonfiber/spec/.github/workflows/adapter-release.yml",
+            ),
+            [
+                "--repo", "lemonfiber-plugins/jackett",
+                "--signer-workflow", "lemonfiber/spec/.github/workflows/adapter-release.yml",
+                "--source-ref", "refs/heads/main",
+                "--source-digest", "f4e79af94924d403ed21e2a33fb9bf3fd44a36c9",
+                "--deny-self-hosted-runners",
+            ],
+        )  # fmt: skip
+
+
+# A `docker` answering the publish step's calls from what `DOCKER_STATE` holds under each
+# tag, and each index by digest from `INDEXES`, logging each call.
+DOCKER = """#!/usr/bin/env python3
+import json, os, pathlib, sys
+args = sys.argv[1:]
+state = pathlib.Path(os.environ["DOCKER_STATE"])
+held = json.loads(state.read_text()) if state.exists() else {}
+indexes = json.loads(os.environ["INDEXES"])
+with open(os.environ["DOCKER_LOG"], "a") as log:
+    log.write(json.dumps(args) + "\\n")
+if args[:1] == ["login"]:
+    sys.stdin.read()
+    sys.exit(0)
+if args[:3] == ["buildx", "imagetools", "create"]:
+    for at, one in enumerate(args):
+        if one == "--tag":
+            held[args[at + 1].rsplit(":", 1)[1]] = os.environ["MADE"]
+    state.write_text(json.dumps(held))
+    sys.exit(0)
+reference = args[3]
+if "--raw" in args:
+    print(json.dumps(indexes[reference.rsplit("@", 1)[1]]))
+elif "{{json .Manifest}}" in args:
+    tag = reference.rsplit(":", 1)[1]
+    if tag not in held:
+        print(f"ERROR: {reference}: not found", file=sys.stderr)
+        sys.exit(1)
+    print(json.dumps({"digest": held[tag]}))
+else:
+    print("{}")
+"""
+
+GH = """#!/usr/bin/env python3
+import os, sys
+with open(os.environ["GH_LOG"], "a") as log:
+    log.write(" ".join(sys.argv[1:]) + "\\n")
+sys.exit(0 if os.environ.get("PROVED") else 1)
+"""
+
+
+def platform(digest: str, proof: str, arch: str) -> dict:
+    return {
+        "manifests": [
+            {"digest": digest, "platform": {"os": "linux", "architecture": arch}},
+            {"digest": proof, "platform": {"os": "unknown", "architecture": "unknown"}},
+        ]
+    }
+
+
+def index(held: Held) -> dict:
+    platforms = [
+        {"digest": digest, "platform": {"os": "linux", "architecture": name.split("/")[1]}}
+        for name, digest in held.platforms.items()
+    ]
+    others = [
+        {"digest": digest, "platform": {"os": "unknown", "architecture": "unknown"}}
+        for digest in sorted(held.manifests - set(held.platforms.values()))
+    ]
+    return {"manifests": platforms + others}
+
+
+class Step(workflow_steps.Scratch):
+    """Each workflow's publish step, run against a scripted registry."""
+
+    def ran(
+        self, workflow: str, held: dict[str, str], proved: bool
+    ) -> tuple[subprocess.CompletedProcess, list]:
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        for name, text in (("docker", DOCKER), ("gh", GH)):
+            (bin_dir / name).write_text(text)
+            (bin_dir / name).chmod(0o755)
+        (self.root / "digests").mkdir()
+        for name in ("a" * 64, "b" * 64):
+            (self.root / "digests" / name).touch()
+        (self.root / "state.json").write_text(json.dumps(held))
+        indexes = {
+            "sha256:" + "a" * 64: platform(AMD, AMD_PROOF, "amd64"),
+            "sha256:" + "b" * 64: platform(ARM, ARM_PROOF, "arm64"),
+            OURS.digest: index(OURS),
+            EARLIER.digest: index(EARLIER),
+        }
+        env = {
+            "PATH": f"{bin_dir}:{os.environ['PATH']}",
+            "DOCKER_LOG": str(self.root / "docker.log"),
+            "DOCKER_STATE": str(self.root / "state.json"),
+            "GH_LOG": str(self.root / "gh.log"),
+            "INDEXES": json.dumps(indexes),
+            "MADE": OURS.digest,
+            "GH_TOKEN": "t",
+            "ACTOR": "a",
+            "IMAGE": "ghcr.io/lemonfiber-plugins/trackarr",
+            "TAG": "main-0123456789ab",
+            "RELEASE": "v1.6.1",
+            "COMMIT": "0123456789ab",
+            "TOOLING": str(TOOLING),
+            "GITHUB_REPOSITORY": "lemonfiber-plugins/trackarr",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_SHA": "0123456789ab" + "0" * 28,
+            "GITHUB_OUTPUT": str(self.root / ".output"),
+            "GITHUB_STEP_SUMMARY": str(self.root / ".summary"),
+        }
+        if proved:
+            env["PROVED"] = "1"
+        steps = yaml.safe_load((WORKFLOWS / workflow).read_text(encoding="utf-8"))["jobs"]["publish"]["steps"]
+        run = next(one for one in steps if one.get("id") == "index")["run"]
+        done = subprocess.run(["bash", "-c", run], cwd=self.root, env=env, capture_output=True, text=True)
+        log = self.root / "docker.log"
+        calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+        return done, calls
+
+    def outputs(self) -> dict[str, str]:
+        return dict(line.split("=", 1) for line in (self.root / ".output").read_text().splitlines())
+
+    def fresh(self) -> None:
+        for one in self.root.iterdir():
+            subprocess.run(["rm", "-rf", str(one)], check=True)
+
+    def tags(self, workflow: str) -> list[str]:
+        return (
+            ["main-0123456789ab", "v1.6.1-0123456789ab"]
+            if workflow == "nested-image.yml"
+            else ["main-0123456789ab"]
+        )
+
+    def test_a_new_tag_is_made_from_this_run_and_attested(self):
+        for workflow in PUBLISHING:
+            with self.subTest(workflow=workflow):
+                self.fresh()
+                done, calls = self.ran(workflow, {}, proved=False)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                created = [call for call in calls if call[:3] == ["buildx", "imagetools", "create"]]
+                self.assertEqual(len(created), 1)
+                self.assertEqual(
+                    [created[0][at + 1] for at, one in enumerate(created[0]) if one == "--tag"],
+                    [f"ghcr.io/lemonfiber-plugins/trackarr:{tag}" for tag in self.tags(workflow)],
+                )
+                self.assertEqual(self.outputs()["attest"], "yes")
+                self.assertEqual(self.outputs()["digest"], OURS.digest)
+
+    def test_a_planted_image_under_the_tag_fails_the_step_and_nothing_is_attested(self):
+        for workflow in PUBLISHING:
+            with self.subTest(workflow=workflow):
+                self.fresh()
+                held = dict.fromkeys(self.tags(workflow), EARLIER.digest)
+                done, calls = self.ran(workflow, held, proved=False)
+                self.assertNotEqual(done.returncode, 0)
+                self.assertIn(EARLIER.digest, done.stderr)
+                self.assertFalse((self.root / ".output").exists())
+                self.assertFalse(any(call[:3] == ["buildx", "imagetools", "create"] for call in calls))
+                self.assertIn(
+                    f"--signer-workflow lemonfiber/spec/.github/workflows/{workflow}",
+                    (self.root / "gh.log").read_text(),
+                )
+
+    def test_an_earlier_build_of_this_workflow_is_taken_and_not_attested_again(self):
+        for workflow in PUBLISHING:
+            with self.subTest(workflow=workflow):
+                self.fresh()
+                held = dict.fromkeys(self.tags(workflow), EARLIER.digest)
+                done, _ = self.ran(workflow, held, proved=True)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertEqual(self.outputs()["attest"], "no")
+                self.assertEqual(self.outputs()["digest"], EARLIER.digest)
+
+    def test_every_attestation_waits_on_the_step_saying_this_run_built_it(self):
+        for workflow in PUBLISHING:
+            steps = yaml.safe_load((WORKFLOWS / workflow).read_text(encoding="utf-8"))["jobs"]["publish"][
+                "steps"
+            ]
+            attesting = [one for one in steps if "actions/attest@" in one.get("uses", "")]
+            self.assertEqual(len(attesting), 5, workflow)
+            for one in attesting:
+                self.assertEqual(
+                    one.get("if"), "steps.index.outputs.attest == 'yes'", f"{workflow}: {one['name']}"
+                )
+            run = next(one for one in steps if one.get("id") == "index")["run"]
+            self.assertNotIn(">/dev/null 2>&1", run, workflow)
+            self.assertIn(f"--signer lemonfiber/spec/.github/workflows/{workflow}", run, workflow)
+
+
+if __name__ == "__main__":
+    unittest.main()

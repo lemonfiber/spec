@@ -162,10 +162,10 @@ class Workflow(workflow_steps.Scratch):
             self.assertIn(kept, build)
 
     def test_one_index_is_published_under_the_commits_tag_and_the_releases_never_moved(self):
-        run = workflow_steps.step(PATH, "publish", "Join the platforms under one index, under both tags")
-        self.assertIn('tags=("main-${COMMIT}" "${RELEASE}-${COMMIT}")', run)
-        self.assertIn("a published tag does not move", run)
-        self.assertNotIn('"${IMAGE}:${RELEASE}"', run)
+        run = next(one for one in JOBS["publish"]["steps"] if one.get("id") == "index")["run"]
+        self.assertIn('--tag "main-$COMMIT" --tag "$RELEASE-$COMMIT"', run)
+        self.assertIn("published_index.py", run)
+        self.assertNotIn('--tag "$RELEASE"', run)
 
     def test_each_image_joins_only_its_own_platform_digests(self):
         uploaded = next(one for one in JOBS["build"]["steps"] if "upload-artifact" in one.get("uses", ""))
