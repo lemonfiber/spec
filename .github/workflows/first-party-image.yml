@@ -21,11 +21,13 @@
 # recording again from it.
 #
 # The service whose `image` is the image built says how it is run: its
-# posture, its user, its configuration directory holding the plugin's starting files
-# under `config/<service id>/`, each further mount from the service's own mount tree
-# apart from it, a writable source an empty directory as lemonfiber makes it
-# (ARCH-R227), its scratch space, its constant environment, its memory limit and its
-# health check. Until the manifest names the image, the service whose id is the
+# posture, the shape it takes with the capabilities and devices lemonfiber writes for
+# it and nothing beside them, its user, its configuration directory holding the
+# plugin's starting files under `config/<service id>/`, each further mount from the
+# service's own mount tree apart from it, a writable source an empty directory as
+# lemonfiber makes it (ARCH-R227), its scratch space, its constant environment, each
+# setting the value a recording gives it or else its default, its memory limit and its
+# health check (ARCH-R336). Until the manifest names the image, the service whose id is the
 # plugin's says it, and where there is none it is run under `standard` and waited on
 # as its own health check says.
 # The image is the one the repository's name says (REPO-R112): `ghcr.io/lemonfiber/<id>`
@@ -414,9 +416,19 @@ jobs:
         run: |
           set -euo pipefail
           python3 -I - <<'PY'
-          import json, os, pathlib, re, subprocess, sys, tomllib
+          import base64, json, os, pathlib, re, secrets, subprocess, sys, tomllib
 
           STANDARD = ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID", "KILL"]
+          # What lemonfiber writes for each shape, and nothing beside it: the capabilities it
+          # adds, the devices it passes in, and whether the group owning them on the host goes
+          # with them, which the core writes only where the host has them.
+          SHAPES = {
+              "egress-guard": {"grants": ["NET_ADMIN"], "devices": ["/dev/net/tun"], "grouped": False},
+              "render": {"grants": [], "devices": ["/dev/dri"], "grouped": True},
+          }
+          # How many random bytes, written in base64, a recording mints for a value only the
+          # operator holds.
+          RECORDED_MINTED = 32
           PLAIN = re.compile(r"[A-Za-z0-9._/-]+")
           DATA = "/data"
           HOST = re.compile(r"[a-z0-9.-]{1,253}")
@@ -463,6 +475,12 @@ jobs:
               print(f"::notice::service {ident} is handed a throwaway certificate for {', '.join(names)} at {certificate}, its key at {key}")
 
 
+          def recorded(given):
+              """What a recording gives a setting in the operator's place: a value minted for
+              this run alone, or the constant it names."""
+              return base64.b64encode(secrets.token_bytes(RECORDED_MINTED)).decode() if given == "minted" else given
+
+
           root = pathlib.Path(os.environ["MANIFEST"])
           image, name = os.environ["IMAGE"], os.environ["IMAGE_NAME"]
           manifest = tomllib.loads((root / "plugin.toml").read_text(encoding="utf-8"))
@@ -475,18 +493,29 @@ jobs:
               print(f"::notice::no service of plugin.toml runs {image} yet, so it is run as service {own[0]['id']} is")
           elif not running:
               print(f"::notice::no service of plugin.toml runs {image} yet, so it is run under standard")
-          if service.get("shape"):
-              sys.exit(f"::error::service {service['id']} takes the shape {service['shape']}, whose kernel capabilities lemonfiber writes and this does not")
           ident = str(service.get("id", name))
           posture = service.get("posture", "standard")
           if posture not in ("standard", "confined"):
               sys.exit(f"::error::service {ident} declares the posture {posture!r}")
+          shape = service.get("shape")
+          if shape is not None and shape not in SHAPES:
+              sys.exit(f"::error::service {ident} takes the shape {shape!r}, which lemonfiber does not write")
+          if shape is not None and posture == "confined":
+              sys.exit(f"::error::service {ident} takes the shape {shape} and is confined, which lemonfiber refuses")
           args = ["--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--pids-limit", "1024"]
           if posture == "standard":
-              for capability in STANDARD:
+              for capability in STANDARD + (SHAPES[shape]["grants"] if shape else []):
                   args += ["--cap-add", capability]
           else:
               args += ["--read-only"]
+          if shape:
+              for device in SHAPES[shape]["devices"]:
+                  if not SHAPES[shape]["grouped"]:
+                      args += ["--device", f"{device}:{device}"]
+                  elif pathlib.Path(device).exists():
+                      args += ["--device", f"{device}:{device}", "--group-add", str(os.stat(device).st_gid)]
+                  else:
+                      print(f"::notice::service {ident} takes the shape {shape}, whose {device} this runner has not, so it is passed none, as lemonfiber passes none on such a host")
           user = service.get("user_mode", "image")
           uid, gid = os.getuid(), os.getgid()
           if user == "uid" or posture == "confined":
@@ -531,8 +560,8 @@ jobs:
               if isinstance(value, (str, int, bool)) and not isinstance(value, dict):
                   args += ["--env", f"{key}={str(value).lower() if isinstance(value, bool) else value}"]
               elif isinstance(value, dict) and "setting" in value:
-                  default = value.get("default", "")
-                  args += ["--env", f"{key}={str(default).lower() if isinstance(default, bool) else default}"]
+                  given = recorded(value["recorded_with"]) if "recorded_with" in value else value.get("default", "")
+                  args += ["--env", f"{key}={str(given).lower() if isinstance(given, bool) else given}"]
               else:
                   print(f"::notice::{key} names another service or a secret, which nothing here holds, so it is not set")
           health = service.get("health", {"kind": "container"})

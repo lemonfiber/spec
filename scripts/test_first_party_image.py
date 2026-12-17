@@ -5,6 +5,7 @@ its posture."""
 from __future__ import annotations
 
 import ast
+import base64
 import json
 import os
 import pathlib
@@ -398,9 +399,59 @@ names = ["door", "door.internal"]
         self.assertEqual(plan["health"], "container")
         self.assertIn("runs ghcr.io/lemonfiber/door yet", said)
 
-    def test_a_shape_or_an_unknown_posture_or_a_check_with_no_port_is_refused(self):
+    @staticmethod
+    def granted(args: list[str]) -> list[str]:
+        return [args[i + 1] for i, one in enumerate(args) if one == "--cap-add"]
+
+    @staticmethod
+    def passed(args: list[str]) -> list[str]:
+        return [args[i + 1] for i, one in enumerate(args) if one == "--device"]
+
+    def test_an_egress_guard_holds_net_admin_and_the_tunnel_device_and_nothing_beside(self):
+        code, plan, said = self.planned(self.SERVICE + 'shape = "egress-guard"\n')
+        self.assertEqual(code, 0, said)
+        self.assertEqual(
+            self.granted(plan["args"]),
+            ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID", "KILL", "NET_ADMIN"],
+        )
+        self.assertEqual(self.passed(plan["args"]), ["/dev/net/tun:/dev/net/tun"])
+        self.assertNotIn("--group-add", plan["args"])
+        self.assertIn("no-new-privileges:true", plan["args"])
+
+    def test_render_passes_its_devices_and_their_group_only_where_the_runner_has_them(self):
+        code, plan, said = self.planned(self.SERVICE + 'shape = "render"\n')
+        self.assertEqual(code, 0, said)
+        self.assertEqual(self.granted(plan["args"]), ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID", "KILL"])
+        if pathlib.Path("/dev/dri").exists():
+            self.assertEqual(self.passed(plan["args"]), ["/dev/dri:/dev/dri"])
+            self.assertIn(str(os.stat("/dev/dri").st_gid), plan["args"])
+        else:
+            self.assertEqual(self.passed(plan["args"]), [])
+            self.assertNotIn("--group-add", plan["args"])
+            self.assertIn("so it is passed none", said)
+
+    def test_a_setting_is_given_what_a_recording_gives_it_over_its_default(self):
+        manifest = (
+            self.SERVICE
+            + """
+[service.env]
+A = { setting = "door:a", default = "", recorded_with = "203.0.113.7:51820" }
+B = { setting = "door:b", default = "", recorded_with = "minted" }
+C = { setting = "door:c", default = "kept" }
+"""
+        )
+        code, plan, said = self.planned(manifest)
+        self.assertEqual(code, 0, said)
+        self.assertIn("A=203.0.113.7:51820", plan["args"])
+        minted = next(one for one in plan["args"] if one.startswith("B="))[2:]
+        self.assertEqual(len(base64.b64decode(minted, validate=True)), 32)
+        self.assertNotEqual(minted, self.planned(manifest)[1]["args"][plan["args"].index("B=" + minted)][2:])
+        self.assertIn("C=kept", plan["args"])
+
+    def test_an_unknown_shape_a_confined_shape_an_unknown_posture_or_a_check_with_no_port_is_refused(self):
         for manifest in (
-            self.SERVICE + 'shape = "egress-guard"\n',
+            self.SERVICE + 'shape = "host-network"\n',
+            self.SERVICE.replace('user_mode = "uid"', 'posture = "confined"') + 'shape = "egress-guard"\n',
             self.SERVICE.replace('user_mode = "uid"', 'posture = "loose"'),
             self.SERVICE.replace("port = 8096\n", ""),
         ):
