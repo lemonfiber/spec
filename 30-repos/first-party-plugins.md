@@ -125,7 +125,9 @@ repository is held to everything below as a part's is.
 `lemonfiber-plugins/ombi` puts Ombi in the request service's place in Seerr's stead, the
 substitute that proves `request.intake`
 ([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
-neither shipped nor offered either. Its adapter makes Ombi's first run itself, for a local
+neither shipped nor offered either. It runs `lemonfiber-ombi`'s image as its upstream, which it
+pins (`OPS-R93`), Ombi reaching The Movie Database over https so its lookups leave through the
+egress. Its adapter makes Ombi's first run itself, for a local
 administrator of its own that nobody signs in as, writes the key lemonfiber minted as the one
 Ombi answers its API to, and turns Ombi's analytics off. It builds an adapter image, so the
 train tags it, and its repository is held to everything below as a part's is.

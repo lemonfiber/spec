@@ -38,6 +38,7 @@ flowchart TD
         dashyimage["lemonfiber-dashy<br/>the offered dashboard's image"]
         medusaimage["lemonfiber-medusa<br/>the offered television curator's image"]
         grafanaimage["lemonfiber-grafana<br/>the offered metrics renderer's image"]
+        ombiimage["lemonfiber-ombi<br/>the request service's image standing in for Seerr"]
         fenceimage["lemonfiber-fence<br/>the fence"]
         egressimage["lemonfiber-egress<br/>the egress"]
         plugins["lemonfiber-plugins<br/>the reviewed catalogue"]
@@ -65,6 +66,7 @@ flowchart TD
     dashyimage -->|image pinned by the dashy plugin| parts
     medusaimage -->|image pinned by the medusa plugin| parts
     grafanaimage -->|image pinned by the grafana plugin| parts
+    ombiimage -->|image pinned by the ombi plugin| parts
     plugins -->|submodule, pinned; the bundle embedded| lemonfiber
     plugins -->|bundle pins a revision and its tree| parts
     lemonfiber -->|release CI generates| tap
@@ -94,6 +96,7 @@ flowchart TD
 | `lemonfiber-dashy` | [lemonfiber-dashy.md](lemonfiber-dashy.md) | Dockerfile | Dashy with its outbound endpoints held to the addresses its page names and its ping removed; the dashy plugin runs it as its upstream and pins it |
 | `lemonfiber-medusa` | [lemonfiber-medusa.md](lemonfiber-medusa.md) | Dockerfile | Medusa fetching the NZB of what it grabs itself and handing its download client the file; the medusa plugin runs it as its upstream and pins it |
 | `lemonfiber-grafana` | [lemonfiber-grafana.md](lemonfiber-grafana.md) | Dockerfile | Grafana with its reporting, update checks, news feed, plugin preinstall and avatars turned off, so it sends nothing off the machine; the grafana plugin runs it as its upstream and pins it |
+| `lemonfiber-ombi` | [lemonfiber-ombi.md](lemonfiber-ombi.md) | Dockerfile | Ombi reaching The Movie Database over https, the one assembly that asks it rebuilt from the release's commit; the ombi plugin runs it as its upstream and pins it |
 | `lemonfiber-fence` | [lemonfiber-fence.md](lemonfiber-fence.md) | Dockerfile | The fence a fenced service runs behind, refusing every private address it opens; the bundle pins its image |
 | `lemonfiber-egress` | [lemonfiber-egress.md](lemonfiber-egress.md) | Rust | The one way out of a service with no route off the host, tunnelling to the hosts its manifest names alone; the bundle pins its image |
 | `lemonfiber-plugins` | [lemonfiber-plugins.md](lemonfiber-plugins.md) | TOML | Reviewed and signed, and never a runtime dependency |
@@ -130,7 +133,7 @@ flowchart TD
 | `lemonfiber-plugins/configarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Configarr as quality sync, which the bundle offers and does not ship: an adapter image in front of the upstream's, which runs on a schedule and is pinned by revision, so the train tags it |
 | `lemonfiber-plugins/uptime-kuma` | [first-party-plugins.md](first-party-plugins.md) | Rust | Uptime Kuma as the outside watcher, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
 | `lemonfiber-plugins/gatus` | [first-party-plugins.md](first-party-plugins.md) | Rust | Gatus as the outside watcher, which the bundle offers and does not ship, standing in for Uptime Kuma: the adapter speaking status.watch beside the upstream's image, provisioning its monitors through the configuration file it reloads, so the train tags it |
-| `lemonfiber-plugins/ombi` | [first-party-plugins.md](first-party-plugins.md) | Rust | Ombi as the request service, which the bundle neither ships nor offers, standing in for Seerr: the adapter speaking request.intake beside the upstream's image, through the API Ombi answers to the key lemonfiber minted, so the train tags it |
+| `lemonfiber-plugins/ombi` | [first-party-plugins.md](first-party-plugins.md) | Rust | Ombi as the request service, which the bundle neither ships nor offers, standing in for Seerr: the adapter speaking request.intake beside lemonfiber-ombi's image, which it pins, through the API Ombi answers to the key lemonfiber minted, so the train tags it |
 | `lemonfiber-plugins/jackett` | [first-party-plugins.md](first-party-plugins.md) | Rust | Jackett as an indexer source, which the bundle neither ships nor offers, standing in for Trackarr: the adapter speaking indexer.source beside the upstream's image, handing on the Torznab API of every indexer Jackett holds, so the train tags it |
 | `lemonfiber-plugins/trackarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Trackarr as an indexer source, a private BitTorrent tracker the bundle neither ships nor offers: the adapter speaking indexer.source beside the upstream's images, which this repository builds, handing on the Torznab API Trackarr serves, so the train tags it |
 | `lemonfiber-plugins/lazylibrarian` | [first-party-plugins.md](first-party-plugins.md) | Rust | LazyLibrarian as the book curator, which the bundle neither ships nor offers, standing in for Bindery: the adapter speaking library.curate and books.curate beside the upstream's image, through the API LazyLibrarian answers to the key lemonfiber minted, so the train tags it |
@@ -147,7 +150,7 @@ flowchart TD
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those sixty-nine are the repositories this specification governs, which is not the
+Those seventy are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))
