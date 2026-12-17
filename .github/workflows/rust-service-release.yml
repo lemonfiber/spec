@@ -269,68 +269,34 @@ jobs:
     outputs:
       digest: ${{ steps.index.outputs.digest }}
     steps:
+      - name: Check out spec's scripts at this workflow's commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/spec
+          ref: ${{ job.workflow_sha }}
+          path: .spec-tooling
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: digest-*
           path: digests
           merge-multiple: true
-      - name: Join the platforms under one index, tagged
+      - name: Join the platforms under one index, tagged, or take the one this workflow published
         id: index
         env:
           GH_TOKEN: ${{ github.token }}
           ACTOR: ${{ github.actor }}
           IMAGE: ${{ needs.settle.outputs.image }}
+          TOOLING: ${{ github.workspace }}/.spec-tooling
           TAG: ${{ needs.settle.outputs.tag }}
         run: |
           set -euo pipefail
           printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
-          sources=()
-          for file in digests/*; do
-            sources+=("${IMAGE}@sha256:$(basename "$file")")
-          done
-          [ "${#sources[@]}" -eq 2 ] || { echo "::error::expected two platform digests, got ${#sources[@]}"; exit 1; }
-          # A published tag never moves (OPS-R90): a run again for the same commit or
-          # tag keeps the index already there, and attests that one.
-          if docker buildx imagetools inspect "${IMAGE}:${TAG}" >/dev/null 2>&1; then
-            echo "::notice::${IMAGE}:${TAG} is already published, and a published tag does not move"
-          else
-            docker buildx imagetools create --tag "${IMAGE}:${TAG}" "${sources[@]}"
-          fi
-
-          docker buildx imagetools inspect "${IMAGE}:${TAG}" --format '{{json .Manifest}}' > descriptor.json
-          digest="$(python3 -I -c 'import json; print(json.load(open("descriptor.json"))["digest"])')"
-          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
-            || { echo "::error::the registry named no index digest: '${digest}'"; exit 1; }
-          docker buildx imagetools inspect --raw "${IMAGE}@${digest}" > index.json
-          # The pin is an index publishing both platforms (E1-R1, F2-R6), and
-          # each platform's image manifest is what its SBOM describes.
-          python3 -I - "$digest" <<'PY'
-          import json, os, sys
-          index = json.load(open("index.json"))
-          found = {
-              f"{m['platform']['os']}/{m['platform']['architecture']}": m["digest"]
-              for m in index.get("manifests", [])
-              if m.get("platform", {}).get("os") not in (None, "unknown")
-          }
-          missing = {"linux/amd64", "linux/arm64"} - set(found)
-          if missing:
-              sys.exit(f"::error::the index does not publish {', '.join(sorted(missing))}")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"digest={sys.argv[1]}\n")
-              out.write(f"amd64={found['linux/amd64']}\n")
-              out.write(f"arm64={found['linux/arm64']}\n")
-          PY
-          for arch in amd64 arm64; do
-            docker buildx imagetools inspect "${IMAGE}:${TAG}" \
-              --format "{{ json (index .SBOM \"linux/${arch}\").SPDX }}" > "sbom-${arch}.spdx.json"
-          done
-          {
-            echo "## ${IMAGE}:${TAG}"
-            echo
-            echo "Index digest: \`${digest}\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "published ${IMAGE}:${TAG} as ${digest}"
+          python3 "$TOOLING/scripts/published_index.py" publish --image "$IMAGE" --tag "$TAG" \
+            --digests digests --repository "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --sha "$GITHUB_SHA" \
+            --signer lemonfiber/spec/.github/workflows/rust-service-release.yml
       - name: Attest the index's build provenance
+        if: steps.index.outputs.attest == 'yes'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-name: ${{ needs.settle.outputs.image }}
@@ -338,6 +304,7 @@ jobs:
           push-to-registry: true
           create-storage-record: false
       - name: Attest the linux/amd64 image's build provenance
+        if: steps.index.outputs.attest == 'yes'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-name: ${{ needs.settle.outputs.image }}
@@ -345,6 +312,7 @@ jobs:
           push-to-registry: true
           create-storage-record: false
       - name: Attest the linux/arm64 image's build provenance
+        if: steps.index.outputs.attest == 'yes'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-name: ${{ needs.settle.outputs.image }}
@@ -352,6 +320,7 @@ jobs:
           push-to-registry: true
           create-storage-record: false
       - name: Attest the linux/amd64 image's SBOM
+        if: steps.index.outputs.attest == 'yes'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-name: ${{ needs.settle.outputs.image }}
@@ -360,6 +329,7 @@ jobs:
           push-to-registry: true
           create-storage-record: false
       - name: Attest the linux/arm64 image's SBOM
+        if: steps.index.outputs.attest == 'yes'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-name: ${{ needs.settle.outputs.image }}
