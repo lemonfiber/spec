@@ -1,0 +1,290 @@
+# Reusable: publish each image a first-party plugin's repository builds for another
+# service of its plugin, one whose upstream publishes none (REPO-R112), from each commit on
+# main that changes `images/<service>/` (OPS-R90).
+#
+# Each is built from `images/<service>/Dockerfile`, whose `ARG VERSION=<release>` names
+# the upstream release it builds, into `ghcr.io/lemonfiber-plugins/<repository>/<service>`,
+# the service named in plugin.toml running exactly that image. Each platform is built on
+# a runner of its own architecture and pushed by digest; the two are joined under one
+# multi-architecture index carrying BuildKit's SBOM and provenance, published under two
+# tags, `main-<first 12 of the commit>` and `<release>-<first 12 of the commit>`, and
+# given a build-provenance attestation and an SBOM attestation per platform from GitHub.
+# A tag already published is kept, never moved. Nothing pins the image: the manifest
+# names it at its second tag and the digest published under it, so its `tag` names the
+# upstream release, and `manifest-pin` moves only the image named after the repository.
+#
+# A push whose change from the commit before it touches no `images/<service>/` publishes
+# nothing; a run started by hand publishes every image under `images/`. A directory that
+# names no service of plugin.toml, the repository's own, a service running another image,
+# or a Dockerfile naming no release that is a tag with the commit beside it, refuses the
+# run before anything is built.
+#
+# Building, publishing and attesting hold the run's own token and nothing of the
+# caller's secrets.
+#
+#   on:
+#     push:
+#       branches: [main]
+#       paths: ["images/**"]
+#     workflow_dispatch:
+#   permissions:
+#     contents: read
+#   concurrency:
+#     group: ${{ github.workflow }}-${{ github.ref }}
+#     cancel-in-progress: false
+#   jobs:
+#     images:
+#       permissions:
+#         contents: read
+#         packages: write
+#         id-token: write
+#         attestations: write
+#       uses: lemonfiber/spec/.github/workflows/nested-image.yml@<sha> # vX.Y.Z
+name: nested-image
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  BUILDKIT: moby/buildkit:v0.33.1@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea
+  SBOM_SCANNER: docker/buildkit-syft-scanner:1.12.0@sha256:ae4f3b554449e7e25548e7d8ccc029d17357348e30c6e3df01b92bc93654d6a9
+
+jobs:
+  settle:
+    if: >-
+      github.repository_owner == 'lemonfiber-plugins'
+      && github.ref == 'refs/heads/main'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      images: ${{ steps.what.outputs.images }}
+      builds: ${{ steps.what.outputs.builds }}
+      commit: ${{ steps.what.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check out spec's scripts at this workflow's commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/spec
+          ref: ${{ job.workflow_sha }}
+          path: .spec-tooling
+          persist-credentials: false
+      - name: Each image under images/ the commit changes, a service of plugin.toml running it
+        id: what
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          REPOSITORY: ${{ github.repository }}
+          TOOLING: ${{ github.workspace }}/.spec-tooling
+        run: |
+          set -euo pipefail
+          changed=()
+          if [ "$EVENT" = push ] && [[ ! "$BEFORE" =~ ^0+$ ]]; then
+            git diff --name-only "$BEFORE" "$GITHUB_SHA" -- images > "$RUNNER_TEMP/changed"
+            changed=(--changed "$RUNNER_TEMP/changed")
+          fi
+          images="$(python3 "$TOOLING/scripts/nested_images.py" settle --repository "$REPOSITORY" "${changed[@]}")"
+          python3 -I - "$images" "${GITHUB_SHA:0:12}" <<'PY'
+          import json, os, sys
+          images, commit = json.loads(sys.argv[1]), sys.argv[2]
+          platforms = (("linux/amd64", "ubuntu-24.04"), ("linux/arm64", "ubuntu-24.04-arm"))
+          builds = [
+              {**image, "platform": platform, "runner": runner, "arch": platform.split("/")[1]}
+              for image in images
+              for platform, runner in platforms
+          ]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"images={json.dumps(images)}\nbuilds={json.dumps(builds)}\ncommit={commit}\n")
+          for image in images:
+              print(f"publishing {image['image']} at main-{commit} and {image['release']}-{commit}")
+          if not images:
+              print("::notice::the commit changes no image under images/, so nothing is published")
+          PY
+
+  build:
+    needs: settle
+    if: needs.settle.outputs.images != '[]'
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.settle.outputs.builds) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build on this platform and push by digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          IMAGE: ${{ matrix.image }}
+          CONTEXT: ${{ matrix.context }}
+          RELEASE: ${{ matrix.release }}
+          SERVICE: ${{ matrix.service }}
+          ARCH: ${{ matrix.arch }}
+          PLATFORM: ${{ matrix.platform }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+          docker buildx create --use --driver docker-container --driver-opt "image=${BUILDKIT}" >/dev/null
+          docker buildx build "$CONTEXT" \
+            --platform "$PLATFORM" \
+            --label "org.opencontainers.image.source=${SOURCE}" \
+            --label "org.opencontainers.image.version=${RELEASE}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --provenance mode=max \
+            --attest "type=sbom,generator=${SBOM_SCANNER}" \
+            --output "type=image,name=${IMAGE},push-by-digest=true,name-canonical=true,push=true" \
+            --metadata-file metadata.json
+          digest="$(python3 -I -c 'import json; print(json.load(open("metadata.json"))["containerimage.digest"])')"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
+            || { echo "::error::the build reported no digest: '${digest}'"; exit 1; }
+          mkdir -p digests
+          touch "digests/${digest#sha256:}"
+          echo "${SERVICE} on ${PLATFORM} pushed as ${digest}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: digest.${{ matrix.service }}.${{ matrix.arch }}
+          path: digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [settle, build]
+    if: needs.settle.outputs.images != '[]'
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.settle.outputs.images) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: digest.${{ matrix.service }}.*
+          path: digests
+          merge-multiple: true
+      - name: Join the platforms under one index, under both tags
+        id: index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+          IMAGE: ${{ matrix.image }}
+          RELEASE: ${{ matrix.release }}
+          COMMIT: ${{ needs.settle.outputs.commit }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
+          sources=()
+          for file in digests/*; do
+            sources+=("${IMAGE}@sha256:$(basename "$file")")
+          done
+          [ "${#sources[@]}" -eq 2 ] || { echo "::error::expected two platform digests, got ${#sources[@]}"; exit 1; }
+          # A published tag never moves (OPS-R90): a run again for the same commit keeps
+          # the index already there under either tag, publishes the other at it, and
+          # attests that one.
+          tags=("main-${COMMIT}" "${RELEASE}-${COMMIT}")
+          published=""
+          for tag in "${tags[@]}"; do
+            if docker buildx imagetools inspect "${IMAGE}:${tag}" >/dev/null 2>&1; then
+              echo "::notice::${IMAGE}:${tag} is already published, and a published tag does not move"
+              docker buildx imagetools inspect "${IMAGE}:${tag}" --format '{{json .Manifest}}' > held.json
+              held="$(python3 -I -c 'import json; print(json.load(open("held.json"))["digest"])')"
+              if [ -n "$published" ] && [ "$published" != "$held" ]; then
+                echo "::error::${IMAGE} is published at ${published} and at ${held} under the tags of one commit"
+                exit 1
+              fi
+              published="$held"
+            fi
+          done
+          if [ -n "$published" ]; then
+            for tag in "${tags[@]}"; do
+              docker buildx imagetools inspect "${IMAGE}:${tag}" >/dev/null 2>&1 \
+                || docker buildx imagetools create --tag "${IMAGE}:${tag}" "${IMAGE}@${published}"
+            done
+          else
+            docker buildx imagetools create --tag "${IMAGE}:${tags[0]}" --tag "${IMAGE}:${tags[1]}" "${sources[@]}"
+          fi
+
+          docker buildx imagetools inspect "${IMAGE}:${tags[1]}" --format '{{json .Manifest}}' > descriptor.json
+          digest="$(python3 -I -c 'import json; print(json.load(open("descriptor.json"))["digest"])')"
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
+            || { echo "::error::the registry named no index digest: '${digest}'"; exit 1; }
+          docker buildx imagetools inspect --raw "${IMAGE}@${digest}" > index.json
+          python3 -I - "$digest" <<'PY'
+          import json, os, sys
+          index = json.load(open("index.json"))
+          found = {
+              f"{m['platform']['os']}/{m['platform']['architecture']}": m["digest"]
+              for m in index.get("manifests", [])
+              if m.get("platform", {}).get("os") not in (None, "unknown")
+          }
+          missing = {"linux/amd64", "linux/arm64"} - set(found)
+          if missing:
+              sys.exit(f"::error::the index does not publish {', '.join(sorted(missing))}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"digest={sys.argv[1]}\n")
+              out.write(f"amd64={found['linux/amd64']}\n")
+              out.write(f"arm64={found['linux/arm64']}\n")
+          PY
+          for arch in amd64 arm64; do
+            docker buildx imagetools inspect "${IMAGE}:${tags[1]}" \
+              --format "{{ json (index .SBOM \"linux/${arch}\").SPDX }}" > "sbom-${arch}.spdx.json"
+          done
+          {
+            echo "## ${IMAGE}:${tags[1]}"
+            echo
+            echo "Also \`${tags[0]}\`. Index digest: \`${digest}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "published ${IMAGE}:${tags[1]} and :${tags[0]} as ${digest}"
+      - name: Attest the index's build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-name: ${{ matrix.image }}
+          subject-digest: ${{ steps.index.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Attest the linux/amd64 image's build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-name: ${{ matrix.image }}
+          subject-digest: ${{ steps.index.outputs.amd64 }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Attest the linux/arm64 image's build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-name: ${{ matrix.image }}
+          subject-digest: ${{ steps.index.outputs.arm64 }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Attest the linux/amd64 image's SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-name: ${{ matrix.image }}
+          subject-digest: ${{ steps.index.outputs.amd64 }}
+          sbom-path: sbom-amd64.spdx.json
+          push-to-registry: true
+          create-storage-record: false
+      - name: Attest the linux/arm64 image's SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-name: ${{ matrix.image }}
+          subject-digest: ${{ steps.index.outputs.arm64 }}
+          sbom-path: sbom-arm64.spdx.json
+          push-to-registry: true
+          create-storage-record: false
