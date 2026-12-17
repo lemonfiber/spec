@@ -130,6 +130,8 @@ jobs:
           coverage run --append scripts/test_orgs.py
           coverage run --append scripts/test_bundle_image_pin.py
           coverage run --append scripts/test_imagetools.py
+          coverage run --append scripts/test_published_index.py
+          coverage run --append scripts/test_nested_images.py
           coverage report --fail-under=100
       # Not a coverage suite: it reads `.coveragerc` against the directories it
       # names and fails on a file omitted from measurement without a reason beside
