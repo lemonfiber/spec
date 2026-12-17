@@ -92,10 +92,12 @@ Prometheus' `bad_data`, naming it:
 
 - native histogram samples, which the core does not store, keeping float samples alone, and
   `histogram_avg`, `histogram_count`, `histogram_sum`, `histogram_fraction`, `histogram_stddev`
-  and `histogram_stdvar`, which read only them; `histogram_quantile` reads a classic histogram's
-  buckets;
-- duration expressions, such as `[5m * 2]`, and the `anchored` and `smoothed` modifiers of a range
-  selector, which `promql-parser` does not read;
+  and `histogram_stdvar`, and the trim operators `</` and `>/`, which read only them;
+  `histogram_quantile` reads a classic histogram's buckets;
+- what `promql-parser` does not read: duration expressions, such as `[5m * 2]`, the `anchored`
+  and `smoothed` modifiers of a range selector, the bitwise operators `bitand`, `bitor` and
+  `bitxor`, and a metric or label name written unquoted with a dot or a letter outside ASCII,
+  which is read quoted, as `{"http.requests"}`;
 - what Prometheus evaluates only with `promql-experimental-functions`: the functions `end`,
   `double_exponential_smoothing`, `histogram_quantiles`, `info`, `integral`, `max_of`, `min_of`,
   `range`, `sort_by_label`, `sort_by_label_desc`, `start`, `step`, `mad_over_time`,
