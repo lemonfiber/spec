@@ -39,6 +39,7 @@ flowchart TD
         medusaimage["lemonfiber-medusa<br/>the offered television curator's image"]
         grafanaimage["lemonfiber-grafana<br/>the offered metrics renderer's image"]
         ombiimage["lemonfiber-ombi<br/>the request service's image standing in for Seerr"]
+        wireguardimage["lemonfiber-wireguard<br/>the egress guard's image standing in for Gluetun"]
         fenceimage["lemonfiber-fence<br/>the fence"]
         egressimage["lemonfiber-egress<br/>the egress"]
         plugins["lemonfiber-plugins<br/>the reviewed catalogue"]
@@ -67,6 +68,7 @@ flowchart TD
     medusaimage -->|image pinned by the medusa plugin| parts
     grafanaimage -->|image pinned by the grafana plugin| parts
     ombiimage -->|image pinned by the ombi plugin| parts
+    wireguardimage -->|image pinned by the wireguard plugin| parts
     plugins -->|submodule, pinned; the bundle embedded| lemonfiber
     plugins -->|bundle pins a revision and its tree| parts
     lemonfiber -->|release CI generates| tap
@@ -97,6 +99,7 @@ flowchart TD
 | `lemonfiber-medusa` | [lemonfiber-medusa.md](lemonfiber-medusa.md) | Dockerfile | Medusa fetching the NZB of what it grabs itself and handing its download client the file; the medusa plugin runs it as its upstream and pins it |
 | `lemonfiber-grafana` | [lemonfiber-grafana.md](lemonfiber-grafana.md) | Dockerfile | Grafana with its reporting, update checks, news feed, plugin preinstall and avatars turned off, so it sends nothing off the machine; the grafana plugin runs it as its upstream and pins it |
 | `lemonfiber-ombi` | [lemonfiber-ombi.md](lemonfiber-ombi.md) | Dockerfile | Ombi reaching The Movie Database over https, the one assembly that asks it rebuilt from the release's commit; the ombi plugin runs it as its upstream and pins it |
+| `lemonfiber-wireguard` | [lemonfiber-wireguard.md](lemonfiber-wireguard.md) | Dockerfile | linuxserver.io's WireGuard image writing its tunnel's configuration and a kill switch as it starts and reporting healthy once both are in place; the wireguard plugin runs it as its upstream and pins it |
 | `lemonfiber-fence` | [lemonfiber-fence.md](lemonfiber-fence.md) | Dockerfile | The fence a fenced service runs behind, refusing every private address it opens; the bundle pins its image |
 | `lemonfiber-egress` | [lemonfiber-egress.md](lemonfiber-egress.md) | Rust | The one way out of a service with no route off the host, tunnelling to the hosts its manifest names alone; the bundle pins its image |
 | `lemonfiber-plugins` | [lemonfiber-plugins.md](lemonfiber-plugins.md) | TOML | Reviewed and signed, and never a runtime dependency |
@@ -139,7 +142,7 @@ flowchart TD
 | `lemonfiber-plugins/lazylibrarian` | [first-party-plugins.md](first-party-plugins.md) | Rust | LazyLibrarian as the book curator, which the bundle neither ships nor offers, standing in for Bindery: the adapter speaking library.curate and books.curate beside the upstream's image, through the API LazyLibrarian answers to the key lemonfiber minted, so the train tags it |
 | `lemonfiber-plugins/droppedneedle` | [first-party-plugins.md](first-party-plugins.md) | Rust | DroppedNeedle as the music curator, which the bundle neither ships nor offers, standing in for Lidarr: the adapter speaking library.curate and music.curate beside the upstream's image, through the API key the adapter mints for itself on the first run it makes, so the train tags it |
 | `lemonfiber-plugins/sublarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Sublarr as the subtitle finder, which the bundle neither ships nor offers, standing in for Bazarr: the adapter speaking subtitles.fetch beside the upstream's image, through the API Sublarr answers to the key lemonfiber minted, with translation never switched on, so the train tags it |
-| `lemonfiber-plugins/wireguard` | [first-party-plugins.md](first-party-plugins.md) | Rust | WireGuard as the egress guard, which the bundle neither ships nor offers, standing in for Gluetun: the adapter speaking network.egress-guard inside the namespace of linuxserver.io's WireGuard image, which holds the tunnel and its kill switch, so the train tags it |
+| `lemonfiber-plugins/wireguard` | [first-party-plugins.md](first-party-plugins.md) | Rust | WireGuard as the egress guard, which the bundle neither ships nor offers, standing in for Gluetun: the adapter speaking network.egress-guard inside the namespace of lemonfiber-wireguard's image, which it pins and which holds the tunnel and its kill switch, so the train tags it |
 | `lemonfiber-plugins/cross-seed` | [first-party-plugins.md](first-party-plugins.md) | Rust | cross-seed as the cross-seeding tool, which the bundle offers and does not ship: the adapter speaking torrent.crossseed beside the upstream's image and a rehearsal instance for a dry run, so the train tags it |
 | `lemonfiber-plugins/autobrr` | [first-party-plugins.md](first-party-plugins.md) | Rust | autobrr as the announce watcher, which the bundle offers and does not ship: the adapter speaking release.announce beside the upstream's image and a decider for a replay, so the train tags it |
 | `lemonfiber-plugins/grafana` | [first-party-plugins.md](first-party-plugins.md) | Rust | Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside lemonfiber-grafana's image, which it pins, provisioned read-only from the dashboards the core generates, so the train tags it |
@@ -151,7 +154,7 @@ flowchart TD
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those seventy-one are the repositories this specification governs, which is not the
+Those seventy-two are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))
