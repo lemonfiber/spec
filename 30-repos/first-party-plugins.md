@@ -161,6 +161,16 @@ key it then creates owner-only in its configuration. Its adapter speaks `library
 adapter image, so the train tags it, and its repository is held to everything below as a part's
 is.
 
+`lemonfiber-plugins/sublarr` puts Sublarr in the subtitle finder's place in Bazarr's stead, the
+substitute that proves `subtitles.fetch`
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
+neither shipped nor offered either. Sublarr starts with the key lemonfiber minted as the one its
+API answers to, handed to it in its environment. Its adapter speaks `subtitles.fetch` through
+that API, writes the household's languages into one language profile every title falls back to,
+and never switches Sublarr's translation on, so a language no provider has a subtitle in stays
+missing. It builds an adapter image, so the train tags it, and its repository is held to
+everything below as a part's is.
+
 ## What each holds
 
 | Path | What it is |
