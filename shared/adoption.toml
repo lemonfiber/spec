@@ -199,6 +199,11 @@ gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
+name = "wireguard"
+gates = []
+hooks = ["commit-msg", "pre-push"]
+
+[[repo]]
 name = "droppedneedle"
 gates = []
 hooks = ["commit-msg", "pre-push"]

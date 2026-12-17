@@ -312,6 +312,7 @@ class PluginReposTests(Workspace):
             "lazylibrarian",
             "droppedneedle",
             "sublarr",
+            "wireguard",
         ]
         self.assertEqual(
             manifest_repos.train_plugins(registry),

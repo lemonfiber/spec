@@ -124,7 +124,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `posture` | enum | | `standard` \| `confined`. How tightly the container is held, as declared. Default `standard`. `confined` only where the plugin's own CI runs the image under it. |
 | `memory_mib` | integer | | The memory it expects to need, in MiB. An estimate, summed into a form's footprint (`B1-R18`) and never written as a limit. |
 | `mem_limit_mib` | integer | | The most memory the container may hold, in MiB, written as its limit. |
-| `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks — see [`network.internal`](#held-inside-the-stack--networkinternal). One of `via`, `fenced` and `internal`, never two. |
+| `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks — see [`network.internal`](#held-inside-the-stack--networkinternal). `{ fronted = true }`: only on an adapter speaking `network.egress-guard` that `fronts` the service holding the tunnel, which it then runs inside, with no network of its own — see [`network.fronted`](#inside-the-guard-it-fronts--networkfronted). One of `via`, `fenced`, `internal` and `fronted`, never two. |
 | `joins` | array | | Other services of the same plugin, by id, that share one network with it which nothing else joins, with no route off the host: a database or a cache only its own plugin's services reach. A service it names is a joined sibling, which speaks, provides, asks and publishes nothing and has no network of its own — see [`joins`](#siblings-on-one-network--joins). |
 | `egress` | table | | The hosts outside the machine it reaches, and the only ones: lemonfiber writes an egress service beside it that carries it to those hosts and nowhere else, and gives it no route off the host of its own. `hosts` (✔), those it reaches whenever it runs; `opens`, those it reaches only while one setting or the Plex link's mode opens them; and `read_at`, the version of it they were read from — see [`egress`](#reaching-out-through-an-egress--egress) (`ARCH-R498`, `ARCH-R496`). Not beside `via`, `fenced`, `internal`, `speaks` or `bind = "loopback"`. |
 | `listens` | integer | ✔ if `speaks`, or where it answers on a port other than `port` | The port it answers on inside the container: where `port` is published to, and where the services that ask and the proxy reach it, and lemonfiber where it declares no `contract`. Default `port`. |
@@ -575,6 +575,37 @@ the hosted `watch` loop, and from the dashboard's gather while a surface is open
 stack starts and after every diagnosis whose VPN check ran, and sets it on the client over
 `download.torrent` when it changes ([capability-contracts](capability-contracts.md#the-forwarded-port),
 `ARCH-R251`). No script is mounted into the guard, and no endpoint is opened for it.
+
+### Inside the guard it fronts — `network.fronted`
+
+```toml
+[[service]]
+id      = "wireguard-adapter"
+speaks  = ["network.egress-guard@1"]
+fronts  = "wireguard"
+network = { fronted = true }
+```
+
+An egress guard that runs a control server, as Gluetun does, says over it whether its tunnel
+is up, and its adapter asks it there. One that runs none, such as WireGuard's own tools, has
+nobody to ask: what says the tunnel is up is the tunnel's interface, and only a process in
+the guard's network namespace sees it. `network.fronted` puts the adapter there
+(`ARCH-R919`):
+
+- the adapter is written into the network namespace of the service it `fronts`, which takes
+  the `egress-guard` shape, and has no network of its own;
+- it takes no shape, no device and no kernel capability of its own: it reads the interface
+  and sets nothing on it;
+- it starts only once that service reports healthy, and its contract port is published on
+  that service's entry, on the loopback interface alone, as every contract port is;
+- it is not an ask: no capability is settled for it, since the service it sits in is its own
+  plugin's.
+
+`fronted` is allowed only on a service that speaks `network.egress-guard` and `fronts`
+another, and only where the service it fronts takes the `egress-guard` shape. A service
+cannot take `via` the capability it provides, which is why this is a placement of its own
+rather than `via`. What the adapter answers from there is in
+[capability-contracts](capability-contracts.md#whether-the-tunnel-is-up).
 
 ### Fenced from every private address — `network.fenced`
 
