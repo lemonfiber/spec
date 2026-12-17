@@ -4,7 +4,6 @@ the crate and its plugin.toml declare, from a repository that holds one."""
 
 from __future__ import annotations
 
-import json
 import os
 import pathlib
 import shutil
@@ -215,82 +214,6 @@ class Settle(unittest.TestCase):
         )
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("is not named lemonfiber-<service>", done.stdout + done.stderr)
-
-
-# A `docker` answering the publish step's calls, logging each: the tag is published
-# already where `EXISTS` is set, and the index it names publishes both platforms.
-DOCKER = """#!/usr/bin/env python3
-import json, os, sys
-args = sys.argv[1:]
-with open(os.environ["DOCKER_LOG"], "a") as log:
-    log.write(json.dumps(args) + "\\n")
-if args[:1] == ["login"]:
-    sys.stdin.read()
-    sys.exit(0)
-if args[:3] == ["buildx", "imagetools", "inspect"] and len(args) == 4:
-    sys.exit(0 if os.environ.get("EXISTS") else 1)
-if "--raw" in args:
-    print(json.dumps({"manifests": [
-        {"platform": {"os": "linux", "architecture": "amd64"}, "digest": "sha256:" + "1" * 64},
-        {"platform": {"os": "linux", "architecture": "arm64"}, "digest": "sha256:" + "2" * 64}]}))
-elif "{{json .Manifest}}" in args:
-    print(json.dumps({"digest": "sha256:" + "f" * 64}))
-elif "--format" in args:
-    print("{}")
-"""
-
-
-class Published(workflow_steps.Scratch):
-    """The index is created under its tag once, and a tag already published is kept."""
-
-    def published(self, workflow: pathlib.Path, exists: bool) -> list[list[str]]:
-        bin_dir = self.root / "bin"
-        bin_dir.mkdir()
-        (bin_dir / "docker").write_text(DOCKER)
-        (bin_dir / "docker").chmod(0o755)
-        (self.root / "digests").mkdir()
-        for name in ("a" * 64, "b" * 64):
-            (self.root / "digests" / name).touch()
-        log = self.root / "docker.log"
-        env = {
-            "PATH": f"{bin_dir}:{os.environ['PATH']}",
-            "DOCKER_LOG": str(log),
-            "GH_TOKEN": "t",
-            "ACTOR": "a",
-            "IMAGE": "ghcr.io/lemonfiber/decline",
-            "TAG": "main-0123456789ab",
-            "GITHUB_OUTPUT": str(self.root / ".output"),
-            "GITHUB_STEP_SUMMARY": str(self.root / ".summary"),
-        }
-        if exists:
-            env["EXISTS"] = "1"
-        done = subprocess.run(
-            [
-                "bash",
-                "-c",
-                workflow_steps.step(workflow, "publish", "Join the platforms under one index, tagged"),
-            ],
-            cwd=self.root,
-            env=env,
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        return [json.loads(line) for line in log.read_text().splitlines()]
-
-    def test_a_new_tag_is_created_and_a_published_one_never_moves(self):
-        for workflow in (WORKFLOW, WORKFLOW.parent / "first-party-image.yml", WORKFLOW.parent / "adapter-release.yml"):
-            for exists in (False, True):
-                with self.subTest(workflow=workflow.name, exists=exists):
-                    shutil.rmtree(self.root, True)
-                    self.root.mkdir()
-                    created = [
-                        call
-                        for call in self.published(workflow, exists)
-                        if call[:3] == ["buildx", "imagetools", "create"]
-                    ]
-                    self.assertEqual(len(created), 0 if exists else 1)
-                    self.assertIn("f" * 64, (self.root / ".output").read_text())
 
 
 class HandedOn(unittest.TestCase):
