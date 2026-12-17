@@ -100,6 +100,11 @@ gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
+name = "lemonfiber-ombi"
+gates = []
+hooks = ["commit-msg", "pre-push"]
+
+[[repo]]
 name = "sdk-php"
 gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
