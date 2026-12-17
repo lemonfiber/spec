@@ -94,6 +94,12 @@ class Moved(unittest.TestCase):
         self.assertEqual((move or {}).get("image"), adapter)
         self.assertIn(DIGEST, written)
 
+    def test_a_service_image_under_the_plugins_moves_as_its_own(self):
+        nested = "ghcr.io/lemonfiber-plugins/door/x"
+        written, move = manifest_pin.moved(MANIFEST.replace(IMAGE, nested), nested, "v0.18.0", DIGEST, "tag")
+        self.assertEqual((move or {}).get("image"), nested)
+        self.assertIn(DIGEST, written)
+
     def test_a_manifest_running_no_service_of_the_image_moves_nothing(self):
         self.assertEqual(
             manifest_pin.moved(MANIFEST, f"{IMAGE}-x", "v0.18.0", DIGEST, "tag"), (MANIFEST, None)
@@ -103,7 +109,7 @@ class Moved(unittest.TestCase):
         for image, ref_type, said in (
             ("caddy", "tag", "not an image lemonfiber publishes"),
             ("ghcr.io/else/door", "tag", "not an image lemonfiber publishes"),
-            ("ghcr.io/lemonfiber-plugins/door/x", "tag", "not an image lemonfiber publishes"),
+            ("ghcr.io/lemonfiber-plugins/door/x/y", "tag", "not an image lemonfiber publishes"),
             (IMAGE, "pull", "publishes no pin"),
         ):
             with (
