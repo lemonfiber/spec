@@ -21,8 +21,8 @@ egress like any other lookup outside the machine, and changes nothing else of Om
 
 The image starts Ombi itself, as uid and gid 1000 unless it is run as another user, rather
 than through linuxserver.io's init, which runs as root, so `lemonfiber-plugins/ombi` runs it
-with `user_mode = "uid"` (`ARCH-R233`). Ombi rewrites its `index.html` as it starts and stops
-where it cannot, so the image lets whichever user runs it write that one file.
+with `user_mode = "uid"` (`ARCH-R233`). Ombi rewrites its `index.html` as it starts and goes
+on where that user may not write it, so the image leaves the file as Ombi's image has it.
 
 Ombi ships as one .NET single-file executable holding every assembly it runs. The image
 rebuilds the one assembly the change is in, `Ombi.Api.External`, from the commit Ombi's
