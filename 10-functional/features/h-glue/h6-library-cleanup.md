@@ -5,7 +5,7 @@ kind: feature
 area: H
 audience: both
 status: accepted
-maturity: planned
+maturity: building
 priority: P2
 labels: [storage, verification, wiring]
 relates: [D5]
