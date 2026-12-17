@@ -148,16 +148,54 @@ because `F14-R18` lets the stack's credentials cross to it whole.
 
 What crosses to a third-party plugin is a grant, and the operator gives it. The install
 or update reading names each credential that would cross as `<setting>@<plugin>`, with
-the capability it is for and the service whose credential it is; the credential is named
-by its setting, as the [credentials read](web-api.md) lists it, never by value. The act
-takes the grant as another approval (`--approve LIBRARY_CURATE_TV_API_KEY@comics`), and refuses
-unless every grant the reading names was approved. An update names every grant again
-and takes none over unapproved: one the operator leaves out stops crossing when the
-update is made. Each grant given or ended is journalled with the operation that gives or
-ends it, by credential and plugin, so undoing that operation ends or restores the grant
-(`ARCH-R323`). A granted credential crosses as one `F14-R18` lets cross does: read where
-it is held, into the plugin's secrets file and into each connection an ask of the plugin
-makes to the service whose credential it is.
+what it is for and the service whose credential it is; the credential is named by its
+setting, as the [credentials read](web-api.md) lists it, never by value. The act takes an
+approval (`--approve LIBRARY_CURATE_TV_API_KEY@comics`) or a decline
+(`--decline LIBRARY_CURATE_TV_API_KEY@comics`) of each, and refuses while any is neither
+(`ARCH-R323`). An update names every grant its secrets ask again and takes none over
+unapproved: one the operator leaves out stops crossing when the update is made. Each grant given or ended is journalled with the operation that gives or
+ends it, by credential and plugin, so undoing that operation ends or restores the grant. A
+granted credential crosses as one `F14-R18` lets cross does: read where it is held, into
+the plugin's secrets file and into each connection an ask of the plugin makes to the
+service whose credential it is.
+
+**An ask names what it would carry.** A third-party plugin's asks are granted as its
+secrets are, and what they would carry is derived by the core, never declared: the core
+settles each ask against the wiring the act would leave, and names every credential a
+connection made for it would carry, once for each credential and service whose it is,
+with the plugin's service that asks and the capability it asks for. An ask whose
+connections would carry no credential names nothing. Each is approved or declined by its
+own name; no wildcard and no one approval stands for more than one. A credential
+declined does not cross, the install or update goes on without it, and each connection
+it would have carried is reported `not-granted` by the seed with the cure, and it waits
+on the credentials read as a later one does (`ARCH-R922`).
+
+**A grant is for one service's credential.** A grant holds the setting and the service
+whose credential it was when the operator approved it, and the credential crosses on it
+only while that service holds that setting. Settings are named for what a service
+reaches (`ARCH-R342`), so a curator replacing another for the same media type is handed
+the same setting name; its credential still does not cross on the approval given for the
+one it replaced. Nor does the credential of a service an `each` ask comes to reach after
+the act, a curator installed later. Each waits: the credentials read lists it as
+waiting, with the plugin, its service that asks, the capability and the service whose
+credential it is; the seed reports its connection `not-granted`; and
+`lemonfiber credentials grant <plugin> <setting>` and the `credentials-grant` action
+approve it, rehearsed and taking an offer as a revoke does. An update names, of what its
+asks would carry, only what no grant it holds covers, and is refused while any of it is
+neither approved nor declined; a grant for an ask the updated plugin no longer makes ends
+with the update (`ARCH-R923`).
+
+**What an ended grant leaves.** A grant ends when its plugin is removed, when the service
+whose credential it carries is removed or passed over, when it is revoked, and when the
+operation that gave it is undone. lemonfiber writes the plugin's entries and connections
+again without the credential and restarts its services that read it. It cannot take back
+a copy the plugin's service already keeps, in its own database or configuration, so every
+end says that the plugin may still hold the credential and offers
+`lemonfiber credentials --rotate <setting>`; lemonfiber does not rotate it unasked, since
+a rotation restarts the credential's owner and everything else that holds it
+(`ARCH-R924`). No reading, report, journal entry or log line carries a granted
+credential's value, and the command line, the web API and the companion read one shape
+of every grant asked, given, declined, waiting and ended (`ARCH-R925`).
 
 **A grant is revoked at the credentials surface.** `lemonfiber credentials revoke
 <plugin> <credential>` and the `credentials-revoke` action end one grant: every entry and
