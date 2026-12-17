@@ -17,7 +17,12 @@ runs as the upstream its adapter speaks `request.intake` for. Ombi v4.53.10 asks
 Database at `http://api.themoviedb.org/3/`, so the key it sends there travels readable, and
 a request in plain http is one the egress refuses, since the egress tunnels and reads nothing
 it carries (`ARCH-R522`). This image has Ombi ask `https://api.themoviedb.org/3/`, through the
-egress like any other lookup outside the machine, and changes nothing else.
+egress like any other lookup outside the machine, and changes nothing else of Ombi.
+
+The image starts Ombi itself, as uid and gid 1000 unless it is run as another user, rather
+than through linuxserver.io's init, which runs as root, so `lemonfiber-plugins/ombi` runs it
+with `user_mode = "uid"` (`ARCH-R233`). Ombi rewrites its `index.html` as it starts and stops
+where it cannot, so the image lets whichever user runs it write that one file.
 
 Ombi ships as one .NET single-file executable holding every assembly it runs. The image
 rebuilds the one assembly the change is in, `Ombi.Api.External`, from the commit Ombi's
