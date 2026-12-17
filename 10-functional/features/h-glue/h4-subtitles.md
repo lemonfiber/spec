@@ -5,7 +5,7 @@ kind: feature
 area: H
 audience: both
 status: accepted
-maturity: building
+maturity: built
 priority: P1
 labels: [subtitles, wiring, verification, quality]
 relates: [D1]
