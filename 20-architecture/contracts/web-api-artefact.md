@@ -151,11 +151,17 @@ something that happens to a build nobody was watching.
 The artefact is a directory, `contract/web-api/`, so that no file in it outgrows a reader:
 
 - `index.json` carries `api_version` and names every other file: `kinds` maps each kind to
+  its file, `actions` maps each action to its file, `bodies` and `routes` each map a path to
   its file, `refusals` maps each code family to its file, `key_callable` and `reads` each
   name the file holding that list, `events` describes the event stream, `examples` maps
   each kind and each action to its example's file, and `household_words` names the file of
   what a member's surface may not show.
 - `kinds/<kind>.json` is the schema of the envelope carrying that kind.
+- `actions/<action>.json` is one action, with the arguments it takes and the consent it asks for.
+- `bodies/<path>.json` is the schema of the body the routes at one path take, and
+  `routes/<path>.json` is the list of the routes served at one path, each by its method. A
+  file is named by the path past `/api/`, its segments joined by a dash and its braces
+  dropped. The routes the surface serves are the ones those files list between them.
 - `defs/<Name>.json` is one definition. Every definition is here, whether one kind carries it
   or nine, so a definition several kinds share is written once.
 - `refusals/<FAMILY>.json` is the refusals of one code family, `ADMIT` or `LIFE`, keyed by
