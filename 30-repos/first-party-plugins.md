@@ -188,14 +188,16 @@ and never switches Sublarr's translation on, so a language no provider has a sub
 missing. It builds an adapter image, so the train tags it, and its repository is held to
 everything below as a part's is.
 
-`lemonfiber-plugins/wireguard` puts linuxserver.io's WireGuard image in the egress guard's place
-in Gluetun's stead, the substitute that proves `network.egress-guard`
+`lemonfiber-plugins/wireguard` puts WireGuard in the egress guard's place in Gluetun's stead,
+the substitute that proves `network.egress-guard`
 ([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
-neither shipped nor offered either. The image holds the tunnel and takes the `egress-guard`
-shape. Its adapter writes the tunnel's configuration from the operator's settings, with a
-persistent keepalive for the peer and a kill switch refusing everything that would leave other
-than through the tunnel, and sits inside the image's network namespace with no privilege of
-its own (`ARCH-R919`), answering `up` from the tunnel's interface (`ARCH-R920`). It forwards no
+neither shipped nor offered either. It runs `lemonfiber-wireguard`'s image as its upstream,
+which it pins (`OPS-R93`): linuxserver.io's WireGuard image, which holds the tunnel and takes
+the `egress-guard` shape, writing the tunnel's configuration from the operator's settings as it
+starts, with a persistent keepalive for the peer and a kill switch refusing everything that
+would leave other than through the tunnel. Its adapter writes nothing of the tunnel's: it sits
+inside the image's network namespace with no privilege of its own (`ARCH-R919`), answering
+`up` from the tunnel's interface (`ARCH-R920`). It forwards no
 port, so `forwarded` answers none, and runs no control server, so `secure` answers that there
 is nothing to hold (`ARCH-R357`). It builds an adapter image, so the train tags it, and its
 repository is held to everything below as a part's is.

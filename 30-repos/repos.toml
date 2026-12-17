@@ -213,6 +213,16 @@ note = "Ombi reaching The Movie Database over https, the one assembly that asks 
 pinned_in = "ombi"
 
 [[repo]]
+name = "lemonfiber-wireguard"
+node = "wireguardimage"
+group = "impl"
+label = "lemonfiber-wireguard<br/>the egress guard's image standing in for Gluetun"
+spec = ["lemonfiber-wireguard.md"]
+lang = "Dockerfile"
+note = "linuxserver.io's WireGuard image writing its tunnel's configuration and a kill switch as it starts and reporting healthy once both are in place; the wireguard plugin runs it as its upstream and pins it"
+pinned_in = "wireguard"
+
+[[repo]]
 name = "lemonfiber-fence"
 node = "fenceimage"
 group = "impl"
@@ -637,7 +647,7 @@ org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
-note = "WireGuard as the egress guard, which the bundle neither ships nor offers, standing in for Gluetun: the adapter speaking network.egress-guard inside the namespace of linuxserver.io's WireGuard image, which holds the tunnel and its kill switch, so the train tags it"
+note = "WireGuard as the egress guard, which the bundle neither ships nor offers, standing in for Gluetun: the adapter speaking network.egress-guard inside the namespace of lemonfiber-wireguard's image, which it pins and which holds the tunnel and its kill switch, so the train tags it"
 plugin = "wireguard"
 image = true
 
@@ -820,6 +830,11 @@ label = "image pinned by the grafana plugin"
 from = "lemonfiber-ombi"
 to = "parts"
 label = "image pinned by the ombi plugin"
+
+[[edge]]
+from = "lemonfiber-wireguard"
+to = "parts"
+label = "image pinned by the wireguard plugin"
 
 [[edge]]
 from = "lemonfiber-plugins"
