@@ -219,8 +219,9 @@ class Misread(Registry):
 
 class Unread(unittest.TestCase):
     def test_an_index_made_that_reads_back_as_another_is_refused(self):
+        registry = Misread({})
         with self.assertRaises(Refused) as raised:
-            published(Misread({}), ["main-0123456789ab"], SOURCES)
+            published(registry, ["main-0123456789ab"], SOURCES)
         self.assertIn("is not the one this run built", str(raised.exception))
 
     def test_a_tag_written_that_reads_back_at_another_digest_is_refused(self):
@@ -269,11 +270,9 @@ class Ghcr(unittest.TestCase):
         raw.assert_called_once_with(f"{IMAGE}@{OURS.digest}")
 
     def test_a_tag_held_at_no_digest_is_refused(self):
-        with (
-            mock.patch.object(imagetools, "manifest", return_value=json.dumps({"digest": "-o"})),
-            self.assertRaises(Refused),
-        ):
-            self.ghcr().held("main-0123456789ab")
+        ghcr = self.ghcr()
+        with mock.patch.object(imagetools, "manifest", return_value=json.dumps({"digest": "-o"})):
+            self.assertRaises(Refused, ghcr.held, "main-0123456789ab")
 
     def test_what_this_run_built_is_the_dry_run_and_making_it_tags_every_tag(self):
         made = subprocess.CompletedProcess([], 0, stdout=json.dumps(BUILT), stderr="")
@@ -292,11 +291,9 @@ class Ghcr(unittest.TestCase):
         )  # fmt: skip
 
     def test_a_reference_that_could_read_as_an_option_never_reaches_docker(self):
-        with (
-            mock.patch.object(published_index.subprocess, "run") as run,
-            self.assertRaises(imagetools.Unfit),
-        ):
-            self.ghcr().create(["--output=x"], SOURCES)
+        ghcr = self.ghcr()
+        with mock.patch.object(published_index.subprocess, "run") as run:
+            self.assertRaises(imagetools.Unfit, ghcr.create, ["--output=x"], SOURCES)
         run.assert_not_called()
 
     def test_a_tag_is_written_with_the_bytes_and_kind_the_digest_holds(self):
@@ -321,11 +318,9 @@ class Ghcr(unittest.TestCase):
             Answer(b"{}", {"Content-Type": "application/vnd.oci.image.index.v1+json"}),
             Answer(b"", {"Docker-Content-Digest": EARLIER.digest}),
         ]
-        with (
-            mock.patch.object(published_index.urllib.request, "urlopen", side_effect=answers),
-            self.assertRaises(Refused),
-        ):
-            self.ghcr().tag("v1.6.1-0123456789ab", OURS.digest)
+        ghcr = self.ghcr()
+        with mock.patch.object(published_index.urllib.request, "urlopen", side_effect=answers):
+            self.assertRaises(Refused, ghcr.tag, "v1.6.1-0123456789ab", OURS.digest)
 
     def test_verify_answers_nothing_where_it_proves_and_its_last_word_where_not(self):
         for answered, said in (
