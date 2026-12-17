@@ -632,6 +632,16 @@ plugin = "sublarr"
 image = true
 
 [[repo]]
+name = "wireguard"
+org = "lemonfiber-plugins"
+group = "impl"
+spec = ["first-party-plugins.md"]
+lang = "Rust"
+note = "WireGuard as the egress guard, which the bundle neither ships nor offers, standing in for Gluetun: the adapter speaking network.egress-guard inside the namespace of linuxserver.io's WireGuard image, which holds the tunnel and its kill switch, so the train tags it"
+plugin = "wireguard"
+image = true
+
+[[repo]]
 name = "cross-seed"
 org = "lemonfiber-plugins"
 group = "impl"
