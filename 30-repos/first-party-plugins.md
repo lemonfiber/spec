@@ -140,6 +140,37 @@ LazyLibrarian runs. Its adapter speaks `library.curate` and `books.curate` throu
 answers what the API cannot do as unsupported. It builds an adapter image, so the train tags
 it, and its repository is held to everything below as a part's is.
 
+`lemonfiber-plugins/jackett` puts Jackett in the indexer source's place in Trackarr's stead, the
+substitute that proves `indexer.source`
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
+neither shipped nor offered either. Its adapter hands on the Torznab API Jackett serves for
+every indexer it holds at once, with the key Jackett answers it to and each category those
+indexers serve, and refuses the API while Jackett holds no indexer, since it then serves no
+category. It sets a password lemonfiber minted on Jackett's web interface, which is open to
+whoever reaches it until one is set, and reads Jackett's key and release behind it. It builds an
+adapter image, so the train tags it, and its repository is held to everything below as a part's
+is.
+
+`lemonfiber-plugins/droppedneedle` puts DroppedNeedle in the music curator's place in Lidarr's
+stead, the substitute that proves `music.curate`
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
+neither shipped nor offered either. DroppedNeedle takes no key it is given, so its adapter makes
+its first run itself, for an administrator lemonfiber minted, and keeps the one full-access API
+key it then creates owner-only in its configuration. Its adapter speaks `library.curate` and
+`music.curate` through that API, and answers what the API cannot do as unsupported. It builds an
+adapter image, so the train tags it, and its repository is held to everything below as a part's
+is.
+
+`lemonfiber-plugins/sublarr` puts Sublarr in the subtitle finder's place in Bazarr's stead, the
+substitute that proves `subtitles.fetch`
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
+neither shipped nor offered either. Sublarr starts with the key lemonfiber minted as the one its
+API answers to, handed to it in its environment. Its adapter speaks `subtitles.fetch` through
+that API, writes the household's languages into one language profile every title falls back to,
+and never switches Sublarr's translation on, so a language no provider has a subtitle in stays
+missing. It builds an adapter image, so the train tags it, and its repository is held to
+everything below as a part's is.
+
 ## What each holds
 
 | Path | What it is |

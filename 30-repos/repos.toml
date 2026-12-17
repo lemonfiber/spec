@@ -572,6 +572,16 @@ plugin = "ombi"
 image = true
 
 [[repo]]
+name = "jackett"
+org = "lemonfiber-plugins"
+group = "impl"
+spec = ["first-party-plugins.md"]
+lang = "Rust"
+note = "Jackett as an indexer source, which the bundle neither ships nor offers, standing in for Trackarr: the adapter speaking indexer.source beside the upstream's image, handing on the Torznab API of every indexer Jackett holds, so the train tags it"
+plugin = "jackett"
+image = true
+
+[[repo]]
 name = "lazylibrarian"
 org = "lemonfiber-plugins"
 group = "impl"
@@ -579,6 +589,26 @@ spec = ["first-party-plugins.md"]
 lang = "Rust"
 note = "LazyLibrarian as the book curator, which the bundle neither ships nor offers, standing in for Bindery: the adapter speaking library.curate and books.curate beside the upstream's image, through the API LazyLibrarian answers to the key lemonfiber minted, so the train tags it"
 plugin = "lazylibrarian"
+image = true
+
+[[repo]]
+name = "droppedneedle"
+org = "lemonfiber-plugins"
+group = "impl"
+spec = ["first-party-plugins.md"]
+lang = "Rust"
+note = "DroppedNeedle as the music curator, which the bundle neither ships nor offers, standing in for Lidarr: the adapter speaking library.curate and music.curate beside the upstream's image, through the API key the adapter mints for itself on the first run it makes, so the train tags it"
+plugin = "droppedneedle"
+image = true
+
+[[repo]]
+name = "sublarr"
+org = "lemonfiber-plugins"
+group = "impl"
+spec = ["first-party-plugins.md"]
+lang = "Rust"
+note = "Sublarr as the subtitle finder, which the bundle neither ships nor offers, standing in for Bazarr: the adapter speaking subtitles.fetch beside the upstream's image, through the API Sublarr answers to the key lemonfiber minted, with translation never switched on, so the train tags it"
+plugin = "sublarr"
 image = true
 
 [[repo]]
@@ -826,16 +856,6 @@ note = "The plugin an author copies; the catalogue lists it, this map does not"
 name = "komga"
 org = "lemonfiber-plugins"
 note = "A plugin, and the catalogue is where a plugin is found"
-
-[[ungoverned]]
-name = "sublarr"
-org = "lemonfiber-plugins"
-note = "Made from the template for a first-party plugin not yet built, and on the map once it is"
-
-[[ungoverned]]
-name = "headphones"
-org = "lemonfiber-plugins"
-note = "Made from the template for a first-party plugin not yet built, and on the map once it is"
 
 [[ungoverned]]
 name = "trackarr"
