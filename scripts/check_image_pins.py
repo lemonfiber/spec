@@ -30,7 +30,6 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import re
 import sys
 import tomllib
 
@@ -38,11 +37,6 @@ import embedded_bundle
 import imagetools
 import manifest_repos
 from patterns import DIGEST, PRERELEASE_ID, PRERELEASE_SEPARATOR, VERSION
-
-#: What may be handed to docker as a reference: letters or digits first, so
-#: nothing beginning with a dash arrives as a flag. Kept beside the call it
-#: guards, where an analysis of that call can see it.
-_REFERENCE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._/:-]{0,255}\Z")
 
 
 def cut_by_train(tag: str, version: str) -> bool:
@@ -60,7 +54,7 @@ def cut_by_train(tag: str, version: str) -> bool:
 
 def digest_of(reference: str) -> tuple[str, str]:
     """The digest the registry holds for a reference, or why there is none."""
-    if not _REFERENCE.match(reference):
+    if not imagetools.REFERENCE.match(reference):
         return "", f"{reference!r} is not a reference this hands to docker"
     try:
         answered = imagetools.manifest(reference)
@@ -106,7 +100,9 @@ def tabled(table: dict, image: str, tag: str, digest: str) -> list[str]:
     if table.get("tag") != pinned:
         said.append(f"its table pins tag {table.get('tag')!r}, not {pinned!r}")
     if table.get("digest") != digest:
-        said.append(f"its table pins digest {table.get('digest')!r}, not {digest!r}, which {image}:{tag} published")
+        said.append(
+            f"its table pins digest {table.get('digest')!r}, not {digest!r}, which {image}:{tag} published"
+        )
     return said
 
 
