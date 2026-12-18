@@ -136,7 +136,7 @@
       "status": "accepted",
       "maturity": "shipped",
       "shipped": "0.18.0",
-      "milestones": ["M9", "M14"],
+      "milestones": ["M9", "M14", "M11"],
       "milestone": "M9",
       "priority": null,
       "labels": ["security"],
@@ -144,7 +144,8 @@
       "relates": ["A3", "A6", "C4", "D1", "G8"],
       "versions": [
         {"version": "0.13.0", "status": "released"},
-        {"version": "0.18.0", "status": "released"}
+        {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "a-getting-started/a7-credential-management.md"
     }
