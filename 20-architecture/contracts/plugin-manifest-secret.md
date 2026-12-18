@@ -163,8 +163,14 @@ service whose credential it is.
 secrets are, and what they would carry is derived by the core, never declared: the core
 settles each ask against the wiring the act would leave, and names every credential a
 connection made for it would carry, once for each credential and service whose it is,
-with the plugin's service that asks and the capability it asks for. An ask whose
-connections would carry no credential names nothing. Each is approved or declined by its
+with the plugin's service that asks and the capability it asks for. A request service
+asking the identity source is set up by signing in through the media server as its
+administrator (`ARCH-R915`), so where it is a third-party plugin's the install or update
+also names the username and password of that administrator, under the setting the
+password is kept under, and the request service is signed in through the server only
+once that is approved; declined, it is set up without it and its sign-in is reported
+`not-granted` with the cure. An ask whose connections would carry no credential names
+nothing. Each is approved or declined by its
 own name; no wildcard and no one approval stands for more than one. A credential
 declined does not cross, the install or update goes on without it, and each connection
 it would have carried is reported `not-granted` by the seed with the cure, and it waits
