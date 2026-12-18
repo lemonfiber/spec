@@ -945,6 +945,7 @@ Decisions about a repository outside this organisation, such as
 | Decision | Where it lives |
 |---|---|
 | A plugin's repository builds and publishes `images/<name>/` as `ghcr.io/lemonfiber-plugins/<id>/<name>` before its `plugin.toml` names a service `<name>`, so a service's first image is published from `main` and a later change pins the digest published under it. Publishing stays on `main` alone, attested, under the repository's own namespace, and is refused where `<name>` is named as no service may be, is the repository's own image or its adapter's service, is a service of `plugin.toml` running another image, or where the Dockerfile names no release. | [REPO-R112](../30-repos/first-party-plugins.md), [OPS-R90](../70-operations/releasing.md) |
+| A service waiting for what only the operator holds (`ARCH-R351`) fills nothing while it waits: it is offered to no asker, asked over no contract and named in no connection as unfilled or unreached, and is offered once the act giving the last of it starts it. So the Trackarr key the operator copies from Trackarr's Integrations page is a `[[secret]]` of Trackarr's adapter, recorded with a fixed stand-in and never minted, and Trackarr is a source for nobody until it is given; the doctor's note on what a service waits for says why, not that anything is broken. Decided by the user on 2026-12-18 | [ARCH-R926](../20-architecture/contracts/plugin-manifest.md), [environment](../20-architecture/contracts/plugin-manifest-service-environment.md) |
 
 ## Related
 

@@ -150,7 +150,11 @@ not start that service or any service that runs through it. Status, the doctor a
 rehearsal of an install, an update or a settings change name the service and each
 setting or secret it waits for, never by value, with the choices where it has them; the
 act that gives the last of them starts it (`ARCH-R351`). So a guard with no provider
-waits, named, rather than restarting in a loop.
+waits, named, rather than restarting in a loop. While it waits it fills nothing: no
+service asking for a capability it provides is offered it, nothing asks it over a
+contract, and no connection names it as unfilled or unreached; the act that starts it
+offers it as any other filler (`ARCH-R926`). So Trackarr's adapter waits for the key the
+operator copies from Trackarr, named, and Trackarr is a source for nobody until it is given.
 
 Settings live in the core's settings store, and the operator reads and changes them from
 the command line, the web surface and the companion's operator screens alike, through
