@@ -17,6 +17,7 @@ DOMAIN                = { setting = "domain", default = "home.local" }
 INDEXER_URL           = { url_of = "indexer.search" }
 UN_SONARR_0_URL       = { url_of = "library.curate", files = "tv", native = "servarr" }
 WIREGUARD_PRIVATE_KEY = { secret = "wireguard-key" }
+DATABASE_URL          = { secret = "db-password", within = "postgres://trackarr:{secret}@trackarr-postgres:5432/trackarr" }
 ```
 
 | Value | Written as |
@@ -24,7 +25,7 @@ WIREGUARD_PRIVATE_KEY = { secret = "wireguard-key" }
 | A string, an integer or a boolean | A constant: the value exactly as declared |
 | `{ setting = "<name>", default = <constant> }`, with `recorded_with` where only the operator holds it, `was` where an earlier release kept it in the stack's environment file, `one_of` where the service accepts only some values and `needs` where it is read only beside other settings' values | The operator's value for that setting, or the default where none is recorded; nothing where its `needs` are not met |
 | `{ url_of = "<capability>" }`, with `files` and `native` where needed | `http://<service>:<port>`: the service the ask reaches, at the port it `listens` on |
-| `{ secret = "<name>" }` | The value of the `[[secret]]` the manifest declares by that name, in a file of the service's own and never in the project |
+| `{ secret = "<name>" }`, with `within` where the service reads it inside a URL | The value of the `[[secret]]` the manifest declares by that name, or the URL `within` names with that value in place of `{secret}`, in a file of the service's own and never in the project |
 
 A variable's name is upper-case letters, digits and `_`, and does not start with a
 digit. `TZ`, `PUID` and `PGID` are lemonfiber's: it writes the operator's time zone into
@@ -38,6 +39,22 @@ value and every secret is written with `$` doubled, so it reaches the container 
 itself, and no
 value a manifest declares is written as a reference to that file (`ARCH-R230`). A value
 that could name a variable there would be a field for reading whatever the file holds.
+
+**A secret a service reads only inside a URL is written into it.** Some upstreams take a
+password only as part of a connection URL, as Trackarr's application and tracker take the
+database's in `DATABASE_URL`. `within` names that URL, with `{secret}` once in its user or
+its password, and lemonfiber writes the URL with the secret in that place, every byte but
+the letters, the digits and `-`, `.`, `_` and `~` percent-encoded, so a value holding `:`,
+`@` or `/` still reads as itself; a minted value holds none of those and lands unchanged.
+The whole URL is then held as the secret is: written only to the service's own file,
+never into the project, and shown in every reading as the variable, the secret's name and
+`within` with `{secret}` unwritten. It names exactly one secret, any the variable could read
+whole, so it reaches nothing a whole secret does not, and passes the same holding and the
+same grants. A `within` holding no `{secret}`, holding it more than once, or holding it
+anywhere but a URL's user or password, its host, port, path, query or fragment among them,
+is refused naming the variable, since only there is how it is written defined. A
+recording writes it from the stand-in, and replacing the secret writes every URL carrying
+it again and restarts each service that reads one (`ARCH-R931`).
 
 **A setting is the plugin's own, or one the core publishes.** A plugin's own is
 namespaced with its id, as its own capabilities are (`gluetun:countries`), and a stack
