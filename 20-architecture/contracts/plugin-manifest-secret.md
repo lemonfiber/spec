@@ -189,9 +189,12 @@ where that service is gone it has ended (`ARCH-R923`).
 
 **What an ended grant leaves.** A grant ends when its plugin is removed, when the service
 whose credential it carries is removed or passed over, when it is revoked, and when the
-operation that gave it is undone. lemonfiber writes the plugin's entries and connections
-again without the credential and restarts its services that read it. It cannot take back
-a copy the plugin's service already keeps, in its own database or configuration, so every
+operation that gave it is undone. lemonfiber writes the plugin's secrets file and
+environment entries again without the credential and restarts its services that read it,
+and the next seed reports each connection the credential carried `not-granted` with its
+cure. The entry a connection made inside the plugin's service is left as it is: no
+capability contract deletes one. lemonfiber cannot take back a copy the plugin's service
+already keeps, in that entry or elsewhere in its own database or configuration, so every
 end says that the plugin may still hold the credential and offers
 `lemonfiber credentials --rotate <setting>`; lemonfiber does not rotate it unasked, since
 a rotation restarts the credential's owner and everything else that holds it
