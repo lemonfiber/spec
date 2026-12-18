@@ -76,6 +76,7 @@ replaces the service's administrator, to get back in (`D1-R25`).
 |------|-----|------|
 | lemonfiber | qBittorrent | **WebUI account** — minted at install, handed to the client and its adapter |
 | lemonfiber | NZBHydra2 | **Authentication** — an administrator set, its password generated and recorded |
+| lemonfiber | SABnzbd, NZBGet | **Usenet provider account** — the login the operator gave, set at the provider's host and read back (`ARCH-R928`) |
 | SABnzbd, qBittorrent | Sonarr, Radarr, Lidarr, Bindery | Download client registration with categories |
 | Prowlarr | Sonarr, Radarr, Lidarr | Indexer sync (native app sync) |
 | Prowlarr | Bindery | Indexer endpoints (**manual — see below**) |
