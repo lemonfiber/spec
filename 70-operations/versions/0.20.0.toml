@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 235 goals, seeded from the roadmap milestone this version serves;
+# 242 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -80,6 +80,9 @@
 # `ARCH-R932` holds an adapter back for a key it is handed only in `upstream.json`, and
 # `ARCH-R933` gives a secret no source supplies no value in a recording, a proof or a lent
 # adapter, as the running stack gives it none, by the user's decision of 2026-12-18.
+# `ARCH-R934` to `ARCH-R939` and `A7-R17` bring `indexer.search@1` to minor 5: a source no
+# longer offered is taken back out with `remove_indexer`, and the operator's own indexer is
+# handed to the indexer search with its protocol, by the user's decisions of 2026-12-18.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -225,7 +228,14 @@ goals   = [
     "ARCH-R931",
     "ARCH-R932",
     "ARCH-R933",
+    "ARCH-R934",
+    "ARCH-R935",
+    "ARCH-R936",
+    "ARCH-R937",
+    "ARCH-R938",
+    "ARCH-R939",
     "A7-R16",
+    "A7-R17",
     "D4-R28",
     "G11-R27",
     "G11-R42",
