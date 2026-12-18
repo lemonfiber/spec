@@ -4,20 +4,22 @@
 #
 # Each is built from `images/<service>/Dockerfile`, whose `ARG VERSION=<release>` names
 # the upstream release it builds, into `ghcr.io/lemonfiber-plugins/<repository>/<service>`,
-# the service named in plugin.toml running exactly that image. Each platform is built on
-# a runner of its own architecture and pushed by digest; the two are joined under one
-# multi-architecture index carrying BuildKit's SBOM and provenance, published under two
-# tags, `main-<first 12 of the commit>` and `<release>-<first 12 of the commit>`, and
-# given a build-provenance attestation and an SBOM attestation per platform from GitHub.
+# before plugin.toml names the service, so its first image is published ahead of the change
+# pinning it; where plugin.toml names it, the service runs exactly that image. Each
+# platform is built on a runner of its own architecture and pushed by digest; the two are
+# joined under one multi-architecture index carrying BuildKit's SBOM and provenance,
+# published under two tags, `main-<first 12 of the commit>` and `<release>-<first 12 of
+# the commit>`, and given a build-provenance attestation and an SBOM attestation per
+# platform from GitHub.
 # A tag already published is kept, never moved. Nothing pins the image: the manifest
 # names it at its second tag and the digest published under it, so its `tag` names the
 # upstream release, and `manifest-pin` moves only the image named after the repository.
 #
 # A push whose change from the commit before it touches no `images/<service>/` publishes
-# nothing; a run started by hand publishes every image under `images/`. A directory that
-# names no service of plugin.toml, the repository's own, a service running another image,
-# or a Dockerfile naming no release that is a tag with the commit beside it, refuses the
-# run before anything is built.
+# nothing; a run started by hand publishes every image under `images/`. A directory named
+# as no service may be, after the repository's own image or its adapter's service, or after
+# a service of plugin.toml running another image, or a Dockerfile naming no release that is
+# a tag with the commit beside it, refuses the run before anything is built.
 #
 # Building, publishing and attesting hold the run's own token and nothing of the
 # caller's secrets.

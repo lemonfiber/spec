@@ -129,10 +129,10 @@ class Settled(workflow_steps.Scratch):
                 self.assertEqual((code, [one["service"] for one in json.loads(out)]), (0, expected))
 
     def test_settle_refusing_says_why_as_an_error(self):
-        self.plugin(**{"trackarr-web": "ARG VERSION=v1.6.1\n"})
+        self.plugin(**{"Trackarr_Web": "ARG VERSION=v1.6.1\n"})
         code, out, err = self.settle()
         self.assertEqual((code, out), (1, ""))
-        self.assertEqual(err, "::error::images/trackarr-web names no service of plugin.toml (REPO-R112)\n")
+        self.assertEqual(err, "::error::images/Trackarr_Web is named as no service may be (REPO-R112)\n")
 
     def test_a_file_under_images_is_refused(self):
         self.plugin()
@@ -145,9 +145,28 @@ class Settled(workflow_steps.Scratch):
         (self.root / "images" / "trackarr-app").mkdir(parents=True)
         self.assertIn("images/trackarr-app holds no Dockerfile", self.refused())
 
-    def test_a_directory_naming_no_service_of_the_plugin_is_refused(self):
+    def test_an_image_is_built_before_plugin_toml_names_its_service(self):
         self.plugin(**{"trackarr-web": "ARG VERSION=v1.6.1\n"})
-        self.assertIn("images/trackarr-web names no service of plugin.toml", self.refused())
+        self.assertEqual(
+            self.settled(),
+            [
+                {
+                    "service": "trackarr-web",
+                    "context": "images/trackarr-web",
+                    "image": f"{NESTED}/trackarr-web",
+                    "release": "v1.6.1",
+                }
+            ],
+        )
+
+    def test_a_directory_named_as_no_service_may_be_is_refused(self):
+        base = self.root
+        for at, name in enumerate(("Trackarr_Web", "-trackarr", "trackarr web")):
+            with self.subTest(name=name):
+                self.root = base / str(at)
+                self.root.mkdir()
+                self.plugin(**{name: "ARG VERSION=v1.6.1\n"})
+                self.assertIn(f"images/{name} is named as no service may be", self.refused())
 
     def test_the_image_named_after_the_repository_is_never_built_here(self):
         for own in ("trackarr", "trackarr-adapter"):
