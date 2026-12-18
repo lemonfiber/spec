@@ -79,7 +79,7 @@ GET /api/in-flight?…    GET /api/served
 GET /api/copying       GET /api/automations    GET /api/cleanup
 GET /api/cross-seed     GET /api/announce       GET /api/playback-stats
 GET /api/subtitles      GET /api/subtitles/languages    GET /api/metrics
-GET /api/walkthrough/offer
+GET /api/walkthrough/offer   GET /api/metrics/dashboards/{name}?…
 ```
 
 Query parameters mirror what the command takes, flag or argument. A command that gains one
