@@ -5,7 +5,7 @@ kind: feature
 area: K
 audience: operator
 status: accepted
-maturity: planned
+maturity: built
 priority: P2
 labels: [observability, verification]
 relates: [B3, G7]
