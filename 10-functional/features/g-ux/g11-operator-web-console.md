@@ -168,13 +168,17 @@ by hand. Where a renderer is settled, the panel names it and each dashboard it h
 that has drifted from the generated ones. An unproven pipeline, an empty panel and a
 drifted dashboard are each drawn apart from one that holds.
 
-Each dashboard opens on a screen of its own, at an address naming it, drawn from the
+Each dashboard opens on a screen of its own, at `/metrics/<name>`, drawn from the
 stack's answer over a range the operator chooses: a day unless another is chosen,
 from five minutes to the days the store keeps. Every panel is drawn with a text
 equivalent that says, for each series, what it is and its latest, lowest and highest
 values, so a panel can be read without seeing the chart. A panel whose query was
 refused says why, and one that draws nothing says so instead of drawing an empty
 chart.
+
+The panel gives each dashboard's address as the stack forms it, so it can be opened
+from another device, and says why where there is none: the stack forms one only
+where the console has been served encrypted on the household network.
 
 ### Choosing a quality
 
@@ -284,6 +288,7 @@ member signed in to the same surface is shown none of it
 | **G11-R43** | The console MUST list, under the plugin and on the credentials panel, each credential waiting for a grant: one of a service an ask of the plugin came to reach after its install, or of a filler that replaced the one its grant was given for, with the plugin, its service that asks, the capability and the service whose credential it is, and MUST offer granting it (`credentials-grant`), read first and labelled as nothing given yet, the yes carrying back the offer the stack named (`ARCH-R923`). Wherever a grant is shown ended, by a revoke, a removal, a replaced filler or an undo, the console MUST say that the plugin may still hold the credential and that rotating it at the terminal takes the copy back (`ARCH-R924`). |
 | **G11-R44** | The checks screen's metrics panel MUST show the pipeline's proof as the stack says it, `working`, `unproven` with why, or `unknown`, with what it ran against and when it last ran; each dashboard generated from the stack by its title, with each of its panels that draws nothing by its title and whether its file was changed by hand or is gone; and, where a renderer is settled, the plugin filling it and each dashboard it holds that has drifted from the generated ones (`ARCH-R550`, `K1-R7`). An unproven or unknown proof, a panel that draws nothing and a drifted dashboard MUST each be drawn apart from one that holds, and MUST NOT be drawn as healthy (`K1-R14`). |
 | **G11-R45** | The console MUST draw each dashboard the metrics reading lists on a screen of its own, at an address naming the dashboard, from `GET /api/metrics/dashboards/{name}` over a range the operator chooses, a day where none is chosen and from five minutes to the days kept, each panel by its title with each of its series over the range (`ARCH-R550`, `K1-R1`). Each panel MUST carry a text equivalent naming, for each series, its labels and its latest, lowest and highest values over the range. A panel whose query was refused MUST say why, and one that draws nothing MUST say so rather than draw an empty chart. A name no dashboard has (`METRICS.NO_SUCH_DASHBOARD`) and a range outside what is kept MUST be shown refused in lemonfiber's words. |
+| **G11-R46** | The console MUST draw each dashboard at `/metrics/<name>`, the path lemonfiber forms its address with (`ARCH-R930`), so an address it hands out opens that dashboard's screen, and the metrics panel MUST give each dashboard's address as the reading carries it, beside the link that opens it, or say why there is none as `unaddressed` says it. |
 
 ## Notes
 
@@ -334,6 +339,7 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 | `G11-R43` | `grants[]` gain `state` (`granted` or `waiting`) and `asks`; `credentials-grant` with `plugin` and `credential`; `granted`: `agreement`, `grant`, `restarts`, `unrestarted`; `PLUGIN-47` where no such grant is held or waiting; `revoked` and every ended grant gain `held`, true, and `rotate`, the command that takes the copy back | — |
 | `G11-R44` | `metrics`: `proof` with `state`, `against`, `checked` and `why`; `dashboards[]`: `name`, `title`, `empty[]`, `drifted`; `renderer`: `service`, `drifted[]` | — |
 | `G11-R45` | `GET /api/metrics/dashboards/{name}` with `range`; `metrics-dashboard`: `name`, `title`, `range`, `step`, `panels[]` with `title`, `query`, `why` and `series[]` of `labels` and `points[]` of `at` and `value`; `METRICS.NO_SUCH_DASHBOARD` | — |
+| `G11-R46` | `metrics.dashboards[]` gain `address`; `metrics` gains `unaddressed` | — |
 
 ## Related
 
