@@ -39,7 +39,10 @@ a bundled thing changed but not declared. Both need somewhere to declare one.
 A secret a service's [`env`](plugin-manifest-service-environment.md#environment--four-kinds-of-value) names is declared here
 too. Its value is one lemonfiber mints, one a recipe captures, a credential `F14-R18` or
 `F14-R20` lets cross to the plugin, or, where none of those supplies it, one the operator
-enters at install without it being shown. Whatever its source, it reaches the container only through the service's
+enters at install without it being shown. One declaring neither `minted` nor `recorded_with` holds
+no value until the operator enters it, and a recording, a proof running the service's own
+program and an adapter lent for an import give it none either: no variable or `upstream.json`
+field holds it, and a placeholder naming it in a starting file is written empty (`ARCH-R933`). Whatever its source, it reaches the container only through the service's
 own secrets file (`ARCH-R247`). One only the operator can enter that the service needs to start declares
 `recorded_with`, the stand-in a recording runs it with ([`ARCH-R336`](plugin-manifest-service-environment.md#environment--four-kinds-of-value)). One the
 service needs only beside some settings' values declares `needs`, as a setting reference
@@ -47,7 +50,8 @@ does: the egress guard's WireGuard key is asked for only where `gluetun:vpn-type
 `wireguard`, and its OpenVPN username and password only where it is `openvpn`. Where
 `needs` is not met, nobody is asked for the secret and it is not written, though a value already held is kept
 (`ARCH-R349`); where it is met and no value is held, the service waits for it, named
-(`ARCH-R351`). A value captured or entered is held in the secret store in
+(`ARCH-R351`). A secret handed to an adapter in its `upstream` holds the adapter back as one
+in a service's environment holds that service (`ARCH-R932`). A value captured or entered is held in the secret store in
 the plugin's namespace, as `<plugin id>:<secret id>`. An assembled part's plugin id is its
 service's, so the egress guard's key is `gluetun:wireguard-key` whether the bundle
 assembles the part or installs it. Of an assembled part's secrets, only one the operator
