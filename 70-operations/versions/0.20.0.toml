@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 219 goals, seeded from the roadmap milestone this version serves;
+# 227 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -65,6 +65,10 @@
 # `ARCH-R921` hands a curator the folder its category's downloads complete into, so
 # DroppedNeedle imports what its download client finished, by the user's decision of
 # 2026-12-17.
+# `ARCH-R922` to `ARCH-R925`, `G11-R42`, `G11-R43`, `N25-R38` and `N25-R39` grant a
+# third-party plugin each credential its asks would carry, approved credential by
+# credential and service by service, so LazyLibrarian, DroppedNeedle and Sublarr reach
+# the services they ask for, by the user's decision of 2026-12-17.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -199,8 +203,14 @@ goals   = [
     "ARCH-R919",
     "ARCH-R920",
     "ARCH-R921",
+    "ARCH-R922",
+    "ARCH-R923",
+    "ARCH-R924",
+    "ARCH-R925",
     "D4-R28",
     "G11-R27",
+    "G11-R42",
+    "G11-R43",
     "F14-R31",
     "F4-R31",
     "D11-R20",
@@ -233,6 +243,8 @@ goals   = [
     "F3-R38",
     "N25-R36",
     "N25-R37",
+    "N25-R38",
+    "N25-R39",
     "C6-R31",
     "C6-R32",
     "C6-R33",
