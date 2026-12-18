@@ -9,7 +9,7 @@ maturity: building
 priority: P2
 labels: [web, ux, extensibility, security]
 requires: [G1, F14]
-relates: [G10, F6, A7, N25, N9, E3, N6, N4, N2, A2, A4, A6, B8, B9, D2, D9, F1, H5, K2, F5, F7, F8, C10, E1]
+relates: [G10, F6, A7, N25, N9, E3, N6, N4, N2, A2, A4, A6, B8, B9, D2, D9, F1, H5, K1, K2, F5, F7, F8, C10, E1, N26]
 ---
 
 # G11 — The operator's web console
@@ -159,6 +159,23 @@ delivered, and never a credential. Each is shown as the stack says it: a watcher
 that does not answer is not an all-clear, and a check after an earlier start is not
 the check after the latest.
 
+### The metrics pipeline and its dashboards
+
+The checks screen's metrics panel says whether the pipeline's last proof found it
+working, and why not where it did not, beside each dashboard generated from the
+stack with each of its panels that draws nothing and whether its file was changed
+by hand. Where a renderer is settled, the panel names it and each dashboard it holds
+that has drifted from the generated ones. An unproven pipeline, an empty panel and a
+drifted dashboard are each drawn apart from one that holds.
+
+Each dashboard opens on a screen of its own, at an address naming it, drawn from the
+stack's answer over a range the operator chooses: a day unless another is chosen,
+from five minutes to the days the store keeps. Every panel is drawn with a text
+equivalent that says, for each series, what it is and its latest, lowest and highest
+values, so a panel can be read without seeing the chart. A panel whose query was
+refused says why, and one that draws nothing says so instead of drawing an empty
+chart.
+
 ### Choosing a quality
 
 The quality panel offers a preset for everything or for one kind of media, or a
@@ -213,7 +230,7 @@ it.
 ### The operator alone
 
 Grants, and revoking them, a running copy, the note, what a stop would interrupt,
-how this machine stands, its health and its quality, plugins, keys and phones, one
+how this machine stands, its health and its quality, the metrics pipeline and its dashboards, plugins, keys and phones, one
 service's controls and what the credential can do are drawn for the operator. A
 member signed in to the same surface is shown none of it
 ([G10](g10-household-web.md)).
@@ -265,6 +282,8 @@ member signed in to the same surface is shown none of it
 | **G11-R41** | Beside the pairing material, the console MUST offer replacing the certificate phones pin (`ARCH-R507`), read first as `C6-R35` says, asking the operator password with the yes, and MUST show the new pairing material and its QR code as soon as it is answered. What `G11-R38`, `G11-R39` and this row show MUST be shown to the operator alone and MUST NOT appear anywhere a member is shown (`G10-R9`). |
 | **G11-R42** | Where an install or update of a third-party plugin names a credential an ask of its would carry, the console's reading MUST show each one, once for each service whose credential it is, with the setting it is held under, that service, the plugin's service that asks and the capability it asks for, and never its value; the operator MUST approve or decline each one on a switch of its own, MUST NOT be offered one switch for more than one, and the yes MUST carry each approved one under `approved` and each declined one under `declined`, exactly as the reading names it (`ARCH-R922`). An update MUST show only what no grant the plugin holds covers (`ARCH-R923`). A declined one MUST be shown under the plugin as not granted, with the grant that cures it. |
 | **G11-R43** | The console MUST list, under the plugin and on the credentials panel, each credential waiting for a grant: one of a service an ask of the plugin came to reach after its install, or of a filler that replaced the one its grant was given for, with the plugin, its service that asks, the capability and the service whose credential it is, and MUST offer granting it (`credentials-grant`), read first and labelled as nothing given yet, the yes carrying back the offer the stack named (`ARCH-R923`). Wherever a grant is shown ended, by a revoke, a removal, a replaced filler or an undo, the console MUST say that the plugin may still hold the credential and that rotating it at the terminal takes the copy back (`ARCH-R924`). |
+| **G11-R44** | The checks screen's metrics panel MUST show the pipeline's proof as the stack says it, `working`, `unproven` with why, or `unknown`, with what it ran against and when it last ran; each dashboard generated from the stack by its title, with each of its panels that draws nothing by its title and whether its file was changed by hand or is gone; and, where a renderer is settled, the plugin filling it and each dashboard it holds that has drifted from the generated ones (`ARCH-R550`, `K1-R7`). An unproven or unknown proof, a panel that draws nothing and a drifted dashboard MUST each be drawn apart from one that holds, and MUST NOT be drawn as healthy (`K1-R14`). |
+| **G11-R45** | The console MUST draw each dashboard the metrics reading lists on a screen of its own, at an address naming the dashboard, from `GET /api/metrics/dashboards/{name}` over a range the operator chooses, a day where none is chosen and from five minutes to the days kept, each panel by its title with each of its series over the range (`ARCH-R550`, `K1-R1`). Each panel MUST carry a text equivalent naming, for each series, its labels and its latest, lowest and highest values over the range. A panel whose query was refused MUST say why, and one that draws nothing MUST say so rather than draw an empty chart. A name no dashboard has (`METRICS.NO_SUCH_DASHBOARD`) and a range outside what is kept MUST be shown refused in lemonfiber's words. |
 
 ## Notes
 
@@ -313,6 +332,8 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 | `G11-R37` | `DELETE /api/keys/{name}`, `DELETE /api/device-keys/{name}` and `DELETE /api/push-endpoints/{name}` with `{ "dry_run": true }`; `keys.revoked`, `device-keys.revoked`, `push-endpoints.removed`, `rehearsed`; `ASK-14` where the body is not `dry_run` alone | a key's secret, the whole address |
 | `G11-R42` | `install.would.granted[]` and the same under `update.install` gain `asks`, the plugin's service that asks, absent on a grant a secret asks; `plugin-install` and `plugin-update` take `declined`, each `<setting>@<plugin>`; `installed[].declined[]`: `credential`, `of`, `for`, `asks` | — |
 | `G11-R43` | `grants[]` gain `state` (`granted` or `waiting`) and `asks`; `credentials-grant` with `plugin` and `credential`; `granted`: `agreement`, `grant`, `restarts`, `unrestarted`; `PLUGIN-47` where no such grant is held or waiting; `revoked` and every ended grant gain `held`, true, and `rotate`, the command that takes the copy back | — |
+| `G11-R44` | `metrics`: `proof` with `state`, `against`, `checked` and `why`; `dashboards[]`: `name`, `title`, `empty[]`, `drifted`; `renderer`: `service`, `drifted[]` | — |
+| `G11-R45` | `GET /api/metrics/dashboards/{name}` with `range`; `metrics-dashboard`: `name`, `title`, `range`, `step`, `panels[]` with `title`, `query`, `why` and `series[]` of `labels` and `points[]` of `at` and `value`; `METRICS.NO_SUCH_DASHBOARD` | — |
 
 ## Related
 
@@ -328,6 +349,7 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 - [F1](../f-extensibility/f1-customisation.md), [A2](../a-getting-started/a2-setup-wizard.md) and [A4](../a-getting-started/a4-reconfiguration.md) — running without lemonfiber, what setup settled, the choices it made
 - [B8](../b-running/b8-autostart.md), [K2](../k-observability/k2-uptime.md), [H5](../h-glue/h5-queue-selfheal.md), [D9](../d-content/d9-pipeline-trace.md) and [B9](../b-running/b9-notification-backends.md) — the machine's health
 - [D2](../d-content/d2-quality-presets.md) — quality presets
+- [K1](../k-observability/k1-metrics.md) and [N26](../n-companion/n26-what-the-glue-is-doing.md) — the metrics pipeline and its dashboards, which the companion leaves to this surface
 - [F5](../f-extensibility/f5-plugin-catalogue.md), [F7](../f-extensibility/f7-plugin-provenance.md) and [F8](../f-extensibility/f8-recipes.md) — the catalogue, proving a plugin and its recipes
 - [C10](../c-trust/c10-integration-keys.md) — keys, their claims and phones' hardware keys
 - [E1](../e-maintenance/e1-stack-updates.md) — updating one service
