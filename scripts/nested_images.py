@@ -12,9 +12,10 @@ second, so its `tag` names the upstream release (OPS-R90).
 
 `settle` answers, as JSON, one entry per image the push publishes: every image under
 `images/` where `--changed` is not given, and otherwise those whose directory holds a
-path standard input names, one a line. It refuses a directory that is not a service of `plugin.toml` other than
-the repository's own, a service whose `image` names another, and a Dockerfile naming no
-release.
+path standard input names, one a line. An image is built before `plugin.toml` names it, so
+a service's first image is published before the change pinning its digest. It refuses a
+directory named as no service may be or after the repository's own image, one naming a
+service of `plugin.toml` whose `image` names another, and a Dockerfile naming no release.
 
     nested_images.py settle --repository <owner>/<name> [--changed < <paths>]
 """
@@ -69,11 +70,10 @@ def built(directory: pathlib.Path, own: str, services: dict[str, dict]) -> dict[
     plugin = own.rsplit("/", 1)[-1]
     if service in (plugin, plugin + ADAPTER):
         raise Refused(f"{at} names the service that runs {own}, the repository's own image")
-    if not orgs.NAME.match(service) or service not in services:
-        raise Refused(f"{at} names no service of plugin.toml")
+    if not orgs.NAME.match(service):
+        raise Refused(f"{at} is named as no service may be")
     image = f"{own}/{service}"
-    runs = services[service].get("image")
-    if runs != image:
+    if service in services and (runs := services[service].get("image")) != image:
         raise Refused(f"{at} builds {image}, and service {service} runs {runs}")
     dockerfile = directory / DOCKERFILE
     if dockerfile.is_symlink() or not dockerfile.is_file():
