@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 228 goals, seeded from the roadmap milestone this version serves;
+# 232 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -72,6 +72,9 @@
 # `ARCH-R926` has a service held back for what only the operator holds fill nothing while it
 # waits, so Trackarr is a source for nobody until the operator gives the key copied from it,
 # by the user's decision of 2026-12-18.
+# `A7-R16` and `ARCH-R927` to `ARCH-R929` set the operator's Usenet login on the Usenet
+# client over `download.usenet`, at every seed and on every replacement, and report each
+# client as it really stands, by the user's decision of 2026-12-18.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -211,6 +214,10 @@ goals   = [
     "ARCH-R924",
     "ARCH-R925",
     "ARCH-R926",
+    "ARCH-R927",
+    "ARCH-R928",
+    "ARCH-R929",
+    "A7-R16",
     "D4-R28",
     "G11-R27",
     "G11-R42",
