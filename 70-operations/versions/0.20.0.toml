@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 255 goals, seeded from the roadmap milestone this version serves;
+# 256 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -83,6 +83,10 @@
 # `ARCH-R934` to `ARCH-R939` and `A7-R17` bring `indexer.search@1` to minor 5: a source no
 # longer offered is taken back out with `remove_indexer`, and the operator's own indexer is
 # handed to the indexer search with its protocol, by the user's decisions of 2026-12-18.
+# `ARCH-R936` also takes out the operator's indexer at a host it no longer names, and
+# `ARCH-R938` asks its protocol only of an indexer given and again when the second protocol
+# is turned on, with `G11-R50` asking it on the web console, by the user's decisions of
+# 2026-12-19.
 # `ARCH-R940`, `ARCH-R941`, `G11-R47` and `N25-R40` have every setting and each of its
 # choices say what it is for, a service's from its manifest and the core's own from its
 # closed list, shown as text alone wherever a setting is listed or asked for, by the user's
@@ -265,6 +269,7 @@ goals   = [
     "G11-R47",
     "G11-R48",
     "G11-R49",
+    "G11-R50",
     "F14-R31",
     "F4-R31",
     "D11-R20",
