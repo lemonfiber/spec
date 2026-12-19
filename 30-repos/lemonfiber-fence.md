@@ -6,7 +6,7 @@ The image of the fence: a small container that holds a fenced service's network 
 and refuses every connection that service opens to a private address. One Dockerfile and
 the program that installs the rules.
 
-**Implements:** `ARCH-R363`, and the reading of the render group `ARCH-R237` asks for. Its place in the organisation is
+**Implements:** `ARCH-R363`, `ARCH-R435`, `ARCH-R949`, and the reading of the render group `ARCH-R237` asks for. Its place in the organisation is
 [an image lemonfiber builds](README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own).
 
 ---
@@ -23,6 +23,18 @@ engine's resolver on port 53 and the answers to connections other services opene
 then holds the namespace and does nothing else. It exits, and so reports unhealthy, where
 it is handed no host address or any rule cannot be installed, so the service behind it
 never starts unfenced.
+
+Run as `fence stack`, beside a service held inside the stack or a container
+`lemonfiber plugin record` serves, it holds the opposite rules: only what is inside the
+namespace's own networks passes, and it answers the namespace's DNS questions itself. The
+recorder hands it `LEMONFIBER_FENCE_REPORTED=refusals`, under which it writes
+`fence: refused question <name>` and `fence: refused connection <address> <port>` on
+standard error for each question and connection it refuses and exits where it cannot read
+the kernel's log of them, and `LEMONFIBER_FENCE_PASSES`, each stand-in the run answers as
+`<name>:<port>` or `<name>:<port>:<answered>`, read once from its own `/etc/hosts` at
+start, which it lets a new TCP connection through to on that port alone, carried to
+`<answered>` where one is named. `fence nftables reported` asks whether the engine's
+containers hold those rules (`ARCH-R947`, `ARCH-R949`).
 
 Run as `fence addresses`, it prints each address of the host whose network it is on, one
 to a line, and installs nothing. lemonfiber runs it that way on the host's network, with

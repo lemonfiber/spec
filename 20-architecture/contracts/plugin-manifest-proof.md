@@ -361,9 +361,7 @@ is the manifest's list, and no option names a recording. A recording under
 `conformance/` that no case asks is removed.
 
 A pull request proves its own adapter, or the image its tree builds, with three options. `--check` takes every recording
-again and writes nothing, but a conformance case the adapter's
-[`outside`](plugin-manifest-service.md) names, which reaches a host outside the stack: that
-one it leaves as recorded, names with its host, and still requires (`ARCH-R367`). It fails naming each recording that differs from what it took
+again and writes nothing. It fails naming each recording that differs from what it took
 and each one no case answers. An identifier or a moment the service makes afresh on each
 run, a UUID, 32 hexadecimal digits or an RFC 3339 date and time, is held to its shape
 alone, as it is inside a string that holds a JSON list or object. Any other value a
@@ -385,6 +383,20 @@ not reproduce.
 | A request proof, a claim probe, a contributed check | Asked of one fresh container of the service at its pin, after its first run (`ARCH-R295`) |
 | A conformance case of a contract the plugin's adapter speaks | Asked of that adapter at its own pin, fronting such a container (`ARCH-R296`) |
 | A run proof | Run, bounded as a proof's run is (`ARCH-R284`) |
+
+**A recorded run reaches nothing outside it.** Every container the recorder serves, the
+service, its adapter and their siblings, runs inside a fence held as the stack holds a
+service inside it: it resolves only the names of the run's own containers and reaches only
+them and the stand-ins the run answers (`ARCH-R947`). A question for any other name, or a
+connection to any other address, fails the service at the request or case being asked,
+naming it and each host it tried to reach, and nothing of that service is written
+(`ARCH-R948`). A host outside the stack that a service has to reach for a case to answer,
+as a curator's catalogue or plex.tv, is named in its manifest's `stand_ins` with what a
+stand-in answers there, over TLS under a throwaway authority the image is made to trust
+where the service reaches it so (`ARCH-R950`). So a recording holds what the pinned image
+answers on its own, every run of `--check` takes it again the same way, and none depends on
+a host that is down or answers otherwise. A run proof has no network at all
+(`ARCH-R284`).
 
 **A request is recorded by asking it.** Each service is started once, from its pinned
 digest, under its posture, user and memory limit, with throwaway copies of its starting
