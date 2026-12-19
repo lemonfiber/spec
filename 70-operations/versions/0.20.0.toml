@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 251 goals, seeded from the roadmap milestone this version serves;
+# 255 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -94,6 +94,10 @@
 # `ARCH-R943` has the VPN check and panel ask the guard `up` before comparing addresses, and
 # `G11-R48` and `N25-R41` offer entering such a secret in the web console and the app, all by
 # the user's decisions of 2026-12-19.
+# `ARCH-R945`, `ARCH-R946`, `G11-R49` and `N25-R42` hand an operator credential, the Usenet
+# login or the indexer key, to a third-party plugin's filler only once the operator approved
+# it by name at install or update, a grant whose owner is the operator, withheld with the
+# cure named where it is not, by the user's decisions of 2026-12-19.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -250,6 +254,8 @@ goals   = [
     "ARCH-R942",
     "ARCH-R943",
     "ARCH-R944",
+    "ARCH-R945",
+    "ARCH-R946",
     "A7-R16",
     "A7-R17",
     "D4-R28",
@@ -258,6 +264,7 @@ goals   = [
     "G11-R43",
     "G11-R47",
     "G11-R48",
+    "G11-R49",
     "F14-R31",
     "F4-R31",
     "D11-R20",
@@ -294,6 +301,7 @@ goals   = [
     "N25-R39",
     "N25-R40",
     "N25-R41",
+    "N25-R42",
     "C6-R31",
     "C6-R32",
     "C6-R33",

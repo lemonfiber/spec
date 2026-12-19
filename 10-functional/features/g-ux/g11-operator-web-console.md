@@ -291,6 +291,7 @@ member signed in to the same surface is shown none of it
 | **G11-R46** | The console MUST draw each dashboard at `/metrics/<name>`, the path lemonfiber forms its address with (`ARCH-R930`), so an address it hands out opens that dashboard's screen, and the metrics panel MUST give each dashboard's address as the reading carries it, beside the link that opens it, or say why there is none as `unaddressed` says it. |
 | **G11-R47** | The console MUST show each setting's description beside the setting and each choice's beside that choice, wherever it lists a setting or offers changing one, as the settings read carries them (`ARCH-R941`), as text alone: no markup read in it and no link made of an address in it. |
 | **G11-R48** | Wherever the console shows a service held back waiting for a secret, it MUST offer entering that secret there, in a field that never shows what is typed, sent as `settings-secret` (`ARCH-R942`), and MUST never show the value again, in what it answers, a refusal or anywhere else. |
+| **G11-R49** | Wherever the console shows a grant, asked in an install or update, given, declined, waiting or ended, it MUST show whose credential it carries as the stack's `owner` says: a service's by that service, as now, and the operator's own as theirs, by the name the credentials read gives its setting, never as a service's. The operator MUST approve or decline an operator's credential on a switch of its own in the reading, as every grant (`G11-R42`), and one waiting MUST be offered for granting with why its plugin's service is not handed it (`G11-R43`, `ARCH-R945`, `ARCH-R946`). |
 
 ## Notes
 
@@ -343,6 +344,7 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 | `G11-R45` | `GET /api/metrics/dashboards/{name}` with `range`; `metrics-dashboard`: `name`, `title`, `range`, `step`, `panels[]` with `title`, `query`, `why` and `series[]` of `labels` and `points[]` of `at` and `value`; `METRICS.NO_SUCH_DASHBOARD` | — |
 | `G11-R46` | `metrics.dashboards[]` gain `address`; `metrics` gains `unaddressed` | — |
 | `G11-R47` | `settings[]` and `settings[].choices[]` gain `description` | — |
+| `G11-R49` | every grant gains `owner`, `service` or `operator`: `install.would.granted[]` and the same under `update.install`, `installed[].granted[]` and `installed[].declined[]`, `grants[]`, the `grant` of `granted` and of `revoked`, and every ended grant; `of` is carried where `owner` is `service` and absent where it is `operator` | — |
 
 ## Related
 

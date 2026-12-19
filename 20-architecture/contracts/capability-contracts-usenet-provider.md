@@ -40,6 +40,10 @@ was set writes nothing (`D1-R2`). An account the operator changed in the client 
 kept and reported drifted (`D1-R3`). A replacement the operator makes with `lemonfiber
 config set` is set at once on every Usenet client, drifted or not, and reported client by
 client ([A7](../../10-functional/features/a-getting-started/a7-credential-management.md)).
+A third-party plugin's Usenet client is handed the login only once the operator approved
+`USENET_PASS@<plugin>` for it; until then the seed, `config set`, the credentials read and
+the doctor say so and name `lemonfiber credentials grant <plugin> USENET_PASS`
+([`ARCH-R945`, `ARCH-R946`](plugin-manifest-secret.md)).
 
 **A new account's connections are a setting.** How many connections a provider allows at
 once is part of the operator's plan, and a client opening more than that is refused by the
