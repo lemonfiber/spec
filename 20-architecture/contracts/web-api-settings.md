@@ -5,7 +5,8 @@
 Part of the [web API contract](web-api.md): the values the operator sets for the services and
 for the core, the closed list of the core's own, and the two writes that change them. The
 requirements it describes are listed with the rest of the contract's, under
-[Requirements](web-api.md#requirements).
+[Requirements](web-api.md#requirements), apart from those of the descriptions, under
+[Requirements](#requirements) below.
 
 ## Settings
 
@@ -26,6 +27,14 @@ somebody set to the same text (`ARCH-R254`). A setting that declares choices car
 value with the `needs` it is a choice under and whether it is one now; each reference
 carries its `needs` and whether they are met; and each service waiting for a setting or a
 secret is named with what it waits for, as status names it (`ARCH-R351`, `ARCH-R352`).
+
+**Every setting says what it is for.** A setting carries `description` and each of its
+choices its own, where one is declared: a service's from its manifest, and one of the core's
+own from the closed list below, which describes every one of them and every choice it offers.
+The command line shows a setting's beside it wherever it lists the setting or asks for it,
+a service held back waiting for it included, and a choice's in `lemonfiber settings` and
+wherever setup asks for the setting, as the web console and the app show them. A
+description is shown as text alone, whatever it holds (`ARCH-R940`, `ARCH-R941`).
 
 The same read lists each secret a service's environment names, with whose it is, the services
 that read it, where its value came from (the operator, a recipe or a granted credential) and
@@ -109,6 +118,12 @@ The settings ride the operator's event stream as their envelope, a `settings` ev
 a client connects and whenever one changes, and only to the operator, by the per-run token or
 an operator session: never on a member's stream and never to a key of any scope, so the stream
 tells nobody what the read refuses them (`ARCH-R257`).
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| **ARCH-R941** | `GET /api/settings`, `lemonfiber settings --json` and the `settings` event MUST carry each setting's `description` and each choice's, where one is declared: a service's setting's from its manifest (`ARCH-R940`), and one of the core's own from the closed list of them, which MUST describe every core setting and every choice one offers under the same rules. The command line MUST show a setting's description beside it wherever it lists the setting or asks for it, `lemonfiber settings` and each service held back waiting for it among them, and a choice's beside that choice in `lemonfiber settings` and wherever setup asks for the setting; a service waiting for a setting, and each question setup asks of a setting, MUST carry the setting's description with it, and each choice a question offers its own. Every surface MUST show a description as text alone: it MUST NOT read markup in it, make a link of an address in it or fetch anything it names. |
 
 ## Related
 
