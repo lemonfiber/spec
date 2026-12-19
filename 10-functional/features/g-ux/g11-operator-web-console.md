@@ -292,6 +292,7 @@ member signed in to the same surface is shown none of it
 | **G11-R47** | The console MUST show each setting's description beside the setting and each choice's beside that choice, wherever it lists a setting or offers changing one, as the settings read carries them (`ARCH-R941`), as text alone: no markup read in it and no link made of an address in it. |
 | **G11-R48** | Wherever the console shows a service held back waiting for a secret, it MUST offer entering that secret there, in a field that never shows what is typed, sent as `settings-secret` (`ARCH-R942`), and MUST never show the value again, in what it answers, a refusal or anywhere else. |
 | **G11-R49** | Wherever the console shows a grant, asked in an install or update, given, declined, waiting or ended, it MUST show whose credential it carries as the stack's `owner` says: a service's by that service, as now, and the operator's own as theirs, by the name the credentials read gives its setting, never as a service's. The operator MUST approve or decline an operator's credential on a switch of its own in the reading, as every grant (`G11-R42`), and one waiting MUST be offered for granting with why its plugin's service is not handed it (`G11-R43`, `ARCH-R945`, `ARCH-R946`). |
+| **G11-R50** | The console's setup MUST put every step the wizard offers (`WizardStep`), each question with a sentence saying what it is for, and MUST ask which protocol the operator's indexer serves where the wizard offers that step (`ARCH-R938`), offering `usenet` and `torrent` and answering with the one chosen. |
 
 ## Notes
 
@@ -329,6 +330,7 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 | `G11-R25` | `plugin-run` with `plugin`, `recipe`, `inputs`, `dry_run`, `offer` and `approved` | — |
 | `G11-R26` | `inputs` on `plugin-install`, `plugin-update` and `plugin-run` | — |
 | `G11-R27` | `plugin-catalogue`: `state` (`listed`, `off`, `failed`), `entries[]`: `id`, `name`, `description`, `version`, `installed`, `without_it`; `setting`, `failure` | — |
+| `G11-R50` | `WizardStep` `indexer-protocol`; the setup answer `indexer-protocol`: `usenet` or `torrent` | — |
 | `G11-R28` | `POST /api/keys` with `claim`; `key-claim`: `name`, `scope`, `purpose`, `link`, `lapses` | — |
 | `G11-R29` | `device-keys.keys[]`: `name`, `app`, `fingerprint`, `backing`, `registered`, `used`, `revoked` | — |
 | `G11-R30` | `push-endpoints.endpoints[]`: `name`, `host`, `fingerprint`, `registered` | the whole address |
