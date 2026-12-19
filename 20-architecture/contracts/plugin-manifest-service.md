@@ -755,6 +755,10 @@ plugin instead, as `rehearsal` names a sibling (`ARCH-R917`):
   database answers its siblings and can reach nothing, with no fence written for it. A
   manifest breaking any of these is refused naming `service <id>.joins` of the service
   naming it.
+- **Started once its siblings are up.** A service declaring `joins` starts only once each
+  sibling it names that declares a `command` health is healthy, in the stack and in a
+  recording alike, so an application's first start does not race its database's
+  (`ARCH-R952`).
 
 ### Reaching out through an egress — `egress`
 

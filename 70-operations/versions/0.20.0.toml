@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 261 goals, seeded from the roadmap milestone this version serves;
+# 262 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -110,6 +110,10 @@
 # `ARCH-R951` has the request gate read a route's token from each form its upstream takes it
 # in, so Ombi, which sends them as headers, reaches the curators and the media server
 # through it, by the user's decision of 2026-12-19. `lemonfiber-request-gate` is searched.
+# `ARCH-R952` lets a service declare a health command the engine runs inside its container,
+# which every wait on it, the recorder's among them, waits on, and starts a service only
+# once the joined siblings it names are healthy, so Trackarr's application stops racing its
+# database, by the user's decision of 2026-12-19.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -273,6 +277,7 @@ goals   = [
     "ARCH-R949",
     "ARCH-R950",
     "ARCH-R951",
+    "ARCH-R952",
     "A7-R16",
     "A7-R17",
     "D4-R28",

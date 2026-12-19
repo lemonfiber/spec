@@ -362,10 +362,20 @@ service cannot arrive in it unlisted.
 health = { kind = "http", path = "/ping", timeout_s = 60 }
 health = { kind = "tcp", timeout_s = 30 }
 health = { kind = "container" }
+health = { kind = "command", command = ["pg_isready", "-U", "trackarr"], timeout_s = 120 }
 ```
 
 `kind = "http"` is checked against `port` + `path`. Startup is health-gated, not
 process-gated (`B2-R1`), so this is what "started" actually means.
+
+`kind = "command"` is for a service that answers nothing a probe from outside can read,
+a database or a cache: a TCP connection proves nothing where a port proxy takes it on the
+service's behalf, and the image may carry no health check of its own. lemonfiber writes
+the command as the container's own health check, which the engine runs inside it with
+no shell, as the container's user and with nothing but the container's environment, so
+it sees no secret the service does not already hold, and every wait on the service is a
+wait on the engine's word of it (`ARCH-R952`). Its arguments are held as `args` is:
+literals, never a secret, a setting or a variable.
 
 ### No `api`
 
@@ -747,6 +757,7 @@ See [versioning](versioning.md).
 | **ARCH-R172** | lemonfiber MUST publish, with each release, a JSON schema of the bundle (`contract/bundle.schema.json`) and, for as long as it reads a `--stack-dir` stack, JSON schemas of the root manifest (`contract/stack-manifest.schema.json`) and of a service's file (`contract/stack-service.schema.json`), each generated from the types it reads them into; the service schema's definition of a claim MUST be the plugin manifest's own. |
 | **ARCH-R246** | A stack service MUST be declared in the plugin manifest's service model, a bundled part's in the manifest of the first-party plugin the bundle pins and a `--stack-dir` stack's in its service file, with the fields only a stack carries beside it, and a stack MUST carry no Compose file lemonfiber reads; lemonfiber MUST still read `grants`, `capabilities` and `depends_on` and MUST refuse each, naming for every grant the shape that replaces it and for `depends_on` `network.via`. |
 | **ARCH-R264** | A stack manifest read from a directory named with `--stack-dir` MUST declare each service in a file of its own, `services/<id>.toml`, named by the root manifest's `include` list, which alone decides membership. lemonfiber MUST refuse, naming it, an entry that is not of that form, names no file, or appears twice; a file in `services/` no entry names; a service file holding anything but one `[[service]]` whose `id` matches its name; and a `[[service]]` in the root manifest. |
+| **ARCH-R952** | A service MAY declare `health = { kind = "command", command = [...] }`: one to sixteen strings, held as `args` is (`ARCH-R407`), the first the program inside the service's image and each after it one argument, each a literal. lemonfiber MUST write it as the container's own health check in exec form, starting no shell and expanding nothing, run by the engine inside the running container as the container's user with the container's environment and nothing added, every 2 seconds, each run given 5 seconds, passing on exit 0, with `timeout_s` (default 60) as its start period and 3 failed runs in a row after it unhealthy. Wherever lemonfiber waits on such a service's health, at a start, at install and update, in every live proof and in `lemonfiber plugin record`, it MUST wait on the engine's word of that check, and where it does not pass within `timeout_s` say so with the output of its last run, scrubbed as the container's log is (`ARCH-R297`). A service declaring `joins` MUST be started only once each joined sibling it names that declares a `command` health is healthy, in the stack and in `lemonfiber plugin record` alike. `command` on any other kind, and a `command` kind without `command` or with `path`, MUST each be refused naming `service <id>.health`. |
 
 ## Related
 

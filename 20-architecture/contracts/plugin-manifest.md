@@ -215,7 +215,7 @@ Every line comes from one place:
 | `security_opt`, `cap_drop`, `cap_add`, `pids_limit`, `read_only` | `posture`, with what the shape adds |
 | `mem_limit` | `mem_limit_mib` |
 | `devices`, `group_add` | `shape` |
-| `network_mode`, `depends_on` | [`network.via`](plugin-manifest-service.md#inside-another-services-network--networkvia) and [`network.fenced`](plugin-manifest-service.md#fenced-from-every-private-address--networkfenced) |
+| `network_mode`, `depends_on`, `healthcheck` | [`network.via`](plugin-manifest-service.md#inside-another-services-network--networkvia) and [`network.fenced`](plugin-manifest-service.md#fenced-from-every-private-address--networkfenced); `depends_on` also each joined sibling a service waits for, and `healthcheck` a `command` [`health`](stack-manifest.md#health) in exec form (`ARCH-R952`) |
 | `networks` | [Derived](#the-networks), never declared |
 
 The only substitutions an entry carries are the variables lemonfiber writes itself: the
