@@ -69,7 +69,9 @@ it is a `torrent` indexer. The core hands the operator's own indexer, `INDEXER_U
 `INDEXER_APIKEY`, to the indexer search the same way, named `lemonfiber: <host>` under the same
 tag, with the categories the indexer's own `t=caps` answers and the protocol it serves:
 `INDEXER_PROTOCOL`, which follows from the protocols the stack downloads over and is asked at
-setup only where it downloads over both. Setting any of the three hands it on at once.
+setup only where it downloads over both. Setting any of the three hands it on at once. A
+third-party plugin's indexer search is handed it only once the operator approved
+`INDEXER_APIKEY@<plugin>` for it ([`ARCH-R945`, `ARCH-R946`](plugin-manifest-secret.md)).
 
 ## Requirements
 

@@ -212,6 +212,28 @@ a rotation restarts the credential's owner and everything else that holds it
 credential's value, and the command line, the web API and the companion read one shape
 of every grant asked, given, declined, waiting and ended (`ARCH-R925`).
 
+**An operator credential is granted to the filler it is handed to.** The core hands two
+credentials the operator gave to a capability's filler over its contract: the Usenet login,
+through `download.usenet`'s `set_provider`, named by its password's setting `USENET_PASS`,
+and the operator's indexer, through `indexer.search`'s `add_indexer`, named
+`INDEXER_APIKEY`. The stack's own services and a first-party plugin's are handed them
+whole. A third-party plugin's service, the filler or the service its adapter fronts, is
+handed one only on a grant whose owner is the operator: the install or update that would
+leave a service of the plugin filling the capability names it as `USENET_PASS@<plugin>` or
+`INDEXER_APIKEY@<plugin>`, as the operator's own, with the capability and that service,
+whether or not the settings hold it yet, and takes its approval or decline as every
+grant's; an update names it only where no grant the plugin holds covers it. A grant says
+whose credential it carries: a service's, which `of` names, or the operator's, with no
+`of`, and the command line, the web API and the companion say an operator's credential is
+the operator's own. The credential crosses on such a grant only while a service of the
+plugin fills the capability; once none does, removed or passed over for another, the grant
+ends as every grant does, and a plugin chosen again waits for a fresh approval
+(`ARCH-R945`). Declined, never asked, as for a plugin installed before this rule, or ended,
+the credential is withheld: the core hands that filler nothing, the seed reports it
+`not-granted`, a `lemonfiber config set` of the credential reports it not updated, the
+credentials read lists it as waiting and the doctor warns of it, each saying why and naming
+`lemonfiber credentials grant <plugin> <setting>` (`ARCH-R946`).
+
 **A grant is revoked at the credentials surface.** `lemonfiber credentials revoke
 <plugin> <credential>` and the `credentials-revoke` action end one grant: every entry and
 connection of the plugin is written again without the credential, the plugin's services

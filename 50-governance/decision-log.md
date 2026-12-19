@@ -953,6 +953,12 @@ Decisions about a repository outside this organisation, such as
 | A source the core no longer offers, held back for its key, its plugin removed or no longer filling `indexer.source`, is taken back out of the indexer search: from `indexer.search@1` minor `5`, `remove_indexer` removes an indexer by name only where it carries the core's tag, and the core asks it only of indexers it registered, known by the fingerprint it keeps. An indexer search below the minor is reported as still holding it, with the cure. | [ARCH-R935, ARCH-R936](../20-architecture/contracts/capability-contracts-indexer-source.md) |
 | The operator's indexer is handed to the indexer search through `add_indexer` with its protocol, from Protocols or one setup question where both are on: from minor `5` `add_indexer` takes `protocol`, a `usenet` indexer is added as Newznab and a `torrent` one as Torznab, and setting the indexer's address, key or protocol hands it on at once and reports the aggregator updated only where it was. | [ARCH-R934, ARCH-R937 to ARCH-R939](../20-architecture/contracts/capability-contracts-indexer-source.md), [A7-R17](../10-functional/features/a-getting-started/a7-credential-management.md) |
 
+## 2026-12-19
+
+| Decision | Where it lives |
+|---|---|
+| An operator credential the core hands a capability's filler over its contract, the Usenet login over `set_provider` and the indexer key over `add_indexer`, reaches a third-party plugin's service only on a grant: the install or update that would leave the plugin filling the role names it as `USENET_PASS@<plugin>` or `INDEXER_APIKEY@<plugin>`, login recorded or not, and the operator approves or declines it by name like every other grant. A grant now says whose credential it carries, a service's with `of` or the operator's with none, and every surface shows the operator's own as theirs. It crosses only while the plugin fills the role and ends, journalled, once it does not; declined, never asked or ended, the credential is withheld and the seed, `config set`, the credentials read and the doctor say why and name `lemonfiber credentials grant`. Decided by the user on 2026-12-19 | [ARCH-R945, ARCH-R946](../20-architecture/contracts/plugin-manifest.md), [secret](../20-architecture/contracts/plugin-manifest-secret.md), [G11-R49](../10-functional/features/g-ux/g11-operator-web-console.md), [N25-R42](../10-functional/features/n-companion/n25-a-plugin-after-it-lands.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)
