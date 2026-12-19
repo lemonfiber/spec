@@ -119,9 +119,11 @@ OPENVPN_USER            = { secret = "openvpn-user" }
 setting       = "gluetun:provider"
 default       = ""
 recorded_with = "custom"
+description   = "The VPN provider the tunnel goes through. Pick custom to give the endpoint yourself."
 one_of        = [
     "fastestvpn", "ivpn", "mullvad", "nordvpn", "protonvpn", "surfshark", "windscribe",
-    { values = ["airvpn", "custom"], needs = { "gluetun:vpn-type" = ["wireguard"] } },
+    { value = "airvpn", description = "AirVPN, over WireGuard only.", needs = { "gluetun:vpn-type" = ["wireguard"] } },
+    { values = ["custom"], needs = { "gluetun:vpn-type" = ["wireguard"] } },
     { values = ["expressvpn", "private internet access", "privatevpn"], needs = { "gluetun:vpn-type" = ["openvpn"] } },
 ]
 
@@ -142,6 +144,18 @@ needs         = { "gluetun:vpn-type" = ["openvpn"] }
 
 A table under `[service.env]` is the same reference written over several lines, for one
 whose choices would not fit on one.
+
+**A setting says what it is for.** `description` on a reference says what the setting is
+for, in the words the operator reads beside it wherever it is listed or asked for, and an
+entry of `one_of` written `{ value = ..., description = ..., needs = ... }`, `needs` where
+the value is a choice only under it, says the same of that one value. A plain constant and
+a `{ values, needs }` group still read as they always have, undescribed. A description is
+third-party text, so it is held to what every surface can show as it is: plain text of one
+paragraph, at most 280 characters, with no line break, no tab, no control character and
+nothing Unicode draws as nothing, and no surface reads markup in it, makes a link of an
+address in it or fetches anything it names. A setting is described once in a manifest, on
+one reference, as its choices are declared once; a reference to a setting the core
+publishes describes nothing, because the core describes its own (`ARCH-R940`, `ARCH-R941`).
 
 The manifest is held to them when it is validated: `one_of` is not empty and lists no
 value twice, at most one reference to a setting declares it, a reference's `default` is
