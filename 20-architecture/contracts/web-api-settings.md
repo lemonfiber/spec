@@ -3,7 +3,8 @@
 **Status:** Accepted
 
 Part of the [web API contract](web-api.md): the values the operator sets for the services and
-for the core, the closed list of the core's own, and the two writes that change them. The
+for the core, the closed list of the core's own, the two writes that change them, and the one
+write that enters a secret a service waits for. The
 requirements it describes are listed with the rest of the contract's, under
 [Requirements](web-api.md#requirements), apart from those of the descriptions, under
 [Requirements](#requirements) below.
@@ -12,6 +13,7 @@ requirements it describes are listed with the rest of the contract's, under
 
 ```
 POST /api/actions/settings-set      POST /api/actions/settings-clear
+POST /api/actions/settings-secret
 ```
 
 A setting is a value a service's environment reads from the operator rather than from its
@@ -86,6 +88,7 @@ The two writes take what `lemonfiber settings set` and `lemonfiber settings clea
 |--------|-----------|---------|
 | `settings-set` | `values`, `dry_run`, `offer` | `settings` |
 | `settings-clear` | `settings`, `dry_run`, `offer` | `settings` |
+| `settings-secret` | `secret`, `value` | `settings` |
 
 `values` is a table of one or more settings to the value each is set to, and `settings`
 a list of one or more settings. Each act checks them together, so the settings whose
@@ -108,11 +111,32 @@ and the journal keeps the default as it was at the act (`ARCH-R461`). The comman
 same beside each setting it moves (`ARCH-R462`).
 A value is written as exactly itself: nothing in it is substituted (`ARCH-R230`).
 
-**A secret is not written here.** A secret a manifest names is entered as an input of the
-install or update that first needs it, never repeated back, and is replaced afterwards at the
-terminal, as every credential is
-([ADR-0031](../../00-overview/decisions/0031-a-plugin-and-a-choice-are-web-writes-a-credential-is-not.md)).
-Naming a secret to either write is refused, naming it (`ARCH-R256`).
+**A secret is not written by either settings write.** Naming a secret to `settings-set` or
+`settings-clear` is refused, naming it (`ARCH-R256`). A secret only the operator holds, which a
+service's environment names and which nobody has entered, holds that service back until it is
+given (`ARCH-R351`). The operator gives it with `lemonfiber settings secret <secret>`, which
+reads the value from standard input alone, asked for without being shown at a terminal, and
+never from an argument, so it never reaches a shell's history. The secret is named as the
+settings read and a service held back name it. Only a secret an installed service's environment
+names, that only the operator holds, that holds no value and that a service is waiting for now is
+taken: a name nothing declares, a secret lemonfiber mints, one a recipe keeps, a credential
+granted from another service and one already held are each refused, naming the secret and why,
+so this enters what is missing and replaces nothing. The value is kept in the secret store and
+journalled by the fingerprints of what it replaces and of itself, as setup keeps the secrets it
+is given, and every running service that reads it is restarted. The answer names the secret,
+whose it is, that a value is now held and each service restarted; neither it nor any refusal,
+log line or journal entry carries the value (`ARCH-R942`).
+
+The same act is the web API's `settings-secret`, taking `secret` and `value` in the request's
+body alone: a value in a path or a query is refused before it is read, and a request carrying
+one is never logged with it. It admits the operator alone, by the per-run token or an operator
+session, behind the guards setup's answers pass (`Origin` and `Host` against the bound address,
+and the cross-site forgery check); a member, a key scoped to one, and a `read` or an `act` key
+are refused. Printing and replacing a credential stay at the terminal
+([ADR-0069](../../00-overview/decisions/0069-a-secret-a-service-waits-for-may-be-entered-over-the-web-api.md),
+amending [ADR-0031](../../00-overview/decisions/0031-a-plugin-and-a-choice-are-web-writes-a-credential-is-not.md)).
+The web console and the app each offer it beside the service held back for it (`G11-R48`,
+`N25-R41`).
 
 The settings ride the operator's event stream as their envelope, a `settings` event, sent when
 a client connects and whenever one changes, and only to the operator, by the per-run token or
@@ -124,6 +148,7 @@ tells nobody what the read refuses them (`ARCH-R257`).
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R941** | `GET /api/settings`, `lemonfiber settings --json` and the `settings` event MUST carry each setting's `description` and each choice's, where one is declared: a service's setting's from its manifest (`ARCH-R940`), and one of the core's own from the closed list of them, which MUST describe every core setting and every choice one offers under the same rules. The command line MUST show a setting's description beside it wherever it lists the setting or asks for it, `lemonfiber settings` and each service held back waiting for it among them, and a choice's beside that choice in `lemonfiber settings` and wherever setup asks for the setting; a service waiting for a setting, and each question setup asks of a setting, MUST carry the setting's description with it, and each choice a question offers its own. Every surface MUST show a description as text alone: it MUST NOT read markup in it, make a link of an address in it or fetch anything it names. |
+| **ARCH-R942** | `lemonfiber settings secret <secret>` and `POST /api/actions/settings-secret` MUST enter the value of a secret an installed service's environment names, that only the operator holds, that holds no value and that a service is waiting for, and MUST refuse, naming the secret and why, a name no installed service declares, a secret lemonfiber mints, one a recipe keeps, a credential granted from another service, and one that already holds a value; the command MUST read the value from standard input alone, without echoing it at a terminal, and the action from its request body alone, refusing one given in a path or a query; the action MUST admit the operator alone, by the per-run token or an operator session, behind the `Origin`, `Host` and forgery guards setup's answers pass, and MUST refuse a member, a key scoped to one, and a `read` or an `act` key; each MUST keep the value in the secret store, journal it by the fingerprints of what it replaces and of itself, and restart every running service that reads it; each answer MUST name the secret, whose it is, that a value is held and each service restarted, and no answer, refusal, log line or journal entry MUST carry the value. |
 
 ## Related
 
