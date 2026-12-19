@@ -62,7 +62,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | `user_mode` is `uid` where the service speaks a contract or is `confined` | Service named |
 | A `confined` service declares no `shape` | Service named |
 | `memory_mib` and `mem_limit_mib` above zero where declared | Service named |
-| A `command` health holds `command`, held as `args` is, and no `path`, and no other kind holds `command` | `service <id>.health` named (`ARCH-R952`) |
+| A `command` health holds `run`, held as `args` is, and no `path`, and no other kind holds `run` | `service <id>.health` named (`ARCH-R952`) |
 | `network.via` names a capability in its closed set, one the service does not provide | Service and capability named, with the set |
 | `network` declares `via` or `fenced`, never both | Service named |
 | `shape` is declared only where that shape permits | `service <id>.shape` named |
