@@ -636,11 +636,11 @@ the index's signature does not cover (`ARCH-R153`). What it answers, and to whom
 ### Settings
 
 ```
-POST /api/actions/settings-set      POST /api/actions/settings-clear
+POST /api/actions/settings-set   POST /api/actions/settings-clear   POST /api/actions/settings-secret
 ```
 
 What the operator sets for the services and for the core, the closed list of the core's own
-settings, and the two writes that change them are on [their own page](web-api-settings.md).
+settings, and the three writes, entering a waiting secret too, are on [their own page](web-api-settings.md).
 
 ### Setting up
 

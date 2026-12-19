@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 247 goals, seeded from the roadmap milestone this version serves;
+# 251 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -89,6 +89,11 @@
 # decision of 2026-12-18.
 # `ARCH-R944` has the Usenet account lemonfiber adds start with the connection count a core
 # setting holds, 8 where nothing is recorded, by the user's decision of 2026-12-19.
+# `ARCH-R942` enters a secret a service waits for, at the terminal and over the web API
+# (ADR-0069), so a guard put in the bundle's place after setup can be given its key, and
+# `ARCH-R943` has the VPN check and panel ask the guard `up` before comparing addresses, and
+# `G11-R48` and `N25-R41` offer entering such a secret in the web console and the app, all by
+# the user's decisions of 2026-12-19.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -242,6 +247,8 @@ goals   = [
     "ARCH-R939",
     "ARCH-R940",
     "ARCH-R941",
+    "ARCH-R942",
+    "ARCH-R943",
     "ARCH-R944",
     "A7-R16",
     "A7-R17",
@@ -250,6 +257,7 @@ goals   = [
     "G11-R42",
     "G11-R43",
     "G11-R47",
+    "G11-R48",
     "F14-R31",
     "F4-R31",
     "D11-R20",
@@ -285,6 +293,7 @@ goals   = [
     "N25-R38",
     "N25-R39",
     "N25-R40",
+    "N25-R41",
     "C6-R31",
     "C6-R32",
     "C6-R33",
