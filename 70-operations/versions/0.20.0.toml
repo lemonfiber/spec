@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 260 goals, seeded from the roadmap milestone this version serves;
+# 261 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -107,6 +107,9 @@
 # connection fails its service naming the host, and a host outside the stack a case needs is
 # stood in for from the manifest's `stand_ins`, so `outside` is withdrawn, by the user's
 # decision of 2026-12-19. `lemonfiber-fence` is searched for the fence's part, `ARCH-R949`.
+# `ARCH-R951` has the request gate read a route's token from each form its upstream takes it
+# in, so Ombi, which sends them as headers, reaches the curators and the media server
+# through it, by the user's decision of 2026-12-19. `lemonfiber-request-gate` is searched.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -269,6 +272,7 @@ goals   = [
     "ARCH-R948",
     "ARCH-R949",
     "ARCH-R950",
+    "ARCH-R951",
     "A7-R16",
     "A7-R17",
     "D4-R28",
