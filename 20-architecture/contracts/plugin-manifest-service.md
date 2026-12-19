@@ -735,6 +735,15 @@ plugin instead, as `rehearsal` names a sibling (`ARCH-R917`):
   the stack joins, with no route off the host. Two services that each declare `joins`
   reach each other on it, so an application reaches its tracker's private port without
   either naming the other.
+- **In a network namespace of its own.** A service declaring `joins` shares its network
+  namespace with no service outside its plugin. It takes neither `network.via` nor
+  `network.fronted`, and no service runs inside its network: it neither provides nor
+  speaks `network.egress-guard` as its own upstream, and no adapter speaking it `fronts`
+  it. Every service in one namespace is on each network that namespace joins, so any of
+  these would put its siblings in reach of services of another plugin or of the stack;
+  each is refused naming `service <id>.joins`. A service declaring `network.internal`
+  or `network.fenced` runs inside a fence of its own, which nothing else shares, so it
+  may declare `joins`.
 - **Only its own plugin's.** A name is another service of the same plugin, never the
   service itself, and each is named once; anything else is refused naming
   `service <id>.joins`.
