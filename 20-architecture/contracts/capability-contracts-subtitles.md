@@ -37,7 +37,10 @@ own id for it, and, from minor `2`, where it is one episode of a series, that ep
 season and episode numbers. `fetch`, `placed`, `flag` and `forget` given an item naming an
 episode act on that episode alone; a finder that cannot act on one episode answers such an
 item `unsupported`, a finder built before minor `2` refuses it as a field it does not read,
-and neither acts on the whole series (`ARCH-R494`). `fetch` takes one item and fetches its wanted languages now, answering each
+and neither acts on the whole series (`ARCH-R494`). From minor `3` the curator's id is the
+opaque text the curator names the title by, as `library.curate@1` takes it from minor `11`;
+a finder declaring a lower minor is handed only an id its curator answered as an integer,
+as that integer (`ARCH-R954`). `fetch` takes one item and fetches its wanted languages now, answering each
 subtitle it placed, by language, provider and the file beside the media, and each wanted
 language it found none for, with why; it never places a language the profile does not name
 (`H4-R11`). `missing` answers each item the finder tracks that lacks a wanted language, and

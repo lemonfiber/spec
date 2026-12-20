@@ -117,6 +117,10 @@
 # `ARCH-R953` has the request gate admit Ombi's content-sync read of Jellyfin's library with
 # Ombi's parameters alone and no account's play state, by the user's decision of 2026-12-20.
 # `lemonfiber-request-gate` is searched.
+# `ARCH-R954` has `library.curate@1` take a curator's own id for what it holds as opaque text
+# from minor `11`, and a subtitle finder's item from `subtitles.fetch@1` minor `3`, so the
+# trace, queue health and the stuck list follow DroppedNeedle's albums, by the user's
+# decisions of 2026-12-20.
 # `ARCH-R955` lets a place a request names in `varies` hold a JSON number, held to its shape
 # by its JSON text, so Trackarr's health answer, which holds each check's latency, is
 # recorded, by the user's decision of 2026-12-20.
@@ -293,6 +297,7 @@ goals   = [
     "ARCH-R951",
     "ARCH-R952",
     "ARCH-R953",
+    "ARCH-R954",
     "ARCH-R955",
     "ARCH-R956",
     "ARCH-R957",
