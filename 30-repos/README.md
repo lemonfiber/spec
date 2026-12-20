@@ -251,7 +251,7 @@ ships in the decline service's build. A third lemonfiber-built service reopens a
 of their own.
 
 **Governed as every other repository.** Each is listed in `repos.toml` with a page here,
-adopts the shared hooks and gates through `shared/adoption.toml`, carries the
+adopts the shared hooks through `shared/adoption.toml`, carries the
 organisation's rulesets and required checks, and takes updates through Dependabot
 ([ADR-0016](../00-overview/decisions/0016-dependabot-over-renovate.md)) with every action
 pinned to a SHA ([ADR-0009](../00-overview/decisions/0009-action-pinning.md)). Where the

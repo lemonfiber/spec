@@ -1,17 +1,16 @@
 # Which repository carries which of the conditional files in `shared/`.
 #
-# `shared/gates/` and `shared/hooks/` are adopted per repository: a repository
-# gating on none of them is not asked for one, and what is refused is carrying a
+# `shared/hooks/` is adopted per repository: a repository whose contributors have
+# not turned hooks on is not asked for one, and what is refused is carrying a
 # copy that is not the current one. Absence is therefore two different answers —
 # never adopted, and adopted and then deleted — and a check with nothing to read
-# them against cannot tell which it is looking at. A gate script decides whether
-# a branch merges, so the second of those is a merge gate that has stopped
-# running with nothing anywhere saying so.
+# them against cannot tell which it is looking at. The second of those is a
+# guard that has stopped running with nothing anywhere saying so.
 #
 # This is what tells them apart. Adoption is stated here and `check_shared_files.py`
 # reads it: a repository that declares a file and does not carry it is refused by
 # name, and so is one carrying a file it never declared, because an undeclared
-# copy is a gate nobody is holding to the canonical version. The rule is in
+# copy is a hook nobody is holding to the canonical version. The rule is in
 # `40-quality/tooling.md`, under Anti-drift.
 #
 # One row per repository in `30-repos/repos.toml`, every one of them — both of
@@ -19,392 +18,316 @@
 # carry nothing. An empty list is an answer; a missing row is the silence this
 # file exists to end, and is refused as one.
 #
-# `gates` names files in `shared/gates/` and `hooks` names files in
-# `shared/hooks/`. A name neither directory holds is refused: a row describing a
-# file that is not there is compared against nothing.
+# `hooks` names files in `shared/hooks/`. A name that directory does not hold is
+# refused: a row describing a file that is not there is compared against nothing.
+# So is any other key, which declares something nothing reads.
+#
+# `shared/gates/` has no column. Its scripts run from spec, checked out by the
+# reusable workflow that calls them, and no repository carries a copy.
 #
 # A row moves in the same pull request as the copy it describes. Adding the copy
 # without the row is refused, and so is taking the copy out and leaving the row.
 
 [[repo]]
 name = "spec"
-# The home. `codeql.yml` here runs `shared/gates/no_open_codeql_alert.py` in
-# place rather than a copy at `scripts/`, because the repository that maintains
-# the gate is the first place two copies of it could disagree.
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-web"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-native"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "sdk-ts"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-decline"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-request-gate"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-caddy"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-fence"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-egress"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-door"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-dashy"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-medusa"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-grafana"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-ombi"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-wireguard"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "sdk-php"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "sdk-python"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "sdk-rust"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "integration-home-assistant"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "integration-mcp"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lemonfiber-plugins"
-# Runs no CodeQL analysis, so there is nothing in `gates/` for it to carry.
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "homebrew-tap"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "website-docs.lemonfiber.app"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "tool-lfdev"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "brand"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = ".github"
-# Community health files only: no workflows of its own beyond the shared three,
-# so nothing in `gates/`. Its pull requests still meet `dco`, `commitlint` and
-# `spec-check`, which is what the hooks are for.
-gates = []
+# Community health files only. Its pull requests still meet `dco`, `commitlint`
+# and `spec-check`, which is what the hooks are for.
 hooks = ["commit-msg", "pre-push"]
 
-# The four below are in `30-repos/repos.toml`'s `[[ungoverned]]` table: in the
+# The next two rows are in `30-repos/repos.toml`'s `[[ungoverned]]` table: in the
 # organisation, outside the map this specification draws. They call the shared
 # workflows like everything else, so the question this file answers is asked
-# about them and the answer is here. None runs CodeQL.
+# about them and the answer is here.
 
 [[repo]]
 name = "template"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "komga"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "ombi"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "jackett"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lazylibrarian"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "sublarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "wireguard"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "droppedneedle"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "trackarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "uptime-kuma"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "gatus"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "cross-seed"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "autobrr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "grafana"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "plex"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "emby"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "medusa"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "transmission"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "nzbget"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "byparr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 
 [[repo]]
 name = "adapter-kit-servarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "adapter-kit-music"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "jellyfin"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "prowlarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "flaresolverr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "nzbhydra2"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "sabnzbd"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "gluetun"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "qbittorrent"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "sonarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "radarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "lidarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "bindery"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "bazarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "recyclarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "unpackerr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "seerr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "calibre-web-automated"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "audiobookshelf"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "navidrome"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "homepage"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "door"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "caddy"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "ntfy"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "dashy"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "traefik"
-gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
 name = "configarr"
-gates = []
 hooks = ["commit-msg", "pre-push"]
