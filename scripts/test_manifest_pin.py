@@ -84,13 +84,39 @@ class Moved(unittest.TestCase):
                 _, move = manifest_pin.moved(MANIFEST, IMAGE, tag, DIGEST, ref_type, "adapter")
                 self.assertEqual(move["branch"], branch)
 
+    def test_an_image_built_for_another_service_moves_on_a_branch_named_after_that_service(self):
+        nested = "ghcr.io/lemonfiber-plugins/door/door"
+        tag = "2.11.6-ls1-0123456789ab"
+        written, move = manifest_pin.moved(
+            MANIFEST.replace(IMAGE, nested), nested, tag, DIGEST, "branch", "nested"
+        )
+        self.assertEqual(
+            (move["branch"], move["to"]), ("release/nested-pin/door", {"tag": tag, "digest": DIGEST})
+        )
+        self.assertIn(DIGEST, written)
+
+    def test_a_nested_pin_of_no_image_built_for_another_service_or_from_a_tag_is_refused(self):
+        for image, ref_type, said in (
+            (
+                "ghcr.io/lemonfiber-plugins/door",
+                "branch",
+                "no image a plugin's repository builds for another",
+            ),
+            (IMAGE, "branch", "no image a plugin's repository builds for another"),
+            ("ghcr.io/lemonfiber-plugins/door/x", "tag", "a 'tag' publishes no pin"),
+        ):
+            with self.subTest(image=image), self.assertRaisesRegex(manifest_pin.Refused, said):
+                manifest_pin.moved(MANIFEST, image, "1-0123456789ab", DIGEST, ref_type, "nested")
+
     def test_a_pin_of_no_kind_it_knows_is_refused(self):
         with self.assertRaisesRegex(manifest_pin.Refused, "'other' is not a pin"):
             manifest_pin.moved(MANIFEST, IMAGE, "v0.18.0", DIGEST, "tag", "other")
 
     def test_an_adapter_either_organisation_publishes_is_moved(self):
         adapter = "ghcr.io/lemonfiber-plugins/door"
-        written, move = manifest_pin.moved(MANIFEST.replace(IMAGE, adapter), adapter, "v0.18.0", DIGEST, "tag", "adapter")
+        written, move = manifest_pin.moved(
+            MANIFEST.replace(IMAGE, adapter), adapter, "v0.18.0", DIGEST, "tag", "adapter"
+        )
         self.assertEqual((move or {}).get("image"), adapter)
         self.assertIn(DIGEST, written)
 
@@ -431,12 +457,18 @@ class Workflow(unittest.TestCase):
                 self.assertEqual(named["env"]["BUILT_ON"], "${{ inputs.built_on }}")
                 self.assertIn('--built-on "$BUILT_ON"', named["run"])
 
+    def test_each_nested_images_run_keeps_an_artifact_of_its_own(self):
+        self.assertEqual(
+            yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["env"]["ARTIFACT"],
+            "manifest-pin${{ inputs.service && format('-{0}', inputs.service) || '' }}",
+        )
+
     def test_one_run_at_a_time_moves_each_rolling_branch(self):
         self.assertEqual(
             self.JOBS["commit"]["concurrency"],
             {
                 "group": "manifest-pin-${{ inputs.repository || github.repository }}"
-                "-${{ inputs.pin }}-${{ github.ref_type }}",
+                "-${{ inputs.pin }}-${{ inputs.service }}-${{ github.ref_type }}",
                 "cancel-in-progress": False,
             },
         )
