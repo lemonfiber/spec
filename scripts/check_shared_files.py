@@ -610,8 +610,9 @@ def adoption(repo: pathlib.Path, canonical: pathlib.Path, name: str) -> list[str
 
     The register is read once. Where it did not arrive there is one thing to
     say, and saying it twice — once for the register, once for the hooks —
-    would turn one broken file into an account of two problems. The copies go uncompared in that case, and the run is red with a
-    sentence saying exactly which file has to be fixed first.
+    would turn one broken file into an account of two problems. The copies go
+    uncompared in that case, and the run is red with a sentence saying exactly
+    which file has to be fixed first.
     """
     rows, refused = register(canonical)
     if refused:
@@ -715,8 +716,8 @@ def main() -> int:
     print(
         "shared files: lint configs, brand assets, the agent pointer and CODEOWNERS "
         "match their one home, the hooks here are the ones this repository "
-        "declares, no gate script is copied here, and every workflow a pull request runs "
-        "carries the concurrency group"
+        "declares, no gate script is copied here, and every workflow a pull "
+        "request runs carries the concurrency group"
     )
     return 0
 

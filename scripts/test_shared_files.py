@@ -176,8 +176,7 @@ class Copies(unittest.TestCase):
             rows = {"cli": carried, "brand": {}}
         (self.canonical / "shared" / check_shared_files.ADOPTION).write_text(
             "".join(
-                f'[[repo]]\nname = "{name}"\n'
-                f"hooks = {json.dumps(row.get('hooks', []))}\n\n"
+                f'[[repo]]\nname = "{name}"\nhooks = {json.dumps(row.get("hooks", []))}\n\n'
                 for name, row in rows.items()
             ),
             encoding="utf-8",
@@ -718,7 +717,9 @@ class Declared(Copies):
         )
         code, out = self.check()
         self.assertEqual(code, 1, out)
-        self.assertIn("shared/adoption.toml's row for cli holds `gates`, which the register does not read", out)
+        self.assertIn(
+            "shared/adoption.toml's row for cli holds `gates`, which the register does not read", out
+        )
 
     def test_the_repository_list_is_not_there(self):
         (self.canonical / "30-repos" / "repos.toml").unlink()
