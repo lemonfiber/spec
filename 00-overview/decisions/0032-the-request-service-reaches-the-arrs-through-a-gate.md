@@ -215,6 +215,7 @@ These calls require the Jellyfin token, and go upstream under the gate's own key
 | GET | `/Library/MediaFolders` | The same | — |
 | GET | `/Items` | Library scans and item lookups | `SortBy`, `SortOrder`, `IncludeItemTypes`, `Recursive`, `StartIndex`, `ParentId`, `collapseBoxSetItems`, `ids`, `fields` |
 | GET | `/Items/Latest` | The recently-added scan | `Limit`, `ParentId`, `userId` |
+| GET | `/Users/{id}/Items` | Ombi's content sync, on Jellyfin alone (`ARCH-R953`) | `IncludeItemTypes`, which must be sent and be `Movie`, `Series` or `Episode`; `Recursive` `true`, `isMissing` `false`, `SortBy` `SortName`, `SortOrder` `Ascending`, `Fields` `ProviderIds,MediaStreams Overview,ParentId` or `ProviderIds,ParentId,MediaStreams`, `startIndex` and `limit` as whole numbers, and `ParentId` as an `{id}`, each where sent and only with that value. The gate adds `EnableUserData=false` |
 | GET | `/Shows/{id}/Seasons` | Library scans | — |
 | GET | `/Shows/{id}/Episodes` | The same | `seasonId`, `fields` |
 | DELETE | `/Devices` | Ending a Seerr-opened session at sign-out | `Id`, which must be one Seerr assigns: `BOT_seerr`, or a base64 value that decodes to `BOT_seerr` or to `BOT_seerr_` and a name |

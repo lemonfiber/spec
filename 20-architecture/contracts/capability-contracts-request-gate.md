@@ -23,6 +23,8 @@ beside the old until the new token is proved
 
 A request service presents a route's token in whichever form it sends its upstream's: Seerr sends a curator's as `?apikey=` and the media server's in an `Authorization: MediaBrowser … Token="…"` header, and Ombi sends them in the `X-Api-Key` and `X-MediaBrowser-Token` headers. The gate reads every form the upstream takes, answers `401` to a call presenting two tokens that differ, and presents none of them upstream (`ARCH-R951`).
 
+Ombi's content sync reads the media server's library a page at a time, its films, its series and their episodes, each with its provider ids, through `GET /Users/{id}/Items`. The gate admits that read on the Jellyfin route with the parameters Ombi sends and no others, each with the value Ombi sends it, and asks Jellyfin to leave out the account's play state, so the request service reads titles and their ids alone (`ARCH-R953`).
+
 Where Plex is the media server, the media server's route is a Plex route. The gate answers
 it at a bare host and port, port `32400` on the stack's network, in Plex's own API, rather
 than under a path segment. The route holds:

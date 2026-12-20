@@ -118,7 +118,7 @@ whether it is monitored, how many of its episodes have files and how many episod
 
 | Seerr's call | What the gate does |
 |---|---|
-| `GET /system/status` | Answers itself, with the version of the API the route presents, `4` on `/tv` and `5` on `/movies`, so Seerr asks no language profile, and an empty `urlBase` |
+| `GET /system/status` | Answers itself, with the version of the API the route presents, `4` on `/tv` and `5` on `/movies`, so Seerr asks no language profile, and as `urlBase` the path the route answers under, `/tv` or `/movies`, which is the base the request service was given, so a settings test that requires the two to be equal, as Ombi's does, passes |
 | `GET /qualityProfile` | `quality_profiles` |
 | `GET /rootfolder` | `root_folders`, each answered with no free or total space and no unmapped folder |
 | `GET /tag` | Answers itself, an empty list |
@@ -145,7 +145,8 @@ Each answer is held to the contract before the gate reads it, and an adapter ans
 Seerr reads the same requests, availability, download progress and removals it read of a
 Sonarr and a Radarr, from whichever curator files the media type. It no longer sees:
 
-- the curator's own version and `urlBase`: the route answers the API it presents;
+- the curator's own version and `urlBase`: the route answers the API it presents and the
+  path it answers under;
 - free space on a root folder, or folders the curator has not mapped;
 - tags, so tagging requests by requester stays off as ADR-0032 §3 keeps it;
 - its settings for language profile, season folders and a film's minimum availability,
