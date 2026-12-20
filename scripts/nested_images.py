@@ -43,7 +43,7 @@ DOCKERFILE = "Dockerfile"
 VERSION = re.compile(r"(?m)^ARG\s+VERSION=(\S+)\s*$")
 FROM = re.compile(r"(?im)^FROM\s+(?:--\S+\s+)*(\S+)")
 RELEASED = re.compile(r":\$(?:\{VERSION\}|VERSION\b)")
-PINNED = re.compile(r"\A(?P<image>[^\s:@/]+(?::\d+)?(?:/[^\s:@]+)*):(?P<tag>[^\s:@/]+)@sha256:[0-9a-f]{64}\Z")
+PINNED = re.compile(r"\A(?P<image>[^\s:@/]+(?::\d+)?(?:/[^\s:@/]+)*):(?P<tag>[^\s:@/]+)@sha256:[0-9a-f]{64}\Z")
 COMMIT = 12
 TAG = re.compile(rf"^[A-Za-z0-9_][A-Za-z0-9_.-]{{0,{127 - 1 - COMMIT}}}$")
 ADAPTER = "-adapter"
