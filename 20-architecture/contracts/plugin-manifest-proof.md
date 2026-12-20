@@ -406,7 +406,13 @@ stand-in answers there, over TLS under a throwaway authority the image is made t
 where the service reaches it so (`ARCH-R950`). A service that reads the host it reaches
 from a setting is pointed at the stand-in by a variable its manifest names in
 `stand_in_env`, which the recorder alone sets, to that stand-in's address alone
-(`ARCH-R956`). So a recording holds what the pinned image answers on its own, every run of
+(`ARCH-R956`). A name the service makes itself, as Plex makes
+`<its own address>.<hash>.plex.direct`, is stood in for as `*.<hash>.plex.direct`, and the
+fence answers every name one label beneath it with the stand-in's address (`ARCH-R949`,
+`ARCH-R950`). Link-local discovery a service sends that no setting of its image stops, as
+Plex searches for UPnP devices and tuners, is named in its manifest's `discovery`, and its
+fence drops exactly that, while anything else it sends to a multicast or broadcast address
+still fails it (`ARCH-R959`). So a recording holds what the pinned image answers on its own, every run of
 `--check` takes it again the same way, and none depends on a host that is down or answers
 otherwise. A run proof has no network at all
 (`ARCH-R284`).
