@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 271 goals, seeded from the roadmap milestone this version serves;
+# 272 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -144,6 +144,10 @@
 # `ARCH-R960` has claiming Plex opt the claiming account out of the playback data and library
 # statistics plex.tv keeps, the doctor reporting each it does not hold, by the user's decision
 # of 2026-12-20. `plex` and `lemonfiber` are searched.
+# `ARCH-R961` has the core keep every ask of a member whose asks wait for approval and file it
+# only once the operator approves it, whatever account the request service holds for them, so
+# no request service's own approval rules decide what waits, by the user's decision of
+# 2026-12-20.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -316,6 +320,7 @@ goals   = [
     "ARCH-R958",
     "ARCH-R959",
     "ARCH-R960",
+    "ARCH-R961",
     "A7-R16",
     "A7-R17",
     "D4-R28",
