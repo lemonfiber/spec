@@ -119,6 +119,19 @@ class Conformance(unittest.TestCase):
         self.assertFalse(pin_bump.recordings_named(manifest, IMAGE, self.CASE))
         self.assertTrue(pin_bump.recordings_named(manifest, "caddy", self.CASE))
 
+    def test_a_contract_spoken_at_a_minor_takes_the_cases_of_its_major(self):
+        manifest = {"service": [{"id": "gate", "image": IMAGE, "speaks": ["request.gate@1.12"]}]}
+        self.assertTrue(pin_bump.recordings_named(manifest, IMAGE, self.CASE))
+        self.assertFalse(
+            pin_bump.recordings_named(manifest, IMAGE, "conformance/request.gate@1.12/admit-answers.json")
+        )
+
+    def test_what_names_no_contract_at_a_major_takes_no_cases(self):
+        for spoken in ("request.gate", "request.gate@", "request.gate@1.", "request.gate@1.2.3", "Request.gate@1"):
+            with self.subTest(spoken=spoken):
+                manifest = {"service": [{"id": "gate", "image": IMAGE, "speaks": [spoken]}]}
+                self.assertEqual(pin_bump.conformance_of(manifest, IMAGE), set())
+
 
 class Reader(InDirectory):
     """The reader's revision is the one `first-party-plugin` pins, written once."""
