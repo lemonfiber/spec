@@ -138,7 +138,7 @@ flowchart TD
 | `lemonfiber-plugins/gatus` | [first-party-plugins.md](first-party-plugins.md) | Rust | Gatus as the outside watcher, which the bundle offers and does not ship, standing in for Uptime Kuma: the adapter speaking status.watch beside the upstream's image, provisioning its monitors through the configuration file it reloads, so the train tags it |
 | `lemonfiber-plugins/ombi` | [first-party-plugins.md](first-party-plugins.md) | Rust | Ombi as the request service, which the bundle neither ships nor offers, standing in for Seerr: the adapter speaking request.intake beside lemonfiber-ombi's image, which it pins, through the API Ombi answers to the key lemonfiber minted, so the train tags it |
 | `lemonfiber-plugins/jackett` | [first-party-plugins.md](first-party-plugins.md) | Rust | Jackett as an indexer source, which the bundle neither ships nor offers, standing in for Trackarr: the adapter speaking indexer.source beside the upstream's image, handing on the Torznab API of every indexer Jackett holds, so the train tags it |
-| `lemonfiber-plugins/trackarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Trackarr as an indexer source, a private BitTorrent tracker the bundle neither ships nor offers: the adapter speaking indexer.source beside the upstream's images, which this repository builds, handing on the Torznab API Trackarr serves, so the train tags it |
+| `lemonfiber-plugins/trackarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Trackarr as an indexer source, a private BitTorrent tracker the bundle offers and does not ship: the adapter speaking indexer.source beside the upstream's images, which this repository builds, handing on the Torznab API Trackarr serves, so the train tags it |
 | `lemonfiber-plugins/lazylibrarian` | [first-party-plugins.md](first-party-plugins.md) | Rust | LazyLibrarian as the book curator, which the bundle neither ships nor offers, standing in for Bindery: the adapter speaking library.curate and books.curate beside the upstream's image, through the API LazyLibrarian answers to the key lemonfiber minted, so the train tags it |
 | `lemonfiber-plugins/droppedneedle` | [first-party-plugins.md](first-party-plugins.md) | Rust | DroppedNeedle as the music curator, which the bundle neither ships nor offers, standing in for Lidarr: the adapter speaking library.curate and music.curate beside the upstream's image, through the API key the adapter mints for itself on the first run it makes, so the train tags it |
 | `lemonfiber-plugins/sublarr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Sublarr as the subtitle finder, which the bundle neither ships nor offers, standing in for Bazarr: the adapter speaking subtitles.fetch beside the upstream's image, through the API Sublarr answers to the key lemonfiber minted, with translation never switched on, so the train tags it |
@@ -213,7 +213,8 @@ stack finds the repository by prefixing it, and the reverse holds for a contribu
 later lemonfiber-built service follows the same rule, and its id is chosen with that in
 mind. A first-party plugin's adapter image is built in the plugin's own repository
 instead (`REPO-R94`), and so is the image of another of its services whose upstream
-publishes none, named under the plugin's (`REPO-R112`).
+publishes none, named under the plugin's (`REPO-R112`), or one built on its upstream's
+image with the plugin's own patches (`REPO-R113`).
 
 `repos.toml` names the service in the repository's `service` field, which is how the
 release train knows it (`OPS-R86`); a version manifest lists it in `repos` like any

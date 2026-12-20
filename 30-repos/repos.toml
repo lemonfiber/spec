@@ -607,7 +607,7 @@ org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
-note = "Trackarr as an indexer source, a private BitTorrent tracker the bundle neither ships nor offers: the adapter speaking indexer.source beside the upstream's images, which this repository builds, handing on the Torznab API Trackarr serves, so the train tags it"
+note = "Trackarr as an indexer source, a private BitTorrent tracker the bundle offers and does not ship: the adapter speaking indexer.source beside the upstream's images, which this repository builds, handing on the Torznab API Trackarr serves, so the train tags it"
 plugin = "trackarr"
 image = true
 

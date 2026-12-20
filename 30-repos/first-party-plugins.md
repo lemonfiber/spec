@@ -139,8 +139,13 @@ neither shipped nor offered either. LazyLibrarian starts from a configuration wr
 install, holding the key lemonfiber minted as the one its API answers to and an account
 lemonfiber minted for its web interface, with its telemetry off; nothing writes it while
 LazyLibrarian runs. Its adapter speaks `library.curate` and `books.curate` through that API, and
-answers what the API cannot do as unsupported. It builds an adapter image, so the train tags
-it, and its repository is held to everything below as a part's is.
+answers what the API cannot do as unsupported. LazyLibrarian hands SABnzbd the indexer's
+address of each NZB, which SABnzbd, with no network to the indexer, cannot fetch, and its one
+setting for handing over a copy of its own serves that copy at an address with no login. So the repository builds
+LazyLibrarian's own image on linuxserver.io's, patched to fetch each NZB itself and upload it
+to SABnzbd, and to serve none, as `ghcr.io/lemonfiber-plugins/lazylibrarian/lazylibrarian`
+(`REPO-R113`). It builds an adapter image, so the train tags it, and its repository is held
+to everything below as a part's is.
 
 `lemonfiber-plugins/jackett` puts Jackett in the indexer source's place in Trackarr's stead, the
 substitute that proves `indexer.source`
@@ -155,8 +160,10 @@ is.
 
 `lemonfiber-plugins/trackarr` brings Trackarr, a private BitTorrent tracker the household runs
 itself, as the first filler of `indexer.source`
-([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
-neither shipped nor offered. Trackarr runs as four programs: its application, which serves the
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), which no
+part fills. The bundle offers it and does not ship it, pinned as an `[[offered]]` and installed
+only where the operator asks
+([ARCH-R394](../20-architecture/contracts/bundle.md)). Trackarr runs as four programs: its application, which serves the
 Torznab API, its tracker, and the PostgreSQL database and Redis cache those two keep their state
 in. The application and the tracker name the database and the cache in `joins`, so those are
 reached by those two alone and have no route off the host
@@ -171,7 +178,7 @@ part's is.
 `lemonfiber-plugins/droppedneedle` puts DroppedNeedle in the music curator's place in Lidarr's
 stead, the substitute that proves `music.curate`
 ([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
-neither shipped nor offered either. DroppedNeedle takes no key it is given, so its adapter makes
+neither shipped nor offered. DroppedNeedle takes no key it is given, so its adapter makes
 its first run itself, for an administrator lemonfiber minted, and keeps the one full-access API
 key it then creates owner-only in its configuration. Its adapter speaks `library.curate` and
 `music.curate` through that API, and answers what the API cannot do as unsupported. It builds an
@@ -211,6 +218,7 @@ repository is held to everything below as a part's is.
 | `recordings/<id>/` | The recordings its claims and proofs name, each taken from the pinned image, and under `files/` what a scheduled part's runs leave, which its adapter's cases are recorded over ([ARCH-R490](../20-architecture/contracts/plugin-manifest.md)) |
 | `conformance/` | Where the plugin speaks a contract, the cases it is held to |
 | `targets.toml` | The core release, or the core commit on `main`, it is validated and proved against (`OPS-R89`) |
+| `images/<service>/` | Where it builds an image for another service of its plugin: a `Dockerfile` whose `ARG VERSION` names the upstream release it builds, from that upstream's source (`REPO-R112`) or on that upstream's image with the repository's own patches (`REPO-R113`) |
 
 The catalogue's copy of a part reproduces these paths, so every materialised file
 keeps its path (`ARCH-R267`). A part
@@ -244,6 +252,9 @@ own upstream alone answers (`REPO-R99`).
   same pull request, and the pull request that moves the adapter's pin to the image its
   `main` published holds every recording to that pin. The plugin holds no recorder of its
   own.
+- **The images it builds for its other services**, each one a pull request changes built
+  on both platforms and published by nothing, so a patch whose lines are gone fails before
+  it merges; `main` publishes them through `nested-image` (`REPO-R112`, `REPO-R113`).
 - **The organisation's shared gates and hooks**, as `shared/adoption.toml` states them.
 - **Its upstream pins**, moved every week by `upstream-pins` where its manifest runs an
   upstream's image (below).
@@ -311,6 +322,7 @@ and the pin moves by a reviewed pull request on the catalogue
 | **REPO-R96** | A first-party plugin's CI MUST validate its manifest against the schema the core it targets publishes, judge its claims and proofs against its recordings, resolve every image digest on both platforms, and run each image under the posture its manifest declares, recording each run proof again and refusing a recording the run does not reproduce. |
 | **REPO-R97** | A first-party plugin's repository that builds an image MUST be a stream the train tags; one that builds none MUST NOT be tagged, and the bundle MUST pin it by revision and tree digest alone. |
 | **REPO-R98** | A first-party plugin's repository whose manifest runs an image not under `ghcr.io/lemonfiber/` or `ghcr.io/lemonfiber-plugins/` MUST call `spec`'s `upstream-pins` workflow on a weekly schedule, and that workflow MUST move each such image's pin to the newest tag its registry publishes in the pinned tag's spelling and major whose index publishes `linux/amd64` and `linux/arm64`, resolved to the digest of that multi-architecture index (`E1-R1`), naming each newer tag it passes over, and to a digest that moved under the same tag, and MUST NOT cross a major (`E1-R10`); each image MUST move on a rolling branch of its own with every recording taken again by `lemonfiber plugin record` at the lemonfiber its `targets.toml` names and `proofs.json` written from them, opened or edited through `rolling-pull-request` (`OPS-R85`, `OPS-R87`); the image MUST run and lemonfiber MUST be built in a job holding no secret, and the job holding the release App's token MUST run nothing that job wrote, MUST work the move out again from the manifest on `main` and the registry, and MUST commit only plain files, read through no link: that manifest with exactly that move, `proofs.json`, and recordings the manifest names taken from exactly that pin; that move MUST also replace the release the old tag names, its dotted numbers without the prefix and suffix the tag is spelled with, by the release the new tag names at every place it is written whole in the `stdout_starts_with`, the `body_starts_with` or a string value of the `json` of the expectation of a proof asking a service that runs the image, moving such a value only where every place it names that release is written in the manifest so that replacing it changes that value and nothing else, and MUST change nothing else in the manifest; the pull request MUST be armed to merge only where no recording still names the image it replaces and no such value was left naming the old release, decided by that job alone, and disarmed, naming each, where one does.; while the repository carries the tag `v<version>` of the version its manifest declares, no pull request from the release train's pin branches has merged since that tag's commit and `lemonfiber` carries no tag of that version, the pull request MUST NOT be armed and MUST be disarmed, and `execute-version` MUST disarm every open upstream pin pull request in each repository its first run tags, since the image that tag published lists the upstream release pinned at the tag and a published tag never moves (`OPS-R90`). |
+| **REPO-R113** | A first-party plugin's repository MAY further publish, for a service of its plugin whose upstream publishes an image, one image built on that upstream image with the repository's own patches, named after the service under the repository's, `ghcr.io/lemonfiber-plugins/<id>/<service>`, the service `<id>` included where the repository builds an adapter, since `<id>-adapter` then runs the repository's own image. It MUST be built from `images/<service>/Dockerfile`, whose one `ARG VERSION` names the upstream release and whose last `FROM` names that upstream image at that release, pinned by its digest, and that build MUST fail wherever a line a patch replaces is not found exactly once. Until the manifest names it, the service MAY run the upstream image it is built on; a repository MUST NOT build an image so on one lemonfiber builds. |
 | **REPO-R112** | A first-party plugin's repository MUST publish at most one image named after the repository, `ghcr.io/lemonfiber-plugins/<id>`, run by its service `<id>-adapter` where it builds an adapter and by its service `<id>` otherwise, and MAY further publish, for each other service of its plugin whose upstream publishes no image, one image built from that upstream's source and named after the service under the repository's, `ghcr.io/lemonfiber-plugins/<id>/<service>`. Every reader that names the repository an image is built in MUST read `ghcr.io/lemonfiber/lemonfiber` as built in `lemonfiber/lemonfiber`, `ghcr.io/lemonfiber/<id>` as built in `lemonfiber/lemonfiber-<id>`, `ghcr.io/lemonfiber-plugins/<id>` and `ghcr.io/lemonfiber-plugins/<id>/<service>` as built in `lemonfiber-plugins/<id>`, and every other image as an upstream's ([ADR-0067](../00-overview/decisions/0067-first-party-plugins-live-in-an-organisation-of-their-own.md)). |
 
 **Affected repos** (`GOV-R7`): every `lemonfiber-plugins/<id>` repository listed above, `lemonfiber-decline` and `lemonfiber-request-gate`.

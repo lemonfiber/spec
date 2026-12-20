@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """`nested_images.py` and `nested-image.yml`: each image a plugin's repository builds for
-another service of its plugin, published from a commit changing it under the commit's
-tag and the upstream release's beside it, and nothing else of the repository built —
-REPO-R112, OPS-R90.
+another service of its plugin, from its upstream's source or patching its upstream's image,
+published from a commit changing it under the commit's tag and the upstream release's
+beside it, and nothing else of the repository built — REPO-R112, REPO-R113, OPS-R90.
 
 Run:  python3 scripts/test_nested_images.py
 """
@@ -44,6 +44,28 @@ image = "{NESTED}/trackarr-tracker"
 [[service]]
 id = "trackarr-redis"
 image = "docker.io/library/redis"
+"""
+
+
+UPSTREAM = "lscr.io/linuxserver/trackarr"
+DIGEST = "sha256:" + "1" * 64
+PATCHED = f"""ARG VERSION=1.6.1-ls20
+FROM {UPSTREAM}:${{VERSION}}@{DIGEST}
+COPY patch.py /tmp/patch.py
+RUN python3 /tmp/patch.py
+"""
+FRONTED = f"""schema_version = 1
+[plugin]
+id = "trackarr"
+
+[[service]]
+id = "trackarr"
+image = "{UPSTREAM}"
+
+[[service]]
+id = "trackarr-adapter"
+image = "{NESTED}"
+fronts = "trackarr"
 """
 
 
@@ -132,7 +154,9 @@ class Settled(workflow_steps.Scratch):
         self.plugin(**{"Trackarr_Web": "ARG VERSION=v1.6.1\n"})
         code, out, err = self.settle()
         self.assertEqual((code, out), (1, ""))
-        self.assertEqual(err, "::error::images/Trackarr_Web is named as no service may be (REPO-R112)\n")
+        self.assertEqual(
+            err, "::error::images/Trackarr_Web is named as no service may be (REPO-R112, REPO-R113)\n"
+        )
 
     def test_a_file_under_images_is_refused(self):
         self.plugin()
@@ -169,12 +193,98 @@ class Settled(workflow_steps.Scratch):
                 self.assertIn(f"images/{name} is named as no service may be", self.refused())
 
     def test_the_image_named_after_the_repository_is_never_built_here(self):
-        for own in ("trackarr", "trackarr-adapter"):
-            with self.subTest(own=own):
-                self.root = self.root / own
+        for own, manifest in (
+            ("trackarr-adapter", MANIFEST),
+            ("trackarr-adapter", FRONTED),
+            ("trackarr", ""),
+        ):
+            with self.subTest(own=own, manifest=manifest):
+                self.root = self.root / str(len(list(self.root.iterdir())))
                 self.root.mkdir()
-                self.plugin(**{own: "ARG VERSION=v1.6.1\n"})
+                self.plugin(manifest, **{own: "ARG VERSION=v1.6.1\n"})
                 self.assertIn("the repository's own image", self.refused())
+
+    def test_the_service_named_after_the_plugin_is_built_where_an_adapter_runs_the_own_image(self):
+        self.plugin(FRONTED, trackarr=PATCHED)
+        self.assertEqual(
+            self.settled(),
+            [
+                {
+                    "service": "trackarr",
+                    "context": "images/trackarr",
+                    "image": f"{NESTED}/trackarr",
+                    "release": "1.6.1-ls20",
+                }
+            ],
+        )
+
+    def test_a_service_runs_the_upstream_image_it_patches_until_the_manifest_names_the_patched_one(self):
+        for runs in (UPSTREAM, f"{NESTED}/trackarr"):
+            with self.subTest(runs=runs):
+                self.root = self.root / str(len(list(self.root.iterdir())))
+                self.root.mkdir()
+                self.plugin(FRONTED.replace(f'image = "{UPSTREAM}"', f'image = "{runs}"'), trackarr=PATCHED)
+                self.assertEqual(self.settled()[0]["image"], f"{NESTED}/trackarr")
+
+    def test_a_service_of_plugin_toml_running_no_image_is_refused(self):
+        self.plugin(FRONTED.replace(f'image = "{UPSTREAM}"\n', ""), trackarr="ARG VERSION=v1.6.1\n")
+        self.assertIn(f"builds {NESTED}/trackarr, and service trackarr runs None", self.refused())
+
+    def test_a_service_running_an_image_other_than_the_one_patched_is_refused(self):
+        self.plugin(FRONTED.replace(UPSTREAM, "docker.io/library/trackarr"), trackarr=PATCHED)
+        self.assertIn(
+            f"builds {NESTED}/trackarr, and service trackarr runs docker.io/library/trackarr", self.refused()
+        )
+
+    def test_a_patched_image_is_read_from_the_last_stage_whatever_its_flags(self):
+        for text in (
+            PATCHED.replace("${VERSION}", "$VERSION"),
+            PATCHED.replace("FROM ", "FROM --platform=$TARGETPLATFORM "),
+            f"ARG VERSION=1.6.1-ls20\nFROM python:3.13 AS patches\nFROM {UPSTREAM}:${{VERSION}}@{DIGEST} AS patched\n",
+            PATCHED.replace(UPSTREAM, "registry.example:5000/trackarr/app").replace(
+                'image = "lscr.io/linuxserver/trackarr"', 'image = "registry.example:5000/trackarr/app"'
+            ),
+        ):
+            with self.subTest(text=text):
+                self.root = self.root / str(len(list(self.root.iterdir())))
+                self.root.mkdir()
+                upstream = "registry.example:5000/trackarr/app" if "registry.example" in text else UPSTREAM
+                self.plugin(FRONTED.replace(UPSTREAM, upstream), trackarr=text)
+                self.assertEqual(self.settled()[0]["release"], "1.6.1-ls20")
+                self.assertEqual(nested_images.patched(text, "1.6.1-ls20"), upstream)
+
+    def test_a_dockerfile_whose_last_stage_is_not_the_release_patches_nothing(self):
+        self.assertIsNone(
+            nested_images.patched(
+                f"ARG VERSION=v1\nFROM {UPSTREAM}:${{VERSION}}@{DIGEST}\nFROM alpine:3\n", "v1"
+            )
+        )
+        self.assertIsNone(nested_images.patched("ARG VERSION=v1\n", "v1"))
+
+    def test_a_patched_image_pinning_no_upstream_image_by_its_release_and_digest_is_refused(self):
+        for text, said in (
+            (PATCHED.replace(f"@{DIGEST}", ""), "which pins no image by its release and digest"),
+            (PATCHED.replace(DIGEST, "sha256:" + "1" * 63), "which pins no image by its release and digest"),
+            (
+                PATCHED.replace("${VERSION}", "${VERSION}-alpine"),
+                "which pins no image by its release and digest",
+            ),
+            (
+                PATCHED.replace(UPSTREAM, f"{NESTED}/trackarr"),
+                f"{NESTED}/trackarr, an image lemonfiber builds, not an upstream's",
+            ),
+            (
+                PATCHED.replace(UPSTREAM, "ghcr.io/lemonfiber/caddy"),
+                "ghcr.io/lemonfiber/caddy, an image lemonfiber builds, not an upstream's",
+            ),
+        ):
+            with self.subTest(text=text):
+                self.root = self.root / str(len(list(self.root.iterdir())))
+                self.root.mkdir()
+                self.plugin(FRONTED, trackarr=text)
+                refused = self.refused()
+                self.assertTrue(refused.startswith("images/trackarr/Dockerfile patches "), refused)
+                self.assertIn(said, refused)
 
     def test_a_service_running_another_image_is_refused(self):
         self.plugin(**{"trackarr-redis": "ARG VERSION=7.4.1\n"})
@@ -207,6 +317,10 @@ class Settled(workflow_steps.Scratch):
             nested_images.settled(self.root, "lemonfiber/lemonfiber-decline", None)
 
 
+BUILD = "Build on this platform, and push by digest where the run publishes"
+SETTLE = "Each image under images/ the commit changes, a service of plugin.toml running it"
+
+
 class Workflow(workflow_steps.Scratch):
     def test_only_main_of_a_plugins_repository_publishes(self):
         self.assertIn("github.repository_owner == 'lemonfiber-plugins'", JOBS["settle"]["if"])
@@ -214,16 +328,35 @@ class Workflow(workflow_steps.Scratch):
         self.assertNotIn("secrets", WORKFLOW[True]["workflow_call"] or {})
         for name in ("build", "publish"):
             self.assertIn("settle", JOBS[name]["needs"])
-            self.assertEqual(JOBS[name]["if"], "needs.settle.outputs.images != '[]'")
+        self.assertEqual(JOBS["build"]["if"], "needs.settle.outputs.images != '[]'")
+        self.assertEqual(
+            JOBS["publish"]["if"],
+            "needs.settle.outputs.images != '[]' && needs.settle.outputs.publish == 'yes'",
+        )
+        settle = workflow_steps.step(PATH, "settle", SETTLE)
+        self.assertIn('publish=yes\n[ "$EVENT" != pull_request ] || publish=no', settle)
+
+    def test_a_pull_request_builds_what_it_changes_and_publishes_nothing_holding_no_token(self):
+        self.assertIn("github.event_name == 'pull_request'", JOBS["settle"]["if"])
+        settle = workflow_steps.step(PATH, "settle", SETTLE)
+        self.assertIn('git diff --name-only "$BASE" "$GITHUB_SHA" -- images', settle)
+        built = next(one for one in JOBS["build"]["steps"] if one.get("name") == BUILD)
+        self.assertEqual(
+            built["env"]["GH_TOKEN"], "${{ needs.settle.outputs.publish == 'yes' && github.token || '' }}"
+        )
+        run = built["run"]
+        unpublished = run[run.index('if [ "$PUBLISH" != yes ]') : run.index("docker login")]
+        self.assertIn("--output type=cacheonly", unpublished)
+        self.assertIn("exit 0", unpublished)
+        uploaded = next(one for one in JOBS["build"]["steps"] if "upload-artifact" in one.get("uses", ""))
+        self.assertEqual(uploaded["if"], "needs.settle.outputs.publish == 'yes'")
 
     def test_each_platform_is_built_on_a_runner_of_its_own_architecture(self):
-        script = workflow_steps.embedded(
-            PATH, "settle", "Each image under images/ the commit changes, a service of plugin.toml running it"
-        )
+        script = workflow_steps.embedded(PATH, "settle", SETTLE)
         self.assertIn('("linux/amd64", "ubuntu-24.04")', script)
         self.assertIn('("linux/arm64", "ubuntu-24.04-arm")', script)
         self.assertEqual(JOBS["build"]["runs-on"], "${{ matrix.runner }}")
-        build = workflow_steps.step(PATH, "build", "Build on this platform and push by digest")
+        build = workflow_steps.step(PATH, "build", BUILD)
         for kept in ("--provenance mode=max", '--attest "type=sbom', "push-by-digest=true"):
             self.assertIn(kept, build)
 
