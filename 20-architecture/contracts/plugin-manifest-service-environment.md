@@ -186,6 +186,11 @@ service asking for a capability it provides is offered it, nothing asks it over 
 contract, and no connection names it as unfilled or unreached; the act that starts it
 offers it as any other filler (`ARCH-R926`). So Trackarr's adapter waits for the key the
 operator copies from Trackarr, named, and Trackarr is a source for nobody until it is given.
+An install or an update starts only what is not held back and asks only its proofs; the
+plugin is recorded with the held-back service's proofs owed, and the act that starts it asks
+them. One that does not hold is reported by that act, and the service is stopped again
+(`ARCH-R958`). So a guard installed before its provider is chosen is installed, waiting,
+rather than put back for a proof it could not answer.
 
 Settings live in the core's settings store, and the operator reads and changes them from
 the command line, the web surface and the companion's operator screens alike, through
