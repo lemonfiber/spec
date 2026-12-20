@@ -128,6 +128,9 @@
 # `stand_in_env` to the address of one of the plugin's stand-ins, and nothing else ever, so a
 # service reading the host it reaches from a setting is pointed at the stand-in, by the
 # user's decision of 2026-12-20.
+# `ARCH-R958` has an install or an update start only what is not held back and record the
+# plugin with the held-back services' proofs owed, asked by the act that starts them, by the
+# user's decision of 2026-12-20.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -296,6 +299,7 @@ goals   = [
     "ARCH-R954",
     "ARCH-R955",
     "ARCH-R956",
+    "ARCH-R958",
     "A7-R16",
     "A7-R17",
     "D4-R28",
