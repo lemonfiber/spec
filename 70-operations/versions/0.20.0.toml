@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 262 goals, seeded from the roadmap milestone this version serves;
+# 263 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -114,6 +114,9 @@
 # which every wait on it, the recorder's among them, waits on, and starts a service only
 # once the joined siblings it names are healthy, so Trackarr's application stops racing its
 # database, by the user's decision of 2026-12-19.
+# `ARCH-R953` has the request gate admit Ombi's content-sync read of Jellyfin's library with
+# Ombi's parameters alone and no account's play state, by the user's decision of 2026-12-20.
+# `lemonfiber-request-gate` is searched.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -278,6 +281,7 @@ goals   = [
     "ARCH-R950",
     "ARCH-R951",
     "ARCH-R952",
+    "ARCH-R953",
     "A7-R16",
     "A7-R17",
     "D4-R28",
