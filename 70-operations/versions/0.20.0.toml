@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 268 goals, seeded from the roadmap milestone this version serves;
+# 269 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -102,6 +102,8 @@
 # login or the indexer key, to a third-party plugin's filler only once the operator approved
 # it by name at install or update, a grant whose owner is the operator, withheld with the
 # cure named where it is not, by the user's decisions of 2026-12-19.
+# `N25-R43` has the app show each Usenet client a landed change to the Usenet login reached,
+# as `consumers` carries it, to the operator alone, by the user's decision of 2026-12-20.
 # `ARCH-R947` to `ARCH-R950` have a recorded run reach nothing outside the recording: every
 # container `lemonfiber plugin record` serves runs inside the fence, a refused question or
 # connection fails its service naming the host, and a host outside the stack a case needs is
@@ -352,6 +354,7 @@ goals   = [
     "N25-R40",
     "N25-R41",
     "N25-R42",
+    "N25-R43",
     "C6-R31",
     "C6-R32",
     "C6-R33",
