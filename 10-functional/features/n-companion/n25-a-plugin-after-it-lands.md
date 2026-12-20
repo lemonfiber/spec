@@ -124,7 +124,8 @@ not broken (`ARCH-R351`). Services shows it apart from those that run, stopped o
 failed, with everything it waits for: a setting with its choices, a secret by
 name, the service it runs through. A setting it waits for is changed from there,
 and the rehearsal says which services the change would start; a secret it waits
-for is entered at the stack's terminal, as every secret is. The rehearsal of an
+for is entered from there too, in a field that never shows what is typed, and a
+secret already held is still changed at the stack's terminal. The rehearsal of an
 install or an update names each service it would leave waiting before the yes.
 None of this names a value, and none of it is shown to a member.
 
@@ -287,7 +288,7 @@ every appearance.
 | **N25-R27** | A setting the stack lists with choices MUST be changed by choosing one of them. The app MUST show every value, each value that is not a choice now with the settings and values it needs, and MUST NOT send a value outside the choices (`ARCH-R348`, `ARCH-R350`, `ARCH-R352`). |
 | **N25-R28** | A change MUST be able to move several settings in one act. Its rehearsal MUST show each setting moved with what it holds, what it will hold and what moving it costs, and the services it restarts, starts and leaves waiting. A refusal naming another setting MUST offer that setting in the same change (`ARCH-R350`). |
 | **N25-R29** | Each service the stack holds back MUST be shown with every setting and secret it waits for, and the service it runs through, never by value. A setting MUST be shown with its choices where it has them. Such a service MUST NOT be shown as stopped, failed or missing (`ARCH-R351`, `ARCH-R352`). |
-| **N25-R30** | A setting a held-back service waits for MUST be offered as a change from where the service is shown. A secret it waits for MUST be said to be entered at the stack's terminal (`N25-R13`). |
+| **N25-R30** | A setting a held-back service waits for MUST be offered as a change from where the service is shown. A secret it waits for MUST be offered for entering where the service is shown (`N25-R41`). |
 | **N25-R31** | The rehearsal of an install or an update MUST name each service it would leave held back, with what it waits for (`ARCH-R351`). |
 | **N25-R32** | The account of an install or an update after the yes MUST say what asking its egress guard to take up its control credential came to, in the stack's words, wherever the stack says (`ARCH-R357`). |
 | **N25-R33** | Where an install or update writes a starting file naming a secret by a placeholder, the rehearsal MUST show each placeholder in that file, the secret it names by its id and the form its value is written in, and MUST NOT show a value (`ARCH-R316`). |
