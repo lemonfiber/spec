@@ -160,8 +160,10 @@ is.
 
 `lemonfiber-plugins/trackarr` brings Trackarr, a private BitTorrent tracker the household runs
 itself, as the first filler of `indexer.source`
-([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
-neither shipped nor offered. Trackarr runs as four programs: its application, which serves the
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), which no
+part fills. The bundle offers it and does not ship it, pinned as an `[[offered]]` and installed
+only where the operator asks
+([ARCH-R394](../20-architecture/contracts/bundle.md)). Trackarr runs as four programs: its application, which serves the
 Torznab API, its tracker, and the PostgreSQL database and Redis cache those two keep their state
 in. The application and the tracker name the database and the cache in `joins`, so those are
 reached by those two alone and have no route off the host
@@ -176,7 +178,7 @@ part's is.
 `lemonfiber-plugins/droppedneedle` puts DroppedNeedle in the music curator's place in Lidarr's
 stead, the substitute that proves `music.curate`
 ([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
-neither shipped nor offered either. DroppedNeedle takes no key it is given, so its adapter makes
+neither shipped nor offered. DroppedNeedle takes no key it is given, so its adapter makes
 its first run itself, for an administrator lemonfiber minted, and keeps the one full-access API
 key it then creates owner-only in its configuration. Its adapter speaks `library.curate` and
 `music.curate` through that API, and answers what the API cannot do as unsupported. It builds an
