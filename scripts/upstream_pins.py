@@ -39,6 +39,16 @@ armed to merge.
     upstream_pins.py artifact --manifest plugin.toml --image <i>    `name=` the bump travels under
     upstream_pins.py admit    --manifest plugin.toml --image <i> --bump <dir> --move-out <move.json>
     upstream_pins.py message  --move move.json --log <url> [--root .]
+    upstream_pins.py base     --manifest plugin.toml --service <s>  move its image's base; JSON: the move, or null
+    upstream_pins.py base-message --move move.json --log <url>
+
+An image a plugin's repository builds on an upstream's under `images/<service>/`
+(REPO-R113) moves its base by the same rules (REPO-R114): `plan` names each such move
+under `bases`, and `base` writes it into that Dockerfile, its one `ARG VERSION=` and the
+digest its last `FROM` pins and nothing else, on a rolling branch of its own,
+`upstream-base/<service>`. Nothing is recorded for it: plugin.toml runs the image
+`nested-image` publishes once the change merges, and that publish proposes it to the
+manifest with every recording taken again.
 
 The recordings are taken again and staged by `pin_bump.py`, in the job holding no
 secret. `admit` runs in the job that holds the App's token and trusts none of what that
@@ -65,6 +75,7 @@ import re
 import sys
 import tomllib
 
+import nested_images
 import orgs
 import paths
 import pin_bump
@@ -78,12 +89,18 @@ BUILD = re.compile(r"-ls\d+\Z")
 #: The rolling branch each image's pin moves on, after the first service running it.
 BRANCH = "upstream-pin/"
 SERVICE_ID = re.compile(r"\A[a-z0-9][a-z0-9-]{0,62}\Z")
+#: The rolling branch an image built on an upstream's moves its base on, before its service.
+BASE_BRANCH = "upstream-base/"
+#: The most of a Dockerfile read.
+DOCKERFILE_LIMIT = 64 * 1024
 #: The name a bump travels between the two jobs under, before its first service's id.
 ARTIFACT = "upstream-pin-"
 #: What a bump that cannot be committed as it stands raises.
 Refused = plugin_pin.Refused
 #: What the commit and the pull request cite.
 CITED = "Spec: REPO-R98, E1-R1, E1-R10, ARCH-R121"
+#: What a base's commit and pull request cite.
+CITED_BASE = "Spec: REPO-R114, REPO-R113, E1-R1, E1-R10"
 
 
 def upstream(image: str) -> bool:
@@ -248,6 +265,71 @@ def plan(manifest: dict, only: str = "") -> tuple[list[dict], list[str], list[st
     return moves, problems, skipped
 
 
+def bases(root: pathlib.Path) -> tuple[dict[str, dict], list[str]]:
+    """Each image under `images/` built on an upstream's, by its service, with the image,
+    tag and digest its Dockerfile pins, and each Dockerfile that could not be read as one.
+    An image built from its upstream's source has no base here."""
+    beneath = root / nested_images.IMAGES
+    if beneath.is_symlink() or not beneath.is_dir():
+        return {}, []
+    found: dict[str, dict] = {}
+    problems: list[str] = []
+    for directory in sorted(beneath.iterdir()):
+        relative = f"{nested_images.IMAGES}/{directory.name}/{nested_images.DOCKERFILE}"
+        if not SERVICE_ID.match(directory.name):
+            problems.append(f"{relative}: {directory.name!r} is not a service id to name a branch after")
+            continue
+        try:
+            text = paths.plain_read(root, relative, DOCKERFILE_LIMIT).decode("utf-8")
+            based = nested_images.base(text, nested_images.release(text))
+        except (OSError, ValueError, nested_images.Refused) as why:
+            problems.append(f"{relative}: {registry.printable(why)}")
+            continue
+        if based is not None:
+            found[directory.name] = {**based, "services": [directory.name], "dockerfile": relative}
+    return found, problems
+
+
+def base_plan(root: pathlib.Path, only: str = "") -> tuple[list[dict], list[str], list[str]]:
+    """Every base under `images/` that would move, every one that could not be read, and
+    every newer tag passed over for publishing too few platforms; only `only`'s where
+    it names a service."""
+    found, unread = bases(root)
+    mine = f"{nested_images.IMAGES}/{only}/"
+    problems = [problem for problem in unread if not only or problem.startswith(mine)]
+    moves: list[dict] = []
+    skipped: list[str] = []
+    for service, held in found.items():
+        if only and service != only:
+            continue
+        move, problem, passed = move_of(held["image"], held)
+        skipped += passed
+        if problem:
+            problems.append(problem)
+        if move:
+            moves.append({**move, "branch": f"{BASE_BRANCH}{service}", "dockerfile": held["dockerfile"]})
+    return moves, problems, skipped
+
+
+def base_described(move: dict, log: str) -> tuple[str, str]:
+    """The pull request's title and body for a base's move."""
+    service = move["services"][0]
+    was, now = move["from"], move["to"]
+    built = f"`{move['dockerfile']}` is built on {move['image']}:{now['tag']}, at {now['digest']}"
+    if was["tag"] == now["tag"]:
+        title = f"chore(pins): images/{service} on {now['tag']} rebuilt"
+        said = f"{built}: the same release, published again."
+    else:
+        title = f"chore(pins): images/{service} on {was['tag']} -> {now['tag']}"
+        said = f"{built}, the newest release in the major {was['tag']} belongs to."
+    said += (
+        "\n\nThis pull request builds it on both platforms with the repository's patches, and fails where "
+        "a line a patch replaces is gone. Merged, it is published, and the service running it is proposed "
+        f"the new image with every recording taken again. Moved by {registry.printable(log)}"
+    )
+    return title, "\n".join([said, "", CITED_BASE, pin_bump.SIGNED])
+
+
 def released(text: str, move: dict) -> tuple[str, dict[str, list[str]]]:
     """`text`, a manifest the move's pin is already written in, with the release the move
     leaves replaced by the one it takes in each expectation of a proof asking a service
@@ -331,13 +413,41 @@ def asked_admit(args: argparse.Namespace) -> int:
     return 0
 
 
+def asked_base(args: argparse.Namespace) -> int:
+    root, _ = pin_bump.manifest_text(args.manifest)
+    moves, problems, skipped = base_plan(root, args.service)
+    for problem in skipped + problems:
+        print(f"::warning::{problem}", file=sys.stderr)
+    if not moves:
+        print("null")
+        return 1 if problems else 0
+    move = moves[0]
+    text = paths.plain_read(root, move["dockerfile"], DOCKERFILE_LIMIT).decode("utf-8")
+    written = nested_images.rebased(text, move["to"]["tag"], move["to"]["digest"])
+    paths.plain_write(root, move["dockerfile"], written.encode())
+    print(json.dumps(move, indent=2))
+    return 0
+
+
+def asked_base_message(args: argparse.Namespace) -> int:
+    title, body = base_described(json.loads(pin_bump.read(args.move, pin_bump.MOVE_LIMIT)), args.log)
+    print(f"{title}\n\n{body}")
+    pin_bump.output({"title": title, "body": body, "clean": "yes"})
+    return 0
+
+
 def asked_plan(args: argparse.Namespace) -> int:
     root, text = pin_bump.manifest_text(args.manifest)
     moves, problems, skipped = plan(tomllib.loads(text), getattr(args, "image", ""))
+    if args.asked == "plan":
+        based, unread, passed = base_plan(root)
+        problems, skipped = problems + unread, skipped + passed
     for problem in skipped + problems:
         print(f"::warning::{problem}", file=sys.stderr)
     if args.asked == "plan":
-        print(json.dumps({"moves": moves, "problems": problems, "skipped": skipped}, indent=2))
+        print(
+            json.dumps({"moves": moves, "bases": based, "problems": problems, "skipped": skipped}, indent=2)
+        )
         return 0
     if not moves:
         print("null")
@@ -354,6 +464,8 @@ ASKED = {
     "admit": asked_admit,
     "plan": asked_plan,
     "apply": asked_plan,
+    "base": asked_base,
+    "base-message": asked_base_message,
 }
 #: Each subcommand's options beyond `--manifest`, which the four that read a manifest take.
 OPTIONS = {
@@ -361,6 +473,7 @@ OPTIONS = {
     "apply": ("--image",),
     "artifact": ("--image",),
     "admit": ("--image", "--bump", "--move-out"),
+    "base": ("--service",),
 }
 
 
@@ -377,10 +490,13 @@ def main(argv: list[str] | None = None) -> int:
     message.add_argument("--move", required=True)
     message.add_argument("--log", required=True)
     message.add_argument("--root", default=".")
+    based = asked.add_parser("base-message")
+    based.add_argument("--move", required=True)
+    based.add_argument("--log", required=True)
     args = parser.parse_args(argv)
     try:
         return ASKED[args.asked](args)
-    except (OSError, ValueError) as why:
+    except (OSError, ValueError, nested_images.Refused) as why:
         print(f"::error::{why}", file=sys.stderr)
         return 1
 

@@ -6,7 +6,10 @@
 # `release/image-commit-pin`, so the two never move each other's pull request. An
 # adapter's, called with `pin: adapter` by `adapter-release`, goes on
 # `release/adapter-pin` and `release/adapter-commit-pin`, the branches
-# `first-party-bundle` follows with `pin: adapter`.
+# `first-party-bundle` follows with `pin: adapter`. An image a plugin's repository builds
+# for another of its services, called with `pin: nested` by `nested-image` from a commit
+# on main, goes on `release/nested-pin/<service>`, one branch for each image, which no
+# bundle follows (REPO-R114).
 # The branch is main with every service running the image moved to its digest
 # and tag, and the change is opened as that branch's one pull request (OPS-R85,
 # OPS-R87). Where `built_on` names the image and tag the published image is built
@@ -84,10 +87,15 @@ on:
         required: false
         default: ""
       pin:
-        description: "Whose rolling branches the pin moves on: `image` for release/image-pin and release/image-commit-pin, `adapter` for release/adapter-pin and release/adapter-commit-pin."
+        description: "Whose rolling branches the pin moves on: `image` for release/image-pin and release/image-commit-pin, `adapter` for release/adapter-pin and release/adapter-commit-pin, `nested` for release/nested-pin/<service>."
         type: string
         required: false
         default: image
+      service:
+        description: "With `pin: nested`, the service the image is named after, so each image's run keeps an artifact and a turn of its own in one calling run. Empty otherwise."
+        type: string
+        required: false
+        default: ""
       built_on:
         description: "The image and tag the published image is built on, as `<image>:<tag>`, as its Dockerfile's last FROM names them. Empty where it names none."
         type: string
@@ -110,7 +118,7 @@ env:
   # commit main does not hold yet (F10-R18); the catalogue and the release train take none.
   LEMONFIBER_PULL_HEADS: "true"
   # One run moves one pin, so what `record` hands on has one name.
-  ARTIFACT: manifest-pin
+  ARTIFACT: manifest-pin${{ inputs.service && format('-{0}', inputs.service) || '' }}
   # The repository whose manifest is moved, as owner/name.
   PINNED: ${{ inputs.repository || github.repository }}
 
@@ -219,7 +227,7 @@ jobs:
       contents: read
     concurrency:
       # Two runs would each move the same branch under the other.
-      group: manifest-pin-${{ inputs.repository || github.repository }}-${{ inputs.pin }}-${{ github.ref_type }}
+      group: manifest-pin-${{ inputs.repository || github.repository }}-${{ inputs.pin }}-${{ inputs.service }}-${{ github.ref_type }}
       cancel-in-progress: false
     outputs:
       branch: ${{ steps.admit.outputs.branch }}
