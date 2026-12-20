@@ -33,7 +33,13 @@ standard error for each question and connection it refuses and exits where it ca
 the kernel's log of them, and `LEMONFIBER_FENCE_PASSES`, each stand-in the run answers as
 `<name>:<port>` or `<name>:<port>:<answered>`, read once from its own `/etc/hosts` at
 start, which it lets a new TCP connection through to on that port alone, carried to
-`<answered>` where one is named. `fence nftables reported` asks whether the engine's
+`<answered>` where one is named. A name may be `*.<suffix>`: the fence answers a question
+for the address of any name one label beneath that suffix itself, with what its hosts file
+gives `*.<suffix>`, so a stand-in answers for a name the service makes from its own
+address. Handed `LEMONFIBER_FENCE_DISCOVERY`, entries `udp:<address>:<port>` and
+`igmp:<address>` within `224.0.0.0/24`, `239.255.255.250` and `255.255.255.255`, it drops
+exactly those packets, the link-local discovery the service's manifest declares, without
+reporting them (`ARCH-R959`). `fence nftables reported` asks whether the engine's
 containers hold those rules (`ARCH-R947`, `ARCH-R949`).
 
 Run as `fence addresses`, it prints each address of the host whose network it is on, one

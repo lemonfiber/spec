@@ -408,7 +408,13 @@ from a setting is pointed at the stand-in by a variable its manifest names in
 `stand_in_env`, which the recorder alone sets, to that stand-in's address alone
 (`ARCH-R956`). A setting an image reads only from a file it owns is written into the
 throwaway copy of its starting files before it first starts, from a file its manifest names
-in `recorded_files` (`ARCH-R957`). So a recording holds what the pinned image answers on its own, every run of
+in `recorded_files` (`ARCH-R957`). A name the service makes itself, as Plex makes
+`<its own address>.<hash>.plex.direct`, is stood in for as `*.<hash>.plex.direct`, and the
+fence answers every name one label beneath it with the stand-in's address (`ARCH-R949`,
+`ARCH-R950`). Link-local discovery a service sends that no setting of its image stops, as
+Plex searches for UPnP devices and tuners, is named in its manifest's `discovery`, and its
+fence drops exactly that, while anything else it sends to a multicast or broadcast address
+still fails it (`ARCH-R959`). So a recording holds what the pinned image answers on its own, every run of
 `--check` takes it again the same way, and none depends on a host that is down or answers
 otherwise. A run proof has no network at all
 (`ARCH-R284`).
