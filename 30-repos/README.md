@@ -308,7 +308,7 @@ and the copy of each first-party plugin it pins
 the pin says exactly which stack a given binary ships.
 
 **`lemonfiber` → `homebrew-tap` (generation).** `lemonfiber`'s release CI regenerates the
-formula once the Homebrew publish job is enabled at `1.0.0` (`L1-R3`). The tap is
+formula once the Homebrew publish job is enabled at `0.24.0` (`L1-R3`). The tap is
 downstream of every `lemonfiber` release and is otherwise inert.
 
 **The repositories → lemonfiber.app (read on GitHub).** The site in

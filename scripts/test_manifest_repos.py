@@ -45,6 +45,28 @@ class ManifestReposTests(Workspace):
         data = {"repos": ["lf"], "satisfied_in": []}
         self.assertEqual(manifest_repos.searched(data), ["lf"])
 
+    def test_a_version_locking_goals_is_judged(self):
+        self.assertIsNone(manifest_repos.unjudgeable({"goals": ["B1-R4"]}, "0.2.0.toml"))
+
+    def test_a_version_locking_nothing_is_refused_unless_it_is_a_stable_release(self):
+        """An empty goal list is a manifest somebody has not finished, and a gate
+        reading it would pass over nothing; only `stable = true` says otherwise."""
+        for data in ({"goals": []}, {}, {"goals": [], "stable": "yes"}, {"goals": [], "stable": False}):
+            with self.subTest(data=data):
+                said = manifest_repos.unjudgeable(data, "0.2.0.toml")
+                self.assertEqual(
+                    said, "0.2.0.toml locks no goals and is not marked `stable = true` (OPS-R30)"
+                )
+        self.assertIsNone(manifest_repos.unjudgeable({"goals": [], "stable": True}, "1.0.0.toml"))
+        self.assertIsNone(manifest_repos.unjudgeable({"stable": True}, "1.0.0.toml"))
+
+    def test_a_stable_release_locking_a_goal_is_refused(self):
+        said = manifest_repos.unjudgeable({"goals": ["B3-R1", "L1-R10"], "stable": True}, "1.0.0.toml")
+        self.assertEqual(
+            said,
+            "1.0.0.toml is a stable release and locks B3-R1, L1-R10; a stable release locks no goal (OPS-R30)",
+        )
+
     def test_main_prints_each_list_one_per_line(self):
         self.toml("0.2.0", 'version = "0.2.0"\nrepos = ["lf"]\nsatisfied_in = ["lf", "web"]\n')
         code, out = run_main(manifest_repos, ["--version", "0.2.0", "--for", "cut"])

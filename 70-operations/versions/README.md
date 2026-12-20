@@ -16,6 +16,7 @@ withdrawn_because = "the installer shipped a broken pin"   # why it was yanked; 
 repos   = ["lemonfiber", "lemonfiber-decline"]   # streams this version cuts; never "brand"
 satisfied_in = ["lemonfiber", "lemonfiber-web"]   # where the goal gate searches; omit to mean `repos`
 goals   = ["A2-R1", "A2-R6", "C1-R13"]    # locked Accepted requirement IDs (OPS-R30)
+# stable = true           # only on a stable release, whose goals are [] (OPS-R30)
 
 [[prerelease]]            # one per pre-release cut from this version (OPS-R65)
 tag = "v0.2.0-pre.1"      # never the version's own tag
@@ -35,7 +36,8 @@ lemonfiber-web = "ed49b4224f91d4e53055910e27db5d1b697a2de3"
 | `released_on` | The UTC date the release was published, `YYYY-MM-DD` ([OPS-R57](../staging.md)). Written by the transition to `released`, from the publication that triggered it — never typed. Absent on every earlier status. |
 | `repos` | The release streams this version cuts. `brand` releases on its own clock and is never listed. |
 | `satisfied_in` | The repositories the goal gate searches for `Spec:` citations ([OPS-R58](../staging.md)). Omit it and the streams in `repos` are searched, which is right whenever the two coincide. They do not always. `0.10.0` cuts `lemonfiber` alone and its goals are satisfied across four repositories: `ARCH-R55` is cited in `lemonfiber-web`, and `ARCH-R58` and `ARCH-R67` in the two SDKs, which are rules only an SDK can be held to. Searched where it cuts, its gate calls all three unmet for a reason that is not about the work. `0.9.0` avoided that by putting `lemonfiber-web` in `repos`, and bought a different problem: `execute-version` tags every stream it names, and `lemonfiber-web` publishes on a version tag, so the first release run through the train would have published a build nobody asked for. Naming a repository here does **not** tag it; only `repos` does. **Write it by checking rather than from memory**: `0.10.0`'s list was drafted three times and was short each time — first missing the web surface, then the two SDKs, then the stack, and each omission read as a goal nobody had done. Run the gate over the manifest with a repository added and see whether any verdict changes; one that does belongs on the list. |
-| `goals` | The locked set of `Accepted` requirement IDs the release must satisfy before it ships. |
+| `goals` | The locked set of `Accepted` requirement IDs the release must satisfy before it ships. Empty only on a stable release. |
+| `stable` | `true` marks a stable release ([OPS-R30](../staging.md)): it releases what the version before it shipped, adds no feature and locks no goal, so its `goals` is `[]`. `1.0.0` is one. Every gate that reads goals refuses a manifest locking none that does not carry it, as a manifest somebody has not finished, and refuses one carrying it that locks a goal. Absent on every other version. |
 | `blockers` | What blocks the release, one table per blocker: `what` it is and `where` it is being dealt with, a pull request or an issue by address ([OPS-R44](../staging.md)). The releasable transition, a pre-release and execute refuse while one is listed, naming each. Written and removed by hand, in the pull request that finds or resolves the blocker. Absent when nothing blocks. |
 | `withdrawn_because` | Why a shipped release was withdrawn, in one plain sentence. Present **only** on a `yanked` manifest, and required there: a withdrawal recorded bare is the record losing the only thing anyone comes back to it for. The release is never removed — the manifest stays, its `goals` stay, and this says what went wrong ([E5-R8](../../10-functional/features/e-maintenance/e5-changelog.md), [E5-R12](../../10-functional/features/e-maintenance/e5-changelog.md)). Written by the transition to `yanked`, which refuses without it. |
 | `released_as` | The tag the goals actually shipped under, present **only where it is not this version's own**. A minor whose release run fails part-way is finished by a patch, and the patch is the artefact people install; there is no manifest per patch, because a patch delivers no goals and a manifest for it would be another version the serial train must walk past. Written by the transition to `released` — never typed. |
@@ -44,14 +46,14 @@ lemonfiber-web = "ed49b4224f91d4e53055910e27db5d1b697a2de3"
 
 ## The no-stub rule
 
-Minors (`0.4.0`, `1.3.0`, …) are themed slices toward the next major; patches
-(`x.y.Z`) are hotfixes; a major (`X.0.0`) carries the capability that justifies
-the number. Whichever it is, **a version MUST NOT ship a requirement it has not
-finished** — before the tag, every requirement this manifest's `goals` name has to
+Minors (`0.4.0`, `1.3.0`, …) are themed slices of features; patches (`x.y.Z`)
+are hotfixes; a stable release (`stable = true`, `1.0.0`) releases what the last
+minor shipped and locks nothing. Whichever it is, **a version MUST NOT ship a
+requirement it has not finished** — before the tag, every requirement this manifest's `goals` name has to
 be built, which [OPS-R54](../staging.md) states in full.
 
 The subject is what a version *carries*. A manifest may lock part of a feature and
-most of them do: 24 of the 25 here lock part of at least one, and `0.1.0` locks two
+most of them do: 23 of the 25 here lock part of at least one, and `0.1.0` locks two
 of `B1`'s fifteen. So the catalogue answers where it can — a feature that is
 `built` or `shipped` has every requirement finished, one that is `planned` has none
 — and where a feature is `building` the trackers, each searched repository's

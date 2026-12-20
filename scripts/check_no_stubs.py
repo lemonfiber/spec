@@ -9,7 +9,7 @@ the project records how far a thing has got.
 It reads per requirement rather than per feature, and that is the whole of the
 rule's mechanism. The first cut of this gate asked whether every *feature* a
 version touches is finished, which is what OPS-R54's sentence used to say. Nothing
-could satisfy it: partial locking is the norm here rather than the exception — 24
+could satisfy it: partial locking is the norm here rather than the exception — 23
 of 25 manifests lock only part of at least one feature, and `0.1.0` locks two of
 B1's fifteen — so a feature spanning two versions can never be finished when the
 first of them ships. The rule now asks about what a version actually carries.
@@ -72,7 +72,7 @@ import tomllib
 
 import catalogue
 from gate import done_ids, parse_repos, tracked_done, trackers, within_cwd
-from manifest_repos import VERSIONS_DIR, manifest_for
+from manifest_repos import VERSIONS_DIR, manifest_for, unjudgeable
 from patterns import REQ_DEF, REQ_RETIRED_ROW
 
 #: Maturities that claim every requirement the feature defines, which the tracker
@@ -255,10 +255,11 @@ def main() -> int:
     if not path.is_file():
         print(f"::error::no manifest at {path}")
         return 2
-    goals = tomllib.loads(path.read_text(encoding="utf-8")).get("goals", [])
-    if not goals:
-        print(f"::error::{path.name} locks no goals")
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    if problem := unjudgeable(data, path.name):
+        print(f"::error::{problem}")
         return 2
+    goals = data.get("goals", [])
 
     rows = trackers(repos)
     legacy: set[str] = set()

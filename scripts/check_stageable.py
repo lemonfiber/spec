@@ -3,7 +3,8 @@
 
 Refuses unless the version's manifest exists and is `planned`, no other version
 is already `staged`/`releasable` (the train is serial), and every goal is a
-requirement ID the spec actually defines and has not withdrawn. On success,
+requirement ID the spec actually defines and has not withdrawn, of which it
+locks at least one unless it is a stable release, which locks none. On success,
 prints the target repos, one per line, for the workflow to iterate.
 
 Usage:  check_stageable.py X.Y.Z
@@ -17,7 +18,7 @@ import sys
 import tomllib
 
 from integrity import elsewhere
-from manifest_repos import cut, searched
+from manifest_repos import cut, searched, unjudgeable
 from patterns import IN_FLIGHT, REQ_DEF, REQ_RETIRED_ROW
 from patterns import VERSION as VERSION_RE
 from spec_check import draft_ids
@@ -76,17 +77,12 @@ def unstageable(manifest: pathlib.Path, data: dict) -> list[str]:
     if clash:
         problems.append(f"{clash}; one version at a time (OPS-R52)")
 
-    # A version locking nothing is the shape every gate downstream refuses, and
-    # staging is where it is cheapest to say so. The release gate and the no-stub
-    # gate both stop on an empty goal set; staging let one through, so the answer
-    # arrived at the end of the train rather than at the start of it.
+    # A version locking nothing that is not a stable release is the shape every
+    # gate downstream refuses, and staging is where it is cheapest to say so.
     goals = data.get("goals", [])
-    if not goals:
-        problems.append(
-            f"{manifest.name} locks no goal, so staging it would put a version on the "
-            "train with nothing to prove and nothing to fail"
-        )
-    else:
+    if problem := unjudgeable(data, manifest.name):
+        problems.append(problem)
+    elif goals:
         # Read once. It walks every page in the repository, and asking it inside the
         # comprehension walked them all again for every goal the manifest locks.
         defined, retired = defined_ids()
