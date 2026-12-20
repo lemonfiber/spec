@@ -384,7 +384,8 @@ each `images/<service>/Dockerfile` a commit on main changes into
 `<release>-<commit>`, the release the Dockerfile's `ARG VERSION` names; a pull
 request changing one builds it and publishes nothing. Once published, it moves every
 service of the manifest running the image to the second tag through `manifest-pin`,
-with every recording taken again, on one rolling pull request per image,
+and its `built_on.release` to the release the image is built on, with every recording
+taken again, on one rolling pull request per image,
 `release/nested-pin/<service>`, which no bundle follows (**REPO-R112**, **REPO-R113**,
 **REPO-R114**, **OPS-R90**). Each plugin
 whose image the train tags calls `first-party-bundle` with the pin it follows, `adapter` or

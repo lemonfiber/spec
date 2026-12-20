@@ -102,12 +102,14 @@ class Settled(workflow_steps.Scratch):
                     "context": "images/trackarr-app",
                     "image": f"{NESTED}/trackarr-app",
                     "release": "v1.6.1",
+                    "built_on": "",
                 },
                 {
                     "service": "trackarr-tracker",
                     "context": "images/trackarr-tracker",
                     "image": f"{NESTED}/trackarr-tracker",
                     "release": "v1.6.1",
+                    "built_on": "",
                 },
             ],
         )
@@ -181,6 +183,7 @@ class Settled(workflow_steps.Scratch):
                     "context": "images/trackarr-web",
                     "image": f"{NESTED}/trackarr-web",
                     "release": "v1.6.1",
+                    "built_on": "",
                 }
             ],
         )
@@ -216,6 +219,7 @@ class Settled(workflow_steps.Scratch):
                     "context": "images/trackarr",
                     "image": f"{NESTED}/trackarr",
                     "release": "1.6.1-ls20",
+                    "built_on": f"{UPSTREAM}:1.6.1-ls20",
                 }
             ],
         )
@@ -436,6 +440,7 @@ class Workflow(workflow_steps.Scratch):
                 "digest": "${{ matrix.digest }}",
                 "pin": "nested",
                 "service": "${{ matrix.service }}",
+                "built_on": "${{ matrix.built_on }}",
             },
         )
         self.assertEqual(pin["secrets"], {"RELEASE_APP_KEY": "${{ secrets.RELEASE_APP_KEY }}"})
@@ -444,7 +449,10 @@ class Workflow(workflow_steps.Scratch):
 
     def test_a_pin_names_only_what_this_run_published(self):
         script = workflow_steps.embedded(PATH, "published", "One pin for each image published")
-        images = [{"service": "trackarr-app", "image": f"{NESTED}/trackarr-app", "release": "v1.6.1"}]
+        built_on = f"{UPSTREAM}:v1.6.1"
+        images = [
+            {"service": "trackarr-app", "image": f"{NESTED}/trackarr-app", "release": "v1.6.1", "built_on": built_on}
+        ]
         handed = {
             "service": "trackarr-app",
             "image": f"{NESTED}/trackarr-app",
@@ -473,7 +481,8 @@ class Workflow(workflow_steps.Scratch):
                 )
                 self.assertEqual(done.returncode == 0, pinned, done.stderr)
                 if pinned:
-                    self.assertEqual(output.read_text(), f"pins={json.dumps([handed])}\n")
+                    pinned_with = {**handed, "built_on": built_on}
+                    self.assertEqual(output.read_text(), f"pins={json.dumps([pinned_with])}\n")
 
     def test_every_action_is_pinned_by_commit(self):
         for job in JOBS.values():
