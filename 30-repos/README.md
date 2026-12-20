@@ -213,7 +213,8 @@ stack finds the repository by prefixing it, and the reverse holds for a contribu
 later lemonfiber-built service follows the same rule, and its id is chosen with that in
 mind. A first-party plugin's adapter image is built in the plugin's own repository
 instead (`REPO-R94`), and so is the image of another of its services whose upstream
-publishes none, named under the plugin's (`REPO-R112`).
+publishes none, named under the plugin's (`REPO-R112`), or one built on its upstream's
+image with the plugin's own patches (`REPO-R113`).
 
 `repos.toml` names the service in the repository's `service` field, which is how the
 release train knows it (`OPS-R86`); a version manifest lists it in `repos` like any
