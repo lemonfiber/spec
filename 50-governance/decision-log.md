@@ -968,6 +968,12 @@ Decisions about a repository outside this organisation, such as
 | A service that answers nothing a probe from outside can read, a database or a cache, declares `health = { kind = "command", run = [...] }`: lemonfiber writes it as the container's own health check, run by the engine inside the container in exec form with no shell, as the container's user and with only the container's environment, and every wait on the service, the recorder's among them, waits on it. A service declaring `joins` starts only once each sibling it names with such a health is healthy. Chosen by the user on 2026-12-19 over a retrying entrypoint in Trackarr's own image and a database image of the plugin's own, so Trackarr's application stops racing its database on a first start and in a recording. The field is `run`, chosen by the user on 2026-12-20, so a plugin manifest still declares no field named `command`. | [`ARCH-R952`](../20-architecture/contracts/stack-manifest.md) |
 | A service that reads the host it reaches from a setting, rather than from what its image holds, is pointed at that host's stand-in in a recording by `stand_in_env`: a variable the manifest names, which `lemonfiber plugin record` alone sets to the address of a stand-in the plugin declares in `stand_ins`, and which nothing lemonfiber installs, updates or lends is written with. DroppedNeedle trusts only the authorities compiled into it and keeps its MusicBrainz source in its own database, so its adapter, told the stand-in's address, points that source at it. The user chose this over recording such a case as unavailable and over dropping it. Decided by the user on 2026-12-20 | [ARCH-R956](../20-architecture/contracts/plugin-manifest.md) |
 
+## 2026-12-20
+
+| Decision | Where it lives |
+|---|---|
+| A place a request names in `varies` may hold a JSON number as well as a string, held to its shape by the number's JSON text, so `^[0-9]+$` holds a latency of `1` on one run and `2` on the next, as Trackarr's health answer holds each check's latency in milliseconds. Only numbers are added: a boolean, `null`, a list or an object at such a place is still refused. Decided by the user on 2026-12-20 | [ARCH-R955](../20-architecture/contracts/plugin-manifest.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)

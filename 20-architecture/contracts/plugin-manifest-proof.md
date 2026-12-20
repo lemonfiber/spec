@@ -378,6 +378,16 @@ that then moves the adapter's pin to the published image takes every recording a
 from that pin and holds it to what was written, so no recording ships that its pin does
 not reproduce.
 
+**A place `varies` names holds a string or a number.** `--check` holds the value at that
+one place to its shape, in the recording and in the answer it takes again, and every other
+value to exactly what was recorded: 40 hexadecimal digits anywhere else, a hash of what the
+service holds for one, still have to match. The shape matches a string whole, and a number's
+JSON text whole as the recording writes it, so `[0-9]+` holds a latency of `1` on one run
+and `2` on the next and refuses `1.5`. A boolean, `null`, a list or an object at such a place is
+refused as a string the shape does not match would be. A place is a JSON Pointer without
+the step that picks a list's entry by a field, and a shape is a pattern that compiles; a
+request naming any other is refused at `plugin check` (`ARCH-R285`, `ARCH-R955`).
+
 | What the manifest names | How it is recorded |
 |---|---|
 | A request proof, a claim probe, a contributed check | Asked of one fresh container of the service at its pin, after its first run (`ARCH-R295`) |
