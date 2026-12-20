@@ -12,7 +12,9 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import pathlib
+import subprocess
 from unittest import mock
 
 import nested_images
@@ -311,6 +313,41 @@ class Settled(workflow_steps.Scratch):
         self.plugin(**{"trackarr-app": f"ARG VERSION={'1' * 115}\n"})
         self.assertEqual(len(self.settled()[0]["release"]) + 1 + nested_images.COMMIT, 128)
 
+    def test_a_patched_base_moves_by_its_release_and_its_last_digest_alone(self):
+        later = "sha256:" + "2" * 64
+        moved = nested_images.rebased(PATCHED, "1.6.2-ls21", later)
+        self.assertEqual(moved, PATCHED.replace("1.6.1-ls20", "1.6.2-ls21").replace(DIGEST, later))
+        self.assertEqual(
+            nested_images.base(moved, "1.6.2-ls21"), {"image": UPSTREAM, "tag": "1.6.2-ls21", "digest": later}
+        )
+        staged = f"ARG VERSION=1.6.1-ls20\nFROM {UPSTREAM}:${{VERSION}}@{DIGEST} AS a\nFROM {UPSTREAM}:${{VERSION}}@{DIGEST}\n"
+        self.assertEqual(
+            nested_images.rebased(staged, "1.6.2-ls21", later),
+            staged.replace("1.6.1-ls20", "1.6.2-ls21")
+            .replace(f"@{DIGEST}\n", f"@{later}\n")
+            .replace(f"@{later} AS a", f"@{DIGEST} AS a"),
+        )
+
+    def test_a_base_that_cannot_be_moved_so_is_refused(self):
+        for dockerfile, tag, digest, said in (
+            ("ARG VERSION=v1\nFROM alpine:3\n", "v2", DIGEST, "patches no upstream image"),
+            (PATCHED, "1.6.2/x", DIGEST, "cannot be moved to"),
+            (PATCHED, "1.6.2-ls21", "sha256:12", "cannot be moved to"),
+        ):
+            with (
+                self.subTest(dockerfile=dockerfile, tag=tag),
+                self.assertRaisesRegex(nested_images.Refused, said),
+            ):
+                nested_images.rebased(dockerfile, tag, digest)
+
+    def test_a_digest_written_anywhere_but_the_last_from_is_left_as_it_is(self):
+        later = "sha256:" + "2" * 64
+        noted = f"{PATCHED}LABEL was={DIGEST}\n"
+        self.assertEqual(
+            nested_images.rebased(noted, "1.6.2-ls21", later),
+            f"{PATCHED.replace('1.6.1-ls20', '1.6.2-ls21').replace(DIGEST, later)}LABEL was={DIGEST}\n",
+        )
+
     def test_a_repository_outside_the_plugins_organisation_builds_nothing(self):
         self.plugin()
         with self.assertRaises(nested_images.Refused):
@@ -325,7 +362,7 @@ class Workflow(workflow_steps.Scratch):
     def test_only_main_of_a_plugins_repository_publishes(self):
         self.assertIn("github.repository_owner == 'lemonfiber-plugins'", JOBS["settle"]["if"])
         self.assertIn("github.ref == 'refs/heads/main'", JOBS["settle"]["if"])
-        self.assertNotIn("secrets", WORKFLOW[True]["workflow_call"] or {})
+        self.assertEqual(list(WORKFLOW[True]["workflow_call"]["secrets"]), ["RELEASE_APP_KEY"])
         for name in ("build", "publish"):
             self.assertIn("settle", JOBS[name]["needs"])
         self.assertEqual(JOBS["build"]["if"], "needs.settle.outputs.images != '[]'")
@@ -381,6 +418,62 @@ class Workflow(workflow_steps.Scratch):
             self.assertIn(f"Attest the linux/{arch} image's build provenance", named)
             self.assertIn(f"Attest the linux/{arch} image's SBOM", named)
         self.assertIn("Attest the index's build provenance", named)
+
+    def test_each_image_published_is_proposed_to_plugin_toml_through_manifest_pin(self):
+        self.assertIs(WORKFLOW[True]["workflow_call"]["secrets"]["RELEASE_APP_KEY"]["required"], True)
+        self.assertEqual(JOBS["published"]["needs"], ["settle", "publish"])
+        self.assertEqual(
+            JOBS["published"]["if"],
+            "needs.settle.outputs.images != '[]' && needs.settle.outputs.publish == 'yes'",
+        )
+        pin = JOBS["pin"]
+        self.assertEqual(pin["uses"], "./.github/workflows/manifest-pin.yml")
+        self.assertEqual(
+            pin["with"],
+            {
+                "image": "${{ matrix.image }}",
+                "tag": "${{ matrix.tag }}",
+                "digest": "${{ matrix.digest }}",
+                "pin": "nested",
+                "service": "${{ matrix.service }}",
+            },
+        )
+        self.assertEqual(pin["secrets"], {"RELEASE_APP_KEY": "${{ secrets.RELEASE_APP_KEY }}"})
+        for job in ("settle", "build", "publish", "published"):
+            self.assertNotIn("secrets.", json.dumps(JOBS[job]))
+
+    def test_a_pin_names_only_what_this_run_published(self):
+        script = workflow_steps.embedded(PATH, "published", "One pin for each image published")
+        images = [{"service": "trackarr-app", "image": f"{NESTED}/trackarr-app", "release": "v1.6.1"}]
+        handed = {
+            "service": "trackarr-app",
+            "image": f"{NESTED}/trackarr-app",
+            "tag": "v1.6.1-0123456789ab",
+            "digest": DIGEST,
+        }
+        for given, pinned in (
+            (handed, True),
+            ({**handed, "tag": "v9-0123456789ab"}, False),
+            ({**handed, "image": f"{NESTED}/x"}, False),
+            ({**handed, "digest": "sha256:1"}, False),
+        ):
+            with self.subTest(given=given):
+                (self.root / "published").mkdir(exist_ok=True)
+                (self.root / "published" / "trackarr-app.json").write_text(json.dumps(given))
+                output = self.root / "output"
+                output.write_text("")
+                env = {
+                    "PATH": os.environ["PATH"],
+                    "GITHUB_OUTPUT": str(output),
+                    "IMAGES": json.dumps(images),
+                    "COMMIT": "0123456789ab",
+                }
+                done = subprocess.run(
+                    ["python3", "-I", "-c", script], cwd=self.root, env=env, capture_output=True, text=True
+                )
+                self.assertEqual(done.returncode == 0, pinned, done.stderr)
+                if pinned:
+                    self.assertEqual(output.read_text(), f"pins={json.dumps([handed])}\n")
 
     def test_every_action_is_pinned_by_commit(self):
         for job in JOBS.values():

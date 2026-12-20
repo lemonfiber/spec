@@ -15,6 +15,12 @@
 # nothing else, and says which. An image whose registry could not be read is named, and
 # fails this run once every other image has been handed on.
 #
+# An image the repository builds on an upstream's under `images/<service>/` (REPO-R113)
+# has its base moved by the same rules (REPO-R114): each that moves is handed to
+# `upstream-base`, which moves its Dockerfile's release and digest on a branch of its own
+# and opens or edits that branch's pull request. A Dockerfile that could not be read as
+# one fails this run the same way.
+#
 # Called from a plugin repository's schedule:
 #
 #   on:
@@ -54,6 +60,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       images: ${{ steps.plan.outputs.images }}
+      bases: ${{ steps.plan.outputs.bases }}
       problems: ${{ steps.plan.outputs.problems }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,12 +92,17 @@ jobs:
           plan = json.load(open(sys.argv[1], encoding="utf-8"))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
               handle.write(f"images={json.dumps([move['image'] for move in plan['moves']])}\n")
+              handle.write(f"bases={json.dumps([move['services'][0] for move in plan['bases']])}\n")
               handle.write(f"problems={len(plan['problems'])}\n")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write(f"## {len(plan['moves'])} upstream pin(s) to move\n\n")
               for move in plan["moves"]:
                   summary.write(f"- `{move['image']}` {move['from']['tag']} -> {move['to']['tag']} "
                                 f"`{move['to']['digest'][:19]}…`\n")
+              summary.write(f"\n## {len(plan['bases'])} base(s) under images/ to move\n\n")
+              for move in plan["bases"]:
+                  summary.write(f"- `{move['dockerfile']}` on `{move['image']}` {move['from']['tag']} -> "
+                                f"{move['to']['tag']} `{move['to']['digest'][:19]}…`\n")
               for problem in plan["problems"]:
                   summary.write(f"- not read: {problem}\n")
           PY
@@ -112,11 +124,27 @@ jobs:
     secrets:
       RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
 
+  base:
+    needs: plan
+    if: ${{ needs.plan.outputs.bases != '[]' && needs.plan.outputs.bases != '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.plan.outputs.bases) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/upstream-base.yml
+    with:
+      service: ${{ matrix.service }}
+      directory: ${{ inputs.directory }}
+    secrets:
+      RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
+
   # Every image whose next pin could not be read fails the run, after the ones that
   # could were handed on, so a registry gone quiet is a red run rather than a pin that
   # stops moving with nothing said.
   unread:
-    needs: [plan, bump]
+    needs: [plan, bump, base]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.problems != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

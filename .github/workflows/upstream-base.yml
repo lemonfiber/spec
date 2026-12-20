@@ -1,0 +1,145 @@
+# Reusable: one image a first-party plugin's repository builds on an upstream's
+# (REPO-R113) moved onto the newest release of that upstream's major, and its rolling
+# pull request opened or edited (REPO-R114, OPS-R85, OPS-R87). `upstream-pins` calls this
+# once for each base its plan names.
+#
+# The move is the Dockerfile's one `ARG VERSION=` and the digest its last `FROM` pins,
+# and nothing else, on a branch of its own, `upstream-base/<service>`, worked out by
+# `upstream_pins.py base` from main's Dockerfile and the registry by the rules every
+# upstream pin moves by (REPO-R98, E1-R1, E1-R10). Nothing of the repository runs here and
+# nothing is recorded: plugin.toml runs the image `nested-image` publishes once this
+# merges, and that publish proposes it to the manifest with every recording taken
+# again. The pull request builds the image with the repository's patches on both
+# platforms, so a patch whose lines are gone fails there, and it is armed to merge at
+# its commit for the required checks to judge.
+name: upstream-base
+on:
+  workflow_call:
+    inputs:
+      service:
+        description: "The service whose image under images/ moves its base."
+        type: string
+        required: true
+      directory:
+        description: "The plugin's root in the calling repository, holding plugin.toml and images/."
+        type: string
+        required: false
+        default: "."
+    secrets:
+      RELEASE_APP_KEY:
+        description: "The release App's private key, which writes the commit and the pull request."
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  # The plugin is checked out beside this workflow's own scratch space, not around it,
+  # so nothing the repository holds can stand where a step writes.
+  PLUGIN: plugin
+  SCRATCH: .upstream-base
+
+jobs:
+  # The only job, and it holds a token that can write. It runs no code it did not check
+  # out from spec, and reads the repository only as plain files.
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: read
+    concurrency:
+      # Two runs would each move the same branch under the other.
+      group: upstream-base-${{ github.repository }}-${{ inputs.service }}
+      cancel-in-progress: false
+    outputs:
+      branch: ${{ steps.move.outputs.branch }}
+      head: ${{ steps.commit.outputs.head }}
+      title: ${{ steps.message.outputs.title }}
+      body: ${{ steps.message.outputs.body }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ${{ env.PLUGIN }}
+          persist-credentials: false
+      - name: Check out spec's scripts at this workflow's commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/spec
+          ref: ${{ job.workflow_sha }}
+          path: .spec-tooling
+          persist-credentials: false
+      - name: Only the move, written into the Dockerfile
+        id: move
+        env:
+          SERVICE: ${{ inputs.service }}
+          DIRECTORY: ${{ inputs.directory }}
+        run: |
+          set -euo pipefail
+          mkdir "$SCRATCH"
+          python3 .spec-tooling/scripts/upstream_pins.py base --manifest "$PLUGIN/$DIRECTORY/plugin.toml" \
+            --service "$SERVICE" > "$SCRATCH/move.json"
+          git -C "$PLUGIN" status --short
+          python3 -I - "$SCRATCH/move.json" <<'PY'
+          import json, os, sys
+          move = json.load(open(sys.argv[1], encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"branch={move['branch']}\n" if move else "")
+          PY
+      - name: The commit message and the pull request
+        id: message
+        if: steps.move.outputs.branch != ''
+        env:
+          LOG: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 .spec-tooling/scripts/upstream_pins.py base-message --move "$SCRATCH/move.json" \
+            --log "$LOG" > "$SCRATCH/message.txt"
+      - name: Which repository the token is for
+        if: steps.move.outputs.branch != ''
+        id: here
+        run: echo "name=${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+      # `main` takes signed commits only, and a commit GitHub makes for the App is
+      # signed. The token is this repository's alone and can write contents and read
+      # pull requests, and nothing else; the pull request is opened in the next job
+      # with one of its own.
+      - name: Mint a token that can commit here
+        if: steps.move.outputs.branch != ''
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.here.outputs.name }}
+          permission-contents: write
+          permission-pull-requests: read
+      - name: Put the change on the branch, signed
+        if: steps.move.outputs.branch != ''
+        id: commit
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ steps.move.outputs.branch }}
+        run: |
+          set -euo pipefail
+          head="$(python3 .spec-tooling/scripts/signed_pin_commit.py --repo "$PLUGIN" \
+            --slug "$REPO" --branch "$BRANCH" --message "$SCRATCH/message.txt")"
+          echo "head=${head}" >> "$GITHUB_OUTPUT"
+
+  pull-request:
+    needs: commit
+    if: needs.commit.outputs.head != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/rolling-pull-request.yml
+    with:
+      branch: ${{ needs.commit.outputs.branch }}
+      head: ${{ needs.commit.outputs.head }}
+      title: ${{ needs.commit.outputs.title }}
+      body: ${{ needs.commit.outputs.body }}
+      labels: dependencies
+      auto-merge: true
+      disarm: false
+    secrets:
+      RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}

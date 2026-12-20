@@ -8,7 +8,9 @@ manifest names is taken again from it through `pin_bump.py` (`ARCH-R285`). A tra
 tag's move goes on `release/image-pin` and a commit's on `release/image-commit-pin`, so
 the two never move each other's pull request; an adapter's, published by
 `adapter-release`, on `release/adapter-pin` and `release/adapter-commit-pin`, which
-`first-party-bundle` follows with `pin: adapter`.
+`first-party-bundle` follows with `pin: adapter`; an image the plugin's repository
+builds for another of its services, published by `nested-image` from a commit on main
+alone, on `release/nested-pin/<service>`, one branch for each (REPO-R114).
 
 `--built-on <image>:<tag>` names what the published image's `Dockerfile` last builds
 `FROM`, as `first_pin.py base` reads it. Each service running the image whose
@@ -18,9 +20,9 @@ instead, as `plugin_pin.moved_text` writes it (`OPS-R91`); a value left as writt
 named on the pull request and keeps it from coming out clean.
 
     manifest_pin.py apply   --manifest plugin.toml --image <i> --tag <t> --digest <d> --ref-type <branch|tag> \\
-                            [--pin image|adapter] [--built-on <image>:<tag>]
+                            [--pin image|adapter|nested] [--built-on <image>:<tag>]
     manifest_pin.py admit   --manifest plugin.toml --image <i> --tag <t> --digest <d> --ref-type <branch|tag> \\
-                            [--pin image|adapter] [--built-on <image>:<tag>] --bump <dir> --move-out <move.json>
+                            [--pin image|adapter|nested] [--built-on <image>:<tag>] --bump <dir> --move-out <move.json>
     manifest_pin.py message --move move.json --log <url> [--root .]
 
 `apply` moves the pin in the job holding no secret and prints the move as JSON, or
@@ -53,7 +55,11 @@ from patterns import IMAGE_TAG
 BRANCHES = {
     "image": {"tag": "release/image-pin", "branch": "release/image-commit-pin"},
     "adapter": {"tag": "release/adapter-pin", "branch": "release/adapter-commit-pin"},
+    "nested": {"branch": "release/nested-pin/"},
 }
+#: The pin of an image the plugin's repository builds for another of its services, whose
+#: branch is named after that service as well.
+NESTED = "nested"
 #: What the commit and the pull request cite.
 CITED = "Spec: OPS-R90, OPS-R91, ARCH-R121, ARCH-R285"
 Refused = plugin_pin.Refused
@@ -71,6 +77,12 @@ def moved(
         raise Refused(f"{pin!r} is not a pin: {', '.join(BRANCHES)}")
     if ref_type not in BRANCHES[pin]:
         raise Refused(f"a {ref_type!r} publishes no pin")
+    branch = BRANCHES[pin][ref_type]
+    if pin == NESTED:
+        repository, _, service = image.removeprefix(f"{orgs.HOST}/").rpartition("/")
+        if repository != orgs.built_in(image) or not orgs.NAME.match(service):
+            raise Refused(f"{image} is no image a plugin's repository builds for another of its services")
+        branch += service
     pinned = tag.removeprefix("v") if ref_type == "tag" else tag
     written, services = plugin_pin.pinned(main_text, image, pinned, digest)
     if not services:
@@ -79,7 +91,7 @@ def moved(
     return written, {
         "image": image,
         "services": services,
-        "branch": BRANCHES[pin][ref_type],
+        "branch": branch,
         "published": tag,
         "to": {"tag": pinned, "digest": digest},
         **rebase,
