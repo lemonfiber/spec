@@ -1,11 +1,16 @@
 # Reusable: publish each image a first-party plugin's repository builds for another
-# service of its plugin, one whose upstream publishes none (REPO-R112), from each commit on
-# main that changes `images/<service>/` (OPS-R90).
+# service of its plugin, from the source of an upstream that publishes none (REPO-R112) or
+# on an upstream's image with the repository's own patches (REPO-R113), from each commit on
+# main that changes `images/<service>/` (OPS-R90), and build each one a pull request
+# changes, publishing nothing, so a patch that no longer applies fails before it merges.
 #
 # Each is built from `images/<service>/Dockerfile`, whose `ARG VERSION=<release>` names
 # the upstream release it builds, into `ghcr.io/lemonfiber-plugins/<repository>/<service>`,
-# before plugin.toml names the service, so its first image is published ahead of the change
-# pinning it; where plugin.toml names it, the service runs exactly that image. Each
+# the service named after the plugin included where an adapter runs the repository's own
+# image, before plugin.toml names the service, so its first image is published ahead of
+# the change pinning it; where plugin.toml names it, the service runs exactly that image,
+# or, until then, the upstream image it patches. A Dockerfile whose last `FROM` takes its
+# tag from that release patches the image it names, pinned there by digest. Each
 # platform is built on a runner of its own architecture and pushed by digest; the two are
 # joined under one multi-architecture index carrying BuildKit's SBOM and provenance,
 # published under two tags, `main-<first 12 of the commit>` and `<release>-<first 12 of
@@ -15,18 +20,21 @@
 # names it at its second tag and the digest published under it, so its `tag` names the
 # upstream release, and `manifest-pin` moves only the image named after the repository.
 #
-# A push whose change from the commit before it touches no `images/<service>/` publishes
-# nothing; a run started by hand publishes every image under `images/`. A directory named
-# as no service may be, after the repository's own image or its adapter's service, or after
-# a service of plugin.toml running another image, or a Dockerfile naming no release that is
-# a tag with the commit beside it, refuses the run before anything is built.
+# A push or pull request whose change touches no `images/<service>/` builds nothing; a run
+# started by hand publishes every image under `images/`. A directory named as no service
+# may be, after the repository's own image or its adapter's service, or after a service of
+# plugin.toml running another image, a Dockerfile naming no release that is a tag with the
+# commit beside it, or one patching an image it pins by no release and digest or that
+# lemonfiber builds, refuses the run before anything is built.
 #
-# Building, publishing and attesting hold the run's own token and nothing of the
-# caller's secrets.
+# Publishing and attesting hold the run's own token and nothing of the caller's secrets;
+# a pull request's build holds no token at all.
 #
 #   on:
 #     push:
 #       branches: [main]
+#       paths: ["images/**"]
+#     pull_request:
 #       paths: ["images/**"]
 #     workflow_dispatch:
 #   permissions:
@@ -57,14 +65,16 @@ jobs:
   settle:
     if: >-
       github.repository_owner == 'lemonfiber-plugins'
-      && github.ref == 'refs/heads/main'
-      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && (github.event_name == 'pull_request'
+        || (github.ref == 'refs/heads/main'
+          && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       images: ${{ steps.what.outputs.images }}
       builds: ${{ steps.what.outputs.builds }}
       commit: ${{ steps.what.outputs.commit }}
+      publish: ${{ steps.what.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,19 +92,25 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
           REPOSITORY: ${{ github.repository }}
           TOOLING: ${{ github.workspace }}/.spec-tooling
         run: |
           set -euo pipefail
-          if [ "$EVENT" = push ] && [[ ! "$BEFORE" =~ ^0+$ ]]; then
+          if [ "$EVENT" = pull_request ]; then
+            images="$(git diff --name-only "$BASE" "$GITHUB_SHA" -- images \
+              | python3 "$TOOLING/scripts/nested_images.py" settle --repository "$REPOSITORY" --changed)"
+          elif [ "$EVENT" = push ] && [[ ! "$BEFORE" =~ ^0+$ ]]; then
             images="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- images \
               | python3 "$TOOLING/scripts/nested_images.py" settle --repository "$REPOSITORY" --changed)"
           else
             images="$(python3 "$TOOLING/scripts/nested_images.py" settle --repository "$REPOSITORY" </dev/null)"
           fi
-          python3 -I - "$images" "${GITHUB_SHA:0:12}" <<'PY'
+          publish=yes
+          [ "$EVENT" != pull_request ] || publish=no
+          python3 -I - "$images" "${GITHUB_SHA:0:12}" "$publish" <<'PY'
           import json, os, sys
-          images, commit = json.loads(sys.argv[1]), sys.argv[2]
+          images, commit, publish = json.loads(sys.argv[1]), sys.argv[2], sys.argv[3]
           platforms = (("linux/amd64", "ubuntu-24.04"), ("linux/arm64", "ubuntu-24.04-arm"))
           builds = [
               {**image, "platform": platform, "runner": runner, "arch": platform.split("/")[1]}
@@ -102,9 +118,12 @@ jobs:
               for platform, runner in platforms
           ]
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"images={json.dumps(images)}\nbuilds={json.dumps(builds)}\ncommit={commit}\n")
+              out.write(f"images={json.dumps(images)}\nbuilds={json.dumps(builds)}\ncommit={commit}\npublish={publish}\n")
           for image in images:
-              print(f"publishing {image['image']} at main-{commit} and {image['release']}-{commit}")
+              if publish == "yes":
+                  print(f"publishing {image['image']} at main-{commit} and {image['release']}-{commit}")
+              else:
+                  print(f"building {image['image']} at {image['release']}, publishing nothing from a pull request")
           if not images:
               print("::notice::the commit changes no image under images/, so nothing is published")
           PY
@@ -124,9 +143,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build on this platform and push by digest
+      - name: Build on this platform, and push by digest where the run publishes
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ needs.settle.outputs.publish == 'yes' && github.token || '' }}
+          PUBLISH: ${{ needs.settle.outputs.publish }}
           ACTOR: ${{ github.actor }}
           IMAGE: ${{ matrix.image }}
           CONTEXT: ${{ matrix.context }}
@@ -137,8 +157,13 @@ jobs:
           SOURCE: ${{ github.server_url }}/${{ github.repository }}
         run: |
           set -euo pipefail
-          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
           docker buildx create --use --driver docker-container --driver-opt "image=${BUILDKIT}" >/dev/null
+          if [ "$PUBLISH" != yes ]; then
+            docker buildx build "$CONTEXT" --platform "$PLATFORM" --output type=cacheonly
+            echo "${SERVICE} on ${PLATFORM} builds; a pull request publishes nothing"
+            exit 0
+          fi
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
           docker buildx build "$CONTEXT" \
             --platform "$PLATFORM" \
             --label "org.opencontainers.image.source=${SOURCE}" \
@@ -155,6 +180,7 @@ jobs:
           touch "digests/${digest#sha256:}"
           echo "${SERVICE} on ${PLATFORM} pushed as ${digest}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: needs.settle.outputs.publish == 'yes'
         with:
           name: digest.${{ matrix.service }}.${{ matrix.arch }}
           path: digests/*
@@ -163,7 +189,7 @@ jobs:
 
   publish:
     needs: [settle, build]
-    if: needs.settle.outputs.images != '[]'
+    if: needs.settle.outputs.images != '[]' && needs.settle.outputs.publish == 'yes'
     strategy:
       matrix:
         include: ${{ fromJSON(needs.settle.outputs.images) }}

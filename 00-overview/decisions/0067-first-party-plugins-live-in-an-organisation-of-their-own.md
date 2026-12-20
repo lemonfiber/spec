@@ -20,6 +20,10 @@ service of its plugin whose upstream publishes no image, one image named after t
 under its own, `ghcr.io/lemonfiber-plugins/<id>/<service>`, read as built in
 `lemonfiber-plugins/<id>`.
 
+**Amended** by `REPO-R113`: §2. Under the same name it may build, for a service whose upstream
+publishes an image, one on that image with its own patches, the service `<id>` included where
+`<id>-adapter` runs its own image.
+
 **Amends**:
 
 - [ADR-0041](0041-every-part-is-a-plugin-and-the-core-speaks-contracts.md): §4, each
