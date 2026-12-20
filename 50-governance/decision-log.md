@@ -974,6 +974,12 @@ Decisions about a repository outside this organisation, such as
 |---|---|
 | A place a request names in `varies` may hold a JSON number as well as a string, held to its shape by the number's JSON text, so `^[0-9]+$` holds a latency of `1` on one run and `2` on the next, as Trackarr's health answer holds each check's latency in milliseconds. Only numbers are added: a boolean, `null`, a list or an object at such a place is still refused. Decided by the user on 2026-12-20 | [ARCH-R955](../20-architecture/contracts/plugin-manifest.md) |
 
+## 2026-12-20
+
+| Decision | Where it lives |
+|---|---|
+| A plugin's repository may build, for a service whose upstream publishes an image, one on that image at a release pinned by digest with its own patches, under the same name as one it builds from source, `ghcr.io/lemonfiber-plugins/<id>/<service>`, the service `<id>` included where `<id>-adapter` runs its own image; the build fails wherever a line a patch replaces is gone, and a pull request changing `images/` builds it on both platforms and publishes nothing. LazyLibrarian's is the first: it fetches each NZB itself and uploads it to SABnzbd with `mode=addfile`, and serves no NZB, since SABnzbd has no network to the indexer whose address LazyLibrarian handed it. Chosen by the user on 2026-12-20 over setting the address SABnzbd fetches each NZB from to LazyLibrarian's unauthenticated `/nzbfile.nzb`, and over a login in that address, which SABnzbd logs | [REPO-R113](../30-repos/first-party-plugins.md), [ADR-0067](../00-overview/decisions/0067-first-party-plugins-live-in-an-organisation-of-their-own.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)
