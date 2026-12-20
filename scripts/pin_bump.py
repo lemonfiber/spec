@@ -80,8 +80,11 @@ from patterns import DIGEST
 MANIFEST_FILE, PROOFS_FILE = "plugin.toml", "proofs.json"
 MOVE_LIMIT, RECORDING_LIMIT = 64 * 1024, 1024 * 1024
 MANIFEST_LIMIT = plugin_pin.MANIFEST_LIMIT
-#: A contract as `speaks` names one, and a conformance case's file.
+#: A contract at its major, as a conformance directory names one, the same contract as
+#: `speaks` names one, at that major and a minor where it declares one (ARCH-R508), and a
+#: conformance case's file.
 CONTRACT = re.compile(r"\A[a-z0-9][a-z0-9.-]*@\d+\Z")
+SPOKEN = re.compile(r"\A(?P<major>[a-z0-9][a-z0-9.-]*@\d+)(?:\.\d+)?\Z")
 CASE = re.compile(r"\A[a-z0-9][a-z0-9_-]*\.json\Z")
 #: How many recordings left naming the old image a pull request lists by name.
 STALE_LISTED = 20
@@ -141,8 +144,9 @@ def fixtures(value: object) -> set[str]:
 
 def conformance_of(manifest: dict, image: str) -> set[str]:
     """The conformance directories of every contract answered from `image`, as
-    `conformance/<capability>@<major>`: those an adapter fronting a service that runs it
-    speaks, and those a service that runs it and fronts none speaks itself (ARCH-R344)."""
+    `conformance/<capability>@<major>` whatever minor `speaks` names (ARCH-R217): those an
+    adapter fronting a service that runs it speaks, and those a service that runs it and
+    fronts none speaks itself (ARCH-R344)."""
     services = manifest.get("service", [])
     running = {one.get("id") for one in services if one.get("image") == image}
     spoken = {
@@ -151,7 +155,9 @@ def conformance_of(manifest: dict, image: str) -> set[str]:
         if one.get("fronts", one.get("id")) in running
         for contract in one.get("speaks", [])
     }
-    return {f"{CONFORMANCE}/{contract}" for contract in spoken if CONTRACT.match(contract)}
+    return {
+        f"{CONFORMANCE}/{named['major']}" for named in map(SPOKEN.match, spoken) if named is not None
+    }
 
 
 def recordings_named(manifest: dict, image: str, relative: str) -> bool:
