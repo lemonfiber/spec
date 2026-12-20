@@ -406,7 +406,9 @@ stand-in answers there, over TLS under a throwaway authority the image is made t
 where the service reaches it so (`ARCH-R950`). A service that reads the host it reaches
 from a setting is pointed at the stand-in by a variable its manifest names in
 `stand_in_env`, which the recorder alone sets, to that stand-in's address alone
-(`ARCH-R956`). So a recording holds what the pinned image answers on its own, every run of
+(`ARCH-R956`). A setting an image reads only from a file it owns is written into the
+throwaway copy of its starting files before it first starts, from a file its manifest names
+in `recorded_files` (`ARCH-R957`). So a recording holds what the pinned image answers on its own, every run of
 `--check` takes it again the same way, and none depends on a host that is down or answers
 otherwise. A run proof has no network at all
 (`ARCH-R284`).
