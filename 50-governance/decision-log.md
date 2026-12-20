@@ -967,6 +967,12 @@ Decisions about a repository outside this organisation, such as
 | The request gate admits Ombi's content-sync read of Jellyfin's library, `GET /Users/{id}/Items`, with the parameters Ombi sends and only their values, films, series and episodes alone, and asks Jellyfin to leave each account's play state out of the answer, so the request service reads titles and their ids and writes nothing. Decided by the user on 2026-12-20 | [ARCH-R953](../20-architecture/contracts/capability-contracts.md), [lemonfiber-request-gate](../30-repos/lemonfiber-request-gate.md) |
 | A service that answers nothing a probe from outside can read, a database or a cache, declares `health = { kind = "command", run = [...] }`: lemonfiber writes it as the container's own health check, run by the engine inside the container in exec form with no shell, as the container's user and with only the container's environment, and every wait on the service, the recorder's among them, waits on it. A service declaring `joins` starts only once each sibling it names with such a health is healthy. Chosen by the user on 2026-12-19 over a retrying entrypoint in Trackarr's own image and a database image of the plugin's own, so Trackarr's application stops racing its database on a first start and in a recording. The field is `run`, chosen by the user on 2026-12-20, so a plugin manifest still declares no field named `command`. | [`ARCH-R952`](../20-architecture/contracts/stack-manifest.md) |
 
+## 2026-12-20
+
+| Decision | Where it lives |
+|---|---|
+| A place a request names in `varies` may hold a JSON number as well as a string, held to its shape by the number's JSON text, so `^[0-9]+$` holds a latency of `1` on one run and `2` on the next, as Trackarr's health answer holds each check's latency in milliseconds. Only numbers are added: a boolean, `null`, a list or an object at such a place is still refused. Decided by the user on 2026-12-20 | [ARCH-R955](../20-architecture/contracts/plugin-manifest.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)
