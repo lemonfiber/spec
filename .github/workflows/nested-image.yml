@@ -16,9 +16,14 @@
 # published under two tags, `main-<first 12 of the commit>` and `<release>-<first 12 of
 # the commit>`, and given a build-provenance attestation and an SBOM attestation per
 # platform from GitHub.
-# A tag already published is kept, never moved. Nothing pins the image: the manifest
-# names it at its second tag and the digest published under it, so its `tag` names the
-# upstream release, and `manifest-pin` moves only the image named after the repository.
+# A tag already published is kept, never moved. The manifest names it at its second tag
+# and the digest published under it, so its `tag` names the upstream release: once each
+# image is published, `manifest-pin`, called with `pin: nested`, moves every service of
+# plugin.toml running it to that tag and digest, and the `built_on.release` of each one
+# built on the upstream image the Dockerfile patches to the release it names, with every
+# recording taken again from it, on one rolling pull request for each image,
+# `release/nested-pin/<service>` (REPO-R114). A service not running it yet is pinned to
+# it by hand, once.
 #
 # A push or pull request whose change touches no `images/<service>/` builds nothing; a run
 # started by hand publishes every image under `images/`. A directory named as no service
@@ -28,7 +33,8 @@
 # lemonfiber builds, refuses the run before anything is built.
 #
 # Publishing and attesting hold the run's own token and nothing of the caller's secrets;
-# a pull request's build holds no token at all.
+# the release App's key reaches only the jobs of `manifest-pin` that hold it, which run
+# nothing of the repository's, and a pull request's build holds no token at all.
 #
 #   on:
 #     push:
@@ -40,8 +46,8 @@
 #   permissions:
 #     contents: read
 #   concurrency:
-#     group: ${{ github.workflow }}-${{ github.ref }}
-#     cancel-in-progress: false
+#     group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+#     cancel-in-progress: true
 #   jobs:
 #     images:
 #       permissions:
@@ -50,9 +56,15 @@
 #         id-token: write
 #         attestations: write
 #       uses: lemonfiber/spec/.github/workflows/nested-image.yml@<sha> # vX.Y.Z
+#       secrets:
+#         RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
 name: nested-image
 on:
   workflow_call:
+    secrets:
+      RELEASE_APP_KEY:
+        description: "The release App's private key, which writes each image's rolling pin pull request."
+        required: true
 
 permissions:
   contents: read
@@ -228,6 +240,27 @@ jobs:
           python3 "$TOOLING/scripts/published_index.py" publish --image "$IMAGE" --tag "main-$COMMIT" --tag "$RELEASE-$COMMIT" \
             --digests digests --repository "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --sha "$GITHUB_SHA" \
             --signer lemonfiber/spec/.github/workflows/nested-image.yml
+      - name: What was published, handed on to the pin
+        env:
+          SERVICE: ${{ matrix.service }}
+          IMAGE: ${{ matrix.image }}
+          RELEASE: ${{ matrix.release }}
+          COMMIT: ${{ needs.settle.outputs.commit }}
+          DIGEST: ${{ steps.index.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mkdir published
+          python3 -I - > "published/${SERVICE}.json" <<'PY'
+          import json, os, sys
+          tag = f"{os.environ['RELEASE']}-{os.environ['COMMIT']}"
+          json.dump({"service": os.environ["SERVICE"], "image": os.environ["IMAGE"], "tag": tag, "digest": os.environ["DIGEST"]}, sys.stdout)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: published.${{ matrix.service }}
+          path: published/*
+          if-no-files-found: error
+          retention-days: 1
       - name: Attest the index's build provenance
         if: steps.index.outputs.attest == 'yes'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
@@ -270,3 +303,58 @@ jobs:
           sbom-path: sbom-arm64.spdx.json
           push-to-registry: true
           create-storage-record: false
+
+  # Each image published, read back as the publish jobs handed it on and held to what the
+  # settle job said this run publishes, so no pin names an image or tag it did not.
+  published:
+    needs: [settle, publish]
+    if: needs.settle.outputs.images != '[]' && needs.settle.outputs.publish == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pins: ${{ steps.pins.outputs.pins }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: published.*
+          path: published
+          merge-multiple: true
+      - name: One pin for each image published
+        id: pins
+        env:
+          IMAGES: ${{ needs.settle.outputs.images }}
+          COMMIT: ${{ needs.settle.outputs.commit }}
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import json, os, pathlib, re
+          digest = re.compile(r"\Asha256:[0-9a-f]{64}\Z")
+          pins = []
+          for image in json.loads(os.environ["IMAGES"]):
+              read = json.loads(pathlib.Path("published", f"{image['service']}.json").read_text(encoding="utf-8"))
+              expected = {"service": image["service"], "image": image["image"], "tag": f"{image['release']}-{os.environ['COMMIT']}"}
+              if {key: read.get(key) for key in expected} != expected or not digest.match(str(read.get("digest"))):
+                  raise SystemExit(f"::error::{image['service']} was handed on as something this run did not publish")
+              pins.append({**expected, "digest": read["digest"], "built_on": image["built_on"]})
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"pins={json.dumps(pins)}\n")
+          PY
+
+  pin:
+    needs: published
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.published.outputs.pins) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/manifest-pin.yml
+    with:
+      image: ${{ matrix.image }}
+      tag: ${{ matrix.tag }}
+      digest: ${{ matrix.digest }}
+      pin: nested
+      service: ${{ matrix.service }}
+      built_on: ${{ matrix.built_on }}
+    secrets:
+      RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}

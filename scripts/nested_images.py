@@ -37,13 +37,16 @@ import sys
 import tomllib
 
 import orgs
+from patterns import DIGEST
 
 IMAGES = "images"
 DOCKERFILE = "Dockerfile"
 VERSION = re.compile(r"(?m)^ARG\s+VERSION=(\S+)\s*$")
 FROM = re.compile(r"(?im)^FROM\s+(?:--\S+\s+)*(\S+)")
 RELEASED = re.compile(r":\$(?:\{VERSION\}|VERSION\b)")
-PINNED = re.compile(r"\A(?P<image>[^\s:@/]+(?::\d+)?(?:/[^\s:@/]+)*):(?P<tag>[^\s:@/]+)@sha256:[0-9a-f]{64}\Z")
+PINNED = re.compile(
+    r"\A(?P<image>[^\s:@/]+(?::\d+)?(?:/[^\s:@/]+)*):(?P<tag>[^\s:@/]+)@(?P<digest>sha256:[0-9a-f]{64})\Z"
+)
 COMMIT = 12
 TAG = re.compile(rf"^[A-Za-z0-9_][A-Za-z0-9_.-]{{0,{127 - 1 - COMMIT}}}$")
 ADAPTER = "-adapter"
@@ -63,8 +66,9 @@ def release(dockerfile: str) -> str:
     return named[0]
 
 
-def patched(dockerfile: str, version: str) -> str | None:
-    """The upstream image `dockerfile` patches, where its last `FROM` takes the release's tag."""
+def base(dockerfile: str, version: str) -> dict[str, str] | None:
+    """The upstream image `dockerfile` patches, with the tag and digest it pins, where its
+    last `FROM` takes the release's tag; None where it builds from source."""
     stages = FROM.findall(dockerfile)
     if not stages or not RELEASED.search(stages[-1]):
         return None
@@ -73,7 +77,30 @@ def patched(dockerfile: str, version: str) -> str | None:
         raise Refused(f"patches {stages[-1]}, which pins no image by its release and digest")
     if orgs.built_in(pinned["image"]) is not None:
         raise Refused(f"patches {pinned['image']}, an image lemonfiber builds, not an upstream's")
-    return pinned["image"]
+    return {"image": pinned["image"], "tag": version, "digest": pinned["digest"]}
+
+
+def patched(dockerfile: str, version: str) -> str | None:
+    """The upstream image `dockerfile` patches, where its last `FROM` takes the release's tag."""
+    based = base(dockerfile, version)
+    return based["image"] if based else None
+
+
+def rebased(dockerfile: str, tag: str, digest: str) -> str:
+    """`dockerfile`, which patches an upstream image, built on that image at `tag` and
+    `digest` instead: its one `ARG VERSION=` and the digest its last `FROM` pins moved,
+    and nothing else."""
+    was = base(dockerfile, release(dockerfile))
+    if was is None:
+        raise Refused("patches no upstream image, so it has no base to move")
+    if not TAG.match(tag) or not DIGEST.match(digest):
+        raise Refused(f"cannot be moved to {tag!r} at {digest!r}")
+    named = VERSION.search(dockerfile)
+    written = f"{dockerfile[: named.start(1)]}{tag}{dockerfile[named.end(1) :]}"
+    last = list(FROM.finditer(written))[-1]
+    stage = written[last.start(1) : last.end(1)]
+    moved = stage.replace(f"@{was['digest']}", f"@{digest}")
+    return f"{written[: last.start(1)]}{moved}{written[last.end(1) :]}"
 
 
 def plugin_of(repository: str) -> tuple[str, str]:
@@ -107,7 +134,8 @@ def built(directory: pathlib.Path, own: str, services: dict[str, dict]) -> dict[
     image = f"{own}/{service}"
     if service in services and (runs := services[service].get("image")) not in {image, upstream} - {None}:
         raise Refused(f"{at} builds {image}, and service {service} runs {runs}")
-    return {"service": service, "context": at, "image": image, "release": version}
+    built_on = f"{upstream}:{version}" if upstream else ""
+    return {"service": service, "context": at, "image": image, "release": version, "built_on": built_on}
 
 
 def settled(root: pathlib.Path, repository: str, changed: list[str] | None) -> list[dict[str, str]]:

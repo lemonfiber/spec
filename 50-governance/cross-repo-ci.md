@@ -381,8 +381,13 @@ pins nothing from the merge of a pin (**OPS-R90**, **OPS-R91**). A first-party p
 building an image for another service of its plugin calls `nested-image`, which builds
 each `images/<service>/Dockerfile` a commit on main changes into
 `ghcr.io/lemonfiber-plugins/<id>/<service>` under `main-<commit>` and
-`<release>-<commit>`, the release the Dockerfile's `ARG VERSION` names, and pins
-nothing: the manifest names it at the second (**REPO-R112**, **OPS-R90**). Each plugin
+`<release>-<commit>`, the release the Dockerfile's `ARG VERSION` names; a pull
+request changing one builds it and publishes nothing. Once published, it moves every
+service of the manifest running the image to the second tag through `manifest-pin`,
+and its `built_on.release` to the release the image is built on, with every recording
+taken again, on one rolling pull request per image,
+`release/nested-pin/<service>`, which no bundle follows (**REPO-R112**, **REPO-R113**,
+**REPO-R114**, **OPS-R90**). Each plugin
 whose image the train tags calls `first-party-bundle` with the pin it follows, `adapter` or
 `image`, on each push to main: a job holding only the run's read token and no secret finds
 the pull request the pushed commit merged and answers only where the release App opened
@@ -394,7 +399,11 @@ environment, which deploys only from main and `v*` tags; `tell` runs in it where
 caller names no other.
 One whose manifest runs an upstream's image calls `upstream-pins` weekly, which moves each such
 pin to the newest release of its major and records every recording again from it, one
-rolling pull request per image (**REPO-R98**).
+rolling pull request per image (**REPO-R98**). So does one building an image on an
+upstream's, whose base `upstream-pins` moves the same way through `upstream-base`: the
+Dockerfile's release and digest alone, on `upstream-base/<service>`, recording nothing,
+since the image that merge publishes reaches the manifest through `manifest-pin`
+(**REPO-R114**).
 
 An exact commit is a copy, and a copy goes stale in silence. `workflow-pins` is
 what makes it say so. It reads every

@@ -939,7 +939,8 @@ class Workflows(unittest.TestCase):
 
     def test_the_plan_hands_on_each_image_and_counts_what_it_could_not_read(self):
         plan = self.root / "plan.json"
-        plan.write_text(json.dumps({"moves": [{**MOVE}], "problems": ["x: unread"]}))
+        base = {**MOVE, "branch": "upstream-base/sonarr", "dockerfile": "images/sonarr/Dockerfile"}
+        plan.write_text(json.dumps({"moves": [{**MOVE}], "bases": [base], "problems": ["x: unread"]}))
         subprocess.run(
             [
                 "python3",
@@ -951,8 +952,11 @@ class Workflows(unittest.TestCase):
             env=self.env(),
             check=True,
         )
-        self.assertEqual(self.output.read_text(), 'images=["lscr.io/linuxserver/sonarr"]\nproblems=1\n')
+        self.assertEqual(
+            self.output.read_text(), 'images=["lscr.io/linuxserver/sonarr"]\nbases=["sonarr"]\nproblems=1\n'
+        )
         self.assertIn("not read: x: unread", self.summary.read_text())
+        self.assertIn("`images/sonarr/Dockerfile` on `lscr.io/linuxserver/sonarr`", self.summary.read_text())
 
     def test_a_clean_bump_no_train_holds_is_armed_and_any_other_disarmed(self):
         called = yaml.safe_load((WORKFLOWS / "upstream-pin.yml").read_text())["jobs"]["pull-request"]["with"]
@@ -961,7 +965,8 @@ class Workflows(unittest.TestCase):
             "${{ needs.commit.outputs.clean == 'yes' && needs.commit.outputs.held != 'yes' }}",
         )
         self.assertEqual(
-            called["disarm"], "${{ needs.commit.outputs.clean != 'yes' || needs.commit.outputs.held == 'yes' }}"
+            called["disarm"],
+            "${{ needs.commit.outputs.clean != 'yes' || needs.commit.outputs.held == 'yes' }}",
         )
 
     def test_whether_a_train_holds_is_read_with_the_token_before_the_commit(self):
