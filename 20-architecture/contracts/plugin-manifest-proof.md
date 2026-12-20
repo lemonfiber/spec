@@ -393,9 +393,12 @@ naming it and each host it tried to reach, and nothing of that service is writte
 (`ARCH-R948`). A host outside the stack that a service has to reach for a case to answer,
 as a curator's catalogue or plex.tv, is named in its manifest's `stand_ins` with what a
 stand-in answers there, over TLS under a throwaway authority the image is made to trust
-where the service reaches it so (`ARCH-R950`). So a recording holds what the pinned image
-answers on its own, every run of `--check` takes it again the same way, and none depends on
-a host that is down or answers otherwise. A run proof has no network at all
+where the service reaches it so (`ARCH-R950`). A service that reads the host it reaches
+from a setting is pointed at the stand-in by a variable its manifest names in
+`stand_in_env`, which the recorder alone sets, to that stand-in's address alone
+(`ARCH-R956`). So a recording holds what the pinned image answers on its own, every run of
+`--check` takes it again the same way, and none depends on a host that is down or answers
+otherwise. A run proof has no network at all
 (`ARCH-R284`).
 
 **A request is recorded by asking it.** Each service is started once, from its pinned
