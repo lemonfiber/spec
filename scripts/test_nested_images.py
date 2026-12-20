@@ -420,7 +420,7 @@ class Workflow(workflow_steps.Scratch):
         self.assertIn("Attest the index's build provenance", named)
 
     def test_each_image_published_is_proposed_to_plugin_toml_through_manifest_pin(self):
-        self.assertEqual(WORKFLOW[True]["workflow_call"]["secrets"]["RELEASE_APP_KEY"]["required"], True)
+        self.assertIs(WORKFLOW[True]["workflow_call"]["secrets"]["RELEASE_APP_KEY"]["required"], True)
         self.assertEqual(JOBS["published"]["needs"], ["settle", "publish"])
         self.assertEqual(
             JOBS["published"]["if"],
