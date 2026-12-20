@@ -510,60 +510,9 @@ bundle or the operator makes (`F4-R12`), and a manifest has nowhere to write one
 
 ## `[[wiring]]` — how the stack's own services reach one service
 
-```toml
-[[wiring]]
-hostname = "comics"
-dashboard_group = "Library"
-dashboard_description = "Comics"
-dashboard_icon = "komga.png"
-```
-
-Six fields, and none of them names a service outside this plugin. The bundle's
-[`[[wiring]]`](bundle.md#wiring--a-choice-of-filler-or-a-link-by-name)
-is the other kind: the stack's choices of filler and its links by name between parts;
-this one is a plugin saying where its *own* entry goes, and lemonfiber writes
-both the route and the panel from it.
-
-| Field | Type | Required | Notes |
-|-------|------|----------|-------|
-| `service` | string | ✔ where the plugin declares more than one service | Which of this plugin's services this is about. Default: the only one. |
-| `hostname` | string | | The label in front of the operator's domain. A single DNS label — not a name, an address or a port. Default: the service's `id`. |
-| `dashboard_group` | string | | Which group on the bundled dashboard it appears under. Default: the group the stack uses for its tier. |
-| `dashboard_description` | string | | The line beside its entry on the dashboard, at most 60 characters on one line. Default: the manifest's `description`. |
-| `dashboard_icon` | string | | The icon its entry shows, named from the dashboard's own icon set: a file name ending `.png`, `.svg` or `.webp`, or an `mdi-` or `si-` name, of lowercase letters, digits, `.` and `-` alone. Never an address: the page fetches nothing a plugin points it at. Default: `<service id>.png`. |
-| `dashboard_hidden` | bool | | Whether the service has no entry on the dashboard. Default: `false`, an entry for every service with a port. |
-
-**An array, and one entry per service at most.** A hostname is a fact about one
-container rather than about a plugin, which only became visible once a plugin
-could declare two: a default taken from the plugin's own id would have given two
-services one address. A second wiring for the same service is refused naming the
-service — it has one address and one panel.
-
-A plugin that is installed and then has to be wired by hand is one the operator
-has to do the work lemonfiber exists to do. The bundled stack puts a household
-service behind Caddy and on Homepage; a plugin's service gets the same, written
-by lemonfiber from what the manifest already declares — the id and port to reach
-it on, the tier that decides whether it is reachable at all, and the description
-that goes beside it.
-
-**The tier governs, not the plugin.** Only `lan` and `proxied` services are proxied, because
-the bundled policy is that an admin surface does not get a hostname — every
-admin stanza in the shipped `Caddyfile` is commented out with what you would be
-accepting written next to it. A `loopback` service gets no route, and there is
-no field by which it can ask for one: a wiring giving one a `hostname` is
-refused, naming the service and the tier that decides it. That is the same reasoning as `ARCH-R88`: a
-plugin that could publish its own address could put an admin surface on the
-household network without touching anything `C6` inspects.
-
-**A link, not a widget.** The dashboard entry is an icon, a link and a description:
-the ones the wiring names, or `<service id>.png` and the description the manifest
-already carries. Every service with a port has one unless its wiring sets
-`dashboard_hidden`. The entry of the filler of `media.serve` links to where the
-household reaches it: through the filler of `stream.guard` where one runs, which then
-has no entry of its own. A widget reads a service's API with a
-credential, which means an adapter and a captured value — a recipe, arriving
-with `F8`. A plugin gets the panel that needs nothing and waits for the one that
-needs something.
+How the stack's own proxy and dashboard reach one of a plugin's services, its host name
+and its dashboard entry. The whole of `[[wiring]]` is on [its own
+page](plugin-manifest-wiring.md).
 
 ### What a request may ask for
 
@@ -931,6 +880,7 @@ unreadable.
 | **ARCH-R947** | `lemonfiber plugin record` MUST run every container it serves for a request recording (`ARCH-R295`) or a conformance case (`ARCH-R296`), each service, the adapter beside it, a rehearsal sibling (`ARCH-R554`) and a joined sibling (`ARCH-R917`), in the network namespace of a fence written as `ARCH-R435` writes one for a service held inside the stack, from the `fence` image the bundle pins by digest, the fence holding the recording's network and the ports `ARCH-R295` publishes; a container that runs inside another's network namespace MUST run inside that one's fence, and a container its shape grants `NET_ADMIN` (`ARCH-R237`) MUST run inside one too, the fence then holding it to its rules only as far as that container leaves them in place. lemonfiber MUST hand each fence the subnet and gateway of the recording's network; the names the run's containers answer to on it, as the only names it passes questions for; each stand-in the run answers, every party a case points its upstream at ([capability-contracts.md](capability-contracts.md), `ARCH-R321`, `ARCH-R326`) and every host a service names in `stand_ins` (`ARCH-R950`), as the only addresses outside that network it lets through; and `LEMONFIBER_FENCE_REPORTED=refusals` (`ARCH-R949`). It MUST start a container only once its fence reports healthy, and MUST give no container of the run a restart policy. Before it starts a fence, lemonfiber MUST run the image's `fence nftables reported` and `fence addresses` as `ARCH-R363` runs `fence nftables` and `fence addresses`; where the bundle pins no `fence` image, the probe does not answer `held` or the host's addresses are not known, it MUST take none of that service's recordings and MUST fail it at the step `fence`, naming why. A run proof still runs with no network (`ARCH-R284`), and an adapter lent for an import is no recording, which this does not hold. |
 | **ARCH-R948** | While `lemonfiber plugin record` waits on a service's health, performs its first run or claim, asks a request or asks a case, with `--check` or without, each refusal a fence of that run reports, a question for a name or a new connection it refused (`ARCH-R949`), save a connection to an address reserved for documentation (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `2001:db8::/32`), which reaches nothing anywhere and which a value a manifest records with may name, MUST fail that service at that step, naming the request or case being asked, or else the step, and each name or address refused, once each, in plain words, as `lookup-answers made radarr reach api.radarr.video, outside the recording, and a recorded run reaches nothing outside it`; a fence that exits while its service runs MUST fail the service at that step the same way, naming the fence's last line. A failed service has none of its recordings written (`ARCH-R295`). |
 | **ARCH-R950** | A service MAY declare `stand_ins`, a table from each host outside the stack it reaches, a DNS name, to a JSON file beneath the plugin's source standing in for that host: `port`, the port the service reaches it on; `tls`, whether it reaches it over TLS; `headers`, each header every answer carries; and `answers`, each `{ method, path, query, status, body }` as a party's stand-in answers ([capability-contracts.md](capability-contracts.md), `ARCH-R326`), `query` and `body` optional, at most 64 KiB in all. A manifest MUST be refused at `plugin check`, naming the service and the entry, where a host is not a DNS name or is a name a party or a service of the plugin answers to, the file is absent, outside the plugin's source, not of that shape or larger, or `tls` is true and the service declares no `trusts`, the absolute path inside its container of the certificate bundle its image trusts. `lemonfiber plugin record` MUST answer each stand-in on its own machine at the address its containers reach it by, on a port it chooses, MUST write the host into the service's fence's hosts file at that address and hand the fence `<host>:<port>:<chosen>` (`ARCH-R949`), MUST answer each request the file does not hold refused, as a party's stand-in does, and where `tls` is true MUST make for the run a throwaway certificate authority and a certificate made out to the host, answer over TLS with them, and mount a throwaway bundle holding that authority's certificate alone, read-only, at `trusts`, removing them with the service. lemonfiber MUST write neither `stand_ins` nor `trusts` into a service it installs, updates or lends. |
+| **ARCH-R956** | A service MAY declare `stand_in_env`, a table from the name of an environment variable to a host named in the `stand_ins` of that service or of the service it `fronts` (`ARCH-R950`). `lemonfiber plugin record` MUST start that service's container, in every run that takes a request recording (`ARCH-R295`) or asks a conformance case (`ARCH-R296`), with `--check` or without, with each such variable set to the address of that host's stand-in, written `<scheme>://<host>:<port>`: `https` where its file says `tls` and `http` otherwise, and the file's `port`. So a service that reads the host it reaches from a setting, rather than from its image, is pointed at the stand-in and at nothing else. A manifest MUST be refused at `plugin check`, naming `service <id>.stand_in_env.<name>`, where the name is not upper-case letters, digits and `_` starting with a letter or `_`, is a variable lemonfiber writes (`ARCH-R229`, `ARCH-R372`) or is declared in the same service's `env`, or where the host is in neither of those `stand_ins`. lemonfiber MUST write no `stand_in_env` variable into a service it installs, updates or lends. |
 | **ARCH-R490** | A plugin MAY ship, under `recordings/<service id>/files/` in its source, the files a service that declares `schedule` ([ARCH-R431](plugin-manifest.md)) leaves in its configuration directory when it runs, and `lemonfiber plugin record` MUST write each, as it is and at the same relative path in place of any starting file there, into the throwaway copy of that service's starting files it mounts for the adapter that `fronts` it (`ARCH-R296`), before it starts that adapter; lemonfiber MUST NOT write them anywhere else, at install, in a run proof or in a recording of any other service, a bundle MUST NOT carry them, and `lemonfiber plugin record` MUST fail that service, naming the path or the service, where they lie under a service that declares no `schedule`, where a symbolic link or anything that is neither a file nor a directory stands anywhere in that tree, or where they number more than 1024 files or weigh more than 8 MiB in all. |
 | **ARCH-R297** | `lemonfiber plugin record` MUST replace every credential its run made or read, an answer's credential its contract names among them (`ARCH-R327`), as made and URL-, base64- and JSON-encoded in either case, each container's id, hostname and addresses, and the name, kernel version and operating system the engine API reports for the machine it runs on, each wherever it appears, with `<redacted>` in every recording and in everything it prints, and MUST NOT write a recording still holding one; where a service's container, health, first run or any of its requests fails, or the engine or the pinned image is not available, it MUST write none of that service's recordings, leave those already there unchanged, go on to the next service and exit non-zero naming the service, the step and why with the last 50 lines of the container's log; a recording with no `note` yet MUST be written with an empty one and fail the run naming it; and it MUST remove every container and network it started whatever happened. |
 | **ARCH-R302** | A `[[claim]]` whose capability is provided by a service that an adapter of the same plugin `fronts` MUST NOT bind a probe whose vocabulary entry says `credential = "operator"`, and a manifest where one does MUST be refused naming the probe and the adapter; lemonfiber MUST NOT ask such a service anything with a credential it holds for it, MUST hold none for it but the secrets it mints for the plugin (`ARCH-R315`), MUST hand those to the adapter only through `upstream.json` (`ARCH-R317`) and to another plugin only as a credential that crosses (`F14-R18`, `F14-R20`), and MUST check what such a probe would check through the adapter's conformance cases (`ARCH-R296`). |
