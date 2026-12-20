@@ -19,9 +19,11 @@
 # A tag already published is kept, never moved. The manifest names it at its second tag
 # and the digest published under it, so its `tag` names the upstream release: once each
 # image is published, `manifest-pin`, called with `pin: nested`, moves every service of
-# plugin.toml running it to that tag and digest, with every recording taken again from
-# it, on one rolling pull request for each image, `release/nested-pin/<service>`
-# (REPO-R114). A service not running it yet is pinned to it by hand, once.
+# plugin.toml running it to that tag and digest, and the `built_on.release` of each one
+# built on the upstream image the Dockerfile patches to the release it names, with every
+# recording taken again from it, on one rolling pull request for each image,
+# `release/nested-pin/<service>` (REPO-R114). A service not running it yet is pinned to
+# it by hand, once.
 #
 # A push or pull request whose change touches no `images/<service>/` builds nothing; a run
 # started by hand publishes every image under `images/`. A directory named as no service
@@ -333,7 +335,7 @@ jobs:
               expected = {"service": image["service"], "image": image["image"], "tag": f"{image['release']}-{os.environ['COMMIT']}"}
               if {key: read.get(key) for key in expected} != expected or not digest.match(str(read.get("digest"))):
                   raise SystemExit(f"::error::{image['service']} was handed on as something this run did not publish")
-              pins.append({**expected, "digest": read["digest"]})
+              pins.append({**expected, "digest": read["digest"], "built_on": image["built_on"]})
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"pins={json.dumps(pins)}\n")
           PY
@@ -353,5 +355,6 @@ jobs:
       digest: ${{ matrix.digest }}
       pin: nested
       service: ${{ matrix.service }}
+      built_on: ${{ matrix.built_on }}
     secrets:
       RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}

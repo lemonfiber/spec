@@ -134,7 +134,8 @@ def built(directory: pathlib.Path, own: str, services: dict[str, dict]) -> dict[
     image = f"{own}/{service}"
     if service in services and (runs := services[service].get("image")) not in {image, upstream} - {None}:
         raise Refused(f"{at} builds {image}, and service {service} runs {runs}")
-    return {"service": service, "context": at, "image": image, "release": version}
+    built_on = f"{upstream}:{version}" if upstream else ""
+    return {"service": service, "context": at, "image": image, "release": version, "built_on": built_on}
 
 
 def settled(root: pathlib.Path, repository: str, changed: list[str] | None) -> list[dict[str, str]]:
