@@ -987,6 +987,12 @@ Decisions about a repository outside this organisation, such as
 | Claiming a Plex server opts the claiming plex.tv account out of the optional playback data and library statistics plex.tv keeps, through plex.tv's own privacy setting, and reads both back. Plex's server has no setting of its own for its analytics: the address it sends them to comes from that account's privacy answer. The form plex.tv takes the opt-outs in comes from a third-party client, not from Plex, so only the read-back counts one as held. A miss never fails the claim: the server is claimed, and the doctor reports each opt-out not held with plex.tv's answer, asks again on every run, and clears the finding once both read back as held. Decided by the user on 2026-12-20 ("Opt out at claim", then "Claim, report the miss") | [ARCH-R960](../20-architecture/contracts/capability-contracts-facets.md) |
 | For a member whose asks wait for approval, lemonfiber holds every ask itself, whatever account the request service holds for them, and files it as the request service's owner only once the operator approves it, the same for every request service and never relying on a service's own approval rules. The user chose "lemonfiber holds them" over an adapter refusing an ask on behalf of a member who does not approve their own; Ombi approves every ask an administrator files on a member's behalf | [ARCH-R961](../20-architecture/contracts/capability-contracts.md), [ARCH-R423](../20-architecture/contracts/capability-contracts.md), [D7-R16](../10-functional/features/d-content/d7-approval-quotas.md) |
 
+## 2026-12-21
+
+| Decision | Where it lives |
+|---|---|
+| The one conformance judge, read alike by `lemonfiber plugin conform`, every install and update and the core's build, refuses a recording whose `note` its author left empty, the sentence naming its stand-ins aside, and a file under `conformance/` that answers no case the plugin's adapters are asked, so a plugin's own tests call that judge rather than keep a copy of it. A plugin stays judged at the minor it declares: a case of an operation added in a newer minor is not owed. The user chose the core adopting both refusals over each plugin's copy keeping them, and the core's rule for newer minors over the copies' reading such a case as missing. Decided by the user on 2026-12-21 | [ARCH-R217](../20-architecture/contracts/capability-contracts.md), [ARCH-R375, ARCH-R510](../20-architecture/contracts/capability-contracts.md) |
+
 ## Related
 
 - [Change lifecycle](change-lifecycle.md)
