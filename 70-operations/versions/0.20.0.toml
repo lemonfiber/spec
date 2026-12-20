@@ -133,8 +133,8 @@
 # searches for UPnP devices and tuners whatever its settings say, is recorded inside the fence,
 # by the user's decision of 2026-12-20. `lemonfiber-fence` is searched for the fence's part.
 # `ARCH-R960` has claiming Plex opt the claiming account out of the playback data and library
-# statistics plex.tv keeps, failing the claim where it cannot, by the user's decision of
-# 2026-12-20. `plex` is searched.
+# statistics plex.tv keeps, the doctor reporting each it does not hold, by the user's decision
+# of 2026-12-20. `plex` and `lemonfiber` are searched.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
