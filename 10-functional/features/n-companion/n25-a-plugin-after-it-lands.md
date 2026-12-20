@@ -300,6 +300,7 @@ every appearance.
 | **N25-R40** | The app MUST show each setting's description beside the setting and each choice's beside that choice, wherever it shows a setting or offers changing one (`N25-R25`, `N25-R27`, `N25-R29`), as the stack carries them (`ARCH-R941`), as text alone: no markup read in it and no link made of an address in it. It MUST show them to the operator alone. |
 | **N25-R41** | Wherever the app shows a service held back waiting for a secret, it MUST offer the operator entering that secret there, in a field that never shows what is typed, sent as `settings-secret` (`ARCH-R942`), and MUST never show the value again, in what it answers, a refusal or anywhere else. |
 | **N25-R42** | Wherever the app shows a grant, asked in an install or update, given, declined, waiting or ended, it MUST show whose credential it carries as the stack's `owner` says: a service's by that service, as now, and the operator's own as theirs, by the name the credentials read gives its setting, never as a service's. The operator MUST approve or decline an operator's credential on a switch of its own in the reading, as every grant (`N25-R38`), and one waiting MUST be offered for granting with why its plugin's service is not handed it (`N25-R39`, `ARCH-R945`, `ARCH-R946`). It MUST be shown to the operator alone. |
+| **N25-R43** | Where the operator changes a setting the Usenet login is made of, the app MUST show, with what the change came to, each client the stack reports the login handed on to, as given it, still to be given it, or not given it with the stack's reason, as `consumers` carries them (`A7-R16`, `ARCH-R928`, `ARCH-R929`), and MUST NOT say a client has it where the stack does not. It MUST show them to the operator alone. |
 
 ## Notes
 
@@ -336,6 +337,7 @@ its `offer` (`ARCH-R145`, `ARCH-R146`). A record that cannot be read is refused 
 | `N25-R39` | `grants[]` gain `state` (`granted` or `waiting`) and `asks`; `credentials-grant` with `plugin` and `credential`; `granted`: `agreement`, `grant`, `restarts`, `unrestarted`; `PLUGIN-47` where no such grant is held or waiting; `revoked` and every ended grant gain `held`, true, and `rotate`, the command that takes the copy back | — |
 | `N25-R40` | `settings[]` and `settings[].choices[]` gain `description` | — |
 | `N25-R42` | every grant gains `owner`, `service` or `operator`: `install.would.granted[]` and the same under `update.install`, `installed[].granted[]` and `installed[].declined[]`, `grants[]`, the `grant` of `granted` and of `revoked`, and every ended grant; `of` is carried where `owner` is `service` and absent where it is `operator` | — |
+| `N25-R43` | `config` gains `consumers` on a landed change that replaced a credential handed on: each `consumer` and its `reach`, `updated`, `pending` with the `detail` that still has to happen, or `failed` with the `detail` why | — |
 
 ## Related
 

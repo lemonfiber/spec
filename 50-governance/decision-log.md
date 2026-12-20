@@ -973,6 +973,7 @@ Decisions about a repository outside this organisation, such as
 | Decision | Where it lives |
 |---|---|
 | A place a request names in `varies` may hold a JSON number as well as a string, held to its shape by the number's JSON text, so `^[0-9]+$` holds a latency of `1` on one run and `2` on the next, as Trackarr's health answer holds each check's latency in milliseconds. Only numbers are added: a boolean, `null`, a list or an object at such a place is still refused. Decided by the user on 2026-12-20 | [ARCH-R955](../20-architecture/contracts/plugin-manifest.md) |
+| Where the operator changes a setting the Usenet login is made of, the app shows with what the change came to each client the stack reports the login handed on to, as given it, still to be given it, or not given it with the stack's reason, and never says a client has it where the stack does not, to the operator alone, in 0.20.0. Decided by the user on 2026-12-20 | [N25-R43](../10-functional/features/n-companion/n25-a-plugin-after-it-lands.md) |
 
 ## Related
 
