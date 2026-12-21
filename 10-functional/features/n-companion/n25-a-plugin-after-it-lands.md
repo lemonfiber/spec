@@ -148,6 +148,34 @@ it did not.
 | The group of services held back | Waiting for you | Wacht op jou |
 | A value that is not a choice now | Needs {setting}: {values} | Vraagt {setting}: {values} |
 
+### A value that starts a service says what its proofs came to
+
+An install or an update starts only the services it does not hold back, and the
+proofs of each one it holds back are owed: neither asked nor passed. The act that
+gives such a service the last of what it waits for, a secret entered or a setting
+changed, starts it and asks them (`ARCH-R958`). What that act came to says so.
+
+A service a proof did not hold for is stopped again, and the value given is kept.
+A service that could not be stopped again is still running with a proof that did
+not hold, and the app says that first, with the stack's reason it could not be
+stopped. Proofs that held are listed too, after everything that did not, so one
+service stopped among three started reads as exactly that.
+
+Where the stack could not ask the proofs, or could not keep what they came to, it
+says why. The app shows that sentence and puts nothing of its own in its place;
+the proofs it covers are still owed.
+
+An installed plugin names each proof it still owes, as owed and never as passed,
+and the rehearsal of an install or update names each one it would leave owed apart
+from those it would ask.
+
+| Where | English | Dutch |
+|-------|---------|-------|
+| A service stopped again | Stopped again: its proof did not hold | Weer gestopt: het bewijs hield geen stand |
+| A service that could not be stopped | Still running: its proof did not hold, and it could not be stopped | Draait nog: het bewijs hield geen stand en hij kon niet worden gestopt |
+| The value, where a service was stopped again | What you gave is kept | Wat je gaf blijft bewaard |
+| A proof owed | Not asked yet | Nog niet gevraagd |
+
 ### Installed means proven and verified, and a failure says what went back
 
 An install is finished when its proofs held and the stack's own checks found
@@ -254,6 +282,13 @@ every appearance.
   reason; the install is not shown as undone.
 - **A plugin whose configuration directory still holds what its service wrote
   after an update went back.** Named as still standing.
+- **A secret entered or a setting changed that starts a service whose proof does
+  not hold.** The service is shown stopped again, beside the proof and what it
+  found, and the value as kept.
+- **A service that could not be stopped again.** Shown first, as still running
+  with a proof that did not hold, with the stack's reason; never as stopped.
+- **Proofs the stack could not ask, or whose answer it could not keep.** Shown in
+  the stack's words, and still owed.
 
 ## Requirements
 
@@ -302,6 +337,11 @@ every appearance.
 | **N25-R41** | Wherever the app shows a service held back waiting for a secret, it MUST offer the operator entering that secret there, in a field that never shows what is typed, sent as `settings-secret` (`ARCH-R942`), and MUST never show the value again, in what it answers, a refusal or anywhere else. |
 | **N25-R42** | Wherever the app shows a grant, asked in an install or update, given, declined, waiting or ended, it MUST show whose credential it carries as the stack's `owner` says: a service's by that service, as now, and the operator's own as theirs, by the name the credentials read gives its setting, never as a service's. The operator MUST approve or decline an operator's credential on a switch of its own in the reading, as every grant (`N25-R38`), and one waiting MUST be offered for granting with why its plugin's service is not handed it (`N25-R39`, `ARCH-R945`, `ARCH-R946`). It MUST be shown to the operator alone. |
 | **N25-R43** | Where the operator changes a setting the Usenet login is made of, the app MUST show, with what the change came to, each client the stack reports the login handed on to, as given it, still to be given it, or not given it with the stack's reason, as `consumers` carries them (`A7-R16`, `ARCH-R928`, `ARCH-R929`), and MUST NOT say a client has it where the stack does not. It MUST show them to the operator alone. |
+| **N25-R44** | Where entering a secret (`N25-R41`) or changing a setting (`N25-R12`, `N25-R25`, `N25-R30`) starts a service held back, the app MUST show, with what the act came to, each proof asked of a service it started and what asking it came to, as `proved` carries them: one that failed with every fault the stack found, and one that could not be run as that, with the stack's reason, and not as failed (`N25-R2`, `ARCH-R958`). A proof that held MUST be shown, after every service stopped again or left running and every proof that did not hold. It MUST be shown to the operator alone. |
+| **N25-R45** | Each service the stack reports stopped again because a proof owed it did not hold (`stopped`) MUST be shown as that, beside the proofs `N25-R44` shows did not hold, and the app MUST say that the value given was kept. It MUST NOT be shown as running, or as waiting for the value the act gave (`ARCH-R958`). It MUST be shown to the operator alone. |
+| **N25-R46** | Each service the stack reports a proof did not hold for and that it could not stop again (`unstopped`) MUST be named first in what the act came to, before anything else the app shows of it, as still running though a proof owed it did not hold, with the stack's reason it could not be stopped, in the stack's words. It MUST NOT be shown as stopped and MUST NOT be left out (`ARCH-R958`). It MUST be shown to the operator alone. |
+| **N25-R47** | Where the stack says why the proofs owed the services an act started could not be asked, or why what they came to could not be kept (`unasked`), the app MUST show it in the stack's words with what the act came to, MUST NOT put a reason of its own in its place, and MUST NOT show any of those proofs as owed no longer. Where the stack says no such thing, the app MUST NOT say that a proof went unasked (`N25-R2`, `ARCH-R958`). It MUST be shown to the operator alone. |
+| **N25-R48** | Each installed plugin, and the account of an install or an update, MUST show each proof the plugin owes (`owed`) as owed, never as passed or failed, by the title and service the plugin's declared proofs give it and by its id where they give none, and a plugin that owes a proof MUST NOT be shown as having had every proof hold. The rehearsal of an install or an update MUST show each proof it would leave owed apart from the proofs it would ask (`N25-R1`, `N25-R2`, `ARCH-R958`). It MUST be shown to the operator alone. |
 
 ## Notes
 
@@ -339,6 +379,11 @@ its `offer` (`ARCH-R145`, `ARCH-R146`). A record that cannot be read is refused 
 | `N25-R40` | `settings[]` and `settings[].choices[]` gain `description` | — |
 | `N25-R42` | every grant gains `owner`, `service` or `operator`: `install.would.granted[]` and the same under `update.install`, `installed[].granted[]` and `installed[].declined[]`, `grants[]`, the `grant` of `granted` and of `revoked`, and every ended grant; `of` is carried where `owner` is `service` and absent where it is `operator` | — |
 | `N25-R43` | `config` gains `consumers` on a landed change that replaced a credential handed on: each `consumer` and its `reach`, `updated`, `pending` with the `detail` that still has to happen, or `failed` with the `detail` why | — |
+| `N25-R44` | `settings`: `entered` and `change` carry `starts` and `proved`, each `proof`, `of`, `establishes` and `came_to` (`passed`, `failed` with `faults`, `unproven` with `why`) | — |
+| `N25-R45` | `settings`: `entered.stopped` and `change.stopped`, each a service | Which proof stopped which service: a proof that does not hold stops every service of its plugin the act started, so a stopped service is set beside the proofs of its plugin that did not hold |
+| `N25-R46` | `settings`: `entered.unstopped` and `change.unstopped`, each `service` and `because` | — |
+| `N25-R47` | `settings`: `entered.unasked` and `change.unasked`, absent where every owed proof was asked and what it came to kept | — |
+| `N25-R48` | `installed[].owed`, each a proof's id; `install.would.owed`, the same under `update.install`; the title and service of a declared proof from `installed[].request_proofs` and `installed[].run_proofs` | A title for the proof that asks a service to speak its contract, which no declared proof carries |
 
 ## Related
 

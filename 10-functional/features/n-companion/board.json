@@ -155,15 +155,17 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
+      "maturity": "building",
       "shipped": null,
-      "milestones": [],
-      "milestone": null,
+      "milestones": ["M11"],
+      "milestone": "M11",
       "priority": "P3",
       "labels": ["mobile", "quality", "queue", "ux"],
       "requires": ["N1", "D2"],
       "relates": ["D9", "C5", "N2", "N3", "N23"],
-      "versions": [],
+      "versions": [
+        {"version": "0.20.0", "status": "planned"}
+      ],
       "path": "n-companion/n8-what-comes-in.md"
     },
     {
