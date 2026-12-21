@@ -82,6 +82,8 @@ that revisiting the decision later starts from evidence rather than from scratch
 | [0067](0067-first-party-plugins-live-in-an-organisation-of-their-own.md) | First-party plugins live in an organisation of their own, named by their service | Accepted |
 | [0068](0068-lemonfiber-app-is-rendered-outside-the-organisation.md) | `lemonfiber.app` is rendered outside the organisation, from its repositories | Accepted |
 | [0069](0069-a-secret-a-service-waits-for-may-be-entered-over-the-web-api.md) | A secret a service waits for may be entered over the web API | Accepted |
+| [0070](0070-code-that-is-not-about-a-media-stack-comes-from-lunarlight.md) | Code that is not about a media stack comes from Lunarlight | Accepted |
+| [0071](0071-one-generator-reads-openapi-for-every-sdk.md) | One generator reads OpenAPI for every SDK | Accepted |
 
 > **Not here:** licensing. It's a project-governance choice, not an
 > architectural one — no component's design depends on it. See

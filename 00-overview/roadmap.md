@@ -51,7 +51,8 @@ stub** — a release refuses while a requirement it locks is not yet built
 | `0.22.0` | M12 | Safely reachable — remote access and one account | Planned |
 | `0.23.0` | M13 | See everything — metrics, dashboards, uptime | Planned |
 | `0.24.0` | M15 | Runs without Docker — engine abstraction, Podman, native — and the dashboard a bare `lemonfiber` opens | Planned |
-| `1.0.0` |  | The stable release of what `0.24.0` shipped — no new features, and the interfaces stop moving. | Planned |
+| `0.25.0` | M17 | General code comes from Lunarlight, with one generator for the four SDKs — no new features | Planned |
+| `1.0.0` |  | The stable release of what `0.25.0` shipped — no new features, and the interfaces stop moving. | Planned |
 
 ### Patch releases (hotfixes)
 
@@ -286,10 +287,10 @@ following only the README.
 
 ---
 
-## The rest of the way to `1.0.0` (M11–M16)
+## The rest of the way to `1.0.0` (M11–M17)
 
 There is one train and no second epoch: everything specced is built in a minor,
-the last of them `0.24.0`, and `1.0.0` is the stable release of what it shipped,
+the last of them `0.25.0`, and `1.0.0` is the stable release of what it shipped,
 from which the interfaces stop moving. Everything below ships as minors on that
 train, authored to the same bar as everything before them.
 
@@ -426,7 +427,7 @@ notification the trust checks already know how to send.
 
 ## M15 — Runs anywhere
 
-`0.24.0`, the last minor. The container engine becomes one implementation behind
+`0.24.0`, the last minor that adds features. The container engine becomes one implementation behind
 an abstraction rather than an assumption, which lifts the single-engine non-goal
 ([ADR-0010](decisions/0010-engine-abstraction-for-v2.md)). The same version closes
 M6 with the dashboard and ships M10's release engineering; a manifest names one
@@ -441,6 +442,26 @@ milestone, and its names M15.
 
 **Exit criteria:** the same stack starts, passes doctor and serves media under
 Docker, under Podman, and with no container runtime present.
+
+---
+
+## M17 — On Lunarlight
+
+`0.25.0`, the last minor. The code that is not about a media stack comes from
+[Lunarlight](../20-architecture/lunarlight.md), and lemonfiber keeps none of its own beside
+it ([ADR-0070](decisions/0070-code-that-is-not-about-a-media-stack-comes-from-lunarlight.md)).
+It adds no feature. It has a version to itself so that `1.0.0` ships code that has already
+been released once.
+
+| Deliverable | Notes |
+|-------------|-------|
+| Toolchain and ports | Lunarlight's minimum Rust, edition 2024, and its ports in place of the core's |
+| The parts that can move now | Credential withholding, registry reads, the environment file, schedules, pins, hashes |
+| The parts that wait on Lunarlight | HTTP in and out, files, device keys, certificates, the error model, notifications |
+| One SDK generator | OpenAPI in, four languages out ([ADR-0071](decisions/0071-one-generator-reads-openapi-for-every-sdk.md)) |
+
+**Exit criteria:** every row of the Lunarlight page has moved, the tests of the behaviour
+it replaced pass, and the contract comparison with `0.24.0` reports no change a move made.
 
 ## Beyond `1.0.0`
 

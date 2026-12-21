@@ -21,9 +21,9 @@ labels: [release, cli, verification]
 Turn the built product into something a stranger can install and run: signed,
 cross-platform artifacts, the paths people actually install through, and the
 proof that they work on a machine that is not a contributor's. Every feature is
-delivered in a minor release, and this one in the last of them, `0.24.0`, beside
-the dashboard a bare invocation opens. `1.0.0` is the stable release of what
-`0.24.0` shipped: it adds no feature and locks no goal
+delivered in a minor release, and this one in the last that adds any, `0.24.0`,
+beside the dashboard a bare invocation opens. `1.0.0` is the stable release of what
+the last minor, `0.25.0`, shipped: it adds no feature and locks no goal
 ([OPS-R30](../../../70-operations/staging.md)).
 
 ## Behaviour

@@ -1,9 +1,9 @@
-# **The stable release.** `1.0.0` releases what `0.24.0` shipped and adds no feature: it is
+# **The stable release.** `1.0.0` releases what `0.25.0` shipped and adds no feature: it is
 # marked `stable` and locks no goal (OPS-R30). From it on the interfaces lemonfiber is used
 # through stop moving: a change that breaks one is a new major (releasing.md, the
 # version-bump decision).
 version = "1.0.0"
-delivers  = "The stable release of what `0.24.0` shipped — no new features, and the interfaces stop moving."
+delivers  = "The stable release of what `0.25.0` shipped — no new features, and the interfaces stop moving."
 status  = "planned"
 stable  = true
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana"]

@@ -140,7 +140,9 @@ differs from what the artefact generates. The artefact stays the source; the Ope
 document is a rendering of it (`ARCH-R177`). It is one self-contained OpenAPI 3.1 document,
 every definition inlined under `components/schemas` rather than referred to in `defs/`, since
 many OpenAPI tools do not follow a reference into another file, and OpenAPI 3.1 takes the
-artefact's JSON Schemas as they are.
+artefact's JSON Schemas as they are. From `0.25.0` the SDKs are generated from an OpenAPI
+document the server's types generate
+([ADR-0071](../../00-overview/decisions/0071-one-generator-reads-openapi-for-every-sdk.md)).
 
 ## How the artefact reaches an SDK
 
