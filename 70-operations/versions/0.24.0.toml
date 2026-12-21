@@ -1,8 +1,8 @@
-# **The last minor: running without Docker, and the dashboard.** The container engine becomes one
+# **The last minor that adds features: running without Docker, and the dashboard.** The container engine becomes one
 # implementation behind an abstraction, Podman becomes a first-class alternative, and the stack can
 # run natively with no containers at all. A bare `lemonfiber` opens a live view of the stack, and the
-# release goes out through the signed, multi-platform pipeline on all three platforms. `1.0.0` is
-# the stable release of what this version ships.
+# release goes out through the signed, multi-platform pipeline on all three platforms. `0.25.0`
+# moves general code to Lunarlight, and `1.0.0` is the stable release of what that ships.
 #
 # 106 goals, seeded from the roadmap milestones this version serves: `J1` to `J3` from M15, `B3`
 # from M6 and `L1` from M10; frozen at stage-version (OPS-R30).

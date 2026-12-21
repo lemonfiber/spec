@@ -473,9 +473,10 @@ rather than the order the work happened to be written in. Three rules keep them
 honest.
 
 **`1.0.0` is a stable release, not a feature release.** Every feature ships in a
-minor, and the last of them, `0.24.0`, carries the dashboard a bare invocation
-opens beside the container-engine abstraction. `1.0.0` releases what `0.24.0`
-shipped, adds no feature and locks no goal: its manifest says `stable = true`
+minor, and the last to add any, `0.24.0`, carries the dashboard a bare invocation
+opens beside the container-engine abstraction. `0.25.0` replaces general code with
+[Lunarlight's](../20-architecture/lunarlight.md) and adds none. `1.0.0` releases what
+`0.25.0` shipped, adds no feature and locks no goal: its manifest says `stable = true`
 ([OPS-R30](#requirements)). What it promises is that the interfaces this product
 is used through stop moving, which no version before it can promise: from it on,
 a change that breaks one is a new major ([releasing](releasing.md#the-version-bump-decision)).
