@@ -40,6 +40,12 @@ included. The list is generated from what the surface routes by, and a route the
 that the list does not name fails CI, so a route the surface gains is one every client finds
 there rather than in the server's source.
 
+A schema says what a value looks like and not whether it may be shown. A session's token, a
+key and a password look like any other string, so an SDK generating a shape's debug output
+from its schema alone prints them. `ARCH-R962` marks each property whose value is a secret
+with `"x-lemonfiber-secret": true`, generated from the server's own types, and every SDK
+leaves a marked value out of what a shape is debugged, logged or printed as.
+
 Everything in the contract that a schema cannot express stays there, in prose, and every SDK
 implements it and tests it: the heartbeat, resumption that does not present pre-gap values as
 current, the token's placement, and the refusal on mismatch. **The
@@ -260,6 +266,12 @@ compares the two: every property of every `kinds/<kind>.json` in the vendored co
 fields its envelope carries, failing on any the envelope lacks (`ARCH-R454`). A field the
 server adds to the envelope then reaches each SDK as a red build on the pin that carries it,
 rather than as a gap a client finds by going without it.
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| **ARCH-R962** | The contract artefact MUST mark every property of a shape it describes whose value is a secret, a session's token, a key, a password or a credential an upstream issues, with `"x-lemonfiber-secret": true` beside the property's type, generated from the server's own types, and a test of the core MUST fail where a property it holds as secret is not marked. Every SDK MUST leave a marked property's value out of what its generated shape is debugged, logged or printed as. |
 
 ## Related
 

@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 272 goals, seeded from the roadmap milestone this version serves;
+# 273 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -148,6 +148,10 @@
 # only once the operator approves it, whatever account the request service holds for them, so
 # no request service's own approval rules decide what waits, by the user's decision of
 # 2026-12-20.
+# `ARCH-R962` has the contract artefact mark every property whose value is a secret with
+# `"x-lemonfiber-secret": true`, and every SDK leave a marked value out of what a shape is
+# debugged as, so a session's token printed by a client's debug output is not, by the user's
+# decision of 2026-12-21.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -321,6 +325,7 @@ goals   = [
     "ARCH-R959",
     "ARCH-R960",
     "ARCH-R961",
+    "ARCH-R962",
     "A7-R16",
     "A7-R17",
     "D4-R28",
