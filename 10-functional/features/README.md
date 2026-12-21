@@ -6,9 +6,9 @@
 written against, where every architecture and implementation decision must trace
 to a feature requirement here, not the other way round. **The ecosystem** adds
 four areas (H–K) plus F3, catalogued below the v1 areas and sequenced before
-`1.0.0` on the same train. Area **L — Release & distribution** spans both, and
-carries one release: L1 ships `1.0.0`, which is the scoped work of getting there
-rather than a summary of it. The generated [feature board](BOARD.md) lists every feature with
+`1.0.0` on the same train. Area **L — Release & distribution** spans both: L1
+ships in `0.24.0`, the last minor, and is the scoped work of getting there rather
+than a summary of it. `1.0.0` is the stable release of what `0.24.0` shipped. The generated [feature board](BOARD.md) lists every feature with
 how far it is built and the version it ships in; [`index.json`](index.json) is
 the same board for tools: the counts, the version train, and the `board.json` in
 each area's directory that lists its features.
@@ -251,13 +251,12 @@ Open-source-native metrics and monitoring — a second opinion, delivery-confirm
 
 ## L — Release & distribution
 
-Turning the built product into something a stranger can install and run. Each
-major release is its own scoped work — the distribution itself, not the features
-that came before it.
+Turning the built product into something a stranger can install and run: the
+distribution itself, not the features that came before it.
 
 | ID | Feature | Audience | Ships in |
 |----|---------|----------|----------|
-| [L1](l-release/l1-release-engineering.md) | v1 release engineering | Operator | `1.0.0` |
+| [L1](l-release/l1-release-engineering.md) | v1 release engineering | Operator | `0.24.0` |
 
 ## N — Companion
 

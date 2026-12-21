@@ -85,7 +85,7 @@ code, and the two move independently.
 | [C10](c-trust/c10-integration-keys.md) | Integration keys | C | operator | accepted | `0.18.0`, `0.20.0` |
 | [D4](d-content/d4-request-flow.md) | Household request flow | D | household | accepted | `0.11.0`, `0.19.2`, `0.20.0` |
 | [D11](d-content/d11-watching-what-the-house-holds.md) | Watching what the house holds | D | household | accepted | `0.18.0`, `0.19.2`, `0.20.0` |
-| [E3](e-maintenance/e3-backup-restore.md) | Backup & restore | E | operator | accepted | `0.14.0`, `0.18.0`, `0.3.0`, `1.0.0` |
+| [E3](e-maintenance/e3-backup-restore.md) | Backup & restore | E | operator | accepted | `0.14.0`, `0.18.0`, `0.24.0`, `0.3.0` |
 | [F3](f-extensibility/f3-stack-manifests.md) | Plugin manifests | F | operator | accepted | `0.16.0`, `0.20.0` |
 | [F4](f-extensibility/f4-capabilities.md) | The capability vocabulary | F | operator | accepted | `0.16.0`, `0.18.0`, `0.20.0` |
 | [F5](f-extensibility/f5-plugin-catalogue.md) | The plugin catalogue and what vouches for a plugin | F | operator | accepted | `0.17.0`, `0.18.0`, `0.20.0` |
@@ -97,13 +97,13 @@ code, and the two move independently.
 | [H4](h-glue/h4-subtitles.md) | Subtitles | H | both | accepted | `0.20.0` |
 | [H8](h-glue/h8-stats.md) | Playback statistics | H | both | accepted | `0.21.0` |
 | [K1](k-observability/k1-metrics.md) | Metrics & dashboards | K | operator | accepted | `0.23.0` |
-| [N1](n-companion/n1-companion-app.md) | The companion app | N | both | accepted | `0.17.0`, `0.18.0`, `0.19.2`, `0.20.0`, `1.0.0` |
-| [N2](n-companion/n2-operator-companion.md) | The operator's companion | N | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `1.0.0` |
-| [N3](n-companion/n3-household-companion.md) | The household's companion | N | household | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `1.0.0` |
+| [N1](n-companion/n1-companion-app.md) | The companion app | N | both | accepted | `0.17.0`, `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |
+| [N2](n-companion/n2-operator-companion.md) | The operator's companion | N | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |
+| [N3](n-companion/n3-household-companion.md) | The household's companion | N | household | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |
 | [N6](n-companion/n6-taking-a-copy.md) | Taking a copy, and putting it back | N | operator | accepted | — |
 | [N7](n-companion/n7-moving-in.md) | Moving in beside what is already there | N | operator | accepted | — |
 | [N8](n-companion/n8-what-comes-in.md) | What comes in, and where it got to | N | operator | accepted | — |
-| [N9](n-companion/n9-who-gets-in.md) | Who gets in, and what the stack holds for them | N | operator | accepted | `0.18.0`, `1.0.0` |
+| [N9](n-companion/n9-who-gets-in.md) | Who gets in, and what the stack holds for them | N | operator | accepted | `0.18.0`, `0.24.0` |
 | [N10](n-companion/n10-nobody-watching.md) | What the stack does when nobody is watching | N | operator | accepted | — |
 | [N11](n-companion/n11-the-record.md) | What was done, and where it came from | N | operator | accepted | — |
 | [N12](n-companion/n12-making-room.md) | Running out of room | N | operator | accepted | — |
@@ -118,7 +118,7 @@ code, and the two move independently.
 | [N24](n-companion/n24-choosing-and-trying.md) | Choosing how good, and trying one | N | operator | accepted | `0.20.0` |
 | [N26](n-companion/n26-what-the-glue-is-doing.md) | What the glue is doing | N | both | accepted | — |
 | [N28](n-companion/n28-finding-your-way.md) | Finding your way | N | operator | accepted | — |
-| [N30](n-companion/n30-testing-making-room-and-sharing-the-line.md) | Testing, making room and sharing the line | N | operator | accepted | `0.19.2`, `1.0.0` |
+| [N30](n-companion/n30-testing-making-room-and-sharing-the-line.md) | Testing, making room and sharing the line | N | operator | accepted | `0.19.2`, `0.24.0` |
 | [N31](n-companion/n31-asking-the-indexers.md) | Asking the indexers | N | operator | accepted | — |
 
 ## Building — work has started and is not finished
@@ -126,14 +126,14 @@ code, and the two move independently.
 | ID | Feature | Area | Audience | Status | Ships in |
 |----|---------|------|----------|--------|----------|
 | [A7](a-getting-started/a7-credential-management.md) | Credential management & rotation | A | operator | accepted | `0.13.0`, `0.18.0`, `0.20.0` |
-| [B3](b-running/b3-dashboard.md) | Live dashboard | B | operator | accepted | `0.18.0`, `0.5.0`, `1.0.0` |
+| [B3](b-running/b3-dashboard.md) | Live dashboard | B | operator | accepted | `0.18.0`, `0.24.0`, `0.5.0` |
 | [B4](b-running/b4-logs.md) | Log viewing | B | operator | accepted | `0.21.0`, `0.8.0` |
 | [B9](b-running/b9-notification-backends.md) | Open notification back-ends | B | both | accepted | `0.23.0` |
 | [F14](f-extensibility/f14-every-part-is-a-plugin.md) | Every part is a plugin | F | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0` |
-| [G11](g-ux/g11-operator-web-console.md) | The operator's web console | G | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.23.0`, `1.0.0` |
+| [G11](g-ux/g11-operator-web-console.md) | The operator's web console | G | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.23.0`, `0.24.0` |
 | [H6](h-glue/h6-library-cleanup.md) | Library cleanup | H | both | accepted | `0.21.0` |
 | [K2](k-observability/k2-uptime.md) | Uptime monitoring | K | operator | accepted | `0.19.2`, `0.23.0` |
-| [N25](n-companion/n25-a-plugin-after-it-lands.md) | A plugin after it lands | N | operator | accepted | `0.18.0`, `0.20.0`, `1.0.0` |
+| [N25](n-companion/n25-a-plugin-after-it-lands.md) | A plugin after it lands | N | operator | accepted | `0.18.0`, `0.20.0`, `0.24.0` |
 
 ## Planned — specified, not yet built
 
@@ -146,7 +146,7 @@ code, and the two move independently.
 | [J1](j-runtime/j1-engine-abstraction.md) | Container-engine abstraction | J | operator | draft | `0.24.0` |
 | [J2](j-runtime/j2-podman.md) | Running under Podman | J | operator | draft | `0.24.0` |
 | [J3](j-runtime/j3-native.md) | Running natively, without containers | J | operator | draft | `0.24.0` |
-| [L1](l-release/l1-release-engineering.md) | v1 release engineering | L | operator | accepted | `1.0.0` |
+| [L1](l-release/l1-release-engineering.md) | v1 release engineering | L | operator | accepted | `0.24.0` |
 
 ## Withdrawn — no longer to be built
 

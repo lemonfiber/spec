@@ -1,13 +1,53 @@
-# **Running without Docker.** The container engine becomes one implementation behind an abstraction, Podman becomes a first-class alternative, and the stack can run natively with no containers at all. A different product generation, which is why it is a major.
+# **The last minor: running without Docker, and the dashboard.** The container engine becomes one
+# implementation behind an abstraction, Podman becomes a first-class alternative, and the stack can
+# run natively with no containers at all. A bare `lemonfiber` opens a live view of the stack, and the
+# release goes out through the signed, multi-platform pipeline on all three platforms. `1.0.0` is
+# the stable release of what this version ships.
 #
-# 42 goals, seeded from the roadmap milestone this version serves;
-# frozen at stage-version (OPS-R30).
+# 106 goals, seeded from the roadmap milestones this version serves: `J1` to `J3` from M15, `B3`
+# from M6 and `L1` from M10; frozen at stage-version (OPS-R30).
+# `N1-R2` and `N1-R5` are the companion's parity with every other surface, in what it
+# offers and in what it lets an operator set; `N25-R15` is that parity for proving a
+# plugin again, `N25-R16` to `N25-R20` for running a plugin's demand recipe,
+# `N30-R10` and `N30-R11` for running every check or a group of them, and `N25-R21`
+# to `N25-R24` with `N9-R12` for a third-party plugin's grants. They are cited in
+# `lemonfiber-native`, which is searched and not tagged.
+# `N3-R42` to `N3-R44` are that parity for a member signing in by a code, `N3-R45` and
+# `N1-R79` the requirements that excuse the app from `play` and from replacing the
+# pairing certificate, by the maintainer's decisions of 2026-11-19.
+# `ARCH-R447` and `ARCH-R448` serve what a stop would interrupt and how the surface is
+# served to a remote caller, `N1-R81` and `N2-R42` are the companion's operator screens
+# for them, and `N1-R80` excuses it from the kinds the core answers only to its command
+# line or to the web surface itself, by the maintainer's decisions of 2026-11-20.
+# `ARCH-R449` lists every decision setup makes on the `config` read, `N1-R82` is the
+# companion's screen for changing each, and `N1-R83` keeps credentials and autostart at
+# the machine, by the maintainer's decisions of 2026-11-21.
+# `N1-R84` to `N1-R86` excuse the companion from exporting the logs, importing authenticator
+# metadata, and a browser's push key and wake reads, decided by main while the user was
+# away on 2026-12-13.
+# `ARCH-R454` has every SDK hand its caller every field an envelope carries beside `data`,
+# checked in each SDK's CI, by the maintainer's decision of 2026-11-23. The four SDKs are
+# searched for it.
+# `ARCH-R455` has a resumed stream hand back the newest `start` and `pull` line of each item
+# beside the records it keeps, by the maintainer's decision of 2026-11-24.
+# `E3-R17` to `E3-R19` have a running backup or restore say how far it has got, slowed on
+# purpose or stalled, from one reading the core keeps, and `ARCH-R456` and `ARCH-R457` serve
+# that reading as a read and on the stream, by the maintainer's decision of 2026-11-24.
+# `G11-R6` to `G11-R9` are the web console's side of that reading and of `ARCH-R281`: a running
+# copy drawn on the disk screen, and a note on the overview's alerts panel where a resumed
+# stream's replay says `partial`, shown to the operator alone, by the maintainer's decisions
+# of 2026-11-25. They are the web surface's, so `lemonfiber-web` is searched; it is not tagged.
+# `G11-R10` to `G11-R13` and `G11-R16` are the web console's side of `ARCH-R447`, `ARCH-R448`,
+# `ARCH-R449` and `ARCH-R453`: what a stop, an update, an uninstall, a configuration change, a
+# restart or a switch would interrupt, named before the yes; how the console itself is served,
+# with an alarm on the settings while it is served unencrypted to the network; and the choices
+# setup made with the areas left unmanaged, by the maintainer's decisions of 2026-11-26.
 version = "0.24.0"
 milestone = "M15"   # Runs anywhere
-delivers  = "Runs without Docker — engine abstraction, Podman, native"
+delivers  = "Runs without Docker — engine abstraction, Podman, native — and the dashboard a bare `lemonfiber` opens"
 status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana"]
-satisfied_in = ["lemonfiber", "jellyfin"]
+satisfied_in = ["lemonfiber", "jellyfin", "lemonfiber-native", "lemonfiber-web", "sdk-php", "sdk-ts", "sdk-python", "sdk-rust"]
 goals   = [
     "J1-R1",
     "J1-R2",
@@ -51,6 +91,70 @@ goals   = [
     "J3-R12",
     "J3-R13",
     "J3-R14",
+    "B3-R1",
+    "B3-R4",
+    "B3-R9",
+    "B3-R10",
+    "B3-R12",
+    "B3-R13",
+    "B3-R14",
+    "L1-R1",
+    "L1-R2",
+    "L1-R3",
+    "L1-R4",
+    "L1-R5",
+    "L1-R6",
+    "L1-R7",
+    "L1-R8",
+    "L1-R9",
+    "L1-R10",
+    "N1-R2",
+    "N1-R5",
+    "N1-R79",
+    "N1-R80",
+    "N1-R81",
+    "N2-R42",
+    "ARCH-R447",
+    "ARCH-R448",
+    "ARCH-R449",
+    "N1-R82",
+    "N1-R83",
+    "N1-R84",
+    "N1-R85",
+    "N1-R86",
+    "ARCH-R454",
+    "ARCH-R455",
+    "E3-R17",
+    "E3-R18",
+    "E3-R19",
+    "ARCH-R456",
+    "ARCH-R457",
+    "N3-R42",
+    "N3-R43",
+    "N3-R44",
+    "N3-R45",
+    "N25-R15",
+    "N25-R16",
+    "N25-R17",
+    "N25-R18",
+    "N25-R19",
+    "N25-R20",
+    "N25-R21",
+    "N25-R22",
+    "N25-R23",
+    "N25-R24",
+    "N9-R12",
+    "N30-R10",
+    "N30-R11",
+    "G11-R6",
+    "G11-R7",
+    "G11-R8",
+    "G11-R9",
+    "G11-R10",
+    "G11-R11",
+    "G11-R12",
+    "G11-R13",
+    "G11-R16",
 ]
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.

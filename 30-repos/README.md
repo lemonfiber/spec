@@ -45,6 +45,7 @@ flowchart TD
         plugins["lemonfiber-plugins<br/>the reviewed catalogue"]
         servarrkit["adapter-kit-servarr<br/>what the Servarr adapters share"]
         musickit["adapter-kit-music<br/>what the music curators' adapters share"]
+        jellyfinkit["adapter-kit-jellyfin<br/>what the Jellyfin and Emby adapters share"]
         tap["homebrew-tap<br/>generated formula"]
         docs["website-docs.lemonfiber.app<br/>the documentation text"]
         lfdev["tool-lfdev<br/>the developer command line"]
@@ -75,6 +76,7 @@ flowchart TD
     spec -->|board snapshot| lfdev
     servarrkit -->|taken by commit by the Servarr adapters| parts
     musickit -->|taken by commit by the music curators' adapters| parts
+    jellyfinkit -->|taken by commit by the Jellyfin and Emby adapters| parts
     gh -.->|inherited by| impl
     spec -.->|governs all| impl
 ```
@@ -148,13 +150,14 @@ flowchart TD
 | `lemonfiber-plugins/grafana` | [first-party-plugins.md](first-party-plugins.md) | Rust | Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside lemonfiber-grafana's image, which it pins, provisioned read-only from the dashboards the core generates, so the train tags it |
 | `adapter-kit-servarr` | [adapter-kit-servarr.md](adapter-kit-servarr.md) | Rust | One copy of the Servarr client, taken by each Servarr adapter at a commit |
 | `adapter-kit-music` | [adapter-kit-music.md](adapter-kit-music.md) | Rust | One copy of music.curate as a music curator answers it, taken by each music curator's adapter at a commit |
+| `adapter-kit-jellyfin` | [adapter-kit-jellyfin.md](adapter-kit-jellyfin.md) | Rust | One copy of the Jellyfin-family client and the contracts as Jellyfin and Emby answer them alike, taken by each of their adapters at a commit |
 | `homebrew-tap` | [homebrew-tap.md](homebrew-tap.md) | Ruby | Generated; exists so `brew` works |
 | `website-docs.lemonfiber.app` | [website-docs.md](website-docs.md) | Markdown | The documentation's own pages, rendered at lemonfiber.app/docs; nothing here builds a site |
 | `tool-lfdev` | [tool-lfdev.md](tool-lfdev.md) | Python | Every write is a pull request under the person's own credentials |
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those seventy-two are the repositories this specification governs, which is not the
+Those seventy-three are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))
@@ -308,7 +311,7 @@ and the copy of each first-party plugin it pins
 the pin says exactly which stack a given binary ships.
 
 **`lemonfiber` → `homebrew-tap` (generation).** `lemonfiber`'s release CI regenerates the
-formula once the Homebrew publish job is enabled at `1.0.0` (`L1-R3`). The tap is
+formula once the Homebrew publish job is enabled at `0.24.0` (`L1-R3`). The tap is
 downstream of every `lemonfiber` release and is otherwise inert.
 
 **The repositories → lemonfiber.app (read on GitHub).** The site in

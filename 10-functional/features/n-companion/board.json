@@ -11,7 +11,7 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": ["M14", "M16", "M11", "M6"],
+      "milestones": ["M14", "M16", "M11", "M15"],
       "milestone": "M14",
       "priority": "P1",
       "labels": ["mobile", "security", "ux"],
@@ -22,7 +22,7 @@
         {"version": "0.18.0", "status": "released"},
         {"version": "0.19.2", "status": "released"},
         {"version": "0.20.0", "status": "planned"},
-        {"version": "1.0.0", "status": "planned"}
+        {"version": "0.24.0", "status": "planned"}
       ],
       "path": "n-companion/n1-companion-app.md"
     },
@@ -35,7 +35,7 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": ["M14", "M16", "M11", "M6"],
+      "milestones": ["M14", "M16", "M11", "M15"],
       "milestone": "M14",
       "priority": "P1",
       "labels": ["mobile", "ux", "verification"],
@@ -45,7 +45,7 @@
         {"version": "0.18.0", "status": "released"},
         {"version": "0.19.2", "status": "released"},
         {"version": "0.20.0", "status": "planned"},
-        {"version": "1.0.0", "status": "planned"}
+        {"version": "0.24.0", "status": "planned"}
       ],
       "path": "n-companion/n2-operator-companion.md"
     },
@@ -58,7 +58,7 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": ["M14", "M16", "M11", "M6"],
+      "milestones": ["M14", "M16", "M11", "M15"],
       "milestone": "M14",
       "priority": "P2",
       "labels": ["mobile", "household", "ux"],
@@ -68,7 +68,7 @@
         {"version": "0.18.0", "status": "released"},
         {"version": "0.19.2", "status": "released"},
         {"version": "0.20.0", "status": "planned"},
-        {"version": "1.0.0", "status": "planned"}
+        {"version": "0.24.0", "status": "planned"}
       ],
       "path": "n-companion/n3-household-companion.md"
     },
@@ -175,7 +175,7 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": ["M14", "M6"],
+      "milestones": ["M14", "M15"],
       "milestone": "M14",
       "priority": "P3",
       "labels": ["mobile", "household", "security", "ux"],
@@ -183,7 +183,7 @@
       "relates": ["A7", "G5", "G6", "N2", "N3"],
       "versions": [
         {"version": "0.18.0", "status": "released"},
-        {"version": "1.0.0", "status": "planned"}
+        {"version": "0.24.0", "status": "planned"}
       ],
       "path": "n-companion/n9-who-gets-in.md"
     },
@@ -475,7 +475,7 @@
       "status": "accepted",
       "maturity": "building",
       "shipped": null,
-      "milestones": ["M14", "M11", "M6"],
+      "milestones": ["M14", "M11", "M15"],
       "milestone": "M14",
       "priority": "P3",
       "labels": ["mobile", "extensibility", "ux"],
@@ -484,7 +484,7 @@
       "versions": [
         {"version": "0.18.0", "status": "released"},
         {"version": "0.20.0", "status": "planned"},
-        {"version": "1.0.0", "status": "planned"}
+        {"version": "0.24.0", "status": "planned"}
       ],
       "path": "n-companion/n25-a-plugin-after-it-lands.md"
     },
@@ -573,7 +573,7 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": ["M16", "M6"],
+      "milestones": ["M16", "M15"],
       "milestone": "M16",
       "priority": "P2",
       "labels": ["mobile", "verification", "storage", "network"],
@@ -581,7 +581,7 @@
       "relates": ["N10", "N12", "N6", "C2", "B2"],
       "versions": [
         {"version": "0.19.2", "status": "released"},
-        {"version": "1.0.0", "status": "planned"}
+        {"version": "0.24.0", "status": "planned"}
       ],
       "path": "n-companion/n30-testing-making-room-and-sharing-the-line.md"
     },

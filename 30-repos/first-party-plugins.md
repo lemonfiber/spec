@@ -228,7 +228,9 @@ part deletes that adapter (`ARCH-R266`).
 
 The adapters in front of Sonarr, Radarr, Lidarr and Prowlarr take the client they share
 from [`adapter-kit-servarr`](adapter-kit-servarr.md) at a commit, and hold only what their
-own upstream alone answers (`REPO-R99`).
+own upstream alone answers (`REPO-R99`). The adapters in front of Jellyfin and Emby take
+the client of their API family and what both answer alike from
+[`adapter-kit-jellyfin`](adapter-kit-jellyfin.md) at a commit (`REPO-R115`).
 
 ## What its CI runs
 
@@ -347,6 +349,7 @@ and the pin moves by a reviewed pull request on the catalogue
 - [ADR-0041](../00-overview/decisions/0041-every-part-is-a-plugin-and-the-core-speaks-contracts.md) — every part is a plugin, and the core speaks contracts
 - [bundle.md](../20-architecture/contracts/bundle.md) — how the bundle pins each of these
 - [adapter-kit-servarr](adapter-kit-servarr.md) — the client the Servarr adapters share
+- [adapter-kit-jellyfin](adapter-kit-jellyfin.md) — what the Jellyfin and Emby adapters share
 - [lemonfiber-plugins](lemonfiber-plugins.md) — where the bundle lives, and the CI that holds each copy to its origin
 - [releasing](../70-operations/releasing.md) — `OPS-R86`, `OPS-R90`, `OPS-R91`
 - [plugin-manifest-proof](../20-architecture/contracts/plugin-manifest-proof.md#what-a-recording-is) — how `lemonfiber plugin record` takes every recording again when a pin moves
