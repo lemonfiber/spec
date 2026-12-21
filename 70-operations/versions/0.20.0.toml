@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 280 goals, seeded from the roadmap milestone this version serves;
+# 290 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -159,9 +159,13 @@
 # `N25-R44` to `N25-R48` have the app show what a secret entered or a setting changed came
 # to for the services it started: each proof asked and what it came to, each service stopped
 # again and, first, each that could not be stopped, with the stack's reason, why proofs were
-# not asked where the stack says so, and each proof an installed plugin still owes; `N8-R10`
-# has its trace name each curator it could not read and not say nobody asked for the item,
-# all to the operator alone, by the user's decision of 2026-12-21.
+# not asked where the stack says so, and each proof an installed plugin still owes, and
+# `ARCH-R976` has the core keep a mark on each service such a proof stopped again or could
+# not stop, in status, until the proofs hold or it is stopped or removed, so the app, the
+# web console and the terminal show it after the act, by the user's decisions of
+# 2026-12-21. `N8-R10` has the app's trace name each curator it could not read and not say
+# nobody asked for the item, and `N8-R1` to `N8-R9`, which no version locked, ship with it,
+# by the user's decision of 2026-12-21.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -390,6 +394,16 @@ goals   = [
     "N25-R46",
     "N25-R47",
     "N25-R48",
+    "ARCH-R976",
+    "N8-R1",
+    "N8-R2",
+    "N8-R3",
+    "N8-R4",
+    "N8-R5",
+    "N8-R6",
+    "N8-R7",
+    "N8-R8",
+    "N8-R9",
     "N8-R10",
     "C6-R31",
     "C6-R32",
