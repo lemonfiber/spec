@@ -285,6 +285,11 @@ gates = []
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
+name = "adapter-kit-jellyfin"
+gates = []
+hooks = ["commit-msg", "pre-push"]
+
+[[repo]]
 name = "jellyfin"
 gates = []
 hooks = ["commit-msg", "pre-push"]
