@@ -377,7 +377,11 @@ a service an adapter fronts changes more than a pin, since the adapter's build r
 both from the manifest, so it publishes the adapter. A first-party plugin with an adapter
 calls `adapter-release`, which publishes the adapter's image from main and from a train
 tag and writes its digest and tag into the manifest on one rolling pull request, and
-pins nothing from the merge of a pin (**OPS-R90**, **OPS-R91**). A first-party plugin
+pins nothing from the merge of a pin (**OPS-R90**, **OPS-R91**). It checks the adapter's
+crate on every pull request through `adapter-rust`, which a kit adapters take calls too,
+and the adapter's image through `adapter-image`, which builds it and runs it as
+lemonfiber runs it; it holds no copy of either, and leaves taking its recordings again
+to `first-party-plugin`'s `live` job (**REPO-R119**). A first-party plugin
 building an image for another service of its plugin calls `nested-image`, which builds
 each `images/<service>/Dockerfile` a commit on main changes into
 `ghcr.io/lemonfiber-plugins/<id>/<service>` under `main-<commit>` and
