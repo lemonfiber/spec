@@ -385,6 +385,16 @@ class BadInput(Catalogue):
         self.assertEqual(code, 2)
         self.assertIn("locks no goals", said)
 
+    def test_a_stable_release_locking_nothing_has_nothing_unbuilt(self):
+        self.feature("B6", "planned")
+        pathlib.Path("70-operations/versions/1.0.0.toml").write_text(
+            'version = "1.0.0"\nstatus = "staged"\nstable = true\nrepos = ["lf"]\ngoals = []\n',
+            encoding="utf-8",
+        )
+        code, said = self.act("1.0.0")
+        self.assertEqual(code, 0, said)
+        self.assertIn("every requirement this version locks is built", said)
+
     def test_a_missing_tracker_is_named(self):
         """Without it a `building` feature cannot be asked about at all, and the
         gate would have to guess in whichever direction its default pointed."""

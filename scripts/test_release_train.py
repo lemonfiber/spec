@@ -309,6 +309,8 @@ class GateTests(Workspace):
         empty = pathlib.Path("70-operations/versions/0.2.0.toml")
         with self.assertRaises(SystemExit):
             gate.load_goals(empty)
+        empty.write_text('version = "0.2.0"\nstable = true\nrepos = ["lf"]\ngoals = []\n', encoding="utf-8")
+        self.assertEqual(gate.load_goals(empty), [])
 
     def test_parse_repos_ok_and_bad(self):
         self.repo("checkouts/lf")
@@ -823,6 +825,16 @@ class CheckStageableTests(Workspace):
         code, out = run_main(check_stageable, ["0.2.0"])
         self.assertNotEqual(code, 0)
         self.assertIn("locks no goal", out)
+
+    def test_a_stable_release_locks_no_goal_and_is_stageable(self):
+        stable = pathlib.Path("70-operations/versions/1.0.0.toml")
+        head = 'version = "1.0.0"\nstatus = "planned"\nstable = true\nrepos = ["lf"]\n'
+        stable.write_text(f"{head}goals = []\n", encoding="utf-8")
+        self.assertEqual(run_main(check_stageable, ["1.0.0"]), (0, "lf\n"))
+        stable.write_text(f'{head}goals = ["B1-R4"]\n', encoding="utf-8")
+        code, out = run_main(check_stageable, ["1.0.0"])
+        self.assertNotEqual(code, 0)
+        self.assertIn("a stable release locks no goal", out)
 
     def test_every_reason_a_version_is_unstageable_is_reported_at_once(self):
         """Four independent questions, and a manifest can fail several of them.

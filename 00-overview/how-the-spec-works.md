@@ -98,15 +98,15 @@ requirement IDs it must satisfy:
 - **Minor** (`0.4.0`, `0.5.0`, …) — a themed slice of features. This is the normal
   unit of release.
 - **Patch** (`x.y.Z`) — a hotfix on an already-released version.
-- **Major** (`1.0.0`, `2.0.0`) — a generation boundary, carrying the capability
-  that justifies the number: `1.0.0` opens the dashboard on a bare invocation,
-  `2.0.0` runs the stack without Docker.
+- **Stable release** (`1.0.0`) — the release of what the last minor shipped, with
+  no new feature and no goal of its own (`stable = true`); from it on the
+  interfaces stop moving.
 
 No version ships a stub. A release refuses while a requirement it locks is not yet
 built ([OPS-R54](../70-operations/staging.md)) — the requirements that version
 carries, since a version may take a feature in slices and most of them do. It is a
-rule about every version and bites hardest on a major, which is what people read as
-a finished generation.
+rule about every version and bites hardest on the last minor, which `1.0.0` releases
+as stable.
 
 A version's goals are **locked** before the work starts, and the release refuses
 to ship until every goal is both cited in a merged PR *and* ticked off as done.

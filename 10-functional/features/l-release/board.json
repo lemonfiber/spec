@@ -11,14 +11,14 @@
       "status": "accepted",
       "maturity": "planned",
       "shipped": null,
-      "milestones": ["M6"],
-      "milestone": "M6",
+      "milestones": ["M15"],
+      "milestone": "M15",
       "priority": "P1",
       "labels": ["release", "cli", "verification"],
       "requires": [],
       "relates": [],
       "versions": [
-        {"version": "1.0.0", "status": "planned"}
+        {"version": "0.24.0", "status": "planned"}
       ],
       "path": "l-release/l1-release-engineering.md"
     },

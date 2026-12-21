@@ -48,6 +48,7 @@ import tomllib
 
 import status_check
 import tracker
+from manifest_repos import unjudgeable
 from paths import within_cwd
 from patterns import CITE, LANDED, RANGE
 from patterns import SPEC_TRAILER as TRAILER
@@ -234,11 +235,11 @@ def reachable(path: pathlib.Path, sha: str) -> bool:
 
 
 def load_goals(manifest: pathlib.Path) -> list[str]:
-    goals = tomllib.loads(manifest.read_text(encoding="utf-8")).get("goals", [])
-    if not goals:
-        print(f"::error::{manifest} locks no goals")
+    data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    if problem := unjudgeable(data, str(manifest)):
+        print(f"::error::{problem}")
         raise SystemExit(2)
-    return goals
+    return data.get("goals", [])
 
 
 def parse_repos(specs: list[str]) -> dict[str, pathlib.Path]:
@@ -246,9 +247,9 @@ def parse_repos(specs: list[str]) -> dict[str, pathlib.Path]:
 
     A gate handed no repository finds no trailer anywhere and calls every goal
     uncited — a full sheet of refusals that reads as work nobody has done, from a
-    run that never looked. `load_goals` refuses an empty goal set for the same
-    reason, and the asymmetry was the hole: a manifest locking nothing could not
-    be answered, and a search of nothing could.
+    run that never looked. `load_goals` refuses an empty goal set not marked
+    stable for the same reason, and the asymmetry was the hole: a manifest locking
+    nothing could not be answered, and a search of nothing could.
     """
     if not specs:
         print(

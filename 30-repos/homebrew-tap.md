@@ -30,7 +30,7 @@ homebrew-tap/
 ```
 
 A single formula, and it is **generated output, never hand-written** (`REPO-R24`).
-Generation is a `cargo-dist` publish job that lands with `1.0.0` (`L1-R3`) and needs
+Generation is a `cargo-dist` publish job that lands with `0.24.0` (`L1-R3`) and needs
 a token that can push here; until then the committed formula is a placeholder and
 `brew` is not an install path. Once it is on, each `lemonfiber` release produces the
 version, the per-platform bottle URLs and their checksums.

@@ -30,7 +30,7 @@ stack does not meet.
 **The signing half has nothing underneath it.** There is no artefact-signing
 mechanism anywhere in the estate — no cosign, no minisign, no GPG. Release
 artefacts carry checksums and build attestations, which are useful and are not
-signatures. Signing is owed by `L1-R2`, and L1 ships at `1.0.0`.
+signatures. Signing is owed by `L1-R2`, and L1 ships at `0.24.0`.
 
 `F5-R3` — *"Catalogue releases MUST be signed, and a signature that does not
 verify MUST be refused"* — is scheduled before that. So a requirement due in the
@@ -118,8 +118,8 @@ belongs to the tag is mechanical and belongs in CI rather than in a person's
 head.
 
 **`F5-R3` now has something to stand on, and it arrives earlier than L1
-planned.** Artefact signing stops being a release-engineering detail owed at
-`1.0.0` and becomes a prerequisite of the version that introduces the catalogue.
+planned.** Artefact signing stops being a release-engineering detail owed by
+L1 and becomes a prerequisite of the version that introduces the catalogue.
 The version manifests have to reflect that, and the ordering check cannot see it
 because it reads `requires:` frontmatter that does not mention L1.
 
