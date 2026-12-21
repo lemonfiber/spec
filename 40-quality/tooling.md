@@ -29,7 +29,7 @@ Every tool below was chosen to work within that constraint.
 | **Governance gate** | `spec-check` (in-repo) | our own | all repos |
 | **Spec integrity** | `integrity.py` (in-repo) | our own | spec |
 | **Code quality + coverage** | **SonarQube Cloud** | free for public | all repos |
-| **SAST** | **CodeQL** | free for public | each repo [`shared/adoption.toml`](../shared/adoption.toml) records as carrying the alert gate ([#358](https://github.com/lemonfiber/spec/issues/358)) |
+| **SAST** | **CodeQL** | free for public | each repo whose `codeql.yml` calls the shared [`codeql-alerts.yml`](../.github/workflows/codeql-alerts.yml) ([#358](https://github.com/lemonfiber/spec/issues/358)) |
 | **Secret scanning** | **gitleaks** | OSS | all repos |
 | **Dependency/vuln scanning** | **OSV-Scanner** | OSS | all repos, via the shared `security.yml` |
 | **Supply-chain posture** | **OpenSSF Scorecard** | free for public | each repo that publishes an artefact or the specification; the newest four are outstanding (`Q-R59`) |
@@ -263,9 +263,11 @@ The tooling is kept consistent across repos by construction, not vigilance:
   by review rather than by construction ([ADR-0016](../00-overview/decisions/0016-dependabot-over-renovate.md)).
 - **`.github` repo** supplies community files org-wide.
 - **`shared/`** in the spec repo holds the files that must be copied because a tool
-  or GitHub reads them from the tree it is given — the two lint configs, the hooks,
-  the gate scripts and the brand assets a README shows. The `shared-files` job in
-  the hygiene gate fails a copy that has drifted from the one here.
+  or GitHub reads them from the tree it is given — the two lint configs, the hooks
+  and the brand assets a README shows. The `shared-files` job in the hygiene gate
+  fails a copy that has drifted from the one here. It also holds the gate scripts,
+  which are not copied: the reusable workflow that runs one runs spec's own file,
+  and a copy of it in a repository is refused.
 - **Two homes are not in `shared/`.** A brand asset's is the brand repository's own
   original, named in [`shared/assets.sha256`](../shared/assets.sha256); `CLAUDE.md`'s
   is this repository's own copy at the root, because the one link in it is relative
@@ -282,17 +284,15 @@ different machinery, and conflating them is how four different
 
 ### Adoption is declared, not inferred
 
-Two members of `shared/` are adopted rather than required. A repository gating on
-no open CodeQL alert is not asked for the gate script, and one whose contributors
-have not turned hooks on is not asked for the hooks. What is refused is carrying a
-copy that is not the current one.
+One member of `shared/` is adopted rather than required: the hooks. A repository
+whose contributors have not turned hooks on is not asked for them. What is
+refused is carrying a copy that is not the current one.
 
 That leaves absence carrying two meanings at once. *Never adopted* and *adopted,
 then deleted* arrive at the check as the same thing — a file that is not there —
 and it passes over both and reports that the copies match. Which is true of the
 copies it looked at, and reads as an account of all of them. One of those two
-meanings is a script that decides whether a branch merges, no longer running, in a
-repository whose pull requests still go green.
+meanings is a guard no longer running, with nothing anywhere saying so.
 
 So adoption is stated in [`shared/adoption.toml`](../shared/adoption.toml) and the
 check reads it. Where there was one answer there are now four:

@@ -276,6 +276,11 @@ jobs:
         run: |
           python3 scripts/test_adapter_release.py
           python3 scripts/test_first_party_bundle.py
+      # Not a coverage suite: it reads the reusable adapter crate and image workflows,
+      # and runs their coverage and binary steps against a stubbed `cargo` and a crate
+      # of its own (REPO-R119).
+      - name: An adapter's crate and image are shown checked by the one copy of each
+        run: python3 scripts/test_adapter_workflows.py
       # Not a coverage suite: it reads every workflow here, and checks that each job
       # reading the release App's key runs behind the `release` environment, which
       # deploys only from main and `v*` tags.

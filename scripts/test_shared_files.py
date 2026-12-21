@@ -53,7 +53,7 @@ TYPOS = (
     'extend-ignore-re = ["\\\\[[a-z]\\\\][a-zA-Z]+"]\n'
 )
 GATE = """#!/usr/bin/env python3
-\"\"\"A gate, for the fixture to compare copies of.\"\"\"
+\"\"\"A gate, for the fixture to find copies of.\"\"\"
 import sys
 
 if __name__ == "__main__":
@@ -168,7 +168,7 @@ class Copies(unittest.TestCase):
     def declare(self, rows=None, **carried):
         """Write `shared/adoption.toml`.
 
-        `declare(gates=["a_gate.py"])` speaks for `cli`, which is the repository
+        `declare(hooks=["pre-push"])` speaks for `cli`, which is the repository
         almost every fixture here runs as. `rows` is for the cases that need to
         say something about more than one.
         """
@@ -176,9 +176,7 @@ class Copies(unittest.TestCase):
             rows = {"cli": carried, "brand": {}}
         (self.canonical / "shared" / check_shared_files.ADOPTION).write_text(
             "".join(
-                f'[[repo]]\nname = "{name}"\n'
-                f"gates = {json.dumps(row.get('gates', []))}\n"
-                f"hooks = {json.dumps(row.get('hooks', []))}\n\n"
+                f'[[repo]]\nname = "{name}"\nhooks = {json.dumps(row.get("hooks", []))}\n\n'
                 for name, row in rows.items()
             ),
             encoding="utf-8",
@@ -292,50 +290,27 @@ class Agreeing(Copies):
         )
         self.assertEqual(self.check()[0], 0)
 
-    def test_a_repo_running_no_gate_script_is_not_asked_for_one(self):
-        # Conditional, as the hook is. A repository that gates on nothing here is
-        # not failed for it; one carrying a copy must carry the current one.
+    def test_a_repo_carrying_no_gate_script(self):
+        # The gate runs from spec, so a repository holds no copy of it.
         self.assertFalse((self.repo / "scripts" / "a_gate.py").exists())
         code, out = self.check()
         self.assertEqual(code, 0, out)
         self.assertNotIn("a_gate.py", out)
 
-    def test_a_repo_carrying_the_current_gate(self):
-        self.declare(gates=["a_gate.py"])
-        self.write("scripts/a_gate.py", GATE)
+    def test_a_repo_whose_scripts_hold_other_files(self):
+        self.write("scripts/build.py", GATE)
         code, out = self.check()
         self.assertEqual(code, 0, out)
 
-    def test_a_gate_that_has_drifted(self):
-        # Worse than no gate, because it is trusted: `no_open_codeql_alert.py`
-        # spent its whole life reading an empty alert list as a clean one, and a
-        # repository still carrying that version reports a pass it has not earned.
-        self.declare(gates=["a_gate.py"])
-        self.write("scripts/a_gate.py", GATE + "\n# a local tweak\n")
+    def test_an_empty_gates_directory_leaves_nothing_to_copy(self):
+        (self.canonical / "shared" / "gates" / "a_gate.py").unlink()
         code, out = self.check()
-        self.assertEqual(code, 1)
-        self.assertIn("scripts/a_gate.py differs from the canonical copy", out)
+        self.assertEqual(code, 0, out)
 
-    def test_a_gate_rewritten_with_carriage_returns(self):
-        # Reading both as text folds CRLF to LF and calls them identical. The
-        # kernel disagrees: the interpreter the first line names has a carriage
-        # return on the end of it.
-        self.declare(gates=["a_gate.py"])
-        self.write("scripts/a_gate.py", GATE.replace("\n", "\r\n"))
+    def test_a_canonical_side_with_no_gates_directory(self):
+        shutil.rmtree(self.canonical / "shared" / "gates")
         code, out = self.check()
-        self.assertEqual(code, 1)
-        self.assertIn("a_gate.py differs", out)
-
-    def test_a_gate_added_to_shared_is_compared_everywhere(self):
-        # Listed from the canonical directory rather than named in the script, so
-        # a second gate cannot be copied into every repository and compared in
-        # none — which is what a hard-coded list did to `shared/hooks/`.
-        (self.canonical / "shared" / "gates" / "another.py").write_text(GATE, encoding="utf-8")
-        self.declare(gates=["a_gate.py", "another.py"])
-        self.write("scripts/another.py", GATE + "# drifted\n")
-        code, out = self.check()
-        self.assertEqual(code, 1)
-        self.assertIn("scripts/another.py differs", out)
+        self.assertEqual(code, 0, out)
 
     def test_a_repo_that_has_not_adopted_the_hook_is_not_failed_for_it(self):
         # Conditional, not required: hooks are opted into per clone, and a repo
@@ -384,14 +359,6 @@ class EmptiedCanonicals(Copies):
     directory, or a config whose lists moved, is zero comparisons and a clean
     report — about six repositories, and about files that decide merges.
     """
-
-    def test_an_empty_gates_directory_is_refused_rather_than_reported_as_matching(self):
-        self.declare(gates=["a_gate.py"])
-        self.write("scripts/a_gate.py", GATE + "# drifted here\n")
-        (self.canonical / "shared" / "gates" / "a_gate.py").unlink()
-        code, out = self.check()
-        self.assertEqual(code, 1, out)
-        self.assertIn("holds no file", out)
 
     def test_an_empty_hooks_directory_is_refused_rather_than_reported_as_matching(self):
         (self.canonical / "shared" / "hooks" / "pre-push").unlink()
@@ -611,6 +578,25 @@ class Drifted(Copies):
         self.assertEqual(code, 1)
         self.assertIn("shared/eslint.json is compared by nothing here", out)
 
+    def test_a_copy_of_a_gate_script(self):
+        # The workflow runs spec's own gate, so a copy decides nothing, and one
+        # identical to the canonical file today is the one that falls behind.
+        self.write("scripts/a_gate.py", GATE)
+        code, out = self.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("scripts/a_gate.py is a copy of shared/gates/a_gate.py, which runs from spec", out)
+
+    def test_a_copy_of_every_gate_in_the_shared_directory_is_named(self):
+        # Listed from the canonical directory rather than named in the script, so
+        # a second gate is refused everywhere without anybody listing it.
+        (self.canonical / "shared" / "gates" / "another.py").write_text(GATE, encoding="utf-8")
+        self.write("scripts/a_gate.py", GATE)
+        self.write("scripts/another.py", GATE + "# drifted\n")
+        code, out = self.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("scripts/a_gate.py is a copy", out)
+        self.assertIn("scripts/another.py is a copy", out)
+
     def test_a_hook_added_to_the_shared_directory_is_compared(self):
         """The hook names were written when there were two. A third is read from
         the canonical directory rather than waited for."""
@@ -635,37 +621,17 @@ class Drifted(Copies):
 class Declared(Copies):
     """Adoption is read from the register, so absence is two answers, not one.
 
-    `shared/gates/` and `shared/hooks/` are adopted per repository, and a check
-    that reads a file's absence as *not adopted* cannot tell that from
-    *deleted*. One of those is a gate script that decides whether a branch
-    merges and has stopped running, with the run still reporting that the copies
+    `shared/hooks/` is adopted per repository, and a check that reads a file's
+    absence as *not adopted* cannot tell that from *deleted*. One of those is a
+    guard that has stopped running, with the run still reporting that the copies
     match. `shared/adoption.toml` is what the check reads instead.
     """
 
-    def test_a_gate_declared_and_carried(self):
-        self.declare(gates=["a_gate.py"])
-        self.write("scripts/a_gate.py", GATE)
+    def test_a_hook_declared_and_carried(self):
+        self.declare(hooks=["pre-push"])
+        self.write(".githooks/pre-push", HOOK)
         code, out = self.check()
         self.assertEqual(code, 0, out)
-
-    def test_a_gate_declared_and_not_there(self):
-        # The defect the register exists for: a merge gate that is gone, which
-        # was indistinguishable from one this repository never took.
-        self.declare(gates=["a_gate.py"])
-        code, out = self.check()
-        self.assertEqual(code, 1, out)
-        self.assertIn("records cli as carrying scripts/a_gate.py and it is not here", out)
-        self.assertIn("decides whether a branch merges", out)
-
-    def test_a_gate_carried_and_never_declared(self):
-        # The other direction, and it is not pedantry: a copy nobody wrote down
-        # is a copy nobody is holding to the canonical version.
-        self.write("scripts/a_gate.py", GATE)
-        code, out = self.check()
-        self.assertEqual(code, 1, out)
-        self.assertIn(
-            "scripts/a_gate.py is here and shared/adoption.toml does not record cli as carrying it", out
-        )
 
     def test_a_hook_declared_and_not_there(self):
         self.declare(hooks=["pre-push"])
@@ -735,11 +701,25 @@ class Declared(Copies):
     def test_a_row_naming_a_file_the_canonical_directory_does_not_hold(self):
         # A declaration about a file that is gone is compared against nothing,
         # and the loop over the canonical directory would never reach it.
-        self.declare(gates=["a_gate.py", "renamed.py"])
-        self.write("scripts/a_gate.py", GATE)
+        self.declare(hooks=["pre-push", "renamed"])
+        self.write(".githooks/pre-push", HOOK)
         code, out = self.check()
         self.assertEqual(code, 1, out)
-        self.assertIn("says cli carries gates/renamed.py, which shared/gates/ does not hold", out)
+        self.assertIn("says cli carries hooks/renamed, which shared/hooks/ does not hold", out)
+
+    def test_a_row_holding_a_key_the_register_does_not_read(self):
+        # A row still listing gate scripts declares something nothing compares,
+        # and reads as an adoption that is held to the canonical copy.
+        (self.canonical / "shared" / check_shared_files.ADOPTION).write_text(
+            '[[repo]]\nname = "cli"\ngates = ["a_gate.py"]\nhooks = []\n\n'
+            '[[repo]]\nname = "brand"\nhooks = []\n',
+            encoding="utf-8",
+        )
+        code, out = self.check()
+        self.assertEqual(code, 1, out)
+        self.assertIn(
+            "shared/adoption.toml's row for cli holds `gates`, which the register does not read", out
+        )
 
     def test_the_repository_list_is_not_there(self):
         (self.canonical / "30-repos" / "repos.toml").unlink()
@@ -855,18 +835,18 @@ class NoRegister(Copies):
 
     def test_a_row_that_names_no_repository(self):
         (self.canonical / "shared" / check_shared_files.ADOPTION).write_text(
-            "[[repo]]\ngates = []\nhooks = []\n", encoding="utf-8"
+            "[[repo]]\nhooks = []\n", encoding="utf-8"
         )
         code, out = self.check()
         self.assertEqual(code, 1, out)
         self.assertIn("holds a row with no `name`", out)
 
-    def test_a_missing_register_is_one_problem_rather_than_three(self):
-        """It decides the gates and the hooks both, and is itself a shared file.
+    def test_a_missing_register_is_one_problem_rather_than_two(self):
+        """It decides the hooks, and is itself a shared file.
 
         Said once for each would turn one file that has to be fixed into an
-        account of three separate failures, and the reader would go looking for
-        two that are not there.
+        account of two separate failures, and the reader would go looking for
+        one that is not there.
         """
         (self.canonical / "shared" / check_shared_files.ADOPTION).unlink()
         code, out = self.check()

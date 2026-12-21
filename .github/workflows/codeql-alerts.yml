@@ -25,11 +25,9 @@
 #
 # The judgement itself is a file, `shared/gates/no_open_codeql_alert.py`, and
 # the copy that runs is spec's, checked out at the commit this workflow was
-# called at, so a caller pinned at a revision runs that revision's gate. Each
-# adopting repository still carries a copy at `scripts/`, which
-# `check_shared_files.py` refuses where it differs from the canonical one by a
-# single byte, but that copy is never what decides: a pull request that edited it
-# would otherwise be judged by its own edit.
+# called at, so a caller pinned at a revision runs that revision's gate and a
+# pull request is never judged by its own edit to it. No calling repository
+# carries a copy; `check_shared_files.py` refuses one at `scripts/`.
 #
 # Callers whose `alerts` context is already required on `main` should not move
 # to this workflow without moving the branch protection in the same breath: the

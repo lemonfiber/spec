@@ -38,8 +38,8 @@ SCRIPTS = pathlib.Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
 
 # Where this repository keeps code that decides something. `scripts/` is its own
-# tooling; `shared/gates/` is the canonical copy of a gate every other repository
-# carries, so a line uncovered there is uncovered in six repositories at once —
+# tooling; `shared/gates/` holds the gates every other repository's checks run
+# from here, so a line uncovered there is uncovered in every one of them at once —
 # which is the better reason of the two to measure it, and it was the one this
 # file did not look at.
 DIRECTORIES = ("scripts", "shared/gates")

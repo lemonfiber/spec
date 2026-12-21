@@ -10,10 +10,14 @@ repository's own original, named in ``shared/assets.sha256``; ``CLAUDE.md``'s is
 this repository's own copy at the root, because the one link in it is relative to
 a repository root and would resolve to nothing from inside ``shared/``.
 
-The two directories a repository adopts from rather than is required to carry —
-``shared/gates/`` and ``shared/hooks/`` — are read against ``shared/adoption.toml``,
-which is where adoption is stated. Without it, a gate a repository never took and
-one it deleted last week arrive here as the same silence.
+The directory a repository adopts from rather than is required to carry —
+``shared/hooks/`` — is read against ``shared/adoption.toml``, which is where
+adoption is stated. Without it, a hook a repository never took and one it deleted
+last week arrive here as the same silence.
+
+The gate scripts in ``shared/gates/`` are copied nowhere. The reusable workflow
+that runs one checks spec out and runs spec's file, so a copy of it in a
+repository is refused.
 
 One block is carried rather than a file: the concurrency group in
 ``shared/concurrency.yml``, which every workflow a pull request runs holds as its
@@ -71,24 +75,23 @@ ORG = "30-repos/repos.toml"
 #: for them, so the only way out was to stop running the check.
 ORG_TABLES = ("repo", "ungoverned")
 
+#: Where a copy of a gate script would land in a repository, which carries none.
+STRAY = "scripts"
+
 #: For each canonical directory whose members are adopted rather than required:
 #: where a copy lands in the adopting repository, what to call the set of them,
 #: and what a copy that has gone actually costs.
 CARRIED = {
-    GATES: (
-        "scripts",
-        "gate scripts",
-        (
-            "A gate script decides whether a branch merges, so a copy that is gone "
-            "is a merge gate that stopped running"
-        ),
-    ),
     HOOKS: (
         ".githooks",
         "hooks",
         ("A hook that is gone is a guard that stopped running in every clone that had it turned on"),
     ),
 }
+
+#: What a row in the register may hold: the repository's name, and one list per
+#: directory above.
+ROW_KEYS = {"name", *CARRIED}
 
 
 def markdownlint(repo: pathlib.Path, canonical: pathlib.Path) -> list[str]:
@@ -400,11 +403,10 @@ def codeowners(repo: pathlib.Path, canonical: pathlib.Path, name: str) -> list[s
 def register(canonical: pathlib.Path) -> tuple[dict, list[str]]:
     """Every repository's declared adoption, read from `shared/adoption.toml`.
 
-    `shared/gates/` and `shared/hooks/` are adopted per repository, and a check
-    that reads absence as *not adopted* cannot tell that from *deleted*. One of
-    those two is a merge gate that stopped running and nobody was told. So the
-    answer is declared and read here rather than inferred from what a tree
-    happens to hold.
+    `shared/hooks/` is adopted per repository, and a check that reads absence as
+    *not adopted* cannot tell that from *deleted*. One of those two is a guard
+    that stopped running and nobody was told. So the answer is declared and read
+    here rather than inferred from what a tree happens to hold.
 
     The register failing to arrive is a refusal rather than an org in which
     nobody has adopted anything: a file that is missing, unparsable, naming no
@@ -459,9 +461,10 @@ def unregistered(canonical: pathlib.Path, rows: dict) -> list[str]:
     is asked about it and has to have an answer.
 
     The last of those is the same failure as an unaccounted shared file, one
-    level up. A row naming a gate that has been renamed is compared against
+    level up. A row naming a hook that has been renamed is compared against
     nothing, because the comparison walks the canonical directory and never
-    reaches a name that is no longer in it.
+    reaches a name that is no longer in it. A row holding a key the register
+    does not read is the same again: it declares something nothing compares.
     """
     listed = canonical / ORG
     if not listed.is_file():
@@ -483,7 +486,7 @@ def unregistered(canonical: pathlib.Path, rows: dict) -> list[str]:
     problems = [
         (
             f"{one} is a repository in {ORG} with no row in shared/{ADOPTION}, so "
-            f"nothing records which shared gates and hooks it carries. Add a row "
+            f"nothing records which shared hooks it carries. Add a row "
             f"naming them, an empty list included (Q-R74)"
         )
         for one in known
@@ -497,6 +500,15 @@ def unregistered(canonical: pathlib.Path, rows: dict) -> list[str]:
         )
         for one in rows
         if one not in known
+    ]
+    problems += [
+        (
+            f"shared/{ADOPTION}'s row for {who} holds `{key}`, which the register "
+            f"does not read. A key nothing reads is a declaration nothing holds "
+            f"to; take it out"
+        )
+        for who, row in rows.items()
+        for key in sorted(set(row) - ROW_KEYS)
     ]
     for holds in sorted(CARRIED):
         held = {one.name for one in (canonical / "shared" / holds).iterdir() if one.is_file()}
@@ -520,18 +532,17 @@ def copies(repo: pathlib.Path, canonical: pathlib.Path, name: str, row: dict, ho
     LF and calls a script the kernel will not run identical to the one it would.
     A file declared and absent is refused by name. A file present and undeclared
     is refused too: a copy nobody wrote down is a copy nobody is holding to the
-    canonical version, and it is how a second, older gate comes to sit in a
+    canonical version, and it is how a second, older hook comes to sit in a
     repository unnoticed.
 
     Listed from the canonical directory rather than named here, so a file added
-    to `shared/gates/` is compared everywhere rather than copied everywhere and
+    to `shared/hooks/` is compared everywhere rather than copied everywhere and
     compared nowhere.
     """
     where, kind, cost = CARRIED[holds]
     names = sorted(one.name for one in (canonical / "shared" / holds).iterdir() if one.is_file())
     # An empty directory is zero comparisons and a clean report, which reads as
-    # the copies matching — about every repository in the org, and about files
-    # that decide merges.
+    # the copies matching — about every repository in the org.
     if not names:
         return [(f"shared/{holds}/ holds no file, so no repository's {kind} were compared against anything")]
     declared = set(row.get(holds, []))
@@ -570,28 +581,38 @@ def hooks(repo: pathlib.Path, canonical: pathlib.Path, name: str, row: dict) -> 
     return copies(repo, canonical, name, row, HOOKS)
 
 
-def gates(repo: pathlib.Path, canonical: pathlib.Path, name: str, row: dict) -> list[str]:
-    """The gate scripts this repository declares it carries.
+def gates(repo: pathlib.Path, canonical: pathlib.Path) -> list[str]:
+    """No repository carries a copy of a gate script.
 
-    Held to the same three answers as the hooks, and it matters more here. These
-    decide whether a branch merges, and a gate that has quietly drifted is worse
-    than none because it is trusted — `no_open_codeql_alert.py` spent its whole
-    life reading an empty alert list as a clean one, and a repository still
-    carrying that version would be reporting a pass it had not earned. A gate
-    that has quietly *gone* is worse again, because there is nothing left to
-    read.
+    The reusable workflow that runs a gate checks spec out at the commit its
+    caller pins and runs spec's own file, so a copy in a repository decides
+    nothing. It is refused all the same: whoever reads or runs it locally takes
+    it for the gate, and nothing holds it to the one that decides —
+    `no_open_codeql_alert.py` spent its whole life reading an empty alert list
+    as a clean one, and a copy of that version would still say so.
     """
-    return copies(repo, canonical, name, row, GATES)
+    home = canonical / "shared" / GATES
+    if not home.is_dir():
+        return []
+    return [
+        (
+            f"{STRAY}/{one.name} is a copy of shared/{GATES}/{one.name}, which runs "
+            f"from spec and is copied into no repository. It decides nothing here: "
+            f"take the file out (Q-R73)"
+        )
+        for one in sorted(home.iterdir())
+        if one.is_file() and (repo / STRAY / one.name).is_file()
+    ]
 
 
 def adoption(repo: pathlib.Path, canonical: pathlib.Path, name: str) -> list[str]:
     """What this repository declares it carries, and whether it does.
 
     The register is read once. Where it did not arrive there is one thing to
-    say, and saying it three times — once for the register, once for the gates,
-    once for the hooks — would turn one broken file into an account of three
-    problems. The copies go uncompared in that case, and the run is red with a
-    sentence saying exactly which file has to be fixed first.
+    say, and saying it twice — once for the register, once for the hooks —
+    would turn one broken file into an account of two problems. The copies go
+    uncompared in that case, and the run is red with a sentence saying exactly
+    which file has to be fixed first.
     """
     rows, refused = register(canonical)
     if refused:
@@ -602,8 +623,7 @@ def adoption(repo: pathlib.Path, canonical: pathlib.Path, name: str) -> list[str
             *structure,
             (
                 f"--repo was not given, so shared/{ADOPTION} could not be read for "
-                f"this repository and its gates and hooks were compared against "
-                f"nothing"
+                f"this repository and its hooks were compared against nothing"
             ),
         ]
     if name not in rows:
@@ -611,7 +631,7 @@ def adoption(repo: pathlib.Path, canonical: pathlib.Path, name: str) -> list[str
             *structure,
             (
                 f"{name} has no row in shared/{ADOPTION}, so whether it has adopted "
-                f"any shared gate or hook is recorded nowhere — and an unknown "
+                f"any shared hook is recorded nowhere — and an unknown "
                 f"repository is exactly the silence a conditional check reads as a "
                 f"pass. Add a row naming what it carries, an empty list included, "
                 f"and name the repository in {ORG} too if neither of its tables "
@@ -621,7 +641,6 @@ def adoption(repo: pathlib.Path, canonical: pathlib.Path, name: str) -> list[str
     return [
         *structure,
         *hooks(repo, canonical, name, rows[name]),
-        *gates(repo, canonical, name, rows[name]),
     ]
 
 
@@ -684,6 +703,7 @@ def main() -> int:
         + assets(repo, canonical, name)
         + pointer(repo, canonical)
         + adoption(repo, canonical, name)
+        + gates(repo, canonical)
         + manager(repo)
         + codeowners(repo, canonical, name)
         + check_superseded_runs.superseded(repo, canonical)
@@ -695,9 +715,9 @@ def main() -> int:
         return 1
     print(
         "shared files: lint configs, brand assets, the agent pointer and CODEOWNERS "
-        "match their one home, the hooks and gate scripts here are the ones "
-        "this repository declares, and every workflow a pull request runs "
-        "carries the concurrency group"
+        "match their one home, the hooks here are the ones this repository "
+        "declares, no gate script is copied here, and every workflow a pull "
+        "request runs carries the concurrency group"
     )
     return 0
 
