@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 priority: P3
 labels: [mobile, quality, queue, ux]
 requires: [N1, D2]
@@ -64,6 +64,13 @@ Where a thing got to is answered with a confidence, and *uncertain* is an answer
 rather than a hedge to be dropped. An app that rendered an uncertain trace as a
 certain one would be inventing the one thing the operator opened it to find out.
 
+### A curator that could not be read is not one that holds nothing
+
+A trace reads each curator's library, and one it could not read is named as a
+curator the item could not be traced through. Where none of those it did read
+holds the item, the trace does not say nobody asked for it, because the one it
+could not read may hold it (`ARCH-R954`).
+
 ### Outstanding is per episode, and that is the point
 
 A season is not a single state. The contract carries what is had and what is
@@ -109,6 +116,9 @@ and the two are not the same screen with a different filter.
   stage and is shown as one, rather than as nothing found.
 - **A season complete but for one episode.** The gap is what is shown; a
   completion figure would bury it.
+- **A trace no curator that could be read holds the item for, while one could not
+  be read.** That curator is named, and the trace is not shown as nobody having
+  asked for it.
 - **A guard released by the operator, one let go because nothing asked about it,
   and one that saw the data location go.** Different endings, shown differently
   (`N23-R13`).
@@ -126,6 +136,7 @@ and the two are not the same screen with a different filter.
 | **N8-R7** | A data-root guard (`watch`) that has stopped MUST be shown with the reason it stopped, and MUST NOT be omitted from the surface. |
 | **N8-R8** | The operator's trace MUST NOT be reused as a member's view of their own request, which is `N3-R6`'s and carries no pipeline internals. |
 | **N8-R9** | Choices or a trace that could not be read MUST be told apart from there being none. |
+| **N8-R10** | On a trace, the app MUST name each curator whose library could not be read (`untraced`) as one the item could not be traced through, and where the trace matched no item while one could not be read, the app MUST show the stall the stack gives, and MUST NOT say that nobody asked for it or show *not monitored* as where the item got to. This is the exception to `N8-R6` for such a trace (`N8-R9`, `ARCH-R954`). |
 
 ## Related
 
