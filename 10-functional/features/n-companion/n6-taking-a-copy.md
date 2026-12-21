@@ -146,7 +146,7 @@ line: a stack must exist and be paired before any of this is reachable.
 | **N6-R4** | A running copy or restore MUST show how much it has copied of how much it will and the part it is copying now, and MUST say, as the stack says it, whether it is slowed on purpose, with the operator's limit, or stalled, with how long nothing has moved, telling the two apart (`E3-R17`). |
 | **N6-R5** | Where a restore put data somewhere other than where it came from, the app MUST say so. |
 | **N6-R6** | An undo MUST name what it could not reverse and why, and MUST NOT present a partial reversal as a complete one. |
-| **N6-R7** | The app MUST show what the stack is holding and why, and MUST NOT render the value of anything the contract marks secret. |
+| **N6-R7** | The app MUST show what the stack is holding and why, and MUST NOT render the value of anything the contract marks secret (`ARCH-R962`). |
 | **N6-R8** | Resetting configuration MUST be described by what changed and which connections went with it, rather than by a reassurance. |
 | **N6-R9** | An empty list of archives MUST be told apart from a list that could not be read. |
 | **N6-R10** | Where the stack offers neither a rollback nor a restore, the app MUST offer neither, and MUST NOT present one as the other (`N2`). |
