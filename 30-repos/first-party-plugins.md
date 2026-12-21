@@ -263,7 +263,7 @@ the client of their API family and what both answer alike from
 - **The images it builds for its other services**, each one a pull request changes built
   on both platforms and published by nothing, so a patch whose lines are gone fails before
   it merges; `main` publishes them through `nested-image` (`REPO-R112`, `REPO-R113`).
-- **The organisation's shared gates and hooks**, as `shared/adoption.toml` states them.
+- **The organisation's shared hooks**, as `shared/adoption.toml` states them.
 - **Its upstream pins**, moved every week by `upstream-pins` where its manifest runs an
   upstream's image (below).
 

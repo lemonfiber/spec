@@ -47,7 +47,6 @@ A wrong sentence on one of them is fixed in the repository it is read from
 ```
 website-docs.lemonfiber.app/
 ├── src/content/docs/   every page, one folder per section
-├── scripts/            no_open_codeql_alert.py, the shared gate
 └── .github/            the shared checks and the workflow that tags a version
 ```
 

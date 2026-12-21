@@ -37,20 +37,19 @@ brand's own.
 | [hooks/pre-push](hooks/pre-push) | each repo's `.githooks/pre-push` | Byte-identical, in the repos [adoption.toml](adoption.toml) names |
 | [hooks/commit-msg](hooks/commit-msg) | each repo's `.githooks/commit-msg` | Byte-identical, in the repos [adoption.toml](adoption.toml) names |
 | — | each repo's `.githooks/pre-commit` | Not shared: the fast checks are different in each. Its *absence* is not checked, and a hook-manager config in its place is refused |
-| [gates/no_open_codeql_alert.py](gates/no_open_codeql_alert.py) | each repo's `scripts/no_open_codeql_alert.py` | Byte-identical, in the repos [adoption.toml](adoption.toml) names |
+| [gates/no_open_codeql_alert.py](gates/no_open_codeql_alert.py) | — | Run from here by [codeql-alerts.yml](../.github/workflows/codeql-alerts.yml); a copy at a repo's `scripts/` is refused |
 | [concurrency.yml](concurrency.yml) | each workflow a pull request runs, as its own `concurrency` block | The same group and `cancel-in-progress: true`, read rather than byte-compared ([Q-R75](../40-quality/ci-cd.md#a-push-replaces-the-run-it-supersedes)) |
 | — | each repo's `CLAUDE.md` | Byte-identical, in every repository. Its home is this repository's own root copy, not a file here: the one link in it is relative to a repository root |
 | [assets.sha256](assets.sha256) | — | Digests of the brand assets repos carry copies of |
-| [adoption.toml](adoption.toml) | — | Which repository carries which of the two adopted kinds above |
+| [adoption.toml](adoption.toml) | — | Which repository carries which of the hooks above |
 
-`gates/` is for scripts that decide whether a branch merges, and they are held to
-the strictest of the rules above: byte-identical, and compared as bytes so a copy
-rewritten with CRLF endings cannot read as the same file. The copy that decides
-in CI is spec's own, checked out at the revision the caller pins, so a pull
-request that edits a repository's copy is not judged by its edit. A drifted copy
-still misleads whoever reads or runs it locally, which is why it is refused —
-`no_open_codeql_alert.py` spent its whole life reading an empty alert list as an
-analysed and clean one.
+`gates/` is for scripts that decide whether a branch merges, and they are not
+copied. The reusable workflow that runs one checks spec out at the revision its
+caller pins and runs the file here, so a pull request is never judged by an edit
+of its own to the gate. A copy in a repository decides nothing and is refused all
+the same: whoever reads or runs it locally takes it for the gate, and nothing
+holds it to the one that decides — `no_open_codeql_alert.py` spent its whole life
+reading an empty alert list as an analysed and clean one.
 
 Each asset row is read from both ends. In a repository carrying a copy, the copy
 is checked against the digest. In the repository that *is* the home, the original
@@ -81,24 +80,22 @@ first is edited.
 
 ## Adoption, and why it is written down
 
-`gates/` and `hooks/` are the two kinds here that a repository takes rather than
-is required to have. A repository gating on no open CodeQL alert is not asked for
-the gate script; one whose contributors have not turned hooks on is not asked for
-the hooks.
+`hooks/` is the one kind here that a repository takes rather than is required to
+have. A repository whose contributors have not turned hooks on is not asked for
+them.
 
-Read from the tree alone, that makes absence mean two things at once. A gate a
-repository never adopted and a gate it deleted last week are both *a file that is
+Read from the tree alone, that makes absence mean two things at once. A hook a
+repository never adopted and a hook it deleted last week are both *a file that is
 not there*, and a conditional check passes over both and reports that the copies
-match. The second of those is a script deciding whether a branch merges, no longer
-running, in a repository whose pull requests still go green.
+match. The second of those is a guard no longer running, with nothing anywhere
+saying so.
 
 [`adoption.toml`](adoption.toml) is where the answer is stated so the check can
-read it. A row names a repository and the files it carries out of each directory:
+read it. A row names a repository and the hooks it carries:
 
 ```toml
 [[repo]]
 name = "homebrew-tap"
-gates = ["no_open_codeql_alert.py"]
 hooks = ["commit-msg", "pre-push"]
 ```
 
@@ -106,9 +103,9 @@ What that row means is four things, and all four are enforced:
 
 - the named files are here, and byte-identical to the canonical ones;
 - a named file that is **not** here is refused, naming the file and the repository;
-- a file of either kind that is here and **not** named is refused too, because a
-  copy nobody declared is a copy nobody is holding to the original;
-- and the empty list is an answer. `gates = []` says this repository gates on
+- a hook that is here and **not** named is refused too, because a copy nobody
+  declared is a copy nobody is holding to the original;
+- and the empty list is an answer. `hooks = []` says this repository carries
   none of them, which is a different statement from having no row.
 
 Every repository in [30-repos/repos.toml](../30-repos/repos.toml) has a row,
@@ -200,8 +197,8 @@ the hook is on.
 The `shared-files` job in the hygiene gate, which runs
 [`scripts/check_shared_files.py`](../scripts/check_shared_files.py) against the
 calling repository. It fails on a config that differs, a shared word that is
-missing, a lint rule that has been dropped or silenced, and a brand asset that has
-been edited in place instead of copied again.
+missing, a lint rule that has been dropped or silenced, a brand asset that has
+been edited in place instead of copied again, and a copy of a gate script.
 
 It fails on a workflow a pull request runs whose concurrency group is not the
 one in `concurrency.yml`, and on a group that could cancel a push to `main` or a
