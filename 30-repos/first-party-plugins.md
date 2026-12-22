@@ -28,6 +28,7 @@ says with `image` whether it builds an image.
 | `lemonfiber-plugins/prowlarr` | the indexer manager, with its adapter | yes |
 | `lemonfiber-plugins/flaresolverr` | the solver that gets past an indexer's bot protection | no |
 | `lemonfiber-plugins/nzbhydra2` | the Usenet indexer search, with its adapter | yes |
+| `lemonfiber-plugins/trackarr` | the indexer source, a private BitTorrent tracker, with its adapter | yes |
 | `lemonfiber-plugins/sabnzbd` | the Usenet download client, with its adapter | yes |
 | `lemonfiber-plugins/gluetun` | the egress guard | no |
 | `lemonfiber-plugins/qbittorrent` | the torrent client, with its adapter | yes |
@@ -46,6 +47,40 @@ says with `image` whether it builds an image.
 | `lemonfiber-plugins/jellyfin` | the media server, with its adapter | yes |
 | `lemonfiber-plugins/door` | the guarded door | no |
 | `lemonfiber-plugins/caddy` | the proxy | yes |
+
+`lemonfiber-plugins/trackarr` brings Trackarr, a private BitTorrent tracker the household runs
+itself, as the first filler of `indexer.source`, which no other part fills. The bundle pins it
+`installed` in the `search` profile, so its adapter is the bundled service declaring
+`indexer.source` ([ARCH-R107](../20-architecture/contracts/capability-vocabulary.md)) and a
+third-party plugin may provide that capability as it may any other. The closures of the
+`search`, `hunt`, `tv`, `movies`, `music`, `books`, `auto` and `full` forms hold that profile,
+and those of `dl`, `library` and `proxy` do not. An `up` or `switch` starting any of those
+eight forms on a machine where Trackarr is not installed and has not run offers installing it
+from the tree the build carries, rehearsed and agreed to as any install is, and without the
+operator's yes writes and starts nothing of the form; one starting `dl`, `library` or `proxy`
+alone offers nothing ([ARCH-R298](../20-architecture/contracts/bundle.md)). Trackarr runs as
+four programs beside its adapter: its application, the service `trackarr`, which serves the
+Torznab API and declares `replaces` naming it as every installed part's service of the
+plugin's id does ([ARCH-R266](../20-architecture/contracts/bundle.md)); its tracker; and the
+PostgreSQL database and the cache those two keep their state in, a Redis-compatible store run
+from an image under an OSI-approved licence, as every bundled service's is
+([F2-R5](../10-functional/features/f-extensibility/f2-service-catalogue.md)). The application
+and the tracker name the database and the cache in `joins`, so those are reached by those two
+alone and have no route off the host
+([`joins`](../20-architecture/contracts/plugin-manifest-service.md#siblings-on-one-network--joins)).
+Installed, the database, the cache and the tracker start. The application is held back until
+the operator sets the announce URL, `trackarr:announce-url`, the tracker's address as peers
+outside the machine reach it, and the adapter until the operator gives the key copied from
+Trackarr's settings; status, the doctor and each rehearsal name each and what it waits for
+([ARCH-R351](../20-architecture/contracts/plugin-manifest.md)). Until both are given Trackarr
+is a source for nobody, and the act that gives the last of them starts what waited, asks its
+proofs and hands Trackarr to the indexer search
+([ARCH-R926, ARCH-R958](../20-architecture/contracts/plugin-manifest.md)). Trackarr publishes
+no image, so the repository builds the application's and the tracker's from Trackarr's source
+at its release tag, each named after its service under the plugin's own,
+`ghcr.io/lemonfiber-plugins/trackarr/<service>` (`REPO-R112`). Its adapter speaks
+`indexer.source` in front of the application and hands on the Torznab API it serves. It builds
+an adapter image, so the train tags it.
 
 Two parts keep the repositories they already have:
 [`lemonfiber-decline`](lemonfiber-decline.md) and
@@ -99,14 +134,16 @@ and autobrr's decider answers a replay
 adapter image, so the train tags it, and each repository is held to everything below as a part's
 is.
 
-`lemonfiber-plugins/grafana` is offered the same way, Grafana as the metrics renderer over
-`metrics.render` ([K1](../10-functional/features/k-observability/k1-metrics.md)), which an
-operator installs where the dashboards the web surface draws are not enough. It runs
-`lemonfiber-grafana`'s image as its upstream, which it pins (`OPS-R93`), its dashboards and its
-datasource provisioned read-only from the files
-the core generates and its queries answered by the core's store
-([ARCH-R548](../20-architecture/contracts/capability-contracts-metrics.md)). It builds an adapter
-image, so the train tags it, and its repository is held to everything below as a part's is.
+`lemonfiber-plugins/grafana` holds Grafana as the metrics renderer over `metrics.render`
+([K1](../10-functional/features/k-observability/k1-metrics.md)), which an operator installs
+where the dashboards the web surface draws are not enough. It runs `lemonfiber-grafana`'s image
+as its upstream, which it pins (`OPS-R93`), its dashboards and its datasource provisioned
+read-only from the files the core generates and its queries answered by the core's store
+([ARCH-R548](../20-architecture/contracts/capability-contracts-metrics.md)). It is offered the
+same way once its adapter speaks `metrics.render`. Until then its manifest declares no
+`provides` and the bundle neither ships nor offers it, so no plugin fills `metrics.render`, and
+`F14-R31` exempts that capability from proof by a substitute while none does. Its repository is
+held to everything below as a part's is.
 
 `lemonfiber-plugins/uptime-kuma` puts Uptime Kuma in the outside watcher's place, filling `status.watch`
 ([ADR-0061](../00-overview/decisions/0061-the-outside-watcher-is-a-capability-the-core-provisions.md)),
@@ -157,23 +194,6 @@ category. It sets a password lemonfiber minted on Jackett's web interface, which
 whoever reaches it until one is set, and reads Jackett's key and release behind it. It builds an
 adapter image, so the train tags it, and its repository is held to everything below as a part's
 is.
-
-`lemonfiber-plugins/trackarr` brings Trackarr, a private BitTorrent tracker the household runs
-itself, as the first filler of `indexer.source`
-([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), which no
-part fills. The bundle offers it and does not ship it, pinned as an `[[offered]]` and installed
-only where the operator asks
-([ARCH-R394](../20-architecture/contracts/bundle.md)). Trackarr runs as four programs: its application, which serves the
-Torznab API, its tracker, and the PostgreSQL database and Redis cache those two keep their state
-in. The application and the tracker name the database and the cache in `joins`, so those are
-reached by those two alone and have no route off the host
-([`joins`](../20-architecture/contracts/plugin-manifest-service.md#siblings-on-one-network--joins)).
-Trackarr publishes no image, so the repository builds the application's and the tracker's from
-Trackarr's source at its release tag, each named after its service under the plugin's own,
-`ghcr.io/lemonfiber-plugins/trackarr/<service>` (`REPO-R112`). Its adapter speaks
-`indexer.source` in front of the application and hands on the Torznab API it serves. It builds
-an adapter image, so the train tags it, and its repository is held to everything below as a
-part's is.
 
 `lemonfiber-plugins/droppedneedle` puts DroppedNeedle in the music curator's place in Lidarr's
 stead, the substitute that proves `music.curate`

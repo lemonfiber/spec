@@ -366,6 +366,18 @@ release that moves it, the stack keeps the media server's service as the copy of
 first-party plugin the bundle pins declares it, with that copy's claims and recordings
 and its in-process adapter (`ARCH-R263`).
 
+A part may be the first filler of a capability no service the stack ran before it filled,
+as Trackarr is of `indexer.source`, which it makes a capability a bundled service declares
+(`ARCH-R107`). Its service of the plugin's id declares `replaces` naming it as any installed
+part's does (`ARCH-R266`), but no stack service of that id ever ran, so no update moves it
+in place (`ARCH-R299`): every `up` or `switch` starting a form whose closure holds its
+profile offers installing it wherever it is not installed and has not run on that machine,
+and without the operator's yes starts nothing of the form (`ARCH-R298`). Installed, a
+service of it waiting for a value only the operator holds is held back, named by status,
+the doctor and each rehearsal, and fills nothing until the act that gives the value starts
+it (`ARCH-R351`, `ARCH-R926`, `ARCH-R958`); [first-party plugins](../../30-repos/first-party-plugins.md)
+says what Trackarr waits for and which forms offer it.
+
 ### Profiles and forms for a part
 
 Every service of a pinned plugin sits in the profile its `[[plugin]]` names, whatever
@@ -415,7 +427,7 @@ last_release = "2026-10-21"
 
 A first-party plugin that is no part of the stack lemonfiber ships: a second filler of
 a capability a part already fills, which the operator installs in its place, the first
-filler of a capability no part fills, as Trackarr is of `indexer.source`, or a service the
+filler of a capability no part fills, as cross-seed is of `torrent.crossseed`, or a service the
 stack runs beside its parts, filling nothing, as the stack's own push server is
 (`B9-R11`). It is
 pinned as a part is, by `id`, `origin`, `revision`, `manifest`, `tree`, `last_release`

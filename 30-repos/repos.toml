@@ -196,7 +196,7 @@ pinned_in = "medusa"
 name = "lemonfiber-grafana"
 node = "grafanaimage"
 group = "impl"
-label = "lemonfiber-grafana<br/>the offered metrics renderer's image"
+label = "lemonfiber-grafana<br/>the metrics renderer's image"
 spec = ["lemonfiber-grafana.md"]
 lang = "Dockerfile"
 note = "Grafana with its reporting, update checks, news feed, plugin preinstall and avatars turned off, so it sends nothing off the machine; the grafana plugin runs it as its upstream and pins it"
@@ -607,7 +607,7 @@ org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
-note = "Trackarr as an indexer source, a private BitTorrent tracker the bundle offers and does not ship: the adapter speaking indexer.source beside the upstream's images, which this repository builds, handing on the Torznab API Trackarr serves, so the train tags it"
+note = "The bundle's part for the indexer source, Trackarr, a private BitTorrent tracker: the adapter speaking indexer.source beside the upstream's images, which this repository builds, handing on the Torznab API Trackarr serves, so the train tags it"
 plugin = "trackarr"
 image = true
 
@@ -677,7 +677,7 @@ org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
-note = "Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside lemonfiber-grafana's image, which it pins, provisioned read-only from the dashboards the core generates, so the train tags it"
+note = "Grafana as the metrics renderer, which the bundle neither ships nor offers until its adapter speaks metrics.render: lemonfiber-grafana's image, which it pins, provisioned read-only from the dashboards the core generates"
 plugin = "grafana"
 image = true
 
