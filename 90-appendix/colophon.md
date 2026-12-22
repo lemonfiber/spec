@@ -41,7 +41,7 @@ pinned images are in each part's [`plugin.toml`](../30-repos/first-party-plugins
 | Recyclarr | Syncs TRaSH-guide quality profiles into the \*arrs, so quality settings are maintained upstream rather than by hand. |
 | Unpackerr | Extracts archives the download clients leave behind, so imports do not stall on them. |
 | Homepage | The dashboard that gives the stack a single front door. |
-| Caddy | Reverse proxy with automatic certificates, for the optional `proxy` form. |
+| Caddy | Reverse proxy, in every form that holds `search` or `media` and in the `proxy` form. |
 
 ## The binary
 

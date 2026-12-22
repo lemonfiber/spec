@@ -135,7 +135,7 @@ whether or not a beside service is installed (`ARCH-R410`).
 id          = "tv"
 name        = "TV"
 description = "Search, download and automate television"
-profiles    = ["search", "usenet", "torrent", "tv", "subs"]
+profiles    = ["search", "usenet", "torrent", "tv", "subs", "proxy"]
 composable  = true
 ```
 
