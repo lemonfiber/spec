@@ -88,6 +88,9 @@ PLUGIN_ID = re.compile(r"\A[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
 #: which is what makes it a stream the train tags (OPS-R86).
 BUILDS = "image"
 
+#: The field marking a stable release, the one version that locks no goal (OPS-R30).
+STABLE = "stable"
+
 #: The core's repository: the one whose releases carry the changelog, and whose
 #: every version cuts each first-party plugin.
 CORE = "lemonfiber"
@@ -113,6 +116,27 @@ def searched(data: dict) -> list[str]:
     if not named:
         return cut(data)
     return [str(name) for name in named]
+
+
+def unjudgeable(data: dict, name: str) -> str | None:
+    """Why a manifest's goals cannot be judged, or None where they can (OPS-R30).
+
+    A version locking nothing is a manifest somebody has not finished, and a gate
+    reading it would pass over nothing. A stable release locks nothing on purpose,
+    because it releases what the version before it shipped, and says so with
+    `stable = true`; a goal on it is a feature in the release that promises none.
+    """
+    goals = [str(goal) for goal in data.get("goals", [])]
+    if data.get(STABLE) is True:
+        if goals:
+            return (
+                f"{name} is a stable release and locks {', '.join(goals)}; "
+                "a stable release locks no goal (OPS-R30)"
+            )
+        return None
+    if not goals:
+        return f"{name} locks no goals and is not marked `{STABLE} = true` (OPS-R30)"
+    return None
 
 
 def image_repos(registry: dict) -> dict[str, str]:

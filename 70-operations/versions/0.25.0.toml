@@ -1,0 +1,30 @@
+# **The last minor: general code comes from Lunarlight.** It adds no feature. The code that is
+# not about a media stack moves to Lunarlight's components, part by part, and lemonfiber keeps
+# none of its own beside it (ADR-0070). It has a version of its own, between the last that
+# adds features and the stable `1.0.0`, by the maintainer's decision of 2026-12-21.
+#
+# 12 goals. `ARCH-R972` and `ARCH-R973` are rules about the four SDKs, and `ARCH-R964`,
+# `ARCH-R974` and `ARCH-R975` about every repository that takes code from Lunarlight, so the
+# SDKs are searched beside the core; they are not tagged.
+version = "0.25.0"
+milestone = "M17"   # On Lunarlight
+delivers  = "General code comes from Lunarlight, with one generator for the four SDKs — no new features"
+status  = "planned"
+repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana"]
+satisfied_in = ["lemonfiber", "sdk-ts", "sdk-php", "sdk-python", "sdk-rust"]
+goals   = [
+  "ARCH-R964",
+  "ARCH-R965",
+  "ARCH-R966",
+  "ARCH-R967",
+  "ARCH-R968",
+  "ARCH-R969",
+  "ARCH-R970",
+  "ARCH-R971",
+  "ARCH-R972",
+  "ARCH-R973",
+  "ARCH-R974",
+  "ARCH-R975",
+]
+
+# [pins] is written by release-finalize at publish (OPS-R35); left out while planned.

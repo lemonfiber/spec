@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 273 goals, seeded from the roadmap milestone this version serves;
+# 292 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -134,6 +134,10 @@
 # `recorded_files` into the throwaway copy of its starting files before it first starts,
 # and nothing else ever, so Plex is recorded with local network discovery off, by the
 # user's decision of 2026-12-20.
+# `ARCH-R963` has it start a service over the file `recorded_replacements` names in place of a
+# starting file the plugin ships, each secret written into it as into any starting file, and
+# nothing else ever, so qBittorrent is recorded with its peer discovery off while a household
+# keeps it, by the user's decision of 2026-12-21.
 # `ARCH-R958` has an install or an update start only what is not held back and record the
 # plugin with the held-back services' proofs owed, asked by the act that starts them, by the
 # user's decision of 2026-12-20.
@@ -151,14 +155,27 @@
 # `ARCH-R962` has the contract artefact mark every property whose value is a secret with
 # `"x-lemonfiber-secret": true`, and every SDK leave a marked value out of what a shape is
 # debugged as, so a session's token printed by a client's debug output is not, by the user's
-# decision of 2026-12-21.
+# decision of 2026-12-21. Each SDK's share is recorded in its own tracker, so `sdk-rust`,
+# `sdk-ts`, `sdk-php` and `sdk-python` are searched, by the user's decision of 2026-12-22.
+# `N25-R44` to `N25-R48` have the app show what a secret entered or a setting changed came
+# to for the services it started: each proof asked and what it came to, each service stopped
+# again and, first, each that could not be stopped, with the stack's reason, why proofs were
+# not asked where the stack says so, and each proof an installed plugin still owes, and
+# `ARCH-R976` has the core keep a mark on each service such a proof stopped again or could
+# not stop, in status, one left running becoming one stopped again once it is stopped, until
+# the proofs hold or it is removed, so the app, the web console and the terminal show it after
+# the act, and `ARCH-R977` and `N3-R50` tell a household member which of their own acts is not
+# working right now while a mark stands, naming no service, by the user's decisions of
+# 2026-12-21. `N8-R10` has the app's trace name each curator it could not read and not say
+# nobody asked for the item, and `N8-R1` to `N8-R9`, which no version locked, ship with it,
+# by the user's decision of 2026-12-21.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana"]
-satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr", "prowlarr", "plex"]
+satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr", "prowlarr", "plex", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python"]
 goals   = [
     "H1-R1",
     "H1-R2",
@@ -326,6 +343,7 @@ goals   = [
     "ARCH-R960",
     "ARCH-R961",
     "ARCH-R962",
+    "ARCH-R963",
     "A7-R16",
     "A7-R17",
     "D4-R28",
@@ -374,6 +392,24 @@ goals   = [
     "N25-R41",
     "N25-R42",
     "N25-R43",
+    "N25-R44",
+    "N25-R45",
+    "N25-R46",
+    "N25-R47",
+    "N25-R48",
+    "ARCH-R976",
+    "ARCH-R977",
+    "N3-R50",
+    "N8-R1",
+    "N8-R2",
+    "N8-R3",
+    "N8-R4",
+    "N8-R5",
+    "N8-R6",
+    "N8-R7",
+    "N8-R8",
+    "N8-R9",
+    "N8-R10",
     "C6-R31",
     "C6-R32",
     "C6-R33",
@@ -446,6 +482,9 @@ goals   = [
 # `F14-R31` proves every capability `F14-R14` and `F14-R32` do not name by a substitute of
 # its own, end to end; moved here from 0.19.0 by the maintainer's
 # decision of 2026-11-29 (OPS-R31).
+# Trackarr ships as a part, so `indexer.source` has a bundled declarer for Jackett to stand
+# in for, and a capability no plugin declares in `provides`, `metrics.render` among them, is
+# exempt from `F14-R31` while none does, by the user's decision of 2026-12-22.
 
 # `D11-R20` has the core end, when a grant lapses or a member is removed, only the
 # sessions it signed in itself, by the device ids it keeps for each member. `B2-R23` has a

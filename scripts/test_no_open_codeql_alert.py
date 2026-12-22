@@ -9,8 +9,8 @@ the tests below do both. They drive the judgement directly, and they break each
 function the self-test depends on and assert the self-test *says so*.
 
 This file lives in `spec` because `shared/gates/` is where the gate is
-maintained; every other repository carries a byte-identical copy that
-`check_shared_files.py` refuses to let drift.
+maintained, and the shared `codeql-alerts.yml` runs this copy for every
+repository; `check_shared_files.py` refuses a copy of it anywhere else.
 
 Stdlib unittest plus PyYAML, which the gate itself needs.
 Run:  python3 scripts/test_no_open_codeql_alert.py

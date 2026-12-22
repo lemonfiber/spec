@@ -152,28 +152,25 @@ class EveryGateRefusesAnEmptyCollection(unittest.TestCase):
         self.assertTrue(any("locks no goal" in one for one in problems), f"got {problems}")
 
     def test_a_canonical_directory_holding_nothing_is_refused(self):
-        """Both copy checks read their list from the canonical directory.
+        """The hook check reads its list from the canonical directory.
 
         Which is what stops a file being copied everywhere and compared nowhere —
         and costs this: an empty directory is zero comparisons and a clean report.
         """
         with tempfile.TemporaryDirectory() as where:
             canonical = pathlib.Path(where) / "canonical"
-            for holds in (check_shared_files.GATES, check_shared_files.HOOKS):
-                (canonical / "shared" / holds).mkdir(parents=True)
+            (canonical / "shared" / check_shared_files.HOOKS).mkdir(parents=True)
             repo = pathlib.Path(where) / "repo"
             repo.mkdir()
-            for asked in (check_shared_files.gates, check_shared_files.hooks):
-                with self.subTest(check=asked.__name__):
-                    complaints = asked(repo, canonical, "cli", {})
-                    self.assertTrue(complaints, f"{asked.__name__} was happy about nothing")
+            complaints = check_shared_files.hooks(repo, canonical, "cli", {})
+            self.assertTrue(complaints, "hooks was happy about nothing")
 
     def test_a_register_declaring_nothing_is_refused(self):
-        """What the two checks above decide *adoption* by.
+        """What the check above decides *adoption* by.
 
-        `shared/gates/` and `shared/hooks/` are carried by the repositories that
-        declare them, so a register that answers for nobody makes every
-        repository unknown and every deleted gate one that was never taken. Read
+        `shared/hooks/` is carried by the repositories that declare it, so a
+        register that answers for nobody makes every repository unknown and every
+        deleted hook one that was never taken. Read
         as an empty answer it would pass each of them over in silence, which is
         the whole of what declaring adoption replaces.
         """
@@ -181,7 +178,7 @@ class EveryGateRefusesAnEmptyCollection(unittest.TestCase):
             canonical = pathlib.Path(where) / "canonical"
             (canonical / "shared").mkdir(parents=True)
             register = canonical / "shared" / check_shared_files.ADOPTION
-            for answered in ("# nobody yet\n", "[[repo]]\ngates = []\n"):
+            for answered in ("# nobody yet\n", "[[repo]]\nhooks = []\n"):
                 with self.subTest(register=answered):
                     register.write_text(answered, encoding="utf-8")
                     rows, refused = check_shared_files.register(canonical)

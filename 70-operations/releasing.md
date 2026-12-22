@@ -191,9 +191,12 @@ release's record is its own file and an index of the requirements it cites
 ## Pre-1.0 versioning
 
 Until `1.0.0`, the binary is `0.y.z`: `y` moves for features, `z` for fixes, and
-breaking changes are allowed within `0.x` as the roadmap milestones land. `1.0.0`
-is cut when the M10 exit criteria are met — a non-contributor can install and run
-on all three platforms from the README alone.
+breaking changes are allowed within `0.x` as the roadmap milestones land. The last
+minor that adds features, `0.24.0`, meets the M10 exit criteria — a non-contributor can install and
+run on all three platforms from the README alone. `1.0.0` is the stable release of
+what the last minor, `0.25.0`, shipped: it adds no feature and locks no goal
+([OPS-R30](staging.md#requirements)), and from it on the table above holds, so a
+change that breaks an interface is a new major.
 
 ## The companion's identities
 

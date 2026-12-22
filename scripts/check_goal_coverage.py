@@ -80,10 +80,6 @@ AWAITING_A_VERSION = {
         "N6 requires N1, whose app side 1.0.0 completes, and E3, locked by 0.14.0 at the latest, released, but for the reading of a running copy, which 1.0.0 locks",
         [f"N6-R{n}" for n in range(1, 14)],
     ),
-    "N8": (
-        "N8 requires N1, whose app side 1.0.0 completes, and D2, locked by 0.4.0, released",
-        [f"N8-R{n}" for n in range(1, 10)],
-    ),
     "N10": (
         "N10 requires N1, whose app side 1.0.0 completes, and G8, locked by 0.14.0 at the latest, released; what N10-R13 renders, G8-R15, is locked by 0.18.0",
         [f"N10-R{n}" for n in range(1, 14)],

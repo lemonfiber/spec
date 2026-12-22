@@ -472,22 +472,20 @@ A version says how much changed, so the numbers have to describe the product
 rather than the order the work happened to be written in. Three rules keep them
 honest.
 
-**A major carries the capability that justifies it.** Not a stamp on a finished
-backlog — `0.15.0` to `1.0.0` shipping nothing would be a strange thing to
-announce. `1.0.0` opens the dashboard on a bare invocation and stops the four
-interfaces this product is used through from moving again, which is a promise no
-version before it can make. A major that adds no capability is a number nobody
-can read.
+**`1.0.0` is a stable release, not a feature release.** Every feature ships in a
+minor, and the last to add any, `0.24.0`, carries the dashboard a bare invocation
+opens beside the container-engine abstraction. `0.25.0` replaces general code with
+[Lunarlight's](../20-architecture/lunarlight.md) and adds none. `1.0.0` releases what
+`0.25.0` shipped, adds no feature and locks no goal: its manifest says `stable = true`
+([OPS-R30](#requirements)). What it promises is that the interfaces this product
+is used through stop moving, which no version before it can promise: from it on,
+a change that breaks one is a new major ([releasing](releasing.md#the-version-bump-decision)).
 
-**There is one major to ship into.** The ecosystem features were once scheduled
-as `1.1.0` through `1.7.0` and then as a second generation, `2.x`, on the
-reasoning that a minor which removed the container runtime would mislead anyone
-reading the number. The second half of that is gone: there are no epochs, and
-what was sequenced behind `2.0.0` is the last stretch of minors before `1.0.0` —
-the container-engine abstraction among them, at `0.24.0`. The first half is why
-they are still minors and not one release: each is one theme, and a version that
-carried a generation would be the backlog-with-a-number this rule exists to
-refuse.
+**There is one major to ship into.** There are no epochs: everything specced is
+built in a minor on the one train before `1.0.0`, the container-engine
+abstraction among them, at `0.24.0`. Each minor is one theme rather than all the
+remaining work in one release, and a version that carried a generation would be
+the backlog-with-a-number the rule below exists to refuse.
 
 **A version is one theme, not a backlog.** They ranged from nine goals to a
 hundred and eighty-five; the large ones were not releases, they were everything
@@ -515,19 +513,19 @@ into or out of something already shipped.
 
 A version proves its `goals` requirement by requirement, and that is not the
 whole of what it claims. A requirement can be met while the thing around it is
-half built: `1.0.0` announcing a dashboard whose panels are stubs would satisfy
+half built: `0.24.0` announcing a dashboard whose panels are stubs would satisfy
 every goal it locked and still be the release nobody wanted.
 
 `execute-version` MUST refuse while any requirement the manifest locks is not
 built, and the refusal MUST name those requirements. That is the whole of what
-**"a major ships no stubs"** means here: a rule about every version, and `X.0.0`
-is only where it bites hardest, because a major is what people read as a
-finished generation.
+**"no version ships a stub"** means here: a rule about every version, and the
+last minor is where it bites hardest, because `1.0.0` releases what it shipped as
+stable.
 
 The subject is the requirements a version **carries**, not the whole of every
 feature it touches. The first cut of this rule asked the feature-level question
 — is every feature this manifest locks finished — and nothing could ever satisfy
-it: partial locking is the norm rather than the exception, 24 of 25 manifests
+it: partial locking is the norm rather than the exception, 23 of 25 manifests
 lock part of at least one feature, and `0.1.0` locks two of `B1`'s fifteen, so a
 feature spanning two versions could never be finished when the first of them
 shipped. A rule nothing can satisfy is a rule nobody runs.
@@ -736,7 +734,7 @@ count is one that spreads. A goal satisfied this way reads `cited=landed` rather
 | ID | Requirement |
 |----|-------------|
 | **OPS-R29** | Every release MUST be scoped by a version manifest under `70-operations/versions/`, which is the single source of truth for the version's status, target repos, and locked goals. |
-| **OPS-R30** | Staging a version MUST lock its goals as an explicit list of `Accepted` requirement IDs, seeded from the roadmap milestone it serves and editable before the lock; a `Draft` or `Withdrawn` requirement MUST NOT be a goal. |
+| **OPS-R30** | Staging a version MUST lock its goals as an explicit list of `Accepted` requirement IDs, seeded from the roadmap milestone it serves and editable before the lock; a `Draft` or `Withdrawn` requirement MUST NOT be a goal. A version MUST lock at least one goal, except a stable release, which its manifest marks `stable = true`: it releases what the version before it shipped, adds no feature and MUST lock no goal. Staging and every gate that reads a version's goals MUST refuse a manifest locking none that is not so marked, and one so marked that locks a goal. |
 | **OPS-R31** | After staging, changing a version's locked goals MUST require review and MUST be announced to the maintainer channel. |
 | **OPS-R79** | A version manifest's comments MUST say why a goal is in the version and MUST NOT state how far a goal has got; a check MUST refuse a comment sentence that names a requirement and says it is built, met, done or partial, or names where it landed, and MUST name the file, the line and the words. |
 | **OPS-R83** | Every run of the report from `OPS-R76` MUST run the release gate on the version in flight and MUST move a `staged` or `in_progress` version to `releasable` when every goal it locks is satisfied and its manifest lists no blocker; where the version stands MUST be read from the frontpage's page for it, and no issue MUST be opened to track it. |
@@ -767,7 +765,7 @@ count is one that spreads. A goal satisfied this way reads `cited=landed` rather
 | **OPS-R50** | Staging and progress milestones MUST post to the maintainer channel and execute MUST post to the public announcement channel. |
 | **OPS-R52** | At most one version MAY be `staged` or `releasable` at a time; `stage-version` MUST refuse while another version is still in flight. Hotfix patches are exempt. |
 | **OPS-R55** | Releasing a version MUST close any drift issue from `OPS-R46` opened for it, so an open issue about a version means something is still owed. |
-| **OPS-R54** | A version MUST NOT be released while a requirement it locks is not built, and a refusal MUST name those requirements. A requirement is built where the implementation-status tracker ticks it and the feature holding it is `building`, `built` or `shipped`; where that feature is `planned` or `withdrawn`, none of them is, whatever the tracker says. The catalogue's `built` or `shipped` does not answer for a requirement on its own, because a requirement added to a finished feature is not built by being added (`OPS-R73`). A major ships no stubs, and neither does any version before it. The subject is the requirements a version **carries**, not the whole of every feature it touches: partial locking is the norm — 24 of 25 manifests lock part of at least one feature, and `0.1.0` locks two of `B1`'s fifteen — so a feature spanning two versions could never be finished when the first of them shipped, and the wider rule was one nothing had ever satisfied. `built` is the state that makes this checkable at all: `shipped` means out in a released version, so requiring it before release would be a gate no version could ever pass. A version MUST NOT be released or pre-released either while a feature it touches holds a requirement no version locks, and that refusal MUST name each such requirement. |
+| **OPS-R54** | A version MUST NOT be released while a requirement it locks is not built, and a refusal MUST name those requirements. A requirement is built where the implementation-status tracker ticks it and the feature holding it is `building`, `built` or `shipped`; where that feature is `planned` or `withdrawn`, none of them is, whatever the tracker says. The catalogue's `built` or `shipped` does not answer for a requirement on its own, because a requirement added to a finished feature is not built by being added (`OPS-R73`). A major ships no stubs, and neither does any version before it. The subject is the requirements a version **carries**, not the whole of every feature it touches: partial locking is the norm — 23 of 25 manifests lock part of at least one feature, and `0.1.0` locks two of `B1`'s fifteen — so a feature spanning two versions could never be finished when the first of them shipped, and the wider rule was one nothing had ever satisfied. `built` is the state that makes this checkable at all: `shipped` means out in a released version, so requiring it before release would be a gate no version could ever pass. A version MUST NOT be released or pre-released either while a feature it touches holds a requirement no version locks, and that refusal MUST name each such requirement. A stable release (`OPS-R30`) locks no requirement and touches no feature, so this has nothing to refuse in it. |
 | **OPS-R73** | A feature that is `maturity: built` or `maturity: shipped` MUST have every requirement it defines ticked by the implementation-status tracker, withdrawn numbers apart. A requirement added to a finished feature MUST return it to `building`, and it stays there until the tracker ticks each requirement. A check MUST refuse a catalogue that calls a feature finished while the tracker leaves one of its requirements unticked, and MUST name the feature and the requirements. |
 | **OPS-R74** | Every repository named in some version's `satisfied_in` MUST keep its implementation status in a `status.toml` at its root — or, where its rows would run past a thousand lines, in one `status/<feature>.toml` per feature holding only that feature's rows — one row per requirement, each naming the requirement, its state (`done`, `partial` or `open`), the evidence that holds it by path (the code and the test) and, optionally, the commit it landed in. A pull request that changes whether a requirement is met MUST change that row. The release gate and the no-stubs gate MUST read every searched repository's tracker, and a requirement is done only where at least one of them records it done and none of them records it in another state: a `partial` or `open` row in any searched repository's tracker holds it open, and the release gate MUST name each repository holding it. |
 | **OPS-R75** | A repository's tracker MUST be refused where it keeps both a `status.toml` and a `status/` directory, where a file under `status/` holds another feature's row, or where a row names a requirement the specification does not define, names one it retired before any version locked it, names one twice, records one done with no evidence, names evidence that does not exist, or names a landed commit its repository's history does not hold. A tracker that cannot be read MUST stop the gate rather than be read as empty. |
@@ -784,7 +782,7 @@ count is one that spreads. A goal satisfied this way reads `cited=landed` rather
 | **OPS-R67** | Every plugin the release train gates on MUST be registered under `70-operations/` with the repository holding it and the paths of the files the gate reads. The manifest generation a plugin is written in and the release it is validated against MUST be declared by the plugin itself and MUST NOT be restated in the registry. A registered plugin MUST NOT be a stream the train cuts and MUST NOT be named by any version manifest; it is an input to the gate and MUST NOT be tagged by it. |
 | **OPS-R68** | Every run that would cut a tag MUST build the candidate binary from the core commit it cuts and MUST prove every registered plugin riding that version itself, running that plugin's own proofs with the candidate in the gate's own checkout of the plugin through the reader the registry pins to a commit of the plugin template, and MUST validate each against the manifest generation the release carries. It MUST refuse the run where one no longer validates, naming the plugin and what failed, and MUST tag the core at the commit the candidate was built from. The report a plugin commits is its record against the release it targets and MUST NOT be required to name the version being cut. The run MUST NOT execute code from a registered plugin's repository. |
 | **OPS-R69** | *Superseded by [OPS-R72](staging.md): a proof failing as declared is named and does not fail the run. The number is not reused.* |
-| **OPS-R70** | Every lane that cuts a release tag or a pre-release tag MUST run the goal gate against the commit being tagged and MUST refuse unless every goal that version locks is satisfied, naming the unmet ones. A verdict taken at any other commit MUST NOT stand in for it, and a lane that cannot run the gate MUST refuse rather than tag — a gate that does not run MUST NOT read as one that passed. The gate MUST report anything it finds wrong as an error and MUST NOT print a warning, and a lane MUST refuse wherever the gate's output carries an error or a warning. `execute-version` is one such lane and MUST NOT be the only one gated. A hotfix to an already-released version is exempt, because it delivers no goals of its own (`OPS-R37`). |
+| **OPS-R70** | Every lane that cuts a release tag or a pre-release tag MUST run the goal gate against the commit being tagged and MUST refuse unless every goal that version locks is satisfied, naming the unmet ones. A verdict taken at any other commit MUST NOT stand in for it, and a lane that cannot run the gate MUST refuse rather than tag — a gate that does not run MUST NOT read as one that passed. The gate MUST report anything it finds wrong as an error and MUST NOT print a warning, and a lane MUST refuse wherever the gate's output carries an error or a warning. `execute-version` is one such lane and MUST NOT be the only one gated. A hotfix to an already-released version is exempt, because it delivers no goals of its own (`OPS-R37`). The gate still runs for a stable release (`OPS-R30`), which passes with no goal to satisfy; a manifest locking none that is not marked stable MUST be refused rather than read as satisfied. |
 | **OPS-R72** | A registered plugin the gate cannot reach, that cannot say which release it targets, whose manifest is absent or unreadable, whose proofs do not run with the candidate or write no readable report naming the version being cut, or whose report names no proof or names one that is neither passed nor failing as declared ([`F10-R13`](../10-functional/features/f-extensibility/f10-authoring.md)), MUST fail the run by name. A proof failing as declared MUST be named in what the gate reports and MUST NOT be counted as passed. The gate MUST NOT pass over what it could not read, and MUST NOT report success about the part it could. |
 | **OPS-R88** | A registered plugin's `targets.toml` MAY name a commit of the core's `main`, in full, in place of a release. The gate MUST hold a plugin naming a commit to ride every version it cuts and MUST prove it with the candidate as it proves every other, and MUST fail by name a `targets.toml` naming both a release and a commit, or a commit not in full. |
 | **OPS-R58** | A manifest MUST say where the work satisfying its goals landed, and the goal gate MUST search exactly those repositories. Where a manifest does not say, the streams it cuts are what is searched. A repository named there MUST NOT be tagged for being named: what a version *cuts* and where its goals were *satisfied* are separate lists, and a goal satisfied in a repository the gate does not search MUST be reported unmet rather than passed over. |

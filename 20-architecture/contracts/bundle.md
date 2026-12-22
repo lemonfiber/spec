@@ -354,8 +354,10 @@ not yet taken. That kept service keeps every secret of its environment the opera
 enters, declared as the copy declares it and held in the service id's namespace, so it
 reads the value the plugin reads once the move is taken and the move asks for none again
 (`ARCH-R275`). It keeps no secret lemonfiber mints at install, since nothing mints one
-before the move. Where the part's adapter writes the configuration the kept service reads,
-the adapter runs only once the move is taken, so the service starts without what that
+before the move. It carries no `joins` either: the siblings its copy's service names are
+services only the plugin runs, so the stack keeps it without that link (`ARCH-R275`).
+Where the part's adapter writes the configuration the kept service reads, the adapter
+runs only once the move is taken, so the service starts without what that
 configuration holds, the credentials it reaches other services with included, and `up`
 names the adapter and says so beside the move on offer.
 
@@ -365,6 +367,18 @@ and the stack runs from the generated project only from the compose cutover. Unt
 release that moves it, the stack keeps the media server's service as the copy of its
 first-party plugin the bundle pins declares it, with that copy's claims and recordings
 and its in-process adapter (`ARCH-R263`).
+
+A part may be the first filler of a capability no service the stack ran before it filled,
+as Trackarr is of `indexer.source`, which it makes a capability a bundled service declares
+(`ARCH-R107`). Its service of the plugin's id declares `replaces` naming it as any installed
+part's does (`ARCH-R266`), but no stack service of that id ever ran, so no update moves it
+in place (`ARCH-R299`): every `up` or `switch` starting a form whose closure holds its
+profile offers installing it wherever it is not installed and has not run on that machine,
+and without the operator's yes starts nothing of the form (`ARCH-R298`). Installed, a
+service of it waiting for a value only the operator holds is held back, named by status,
+the doctor and each rehearsal, and fills nothing until the act that gives the value starts
+it (`ARCH-R351`, `ARCH-R926`, `ARCH-R958`); [first-party plugins](../../30-repos/first-party-plugins.md)
+says what Trackarr waits for and which forms offer it.
 
 ### Profiles and forms for a part
 
@@ -415,7 +429,7 @@ last_release = "2026-10-21"
 
 A first-party plugin that is no part of the stack lemonfiber ships: a second filler of
 a capability a part already fills, which the operator installs in its place, the first
-filler of a capability no part fills, as Trackarr is of `indexer.source`, or a service the
+filler of a capability no part fills, as cross-seed is of `torrent.crossseed`, or a service the
 stack runs beside its parts, filling nothing, as the stack's own push server is
 (`B9-R11`). It is
 pinned as a part is, by `id`, `origin`, `revision`, `manifest`, `tree`, `last_release`
@@ -423,7 +437,10 @@ and optionally `release`, each as [`[[plugin]]`](#plugin--each-part-pinned) stat
 and by the `profile` every service of it sits in, since the bundle is the one place a
 profile is assigned. It names no `fills` and no `stage`: it fills nothing until the
 operator chooses it, and nothing installs it until the operator asks, so no `up` or
-`switch` offers it and no update moves it in. No service of it declares `replaces`.
+`switch` offers it and no update moves it in. No service of it declares `replaces`. A
+later revision of its plugin may, naming the plugin's own id, as the copy the bundle moves
+to `installed` has to (`ARCH-R266`, `ARCH-R222`); installed while the bundle still offers
+it, that service moves in place of nothing, since no stack service has the id.
 Its copy lies at `bundle/plugins/<id>/` as a part's does, and the build embeds it in the
 first-party set beside every part (`ARCH-R300`), so it is installed from the tree the
 build carries, offline, as an `installed` part is (`ARCH-R374`), and its services' ids,
@@ -534,7 +551,7 @@ Each release of lemonfiber carries a JSON schema of `bundle.toml`,
 | **ARCH-R267** | `tree` MUST be the SHA-256 of a listing, sorted by path bytewise, of one line per file of the plugin's tree (`plugin.toml`, `config/<service id>/` for every service, every recording the manifest names, and `conformance/`), each line the file's SHA-256 in lowercase hex, two spaces, its path relative to the repository root and a line feed; and the catalogue's copy at `bundle/plugins/<id>/` MUST be that tree, each file at its path in the plugin's repository. |
 | **ARCH-R268** | A bundle `[[wiring]]` MUST be either a choice of filler, naming `by`, `asks`, `filled_by` and `why`, where `by`'s plugin asks that capability in its `[[ask]]` and not `each` and `filled_by` provides or speaks it, or a link by name, naming `by`, `to` and `why`; every service it names MUST be a pinned plugin's; and a wiring of any other shape, an ask without `filled_by` among them, MUST be refused naming the wiring. |
 | **ARCH-R269** | The ids, published ports and proxy hostnames of every service a pinned plugin declares, `assembled` and `installed` alike, and every hostname the proxy's configuration in its copy answers on, MUST be reserved; a service of any other plugin taking one MUST be refused naming it and the plugin holding it, except a first-party service whose `replaces` names that id. |
-| **ARCH-R275** | An `assembled` plugin's service MUST keep every `[[secret]]` its plugin declares, and the service the stack keeps for an `installed` part until its move MUST keep every secret of its environment the operator enters and none lemonfiber mints at install, each written to that service's own secrets file as a plugin's is (`ARCH-R247`); a secret whose `of` names another service is a credential that crosses, and MUST be read from the store that holds it each time an entry naming it is written and MUST NOT be copied into the secret store (`ARCH-R277`); and of its secrets the secret store MUST hold only one the operator enters, in the service id's namespace as `<service id>:<secret id>`. |
+| **ARCH-R275** | An `assembled` plugin's service MUST keep every `[[secret]]` its plugin declares, and the service the stack keeps for an `installed` part until its move MUST keep every secret of its environment the operator enters and none lemonfiber mints at install, each written to that service's own secrets file as a plugin's is (`ARCH-R247`), and MUST NOT carry the `joins` its copy's service declares, whose siblings only the plugin runs; a secret whose `of` names another service is a credential that crosses, and MUST be read from the store that holds it each time an entry naming it is written and MUST NOT be copied into the secret store (`ARCH-R277`); and of its secrets the secret store MUST hold only one the operator enters, in the service id's namespace as `<service id>:<secret id>`. |
 | **ARCH-R298** | An `up` or `switch` that starts a form whose closure holds the profile of an `installed` pin, where that plugin is not installed and no stack service of its id has run on this machine, MUST offer installing the plugin from its embedded tree, offline, through the plugin path as any install is (`F6-R1`). A stack service has run on this machine where its configuration directory under the stack holds files or the engine holds a container for it. The offer MUST be rehearsable and MUST be answered with the agreement a plugin install takes, which a changed offer voids. Without the operator's yes, nothing of the form MUST be written or started. |
 | **ARCH-R388** | The web API's `up` and `switch` actions MUST take `offer`, the name their rehearsal answers for the installs `ARCH-R298` offers, as the yes to those installs, on the terms the command line takes it: an offer that has moved MUST be refused with nothing installed, written or started. Where an install a start names could not be read, its rehearsal and its report MUST name that install with why and MUST answer no `offer`, and the start MUST be refused where an `offer` is carried to it. An `up` naming services MUST take no `offer`. |
 | **ARCH-R475** | Where an install `ARCH-R298` offers, or a move `ARCH-R299` takes, has a service take a shape, the rehearsal of the start or the update MUST name each such service with what the shape gives, and MUST install it only where the operator approved that shape for that service apart from the offer, written `<shape>@<service>`, as `ARCH-R238` holds for any install: agreeing to the offer MUST approve none of them, and an approval naming a shape that no install the start or update offers takes MUST be refused with nothing installed, written or started. A start whose install was not approved MUST be refused with nothing of the form written or started, and a move that was not approved MUST stay on offer, each naming the service and why it needs the shape. The command line MUST ask each at a terminal apart from the offer and MUST take each as `--approve <shape>@<service>` on `up`, `switch` and `update stack`; the web API's `switch` and `update` actions, and its `up` where it takes `offer` (`ARCH-R388`), MUST take them as `approved` beside `offer`. |

@@ -191,6 +191,14 @@ plugin is recorded with the held-back service's proofs owed, and the act that st
 them. One that does not hold is reported by that act, and the service is stopped again
 (`ARCH-R958`). So a guard installed before its provider is chosen is installed, waiting,
 rather than put back for a proof it could not answer.
+What that act came to outlasts its answer: status marks a service it stopped again with
+the proofs that did not hold, and one it could not stop with why; one left running that is
+then stopped is marked as stopped again, and a mark stays until those proofs hold, an
+update starts the service and every proof its new version states holds, or the service is
+removed (`ARCH-R976`). The proofs and the reason are the operator's alone: any other
+credential is told the service is marked and how it stands. A household member is told which of their own acts, such
+as playing or asking for something, is not working right now, and never which service
+(`ARCH-R977`).
 
 Settings live in the core's settings store, and the operator reads and changes them from
 the command line, the web surface and the companion's operator screens alike, through

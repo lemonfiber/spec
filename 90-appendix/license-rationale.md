@@ -103,9 +103,13 @@ using the same SPDX identifiers.
 |---------|----------|
 | GPL-3.0-only | Prowlarr, Sonarr, Radarr, Lidarr, Bazarr, Calibre-Web-Automated, Audiobookshelf, Homepage |
 | GPL-2.0-only | Jellyfin, SABnzbd, qBittorrent |
-| MIT | Bindery, Seerr, Gluetun, FlareSolverr, Recyclarr, Unpackerr |
+| MIT | Bindery, Seerr, Gluetun, FlareSolverr, Recyclarr, Unpackerr, Trackarr |
 | Apache-2.0 | NZBHydra2, Caddy |
 | Hippocratic-3.0 | The request gate, the decline service — lemonfiber's own ([an image lemonfiber builds](../30-repos/README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own)) |
+
+A part running more than one upstream holds each to the same rule: Trackarr's database runs
+PostgreSQL, under the `PostgreSQL` licence, and its cache a Redis-compatible store whose image
+is under an OSI-approved licence too.
 
 **Our licence choice has no effect on theirs, and theirs has none on ours.**
 A first-party plugin's manifest *references* public container images; it does not

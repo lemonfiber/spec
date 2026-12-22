@@ -19,8 +19,9 @@ should target a stack that is already known-good, so that debugging is never
 Releases ship as a serial train of semver versions, each scoped by a manifest in
 [`70-operations/versions/`](../70-operations/versions/) — the single source of
 truth for a version's goals and status; the table below renders that truth.
-**Minors** are themed feature slices; **patches** (`x.y.Z`) are hotfixes; a
-**major** carries the capability that justifies the number. **No version ships a
+**Minors** are themed feature slices; **patches** (`x.y.Z`) are hotfixes;
+`1.0.0` is the **stable release** of what the last minor shipped, adding no feature
+and locking no goal ([OPS-R30](../70-operations/staging.md)). **No version ships a
 stub** — a release refuses while a requirement it locks is not yet built
 ([OPS-R54](../70-operations/staging.md)).
 
@@ -49,8 +50,9 @@ stub** — a release refuses while a requirement it locks is not yet built
 | `0.21.0` | M11 | Ecosystem glue: self-healing, cleanup, transcoding, statistics | Planned |
 | `0.22.0` | M12 | Safely reachable — remote access and one account | Planned |
 | `0.23.0` | M13 | See everything — metrics, dashboards, uptime | Planned |
-| `0.24.0` | M15 | Runs without Docker — engine abstraction, Podman, native | Planned |
-| `1.0.0` | M6 | The dashboard — a bare `lemonfiber` opens it. Everything specced is built, and the interfaces stop moving. | Planned |
+| `0.24.0` | M15 | Runs without Docker — engine abstraction, Podman, native — and the dashboard a bare `lemonfiber` opens | Planned |
+| `0.25.0` | M17 | General code comes from Lunarlight, with one generator for the four SDKs — no new features | Planned |
+| `1.0.0` |  | The stable release of what `0.25.0` shipped — no new features, and the interfaces stop moving. | Planned |
 
 ### Patch releases (hotfixes)
 
@@ -211,10 +213,9 @@ stack and states a remedy.
 
 ## M6 — Live TUI
 
-The second surface (`0.8.0`, closing at `1.0.0`), ratatui over the same core the
+The second surface (`0.8.0`, closing at `0.24.0`), ratatui over the same core the
 CLI drives — the read-only dashboard **and** the interactive surfaces over it.
-It is what `1.0.0` delivers, and the reason that release is a major rather than
-another minor.
+`0.24.0` closes it: a bare `lemonfiber` opens the dashboard.
 
 | Deliverable | Notes |
 |-------------|-------|
@@ -270,7 +271,7 @@ confirmed, and an unattended stack recovers across a reboot.
 
 ## M10 — Release engineering
 
-Ships with `1.0.0`: the install paths a non-contributor follows, and the gate
+Ships with `0.24.0`: the install paths a non-contributor follows, and the gate
 that ships no stubs ([OPS-R54](../70-operations/staging.md)).
 
 | Deliverable | Notes |
@@ -286,12 +287,12 @@ following only the README.
 
 ---
 
-## The rest of the way to `1.0.0` (M11–M16)
+## The rest of the way to `1.0.0` (M11–M17)
 
-These were once sequenced behind a second epoch opening at `2.0.0`. There is no
-second epoch: `1.0.0` means everything specced is built and the interfaces stop
-moving, so everything below is on the way to it rather than after it. They ship as
-minors on the one train, authored to the same bar as everything before them.
+There is one train and no second epoch: everything specced is built in a minor,
+the last of them `0.25.0`, and `1.0.0` is the stable release of what it shipped,
+from which the interfaces stop moving. Everything below ships as minors on that
+train, authored to the same bar as everything before them.
 
 The plugin system comes first of them, because it changes the stack manifest and
 introduces the capability vocabulary — every feature after it is then built on the
@@ -426,9 +427,11 @@ notification the trust checks already know how to send.
 
 ## M15 — Runs anywhere
 
-`0.24.0`. The container engine becomes one implementation behind an
-abstraction rather than an assumption, which lifts the single-engine non-goal
-([ADR-0010](decisions/0010-engine-abstraction-for-v2.md)).
+`0.24.0`, the last minor that adds features. The container engine becomes one implementation behind
+an abstraction rather than an assumption, which lifts the single-engine non-goal
+([ADR-0010](decisions/0010-engine-abstraction-for-v2.md)). The same version closes
+M6 with the dashboard and ships M10's release engineering; a manifest names one
+milestone, and its names M15.
 
 | Deliverable | Notes |
 |-------------|-------|
@@ -439,6 +442,26 @@ abstraction rather than an assumption, which lifts the single-engine non-goal
 
 **Exit criteria:** the same stack starts, passes doctor and serves media under
 Docker, under Podman, and with no container runtime present.
+
+---
+
+## M17 — On Lunarlight
+
+`0.25.0`, the last minor. The code that is not about a media stack comes from
+[Lunarlight](../20-architecture/lunarlight.md), and lemonfiber keeps none of its own beside
+it ([ADR-0070](decisions/0070-code-that-is-not-about-a-media-stack-comes-from-lunarlight.md)).
+It adds no feature. It has a version to itself so that `1.0.0` ships code that has already
+been released once.
+
+| Deliverable | Notes |
+|-------------|-------|
+| Toolchain and ports | Lunarlight's minimum Rust, edition 2024, and its ports in place of the core's |
+| The parts that can move now | Credential withholding, registry reads, the environment file, schedules, pins, hashes |
+| The parts that wait on Lunarlight | HTTP in and out, files, device keys, certificates, the error model, notifications |
+| One SDK generator | OpenAPI in, four languages out ([ADR-0071](decisions/0071-one-generator-reads-openapi-for-every-sdk.md)) |
+
+**Exit criteria:** every row of the Lunarlight page has moved, the tests of the behaviour
+it replaced pass, and the contract comparison with `0.24.0` reports no change a move made.
 
 ## Beyond `1.0.0`
 

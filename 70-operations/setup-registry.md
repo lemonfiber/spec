@@ -41,7 +41,7 @@ project should be operable from one page.
 | 6a | Pin every required status check to the app that reports it — **outstanding**, see [the unpinned checks](#the-unpinned-required-checks-specifically) | all | A required check with no app behind it can be reported by anything that can write a status, so the requirement is decorative |
 | 6b | A squash merge's commit message is the pull request's title and body (`squash_merge_commit_title: PR_TITLE`, `squash_merge_commit_message: PR_BODY`) | all | `main` keeps the body's `Spec:` line and sign-off, which `squash-message` holds the body to (`GOV-R62`) |
 | 7 | Add `SONAR_TOKEN` secret | every repo with a Sonar job | The Sonar scan, and the `Q-R64` issue gate — which warns rather than fails where the secret is missing |
-| 8 | Add a token that can push to `homebrew-tap` | `lemonfiber` | Release regenerates the formula, from `1.0.0` (`L1-R3`) |
+| 8 | Add a token that can push to `homebrew-tap` | `lemonfiber` | Release regenerates the formula, from `0.24.0` (`L1-R3`) |
 | 9 | Add npm publish auth (`NPM_TOKEN`) | `brand` | Publishing `@lemonfiber/brand` |
 | 9a | Add the catalogue signing key | `lemonfiber-plugins` | Signing catalogue releases (`F5-R3`), which is owed before `L1-R2` delivers signing for release artifacts ([ADR-0023](../00-overview/decisions/0023-a-pin-is-a-digest.md)) |
 | 11 | Enable **private vulnerability reporting** | all | Security disclosure path |

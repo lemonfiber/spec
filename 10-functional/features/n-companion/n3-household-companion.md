@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: household
 status: accepted
-maturity: built
+maturity: building
 priority: P2
 labels: [mobile, household, ux]
 requires: [N1, D4, D6]
@@ -188,6 +188,14 @@ member reads why in the house's words, and a way back to the channels is offered
 Nothing tries again behind their back. Away from home, a channel is declined in
 the same words as a title.
 
+### When something the house runs was stopped
+
+A service the operator's own change started can be stopped again because a check on it
+did not hold, or left running because it could not be stopped. While the core marks it,
+a member is told which of their own acts is not working right now, playing, asking for
+something, live TV or signing in, in the core's household sentence, and that the operator
+has been told. The service, the check and the change are never named.
+
 ### What a member is never shown
 
 No lifecycle controls, no logs, no credentials, no other member's requests, no
@@ -217,6 +225,7 @@ does not hold a second copy of them.
 | Situation | Behaviour |
 |-----------|-----------|
 | The stack is unreachable | Their own requests are shown from the last read, marked with when. Asking for something new is declined rather than queued, because a queued request is a promise the app cannot keep. |
+| Something the house runs was stopped, or left running, because a check on it did not hold | The member is told, in the core's words, which of their own acts is not working right now and that the operator has been told. No service is named. |
 | A member's request failed because the stack is broken | They are told it did not work and that the operator has been told. They are not shown the fault. |
 | Nothing arrives from the house: it cannot be reached, its certificate is not the one paired, or it speaks a version this app does not | The app's own household sentence, such as *Can't reach the house right now*, with no technical term, and not presented as the house's words. |
 | A member is also the operator | One sign-in, both applications. They are not asked to choose a mode. |
@@ -280,6 +289,7 @@ does not hold a second copy of them.
 | **N3-R47** | The app MUST say the member's client is in use with `spoke` (`ARCH-R909`) when it is opened or brought back to the foreground and every 24 hours while it stays open, and MUST NOT send it from a wake in the background, so the grant it plays on holds while the phone is used and lapses once it is not (`D11-R23`). |
 | **N3-R48** | A title a member's search finds MUST carry a quiet note that it is approximate, beside what it is, where the core answers it `approximate` (`D4-R28`), and MUST NOT where the core leaves it out. The app MUST NOT decide on its own that a title is approximate. |
 | **N3-R49** | Where `GET /api/capabilities` lists `subtitle-flag` for the member and `GET /api/subtitles/languages` names at least one language (`ARCH-R495`), a film and every episode on the member's shelf MUST offer flagging its subtitle as wrong: the member picks one of those languages by its name, and the app sends `subtitle-flag` with the title or episode by the identifier the shelf lists it under and that name (`ARCH-R488`, `H4-R12`). It MUST say in household words that a new subtitle is being looked for, that none was placed in that language, or, where the house refused the flag, that it could not be flagged. It MUST NOT show a placement, a provider, a file or a language code, MUST NOT offer it on a series as a whole, and MUST NOT offer it where either read does not allow it. |
+| **N3-R50** | Where `GET /api/capabilities` says one of the member's acts is not working right now because a service it needs was stopped again, or left running, after a proof did not hold (`ARCH-R977`), the app MUST tell the member so where that act is offered, in the core's household sentence (`N3-R20`), and MUST NOT say it of an act the core does not name. It MUST NOT name a service, or show a proof, a secret or a setting (`N3-R9`). |
 
 ## Related
 

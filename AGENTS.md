@@ -50,7 +50,7 @@ consumer). They run integrity, hygiene, and the docs build.
 60-brand/        brand rules, surface mapping, accessibility contract
 70-operations/   releasing, the version train, setup registry, maintainers
 90-appendix/     licence rationale, colophon, FAQ
-shared/          canonical copies of the lint configs, hooks and gates other repos carry
+shared/          canonical lint configs and hooks other repos carry, and the gates they run from here
 scripts/         integrity.py, spec_check.py (reusable gate), the generators, the checks
 ```
 

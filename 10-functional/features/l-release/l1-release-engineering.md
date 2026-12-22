@@ -18,13 +18,13 @@ labels: [release, cli, verification]
 
 ## Purpose
 
-Turn the built product into something a stranger can install and run. Every v1
-feature is delivered in a minor release; `1.0.0` is the release *of the product
-itself* — signed, cross-platform artifacts, the paths people actually install
-through, and the proof that they work on a machine that is not a contributor's.
-It is the one version whose deliverable is the distribution rather than a
-feature, so it carries its own scope rather than standing in for the minors that
-came before it.
+Turn the built product into something a stranger can install and run: signed,
+cross-platform artifacts, the paths people actually install through, and the
+proof that they work on a machine that is not a contributor's. Every feature is
+delivered in a minor release, and this one in the last that adds any, `0.24.0`,
+beside the dashboard a bare invocation opens. `1.0.0` is the stable release of what
+the last minor, `0.25.0`, shipped: it adds no feature and locks no goal
+([OPS-R30](../../../70-operations/staging.md)).
 
 ## Behaviour
 
@@ -60,11 +60,11 @@ each release, so the docs describe the version in hand and cannot drift from it.
 
 ### The no-stub bar it clears
 
-`1.0.0` finishes v1, and a major ships no stubs: it MUST NOT be cut while any
-requirement it locks is unbuilt ([OPS-R54](../../../70-operations/staging.md)).
-For this version the requirement reading and the feature reading coincide, because
-`1.0.0` locks every requirement its features have left — the other seven of `B3`,
-and all ten of this one.
+`0.24.0` ships no stubs: it MUST NOT be cut while any requirement it locks is
+unbuilt ([OPS-R54](../../../70-operations/staging.md)). For this feature and `B3`
+the requirement reading and the feature reading coincide, because `0.24.0` locks
+every requirement either has left — the other seven of `B3`, and all ten of this
+one.
 
 ## Edge cases
 
@@ -73,7 +73,7 @@ and all ten of this one.
 | A downloaded artifact's signature does not verify | The installer MUST refuse it and say why, rather than installing an unverified binary. |
 | A platform compiles but fails to run | The release MUST be blocked by the run-test, not shipped on the strength of a green compile. |
 | The Homebrew tap publish fails mid-release | The release MUST surface the failure rather than record a partial publish as done. |
-| A feature `1.0.0` locks is Accepted but not yet built | `1.0.0` MUST NOT ship; the no-stub bar is unmet. |
+| A feature `0.24.0` locks is Accepted but not yet built | `0.24.0` MUST NOT ship; the no-stub bar is unmet. |
 
 ## Acceptance criteria
 
@@ -88,9 +88,9 @@ and all ten of this one.
 | **L1-R7** | A documentation site MUST be generated from this specification and published with each release. |
 | **L1-R8** | A non-contributor MUST be able to install and run lemonfiber on all three platforms following only the README. |
 | **L1-R9** | The release pipeline MUST be reachable non-interactively, with no manual step beyond authorisation required to cut a release. |
-| **L1-R10** | `1.0.0` MUST open the dashboard on a bare invocation — the capability v1 builds toward — and MUST NOT be cut while any feature it locks is not both Accepted and `shipped`. |
+| **L1-R10** | `0.24.0` MUST open the dashboard on a bare invocation, and MUST NOT be cut while any requirement it locks is not built ([OPS-R54](../../../70-operations/staging.md)). |
 
 ## Related
 
-- [OPS-R54 — no version ships a stub](../../../70-operations/staging.md) — the bar `1.0.0` must clear
+- [OPS-R54 — no version ships a stub](../../../70-operations/staging.md) — the bar `0.24.0` must clear
 - [A2 Setup wizard](../a-getting-started/a2-setup-wizard.md) — what the operator reaches once installed

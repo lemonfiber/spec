@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-The image of the offered metrics renderer: Grafana, with every setting that would reach
+The image of the metrics renderer: Grafana, with every setting that would reach
 off the machine turned off. One Dockerfile.
 
 **Implements:** `OPS-R93`, `K1-R1`. Its place in the organisation is

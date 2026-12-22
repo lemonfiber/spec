@@ -2,6 +2,7 @@
 
 **Status:** Proposed
 **Date:** 2026-08-23
+**Superseded in part** by [ADR-0071](0071-one-generator-reads-openapi-for-every-sdk.md): one generator reads an OpenAPI document for every SDK. That shapes come from the server's own types, and behaviour is written by hand, stands.
 
 ## Context
 

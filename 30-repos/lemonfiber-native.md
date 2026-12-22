@@ -147,7 +147,7 @@ pinned with the rest of the repositories the way every other one is
 train like everything else.
 
 What this deliberately avoids: a version manifest locking `N1`–`N4` would make
-`1.0.0` — "everything specced is built" — wait on an application that is
+the last minor that adds features, `0.24.0`, wait on an application that is
 following the core rather than leading it. The specification is not the thing
 holding anything up here, and a manifest would make it look like it was.
 

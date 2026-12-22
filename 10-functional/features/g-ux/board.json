@@ -228,7 +228,7 @@
       "status": "accepted",
       "maturity": "building",
       "shipped": null,
-      "milestones": ["M14", "M16", "M11", "M13", "M6"],
+      "milestones": ["M14", "M16", "M11", "M13", "M15"],
       "milestone": "M14",
       "priority": "P2",
       "labels": ["web", "ux", "extensibility", "security"],
@@ -239,7 +239,7 @@
         {"version": "0.19.2", "status": "released"},
         {"version": "0.20.0", "status": "planned"},
         {"version": "0.23.0", "status": "planned"},
-        {"version": "1.0.0", "status": "planned"}
+        {"version": "0.24.0", "status": "planned"}
       ],
       "path": "g-ux/g11-operator-web-console.md"
     }
