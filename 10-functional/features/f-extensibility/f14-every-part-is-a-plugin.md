@@ -166,9 +166,15 @@ type, so a curator is proved by another standing in for a type both declare.
 | `indexer.search` | Prowlarr | NZBHydra2 |
 | `library.curate` | Sonarr, for series | Medusa, for series |
 
-Every other capability follows as its substitute is built. There are five exceptions,
+Every other capability follows as its substitute is built. There are six exceptions:
 `archive.extract`, `torrent.crossseed`, `invite.decline`, `request.gate` and
-`stream.guard`, because no second filler of any of them exists. The two facets,
+`stream.guard`, because no second filler of any of them exists, and `release.announce`,
+because no maintained one does. A capability no plugin declares in `provides` has no filler
+to stand in for, and is exempt for as long as none declares it: `metrics.render` is one, since
+`lemonfiber-plugins/grafana` declares no `provides`. The exemption ends by itself once a plugin
+declares the capability, and never covers one a plugin the bundle pins or offers declares, so
+`indexer.source`, which Trackarr declares as a part of the bundle, is proved by Jackett
+standing in for it. The two facets,
 `owner.claim` and `indexer.pull`, are spoken by every service that answers them and have
 no filler to stand in for. Each is proved instead by being spoken by more than one plugin.
 
@@ -258,7 +264,7 @@ nothing crosses to it.
 | **F14-R28** | Where an adapter's upstream needs a credential lemonfiber keeps, lemonfiber MUST be the only writer of it: it MUST write it into the adapter's configuration directory as `upstream.json`, a JSON object of named strings readable by the operator's uid alone, whenever it creates, rotates or moves that credential, and the adapter MUST read it there and MUST NOT write it. |
 | **F14-R29** | An install or update MUST honour a service's `replaces` only where the plugin is first-party, moving the service the bundle reserves under that id in place under the same container name, configuration directory and data; a third-party plugin declaring `replaces` MUST be refused at install and update, naming the service. |
 | **F14-R30** | Where the media server is a plugin's service that speaks `identity.source`, rotating its administrator's password MUST go over that contract: lemonfiber MUST record the replacement under the server's pending setting before asking, MUST hand the adapter the replacement alone, MUST promote it and rewrite the adapter's upstream credential only once the adapter answers that the server took it, and MUST leave the password in force unchanged wherever the adapter refuses. |
-| **F14-R31** | Every capability `F14-R14` does not name MUST be proved by a substitute other than its first-party filler, as `F14-R14` proves the capabilities it names. This holds for all but `archive.extract`, `torrent.crossseed`, `invite.decline`, `request.gate` and `stream.guard`, for which no second filler exists, and `release.announce`, for which no maintained second filler exists. `owner.claim` and `indexer.pull` are facets that no filler is chosen for (`ARCH-R331`), so each MUST instead be spoken by at least two plugins, held by a test that names them. |
+| **F14-R31** | Every capability `F14-R14` does not name MUST be proved by a substitute other than its first-party filler, as `F14-R14` proves the capabilities it names. This holds for all but `archive.extract`, `torrent.crossseed`, `invite.decline`, `request.gate` and `stream.guard`, for which no second filler exists, `release.announce`, for which no maintained second filler exists, and a capability no plugin declares in `provides`, for which no filler exists to stand in for, such as `metrics.render`; that last exemption MUST hold only while no plugin declares the capability in `provides`, and MUST NOT cover a capability a plugin the bundle pins or offers declares, so `indexer.source`, which Trackarr declares, MUST be proved. `owner.claim` and `indexer.pull` are facets that no filler is chosen for (`ARCH-R331`), so each MUST instead be spoken by at least two plugins, held by a test that names them. |
 | **F14-R32** | `proxy.front`, `dashboard.show` and `quality.sync`, each of which a second plugin fills, MUST each be proved by the substitute named here in place of its first-party filler, as `F14-R14` proves the capabilities it names: `proxy.front` by `lemonfiber-plugins/traefik` for `lemonfiber-plugins/caddy`, `dashboard.show` by `lemonfiber-plugins/dashy` for `lemonfiber-plugins/homepage`, and `quality.sync` by `lemonfiber-plugins/configarr` for `lemonfiber-plugins/recyclarr`. |
 | **F14-R33** | A substitution run MAY put two substitutes in place at once, each for a capability of its own, and MUST then prove the features the two serve together end to end as `F14-R14` proves one; `library.curate` by `lemonfiber-plugins/medusa` with `download.usenet` by `lemonfiber-plugins/nzbget` MUST be proved so, through install, first-run, conformance, both substitutions, a release Medusa snatches reaching NZBGet's queue and its status read back, and undo. |
 

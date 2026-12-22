@@ -481,6 +481,9 @@ goals   = [
 # `F14-R31` proves every capability `F14-R14` and `F14-R32` do not name by a substitute of
 # its own, end to end; moved here from 0.19.0 by the maintainer's
 # decision of 2026-11-29 (OPS-R31).
+# Trackarr ships as a part, so `indexer.source` has a bundled declarer for Jackett to stand
+# in for, and a capability no plugin declares in `provides`, `metrics.render` among them, is
+# exempt from `F14-R31` while none does, by the user's decision of 2026-12-22.
 
 # `D11-R20` has the core end, when a grant lapses or a member is removed, only the
 # sessions it signed in itself, by the device ids it keeps for each member. `B2-R23` has a

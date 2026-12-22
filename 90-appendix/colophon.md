@@ -25,6 +25,7 @@ pinned images are in each part's [`plugin.toml`](../30-repos/first-party-plugins
 | Prowlarr | Indexer manager. One place to configure trackers and Usenet indexers, which then syncs them into every \*arr. |
 | FlareSolverr | Proxy that solves the browser challenges some indexers put in front of their search endpoints. |
 | NZBHydra2 | Meta-indexer that fans one Usenet search out across many indexers and merges the results. |
+| Trackarr | A private BitTorrent tracker the household runs itself, whose Torznab API the indexer manager searches as one more indexer. |
 | SABnzbd | Usenet downloader. Handles the par2 repair and unpacking that makes Usenet usable. |
 | Gluetun | VPN gateway container. Everything torrent-related routes through it, and it is the only container granted `NET_ADMIN`. |
 | qBittorrent | Torrent client. Runs inside Gluetun's network namespace so it has no route to the internet if the tunnel drops. |

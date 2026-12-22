@@ -42,7 +42,7 @@ profile.
 
 | Profile | Services | Count |
 |---------|----------|-------|
-| `search` | prowlarr, flaresolverr, nzbhydra2 | 3 |
+| `search` | prowlarr, flaresolverr, nzbhydra2, trackarr | 4 |
 | `usenet` | sabnzbd | 1 |
 | `torrent` | gluetun, qbittorrent | 2 |
 | `tv` | sonarr | 1 |
@@ -65,16 +65,16 @@ profile.
 
 | Form | Profiles | Services | Intent |
 |------|----------|----------|--------|
-| `search` | search | 3 | "Find me an NZB." |
+| `search` | search | 4 | "Find me an NZB." |
 | `dl` | usenet, torrent | 3 | "I have a link — fetch it." |
-| `hunt` | search, usenet, torrent | 6 | Search and grab, manually. |
-| `tv` | hunt + tv, subs | 8 | Automated television |
-| `movies` | hunt + movies, subs | 8 | Automated film |
-| `music` | hunt + music | 7 | Automated music |
-| `books` | hunt + books | 7 | Automated books & audiobooks |
-| `auto` | hunt + tv, movies, music, books, subs, tuning | 12 | Everything automated, nothing served |
+| `hunt` | search, usenet, torrent | 7 | Search and grab, manually. |
+| `tv` | hunt + tv, subs | 9 | Automated television |
+| `movies` | hunt + movies, subs | 9 | Automated film |
+| `music` | hunt + music | 8 | Automated music |
+| `books` | hunt + books | 8 | Automated books & audiobooks |
+| `auto` | hunt + tv, movies, music, books, subs, tuning | 13 | Everything automated, nothing served |
 | `library` | media, proxy | 5 | Serve what exists. **Requires no third-party accounts.** |
-| `full` | all | 19 | The lot |
+| `full` | all | 20 | The lot |
 | `proxy` | proxy | 1 | Friendly hostnames — composable |
 
 ### Forms compose
