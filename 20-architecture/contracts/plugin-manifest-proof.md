@@ -403,7 +403,10 @@ naming it and each host it tried to reach, and nothing of that service is writte
 (`ARCH-R948`). A host outside the stack that a service has to reach for a case to answer,
 as a curator's catalogue or plex.tv, is named in its manifest's `stand_ins` with what a
 stand-in answers there, over TLS under a throwaway authority the image is made to trust
-where the service reaches it so (`ARCH-R950`). A service that reads the host it reaches
+where the service reaches it so (`ARCH-R950`). A service that fails after it started is
+said with each request each of its stand-ins was asked and what it answered, with no
+credential among them, so a run says what a service took from a stand-in without it being
+run again (`ARCH-R950`). A service that reads the host it reaches
 from a setting is pointed at the stand-in by a variable its manifest names in
 `stand_in_env`, which the recorder alone sets, to that stand-in's address alone
 (`ARCH-R956`). A setting an image reads only from a file it owns is written into the
