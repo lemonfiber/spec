@@ -73,6 +73,25 @@ setup only where it downloads over both. Setting any of the three hands it on at
 third-party plugin's indexer search is handed it only once the operator approved
 `INDEXER_APIKEY@<plugin>` for it ([`ARCH-R945`, `ARCH-R946`](plugin-manifest-secret.md)).
 
+## What a claim of it shows
+
+A service that speaks `indexer.source@1` is shown by its contract's conformance cases and binds
+no probe for it. One that provides `indexer.source` and speaks no contract claims it with
+`[[claim]]` and binds the two probes the vocabulary carries for it on the Torznab API it serves
+(`F4-R3`, `ARCH-R109`):
+
+| Probe | Asks | Asked as | Answered by |
+|---|---|---|---|
+| `guarded` | a Torznab search presenting a key no account of the source holds | `none` | `400`, `401` or `403`, the status alone |
+| `searched` | the same search, with the key the operator holds | `operator` | `200`, with a content type or the start of its body shown |
+
+`guarded` is a refusal, which only the application answers, so its status is its evidence. The
+key is a credential the core hands the indexer search, and a source answering a search for a
+key nobody holds would answer anybody on the network. `searched` answers `200`, which a port
+proxy cannot be told apart from by status alone, so the claimant shows the Torznab answer it
+gives as XML, and a search finding nothing answers it, as a fresh source does
+([probes](capability-vocabulary.md#probes)).
+
 ## Requirements
 
 | ID | Requirement |
