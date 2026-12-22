@@ -121,12 +121,13 @@ words and plays nothing.
 ### When something the house runs was stopped
 
 A service the operator's own change started can be stopped again because a check on it
-did not hold, or left running because it could not be stopped. While the core marks it
-and letting a device in needs it, the capabilities read answered to the member's session
-says that signing in is not working right now. Where the surface offers watching on
-another device, it says so in the core's household sentence, with what the member can do
-and that the operator has been told. The service, the check and the change are never
-named, and once a read no longer says it, neither does the surface.
+did not hold, or left running because it could not be stopped. While the core marks it,
+the capabilities read answered to the member's session says which of their own acts is
+not working right now: playing, asking for something, live TV or signing in. Wherever
+the surface offers one of those, it says so there, in the core's household sentence, with
+what the member can do and that the operator has been told. The service, the check and
+the change are never named, and once a read no longer names an act, the surface no longer
+says it of that act.
 
 ### What a member is never shown
 
@@ -183,7 +184,7 @@ and the household member is the one who finds out.
 | A member opens an address that is not theirs | Refused in the core's words, rather than answered with an empty page. |
 | Parental limits hide a title | It is not shown. The surface does not display a title it then refuses to request. |
 | The core lists no channel for the member | Live TV is not shown, neither empty nor as a way to it. |
-| Something the house runs was stopped, or left running, because a check on it did not hold, and letting a device in needs it | Beside watching on another device, the member is told, in the core's words, that it is not working right now and that the operator has been told. No service is named. |
+| Something the house runs was stopped, or left running, because a check on it did not hold | Wherever the surface offers an act the core names, the member is told, in the core's words, that it is not working right now and that the operator has been told. No service is named. |
 | The programme on a playing channel moves outside the member's limits | The core refuses the next renewal; the surface stops the player and says why. |
 | The browser is on a phone | The same surface, sized for it. Not a second design and not a prompt to install something. |
 
@@ -217,7 +218,7 @@ and the household member is the one who finds out.
 | **G10-R24** | Every signed-in surface, a member's, the operator's console and the first-run setup wizard alike, MUST offer signing out. Signing out MUST ask the core to end the session with `DELETE /api/session` (`ARCH-R907`), MUST forget what the tab holds whatever the core answers or whether it answers at all, and MUST return to the one form saying the person signed out. |
 | **G10-R25** | A member's surface MUST say it is in use with `spoke` (`ARCH-R909`) when the page is opened or shown again and every 24 hours while it stays open, and MUST NOT send it from its worker, so the grant its browser plays on holds while the page is used and lapses once it is not (`D11-R23`). |
 | **G10-R26** | Find MUST show a quiet note that a title is approximate, beside what it is, where `GET /api/askable` answers it `approximate` (`D4-R28`), and MUST NOT where the read leaves it out. The surface MUST NOT decide on its own that a title is approximate. |
-| **G10-R27** | Where `GET /api/capabilities` answered to the member's session says signing in is not working right now because a service it needs was stopped again, or left running, after a proof did not hold (`ARCH-R977`), the surface MUST say so where it offers watching on another device (`G10-R22`), in the core's household sentence and remedy (`G4-R16`), and MUST NOT say it once a read of it no longer names signing in. It MUST NOT name a service, or show a proof, a secret, a setting or any state of the stack (`G10-R9`). |
+| **G10-R27** | Where `GET /api/capabilities` answered to the member's session says one of the member's acts, playing, asking for something, live TV or signing in, is not working right now because a service it needs was stopped again, or left running, after a proof did not hold (`ARCH-R977`), the surface MUST say so wherever it offers that act, in the core's household sentence and remedy (`G4-R16`), MUST NOT say it of an act the read does not name, and MUST NOT say it of an act once a read no longer names it. It MUST NOT name a service, or show a proof, a secret, a setting or any state of the stack (`G10-R9`). |
 
 ## Related
 
