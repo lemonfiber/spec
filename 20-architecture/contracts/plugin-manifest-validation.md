@@ -33,7 +33,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | `reaches` and `asks_for` declared together or not at all, `asks_for` not blank where declared | Service and the declared half named (`F2-R10`, `ARCH-R270`) |
 | Every starting file lies under `config/<id>/` of a declared service, no path in the tree is a symbolic link, and no service's files number more than 64 or weigh more than 1 MiB in all | Path or service named, with the bound (`ARCH-R271`) |
 | `certificate` names two different relative paths beneath the configuration directory, with no `..`, no interpolation and no starting file at either, and one to eight host names, on a service that does not provide `stream.guard` | `service <id>.certificate` named, with what is permitted (`ARCH-R356`) |
-| `replaces` names an id the bundle reserves, and the declaring service's own | `service <id>.replaces` named (`ARCH-R222`) |
+| `replaces` names an id the bundle reserves, or the plugin's own id where the bundle offers it, and the declaring service's own | `service <id>.replaces` named (`ARCH-R222`) |
 | `license` present | Plugin named |
 | Every `forms` entry names a declared form, checked at install against the stack it joins | Both named |
 | Every `[[reach]]` names a host a recipe calls or carries a value to, once, with a `stops` line | Host named |
