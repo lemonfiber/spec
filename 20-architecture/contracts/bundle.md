@@ -437,7 +437,10 @@ and optionally `release`, each as [`[[plugin]]`](#plugin--each-part-pinned) stat
 and by the `profile` every service of it sits in, since the bundle is the one place a
 profile is assigned. It names no `fills` and no `stage`: it fills nothing until the
 operator chooses it, and nothing installs it until the operator asks, so no `up` or
-`switch` offers it and no update moves it in. No service of it declares `replaces`.
+`switch` offers it and no update moves it in. No service of it declares `replaces`. A
+later revision of its plugin may, naming the plugin's own id, as the copy the bundle moves
+to `installed` has to (`ARCH-R266`, `ARCH-R222`); installed while the bundle still offers
+it, that service moves in place of nothing, since no stack service has the id.
 Its copy lies at `bundle/plugins/<id>/` as a part's does, and the build embeds it in the
 first-party set beside every part (`ARCH-R300`), so it is installed from the tree the
 build carries, offline, as an `installed` part is (`ARCH-R374`), and its services' ids,
