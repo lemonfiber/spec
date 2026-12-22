@@ -74,12 +74,13 @@ and Python SDKs' stream readers. Taking Lunarlight's reader would make everyone 
 installs either SDK install a native extension with it, so each keeps its own and runs
 Lunarlight's test vectors against it.
 
-## What the PHP and Python readers change
+## What an SDK's event-stream reader changes
 
-Each of the two readers reads a stream as the HTML standard's sections "Parsing an event
-stream" and "Interpreting an event stream" say, and as every case of Lunarlight's
-`vectors/sse/parse` expects. Where a reader read it otherwise, a caller of that SDK sees the
-difference this table lists.
+Every SDK's event-stream reader comes to read a stream as the HTML standard's sections
+"Parsing an event stream" and "Interpreting an event stream" say, and as every case of
+Lunarlight's `vectors/sse/parse` expects: `sdk-php` and `sdk-python` by changing their own
+readers, `sdk-rust` and `sdk-ts` by taking Lunarlight's `sse`. Where a reader read it
+otherwise, a caller of that SDK sees the difference this table lists, and nothing else.
 
 | What the stream holds | What the reader does |
 |---|---|
@@ -117,7 +118,7 @@ while moving is a defect, or it is added here before the move lands.
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R964** | A repository that takes code from Lunarlight MUST pin it by one full commit, the same for every crate and package it takes, until Lunarlight publishes a release that holds them. CI MUST fail where a dependency on it names a branch, a tag or a second commit. |
-| **ARCH-R965** | Each row of [what moves](#what-moves) MUST land in pull requests of its own, with the tests of the behaviour it replaces passing and their assertions unchanged, except an assertion of a difference [this page](#what-may-change-for-an-operator) lists. A test of the replaced code's own internals goes with that code. |
+| **ARCH-R965** | Each row of [what moves](#what-moves) MUST land in pull requests of its own, with the tests of the behaviour it replaces passing and their assertions unchanged, except an assertion of a difference this page lists for [an operator](#what-may-change-for-an-operator) or for [a caller of an SDK's event-stream reader](#what-an-sdks-event-stream-reader-changes). A test of the replaced code's own internals goes with that code. |
 | **ARCH-R966** | Once a row has moved, no lemonfiber repository may hold its own implementation of it, and a dependency only that implementation used MUST be gone. A test MUST fail where such a dependency comes back. |
 | **ARCH-R967** | The core's ports for HTTP, the clock, randomness and files MUST be Lunarlight's, and the crates that define or implement them MUST NOT depend on `async-trait`. |
 | **ARCH-R968** | A move MUST NOT change the web API's contract, the `--json` output, an exit code, an error code, or the text shown in place of a withheld value. The comparison with the last release's contract MUST report no change a move made. |
@@ -125,7 +126,7 @@ while moving is a defect, or it is added here before the move lands.
 | **ARCH-R970** | A bandwidth limit MUST read `kB`, `MB`, `GB` and `TB` as powers of 1000 and `KiB`, `MiB`, `GiB` and `TiB` as powers of 1024, and MUST refuse `KB`, which is written for both. Every limit that could be saved before MUST go on meaning what it did, a bare letter as a power of 1024 included. |
 | **ARCH-R971** | A part that decides what is trusted, reached or withheld MUST, once moved, refuse and withhold at least everything it did before, and its pull request MUST run the replaced part's own refusal cases against the new one. |
 | **ARCH-R972** | One generator, a feature of Lunarlight, MUST make the generated code of `sdk-ts`, `sdk-php`, `sdk-python` and `sdk-rust` from the core's OpenAPI document, and no SDK may keep a generator of its own ([ADR-0071](../00-overview/decisions/0071-one-generator-reads-openapi-for-every-sdk.md)). |
-| **ARCH-R973** | An SDK MUST NOT require whoever installs it to install a native extension. `sdk-ts` MUST vendor the Lunarlight packages it takes at the commit it pins until they are published. `sdk-php` and `sdk-python` MUST each vendor every case of Lunarlight's `vectors/sse/parse` beside a `VERSION` file naming the full Lunarlight commit they were taken at, and their own readers MUST give every vendored case the answer it expects, as [the PHP and Python readers change](#what-the-php-and-python-readers-change) says: a test MUST run each vendored case after asserting how many there are, and CI MUST fail where the vendored copy differs from the cases at that commit. |
+| **ARCH-R973** | An SDK MUST NOT require whoever installs it to install a native extension. `sdk-ts` MUST vendor the Lunarlight packages it takes at the commit it pins until they are published. `sdk-php` and `sdk-python` MUST each vendor every case of Lunarlight's `vectors/sse/parse` beside a `VERSION` file naming the full Lunarlight commit they were taken at, and their own readers MUST give every vendored case the answer it expects, as [what an SDK's event-stream reader changes](#what-an-sdks-event-stream-reader-changes) says: a test MUST run each vendored case after asserting how many there are, and CI MUST fail where the vendored copy differs from the cases at that commit. |
 | **ARCH-R974** | Every Rust repository that takes code from Lunarlight MUST declare edition 2024 and at least the minimum Rust version Lunarlight declares, and build at the version it declares in CI (`Q-R17`). |
 | **ARCH-R975** | `cargo-deny` MUST allow `https://github.com/nightworksio/lunarlight` as a git source and `LicenseRef-Hippocratic-3.0` as a licence only in a repository that takes code from Lunarlight, and MUST go on refusing every other git source outside this project's organisations (`Q-R32`). |
 
