@@ -74,6 +74,31 @@ and Python SDKs' stream readers. Taking Lunarlight's reader would make everyone 
 installs either SDK install a native extension with it, so each keeps its own and runs
 Lunarlight's test vectors against it.
 
+## What the PHP and Python readers change
+
+Each of the two readers reads a stream as the HTML standard's sections "Parsing an event
+stream" and "Interpreting an event stream" say, and as every case of Lunarlight's
+`vectors/sse/parse` expects. Where a reader read it otherwise, a caller of that SDK sees the
+difference this table lists.
+
+| What the stream holds | What the reader does |
+|---|---|
+| An event with no `id` field | It carries the id the last `id` field set, in this event or any before it |
+| An `id` field with no value | It clears the id, so the events after it carry none |
+| An `id` field holding NUL | It is ignored, and the id before it stays |
+| An `event` field with no value | The event is named `message` |
+| A byte order mark | One, as the stream's first three bytes, is dropped; any other is read as text |
+| A carriage return | It ends its line at once, the stream's last byte included; a line feed right after it is the same line end |
+| Bytes that are not UTF-8 | Each sequence is read as U+FFFD, as the standard's decoder reads it |
+| A `retry` field | Its value, ASCII digits alone and at most 2⁵³ − 1, is the reconnection time in milliseconds; any other value is ignored |
+| A blank line | The id the events carry becomes the id to resume from, where a `Last-Event-ID` header can carry it: no control character, no space or tab at either end, and nothing past ASCII. Otherwise the last id a header could carry stays the one resumed from, and the events still carry the id the stream set |
+| A line, an event's data, or both with the line being read, past a limit | The stream is refused at the byte that passes it, with an error naming which of the three limits it passed |
+
+Three limits are counted in bytes of the stream: a line, its end not counted; an event's data,
+its lines joined with `\n`; and what is held at once, the line being read and the data and name
+of the event being gathered. A caller resuming from an id a `Last-Event-ID` header cannot carry
+is refused before the stream is read.
+
 ## What may change for an operator
 
 A move changes nothing an operator sees, except what this table lists. A difference found
@@ -100,7 +125,7 @@ while moving is a defect, or it is added here before the move lands.
 | **ARCH-R970** | A bandwidth limit MUST read `kB`, `MB`, `GB` and `TB` as powers of 1000 and `KiB`, `MiB`, `GiB` and `TiB` as powers of 1024, and MUST refuse `KB`, which is written for both. Every limit that could be saved before MUST go on meaning what it did, a bare letter as a power of 1024 included. |
 | **ARCH-R971** | A part that decides what is trusted, reached or withheld MUST, once moved, refuse and withhold at least everything it did before, and its pull request MUST run the replaced part's own refusal cases against the new one. |
 | **ARCH-R972** | One generator, a feature of Lunarlight, MUST make the generated code of `sdk-ts`, `sdk-php`, `sdk-python` and `sdk-rust` from the core's OpenAPI document, and no SDK may keep a generator of its own ([ADR-0071](../00-overview/decisions/0071-one-generator-reads-openapi-for-every-sdk.md)). |
-| **ARCH-R973** | An SDK MUST NOT require whoever installs it to install a native extension. `sdk-ts` MUST vendor the Lunarlight packages it takes at the commit it pins until they are published, and `sdk-php` and `sdk-python` MUST run Lunarlight's event-stream vectors against their own readers in CI. |
+| **ARCH-R973** | An SDK MUST NOT require whoever installs it to install a native extension. `sdk-ts` MUST vendor the Lunarlight packages it takes at the commit it pins until they are published. `sdk-php` and `sdk-python` MUST each vendor every case of Lunarlight's `vectors/sse/parse` beside a `VERSION` file naming the full Lunarlight commit they were taken at, and their own readers MUST give every vendored case the answer it expects, as [the PHP and Python readers change](#what-the-php-and-python-readers-change) says: a test MUST run each vendored case after asserting how many there are, and CI MUST fail where the vendored copy differs from the cases at that commit. |
 | **ARCH-R974** | Every Rust repository that takes code from Lunarlight MUST declare edition 2024 and at least the minimum Rust version Lunarlight declares, and build at the version it declares in CI (`Q-R17`). |
 | **ARCH-R975** | `cargo-deny` MUST allow `https://github.com/nightworksio/lunarlight` as a git source and `LicenseRef-Hippocratic-3.0` as a licence only in a repository that takes code from Lunarlight, and MUST go on refusing every other git source outside this project's organisations (`Q-R32`). |
 
