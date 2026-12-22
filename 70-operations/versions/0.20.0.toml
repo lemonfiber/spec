@@ -155,7 +155,8 @@
 # `ARCH-R962` has the contract artefact mark every property whose value is a secret with
 # `"x-lemonfiber-secret": true`, and every SDK leave a marked value out of what a shape is
 # debugged as, so a session's token printed by a client's debug output is not, by the user's
-# decision of 2026-12-21.
+# decision of 2026-12-21. Each SDK's share is recorded in its own tracker, so `sdk-rust`,
+# `sdk-ts`, `sdk-php` and `sdk-python` are searched, by the user's decision of 2026-12-22.
 # `N25-R44` to `N25-R48` have the app show what a secret entered or a setting changed came
 # to for the services it started: each proof asked and what it came to, each service stopped
 # again and, first, each that could not be stopped, with the stack's reason, why proofs were
@@ -174,7 +175,7 @@ milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana"]
-satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr", "prowlarr", "plex"]
+satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr", "prowlarr", "plex", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python"]
 goals   = [
     "H1-R1",
     "H1-R2",
