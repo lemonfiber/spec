@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 296 goals, seeded from the roadmap milestone this version serves;
+# 302 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -179,6 +179,12 @@
 # `ARCH-R978` and `ARCH-R979` let a service run only beside another of its plugin, started,
 # stopped and held back with it, so Trackarr's tracker waits with Trackarr, by the user's
 # decision of 2026-12-23.
+# `D1-R29` to `D1-R31` have lemonfiber claim Trackarr's first account, the administrator,
+# with secrets its plugin mints, and hand on that administrator's Torznab key, so nobody else
+# on the network registers first, and `ARCH-R982` claims a held-back part at the start that
+# first starts it; `ARCH-R983` and `ARCH-R984` record the key a source answers with as a
+# credential its contract names. By the user's
+# decision of 2026-12-23, which reverses that of 2026-12-18.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -372,6 +378,12 @@ goals   = [
     "B2-R25",
     "ARCH-R978",
     "ARCH-R979",
+    "D1-R29",
+    "D1-R30",
+    "D1-R31",
+    "ARCH-R982",
+    "ARCH-R983",
+    "ARCH-R984",
     "ARCH-R476",
     "ARCH-R477",
     "ARCH-R478",

@@ -70,6 +70,25 @@ and a reset claims it back. One held by an administrator lemonfiber does not hol
 as refused, naming the plugin's secret. lemonfiber never turns authentication off, or
 replaces the service's administrator, to get back in (`D1-R25`).
 
+**Trackarr is the third.** Its first account becomes its administrator, and once that account
+exists it closes its own registration. Published on the network at its port, a Trackarr nobody
+has claimed is administered by whoever on that network registers first. So lemonfiber claims it
+over `owner.claim@1`: its plugin mints the password of an administrator named `lemonfiber` and
+the panic password Trackarr asks its first account for, and the adapter in front of it
+registers that administrator through Trackarr's own sign-up. Trackarr waits for its announce
+URL, so the start that follows that URL claims it as soon as it answers (`ARCH-R982`), and
+every seed claims it again (`D1-R29`). The key the indexer search reaches Trackarr's Torznab
+API with is that administrator's own: the adapter reads it from Trackarr signed in as the
+administrator, and the operator copies none. Trackarr pauses sign-ins to a name after enough
+failed ones, so the adapter keeps the mark Trackarr gives a browser that signed in, which
+Trackarr lets through that pause (`D1-R30`).
+
+A Trackarr whose first account somebody else registered is theirs. lemonfiber registers no
+second account, signs in as nobody else, sends no sign-in that would count as failed against
+an account it did not register, and changes nothing in it; seed reports it as refused naming
+the plugin's secret, the doctor names it and the remedy, and Trackarr is a source for nobody
+until it is claimed, which only a Trackarr holding no account allows (`D1-R31`).
+
 ### The wiring graph
 
 | From | To | What |
@@ -269,6 +288,9 @@ Per connection:
 | **D1-R26** | The doctor MUST report an NZBHydra2 that nobody holds or that somebody else holds, naming the service and that a seed or a reset claims it. |
 | **D1-R27** | Where Plex is the media server, seeding MUST link the request service to it in the mode `C6-R26` names, through the request gate (`C6-R27`), and the doctor MUST report on every run the mode, whose Plex account the request service's owner is, whether members can sign in to its page with Plex, and in `owner` mode, as a standing notice, that it holds a token of the operator's own Plex account ([ADR-0057](../../../00-overview/decisions/0057-plex-serves-the-household-without-handing-out-its-owners-token.md)). |
 | **D1-R28** | Where Plex is the media server, a household member MUST be able to ask for a title through lemonfiber's own surfaces, which ask the request service on their behalf, in every mode; the request service's own page MUST offer members Plex sign-in only in `owner` and `fronted`. Where an ask lemonfiber keeps for approval waits for a title, another member's ask for that title that would wait for approval MUST join it: that member MUST be told only that it waits for approval, never who else asked; approving it MUST fulfil every member on it; declining it or letting it expire MUST tell each member on it, dropping none; and the operator MUST see it as one ask naming every member on it. Where the request service holds another member's request for a title that waits for approval, a member's ask for it MUST likewise be told only that it waits for approval, MUST be fulfilled where that request is approved, and where that request is declined MUST be asked for as their own, or read as declined with why where it cannot be, never dropped. |
+| **D1-R29** | lemonfiber MUST claim Trackarr over `owner.claim@1` at the start that first starts it (`ARCH-R982`) and on every seed (`ARCH-R329`), with an administrator named `lemonfiber` whose password and panic password its plugin mints and hands to the adapter in front of it, registered through Trackarr's own sign-up while Trackarr holds no account at all, and MUST register no account where Trackarr holds one. |
+| **D1-R30** | Trackarr's adapter MUST hand on, as the key of the Torznab API `indexer.source` answers, the key of the administrator lemonfiber claimed, read from Trackarr signed in as that administrator; while Trackarr is anything but `Ours` it MUST hand on no key, and the plugin MUST declare no key the operator gives. The adapter MUST keep, in its own configuration, the mark Trackarr sets on a sign-in as that administrator, and present it with each sign-in, so that failed sign-ins others send under that name do not pause its own. |
+| **D1-R31** | Where Trackarr's administrator is an account lemonfiber did not register, seeding MUST report it as refused naming the plugin's secret; the adapter MUST NOT register, sign in as, change or remove any account Trackarr holds, and MUST NOT send a sign-in Trackarr would count as failed against an account lemonfiber did not register; the indexer search MUST be handed no Torznab API of it; and the doctor MUST report it, naming the service, that only a Trackarr holding no account can be claimed, and as the remedy resetting Trackarr's data or removing Trackarr with its data and installing it again. |
 
 ## Related
 

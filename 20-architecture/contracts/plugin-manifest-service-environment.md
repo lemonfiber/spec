@@ -185,8 +185,9 @@ act that gives the last of them starts it (`ARCH-R351`). So a guard with no prov
 waits, named, rather than restarting in a loop. While it waits it fills nothing: no
 service asking for a capability it provides is offered it, nothing asks it over a
 contract, and no connection names it as unfilled or unreached; the act that starts it
-offers it as any other filler (`ARCH-R926`). So Trackarr's adapter waits for the key the
-operator copies from Trackarr, named, and Trackarr is a source for nobody until it is given.
+offers it as any other filler (`ARCH-R926`). So Trackarr waits for its announce URL, named,
+and its adapter, declared `with` it, waits beside it: Trackarr is a source for nobody until the
+URL is given.
 An install or an update starts only what is not held back and asks only its proofs; the
 plugin is recorded with the held-back service's proofs owed, and the act that starts it asks
 them. One that does not hold is reported by that act, and the service is stopped again
