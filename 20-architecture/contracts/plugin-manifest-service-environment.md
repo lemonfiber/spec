@@ -188,12 +188,14 @@ offers is its only way in (`ARCH-R298`). So a guard with no provider
 waits, named, rather than restarting in a loop. While it waits it fills nothing: no
 service asking for a capability it provides is offered it, nothing asks it over a
 contract, and no connection names it as unfilled or unreached; the act that starts it
-offers it as any other filler (`ARCH-R926`). So Trackarr's adapter waits for the key the
-operator copies from Trackarr, named, and Trackarr is a source for nobody until it is given.
+offers it as any other filler (`ARCH-R926`). So Trackarr waits for its announce URL, named,
+and its adapter, declared `with` it, waits beside it: Trackarr is a source for nobody until the
+URL is given.
 An install or an update starts only what is not held back and asks only its proofs; the
-plugin is recorded with the held-back service's proofs owed, and the act that starts it asks
-them. One that does not hold is reported by that act, and the service is stopped again
-(`ARCH-R958`). So a guard installed before its provider is chosen is installed, waiting,
+plugin is recorded with the held-back service's proofs owed, and whatever first starts it, the
+act that gives what it waits for or the next start of a form that holds it, asks them. One
+that does not hold is reported by that start, and the service is stopped again
+(`ARCH-R958`, `ARCH-R982`). So a guard installed before its provider is chosen is installed, waiting,
 rather than put back for a proof it could not answer.
 What that act came to outlasts its answer: status marks a service it stopped again with
 the proofs that did not hold, and one it could not stop with why; one left running that is
