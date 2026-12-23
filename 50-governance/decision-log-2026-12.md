@@ -309,6 +309,7 @@ now lives in this specification. How a decision is recorded is in the
 | Decision | Where it lives |
 |---|---|
 | Every form that holds `search` (`search`, `hunt`, `tv`, `movies`, `music`, `books` and `auto`) holds `proxy` too, so Caddy runs in each. Trackarr, installed there, declares egress and publishes nothing itself, so the proxy is the only way the household reaches it (`B1-R22`). With no domain recorded, Caddy publishes only Trackarr's own port and neither 80 nor 443 (`ARCH-R521`). A machine running one of those forms is offered Caddy's install on its next `up`, as for any installed part it has never run (`ARCH-R298`). The user chose this over putting Trackarr in a profile only `full` holds, over dropping Trackarr's egress fence, and over leaving Trackarr offered, on 2026-12-23, in 0.20.0 | [B1-R22](../10-functional/features/b-running/b1-forms.md) |
+| B1's profile and form tables count bundled services, the parts the bundle pins `installed` (`ARCH-R263`), so they agree with the bundle: `media` holds eight (Navidrome, Door, the request gate and the decline service besides Jellyfin, Seerr, Calibre-Web-Automated and Audiobookshelf), `library` nine, `auto` fifteen (it had been one short of its own profiles since before the proxy joined it) and `full` twenty-four, as the vision, the FAQ and the TUI mock-up now say. The `search` form's description is "Find things. Only the indexers and the proxy run.", chosen by the user on 2026-12-23 for 0.20.0 | [B1-R22](../10-functional/features/b-running/b1-forms.md) |
 
 ## Related
 

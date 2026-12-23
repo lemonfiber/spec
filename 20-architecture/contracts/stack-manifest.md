@@ -596,7 +596,7 @@ description = "Serving what you have"
 [[form]]
 id = "search"
 name = "Search"
-description = "Find things. Nothing else runs."
+description = "Find things. Only the indexers and the proxy run."
 profiles = ["search", "proxy"]
 
 [[form]]
