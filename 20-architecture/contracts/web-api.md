@@ -780,15 +780,9 @@ referrers, and a credential that leaks into any of those has leaked.
 
 ## Version skew
 
-The client declares the `api_version` it speaks. Because the built app is embedded from a
-pinned submodule ([ADR-0012](../../00-overview/decisions/0012-web-assets-embedded-at-build-time.md)),
-`build.rs` validates that declaration against the binary **at compile time** — the same
-protection `ARCH-R6` already gives the embedded stack's `schema_version`. A mismatched pair
-cannot be released.
-
-The runtime check remains, because a browser may hold a cached older app. A mismatch there
-refuses plainly and says which versions are involved, rather than rendering a page whose
-fields have quietly changed meaning.
+The client declares the `api_version` it speaks; how a mismatch is refused, and why a
+word a newer core adds under the same version is shown rather than refused, are on
+[the page of what two clients agree on](web-api-wire.md#a-version-and-a-word).
 
 ## The details two clients must agree on
 
@@ -811,6 +805,7 @@ again, the payload's type and how an instant is written — are on
 | **ARCH-R53** | `Origin` and `Host` MUST be checked against the bound address, and a mismatch MUST be refused. |
 | **ARCH-R54** | The client's declared `api_version` MUST be validated against the binary at build time. |
 | **ARCH-R55** | An `api_version` mismatch at run time MUST be refused plainly, naming both versions, rather than rendering a partial view. |
+| **ARCH-R985** | Where an answer carries the `api_version` a client speaks, the client MUST NOT refuse the answer, drop the entry that holds it, or show a blank for a value of a closed set its generated contract does not name; an SDK MUST hand that value on as it came, and a surface MUST show it as one it has no word for, beside everything else the answer carries. A closed set is a field whose contract lists the words it may hold: an enum-like string, or the tag that picks a variant of a tagged union, anywhere in the payload. The envelope's `kind` and `api_version` are not one (`ARCH-R55`, `ARCH-R63`), and a required field that is missing or a field of the wrong type MUST still be refused. A surface MUST NOT offer an act whose consequence such a value decides — the approval of an install naming a privileged shape, granting or ending a credential by its scope, a grant by whether it crosses, an undo by what it does, a recipe by when it runs — and MUST say in that act's place, in plain words, that this app has to be updated to do it, while still showing the value and the rest of the answer. |
 | **ARCH-R56** | The contract artefact MUST be generated from the types the server serialises, never hand-written. |
 | **ARCH-R57** | Regenerating the contract artefact MUST produce no diff, and CI MUST fail if it does. |
 | **ARCH-R58** | An SDK's contract types MUST be generated from the artefact; hand-written response shapes MUST NOT be used. |
