@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 296 goals, seeded from the roadmap milestone this version serves;
+# 298 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -179,6 +179,11 @@
 # `ARCH-R978` and `ARCH-R979` let a service run only beside another of its plugin, started,
 # stopped and held back with it, so Trackarr's tracker waits with Trackarr, by the user's
 # decision of 2026-12-23.
+# `ARCH-R980` has the act that gives a held-back service its last value start it only where a
+# form holding it runs, so a settings change never starts a part this machine has not
+# installed, and `ARCH-R981` has the core make every mount source under the stack itself
+# before a start, refusing one whose tree belongs to another user, by the user's decision of
+# 2026-12-23.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -372,6 +377,8 @@ goals   = [
     "B2-R25",
     "ARCH-R978",
     "ARCH-R979",
+    "ARCH-R980",
+    "ARCH-R981",
     "ARCH-R476",
     "ARCH-R477",
     "ARCH-R478",
