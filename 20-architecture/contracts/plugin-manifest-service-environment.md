@@ -177,7 +177,8 @@ provider move at once; `settings clear` takes several the same way (`ARCH-R350`)
 (`ARCH-R336`). Where its `needs` are met and no operator value is recorded, or where a
 setting the service reads holds a value outside its choices, such as one filed from an
 earlier release's environment file, lemonfiber writes the rest of the project and does
-not start that service or any service that runs through it. Status, the doctor and each
+not start that service, any service that runs through it, or any declared `with` it
+(`ARCH-R979`). Status, the doctor and each
 rehearsal of an install, an update or a settings change name the service and each
 setting or secret it waits for, never by value, with the choices where it has them; the
 act that gives the last of them starts it (`ARCH-R351`). So a guard with no provider

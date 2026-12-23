@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 293 goals, seeded from the roadmap milestone this version serves;
+# 296 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -173,6 +173,12 @@
 # not working right now while the capabilities read answered to the member's session names
 # it, in the core's household sentence and naming no service, as `N3-R50` has the app do, by
 # the user's decisions of 2026-12-22.
+# `B2-R25` has a start wait on nothing held back for a value only the operator holds, and
+# name each such service with what it waits for, so a form holding Trackarr starts while
+# Trackarr waits for its announce URL, by the user's decision of 2026-12-23.
+# `ARCH-R978` and `ARCH-R979` let a service run only beside another of its plugin, started,
+# stopped and held back with it, so Trackarr's tracker waits with Trackarr, by the user's
+# decision of 2026-12-23.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -363,6 +369,9 @@ goals   = [
     "D11-R20",
     "B2-R23",
     "B2-R24",
+    "B2-R25",
+    "ARCH-R978",
+    "ARCH-R979",
     "ARCH-R476",
     "ARCH-R477",
     "ARCH-R478",
