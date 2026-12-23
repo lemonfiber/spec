@@ -75,8 +75,8 @@ render distinctly (`B3-R5`).
 ┌ Forms ──────────────────────────────────────────┐
 │  ● tv       10 services   running               │
 │    movies   10 services                          │
-│    library   5 services                          │
-│    full     20 services                          │
+│    library   9 services                          │
+│    full     24 services                          │
 ├──────────────────────────────────────────────────┤
 │ tv → search, usenet, torrent, tv, subs, proxy   │
 │ starts: prowlarr, sabnzbd, gluetun, qbittorrent, │

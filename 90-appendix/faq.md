@@ -42,7 +42,7 @@ really is the VPN's.
 
 A **form** is a named subset of the stack. `lemonfiber up search` starts five
 services. `lemonfiber up tv` starts ten — search, downloading, Sonarr, subtitles
-and the proxy. `lemonfiber up full` starts twenty. Same configuration, same data
+and the proxy. `lemonfiber up full` starts twenty-four. Same configuration, same data
 directory, no separate installation. Partial stacks are a supported mode with
 their own tests, not the full stack with pieces missing.
 
