@@ -68,21 +68,26 @@ from an image under an OSI-approved licence, as every bundled service's is
 and the tracker name the database and the cache in `joins`, so those are reached by those two
 alone and have no route off the host
 ([`joins`](../20-architecture/contracts/plugin-manifest-service.md#siblings-on-one-network--joins)).
-Installed, the database, the cache and the tracker start. The application is held back until
-the operator sets the announce URL, `trackarr:announce-url`, the tracker's address as peers
-outside the machine reach it, and the adapter until the operator gives the key copied from
-Trackarr's settings; status, the doctor and each rehearsal name each and what it waits for
-([ARCH-R351](../20-architecture/contracts/plugin-manifest.md)). Until both are given Trackarr
-is a source for nobody, and the act that gives the last of them starts what waited where a
+Installed, the database and the cache start. The application is held back until the operator
+sets the announce URL, `trackarr:announce-url`, the tracker's address as peers outside the
+machine reach it, and the tracker and the adapter, each declared `with` the application, wait
+beside it; status, the doctor and each rehearsal name it and what it waits for
+([ARCH-R351, ARCH-R979](../20-architecture/contracts/plugin-manifest.md)). Until the URL is
+given Trackarr is a source for nobody, and the act that gives it starts what waited where a
 form holding Trackarr runs, or leaves it to that form's next start
-([ARCH-R980](../20-architecture/contracts/plugin-manifest.md)), asks its
-proofs and hands Trackarr to the indexer search
-([ARCH-R926, ARCH-R958](../20-architecture/contracts/plugin-manifest.md)). Trackarr publishes
+([ARCH-R980](../20-architecture/contracts/plugin-manifest.md)); that start claims Trackarr,
+asks its proofs and hands Trackarr to the indexer search
+([ARCH-R926, ARCH-R958](../20-architecture/contracts/plugin-manifest.md),
+[ARCH-R982](../20-architecture/contracts/capability-contracts-facets.md)). Trackarr publishes
 no image, so the repository builds the application's and the tracker's from Trackarr's source
 at its release tag, each named after its service under the plugin's own,
 `ghcr.io/lemonfiber-plugins/trackarr/<service>` (`REPO-R112`). Its adapter speaks
-`indexer.source` in front of the application and hands on the Torznab API it serves. It builds
-an adapter image, so the train tags it.
+`owner.claim` and `indexer.source` in front of the application: it claims Trackarr's first
+account, the administrator, with the password and panic password the plugin mints, and hands on
+the Torznab API Trackarr serves with that administrator's key, which it reads from Trackarr
+signed in as it, so the operator copies no key
+([D1-R29, D1-R30, D1-R31](../10-functional/features/d-content/d1-seed.md)). It builds an adapter
+image, so the train tags it.
 
 Two parts keep the repositories they already have:
 [`lemonfiber-decline`](lemonfiber-decline.md) and
