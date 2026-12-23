@@ -192,9 +192,10 @@ offers it as any other filler (`ARCH-R926`). So Trackarr waits for its announce 
 and its adapter, declared `with` it, waits beside it: Trackarr is a source for nobody until the
 URL is given.
 An install or an update starts only what is not held back and asks only its proofs; the
-plugin is recorded with the held-back service's proofs owed, and the act that starts it asks
-them. One that does not hold is reported by that act, and the service is stopped again
-(`ARCH-R958`). So a guard installed before its provider is chosen is installed, waiting,
+plugin is recorded with the held-back service's proofs owed, and whatever first starts it, the
+act that gives what it waits for or the next start of a form that holds it, asks them. One
+that does not hold is reported by that start, and the service is stopped again
+(`ARCH-R958`, `ARCH-R982`). So a guard installed before its provider is chosen is installed, waiting,
 rather than put back for a proof it could not answer.
 What that act came to outlasts its answer: status marks a service it stopped again with
 the proofs that did not hold, and one it could not stop with why; one left running that is
