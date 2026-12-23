@@ -192,7 +192,10 @@ Per form: `inactive`, `partial` (some services healthy), `active` (all healthy),
 | A registry refuses an image for its rate limit | Wait and run the command again, at most three more times, saying each wait; then refuse as `LIFE-16`. |
 | The engine cannot fetch an image pinned by its digest | Wait and run the command again, at most three more times, saying each wait; then report the engine's own account. Never run again on any other failure. |
 | A dependency never becomes ready, and the service needing it is left created | Report the dependency as it stands and the service as `failed`, not stopped, and keep counting the form the operator asked for. |
-| A service in the form waits for a value only the operator holds | Start the rest, wait only on what was started, and name the waiting service with what it waits for; the act that gives the value starts it. |
+| A service in the form waits for a value only the operator holds | Start the rest, wait only on what was started, and name the waiting service with what it waits for; the act that gives the value starts it where its form is running, and the form's next start starts it otherwise (`ARCH-R980`). |
+| A held-back service starts and the claim that start asks of the adapter in front of it leaves it unclaimed or fails | Stop it again with each service started with it, keep what the operator gave, and refuse as `LIFE-18`, naming the service, its adapter and why; the next start of a form that holds it claims it again. A service somebody else holds is reported and left running (`ARCH-R982`). |
+| A directory the stack mounts from, or one above it under `./config` or `./mounts`, is not there | Make it as the user lemonfiber runs as before the start, never leaving it to the engine, which would make it as its own (`ARCH-R981`). |
+| `./config`, `./mounts` or a directory under them above a mount source belongs to another user | Start nothing and refuse as `LIFE-17`, naming the directory and whose it must be. |
 | The start command itself fails | Read every addressed service and its dependencies once, and report each one's state; never report that no service fell short. |
 | Stopping a shared service | Refuse if another active form requires it; name that form. |
 | Gluetun stopped while qBittorrent runs | Stop qBittorrent first. Ordering within the `torrent` profile is enforced. |
