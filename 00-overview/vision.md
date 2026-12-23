@@ -40,7 +40,7 @@ $ lemonfiber
   │  Run first-time setup?              [Y/n]   │
   └─────────────────────────────────────────────┘
 
-$ lemonfiber up search      # Prowlarr + NZBHydra2. Nothing else.
+$ lemonfiber up search      # The indexers, and the proxy in front of them.
 $ lemonfiber up tv          # + Sonarr, downloaders, subtitles
 $ lemonfiber doctor         # prove the VPN isn't leaking
 ```
@@ -50,7 +50,7 @@ Three commitments:
 | Commitment | What it means concretely |
 |------------|--------------------------|
 | **No proprietary components** | Every bundled service is self-hosted, and every one lemonfiber does not build is OSI-licensed. No Plex, no paid tiers, no phone-home. See [the first-party plugins](../30-repos/first-party-plugins.md#which-repositories). Our own code is [Hippocratic 3.0](../90-appendix/license-rationale.md), including the images lemonfiber builds for the stack — source-available and ethical-source, deliberately *not* OSI-approved. |
-| **Runs in slices** | Named *forms* map to sets of Compose profiles. `search` is 3 containers; `full` is 18. Same config, same data, no separate install. |
+| **Runs in slices** | Named *forms* map to sets of Compose profiles. `search` is five services; `full` is twenty. Same config, same data, no separate install. |
 | **Correct by construction** | The setup wizard tests hardlinks rather than assuming them. `doctor` compares public IPs to prove VPN isolation. Ports bind to loopback by default. |
 
 ## Who it's for
