@@ -304,6 +304,12 @@ now lives in this specification. How a decision is recorded is in the
 | A service of a plugin the bundle offers may declare `replaces` naming the plugin's own id, so the plugin's next revision can carry it before the bundle moves the plugin to `installed`, which requires it; installed while the bundle still offers it, the service moves in place of nothing. The copy the bundle offers still declares none. The user chose this over moving a new part in through commits not yet merged, on 2026-12-22, in 0.20.0 | [ARCH-R222](../20-architecture/contracts/plugin-manifest.md) |
 | The household's web surface tells a member which of their own acts, playing, asking for something, live TV or signing in, is not working right now, wherever it offers that act, while the capabilities read answered to their session names it because a service the act needs carries a mark, in the core's household sentence and remedy and naming no service, proof, secret or setting, as the companion does. The user chose writing the requirement and building it in 0.20.0 over leaving the web surface without it, and chose all four acts over signing in alone, which was recommended. Decided by the user on 2026-12-22 | [G10-R27](../10-functional/features/g-ux/g10-household-web.md) |
 
+## 2026-12-23
+
+| Decision | Where it lives |
+|---|---|
+| Every form that holds `search` (`search`, `hunt`, `tv`, `movies`, `music`, `books` and `auto`) holds `proxy` too, so Caddy runs in each. Trackarr, installed there, declares egress and publishes nothing itself, so the proxy is the only way the household reaches it (`B1-R22`). With no domain recorded, Caddy publishes only Trackarr's own port and neither 80 nor 443 (`ARCH-R521`). A machine running one of those forms is offered Caddy's install on its next `up`, as for any installed part it has never run (`ARCH-R298`). The user chose this over putting Trackarr in a profile only `full` holds, over dropping Trackarr's egress fence, and over leaving Trackarr offered, on 2026-12-23, in 0.20.0 | [B1-R22](../10-functional/features/b-running/b1-forms.md) |
+
 ## Related
 
 - [Decision log](decision-log.md)

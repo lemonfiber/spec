@@ -17,7 +17,7 @@ defined as data in `stack.toml` and rendered by lemonfiber.
 
 > A form is *intent*. A profile is *fact*. `tv` is a form meaning "I want to
 > automate TV," which happens to require the `search`, `usenet`, `torrent`,
-> `tv`, and `subs` profiles.
+> `tv`, `subs` and `proxy` profiles.
 
 Forms **compose**: `lemonfiber up full proxy` starts the union of both closures,
 and a service appearing in several active forms starts exactly once.

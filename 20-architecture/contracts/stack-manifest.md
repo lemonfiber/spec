@@ -597,7 +597,7 @@ description = "Serving what you have"
 id = "search"
 name = "Search"
 description = "Find things. Nothing else runs."
-profiles = ["search"]
+profiles = ["search", "proxy"]
 
 [[form]]
 id = "dl"
@@ -609,19 +609,19 @@ profiles = ["usenet", "torrent"]
 id = "hunt"
 name = "Hunt"
 description = "Search and grab, manually."
-profiles = ["search", "usenet", "torrent"]
+profiles = ["search", "usenet", "torrent", "proxy"]
 
 [[form]]
 id = "tv"
 name = "TV"
 description = "Search, download and automate television"
-profiles = ["search", "usenet", "torrent", "tv", "subs"]
+profiles = ["search", "usenet", "torrent", "tv", "subs", "proxy"]
 
 [[form]]
 id = "library"
 name = "Library"
 description = "Serve what exists. Requires no third-party accounts."
-profiles = ["media"]
+profiles = ["media", "proxy"]
 
 [[form]]
 id = "proxy"

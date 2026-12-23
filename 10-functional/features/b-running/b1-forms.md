@@ -65,14 +65,14 @@ profile.
 
 | Form | Profiles | Services | Intent |
 |------|----------|----------|--------|
-| `search` | search | 4 | "Find me an NZB." |
+| `search` | search, proxy | 5 | "Find me an NZB." |
 | `dl` | usenet, torrent | 3 | "I have a link — fetch it." |
-| `hunt` | search, usenet, torrent | 7 | Search and grab, manually. |
-| `tv` | hunt + tv, subs | 9 | Automated television |
-| `movies` | hunt + movies, subs | 9 | Automated film |
-| `music` | hunt + music | 8 | Automated music |
-| `books` | hunt + books | 8 | Automated books & audiobooks |
-| `auto` | hunt + tv, movies, music, books, subs, tuning | 13 | Everything automated, nothing served |
+| `hunt` | search, usenet, torrent, proxy | 8 | Search and grab, manually. |
+| `tv` | hunt + tv, subs | 10 | Automated television |
+| `movies` | hunt + movies, subs | 10 | Automated film |
+| `music` | hunt + music | 9 | Automated music |
+| `books` | hunt + books | 9 | Automated books & audiobooks |
+| `auto` | hunt + tv, movies, music, books, subs, tuning | 14 | Everything automated, nothing served |
 | `library` | media, proxy | 5 | Serve what exists. **Requires no third-party accounts.** |
 | `full` | all | 20 | The lot |
 | `proxy` | proxy | 1 | Friendly hostnames — composable |
@@ -84,7 +84,9 @@ set union over profiles, so a service appearing in several active forms starts
 exactly once.
 
 This is what makes `proxy` viable as a form rather than a flag: a reverse proxy
-is an orthogonal concern that layers onto any other form.
+is an orthogonal concern that layers onto any other form. Every form that holds
+`search` holds `proxy` already, since Trackarr there is reached only through the
+proxy (`B1-R22`); `dl` is the one form it still layers onto.
 
 ### Closures are filtered by configured protocols
 

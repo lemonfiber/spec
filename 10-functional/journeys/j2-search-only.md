@@ -15,11 +15,15 @@ $ lemonfiber up search
   ✓ prowlarr       healthy    http://localhost:9696
   ✓ flaresolverr   healthy
   ✓ nzbhydra2      healthy    http://localhost:5076
+  ✓ trackarr       healthy    http://localhost:3030
+  ✓ caddy          healthy
 
-  3 services · 1 profile · ~180 MB
+  5 services · 2 profiles
 ```
 
-Three containers. No Sonarr, no Jellyfin, no download client, no VPN.
+Five services. No Sonarr, no Jellyfin, no download client, no VPN. Caddy is
+there because Trackarr publishes nothing itself and is reached through the
+proxy (`B1-R22`).
 
 ## Why this journey exists
 
@@ -35,7 +39,8 @@ That isn't primarily about memory — it's that the tooling has no vocabulary fo
 ## What makes it work
 
 **Profile closure is computed, not hardcoded** (`B1-R3`). The `search` form
-expands to exactly one profile, which contains exactly three services.
+expands to two profiles, `search` and `proxy`, which together contain five
+services.
 
 **No service hard-depends on anything outside its profile** (`B1-R14`). This is
 what makes an arbitrary subset bootable — the reason partial stacks are reliable
@@ -60,7 +65,7 @@ The natural progression, each step leaving what's already running in place:
 
 ```
 search  →  hunt  →  tv
-   3         6        8   services
+   5         8       10   services
 ```
 
 Nothing is torn down and rebuilt. Narrowing later stops only what falls outside

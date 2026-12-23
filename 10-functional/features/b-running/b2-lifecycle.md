@@ -78,8 +78,8 @@ again a command that failed for another reason only delays the report.
 
 ### Every operation states what it will affect before doing it
 
-Stopping `hunt` while `tv` is also running stops six services, four of which
-`tv` still needs. The operator sees the affected list first.
+Stopping `hunt` while `tv` is also running stops eight services, every one of
+which `tv` still needs. The operator sees the affected list first.
 
 ### How long it will be disturbed, where that can be said honestly
 
