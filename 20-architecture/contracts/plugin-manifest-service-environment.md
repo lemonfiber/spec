@@ -181,7 +181,10 @@ not start that service, any service that runs through it, or any declared `with`
 (`ARCH-R979`). Status, the doctor and each
 rehearsal of an install, an update or a settings change name the service and each
 setting or secret it waits for, never by value, with the choices where it has them; the
-act that gives the last of them starts it (`ARCH-R351`). So a guard with no provider
+act that gives the last of them starts it where a form holding it is running, and the next
+start of such a form starts it otherwise (`ARCH-R351`, `ARCH-R980`). A settings change never
+starts a part the bundle installs that this machine has not installed: the install an `up`
+offers is its only way in (`ARCH-R298`). So a guard with no provider
 waits, named, rather than restarting in a loop. While it waits it fills nothing: no
 service asking for a capability it provides is offered it, nothing asks it over a
 contract, and no connection names it as unfilled or unreached; the act that starts it

@@ -73,7 +73,9 @@ the operator sets the announce URL, `trackarr:announce-url`, the tracker's addre
 outside the machine reach it, and the adapter until the operator gives the key copied from
 Trackarr's settings; status, the doctor and each rehearsal name each and what it waits for
 ([ARCH-R351](../20-architecture/contracts/plugin-manifest.md)). Until both are given Trackarr
-is a source for nobody, and the act that gives the last of them starts what waited, asks its
+is a source for nobody, and the act that gives the last of them starts what waited where a
+form holding Trackarr runs, or leaves it to that form's next start
+([ARCH-R980](../20-architecture/contracts/plugin-manifest.md)), asks its
 proofs and hands Trackarr to the indexer search
 ([ARCH-R926, ARCH-R958](../20-architecture/contracts/plugin-manifest.md)). Trackarr publishes
 no image, so the repository builds the application's and the tracker's from Trackarr's source
