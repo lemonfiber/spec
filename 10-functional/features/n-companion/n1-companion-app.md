@@ -387,7 +387,7 @@ session travels the overlay instead. The app's conversation does not change.
 | A subscription is reopened after a break | What was held from before the break stays stale until the stream's first value since replaces it. |
 | The person signs out while the stack cannot be reached | The app forgets the session anyway, and says the house could not be told, so the sign-in keeps working elsewhere until it runs out. The pairing stays. |
 | The API answers a wire version the app does not know | Refused loudly, naming both versions. An app that guessed at a newer envelope would render a stale shape as current. |
-| The API answers, in the version the app reads, a word the app has no word for: a state, an outcome, a kind of thing waited for | Shown as one it has no word for, beside everything else the answer carries; the answer is not refused and the entry is not dropped (`ARCH-R985`). |
+| The API answers, in the version the app reads, a word the app has no word for: a state, an outcome, a kind of thing waited for | Shown as one it has no word for, beside everything else the answer carries; the answer is not refused and the entry is not dropped. Where the word decides what an act does (an install's privileged shape, a credential's scope, whether a grant crosses, what an undo does, when a recipe runs), the act is not offered, and the app says in its place that it has to be updated to do it (`ARCH-R985`). |
 
 ## Acceptance criteria
 

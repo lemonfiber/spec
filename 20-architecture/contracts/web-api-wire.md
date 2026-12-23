@@ -288,6 +288,13 @@ never meet. So the client keeps the answer and says the word is one it has no wo
 | The envelope's `kind` or `api_version` | Refuses, under `ARCH-R55` and `ARCH-R63` |
 | A required field missing, or a field of the wrong type | Refuses: the shape is wrong, not wider |
 
+A word a surface has no word for can still decide what an act does: the privileged shape an
+install's yes approves, the scope a credential is granted or ended by, whether a grant
+crosses, what an undo does, when a recipe runs. Offering that yes would have the operator
+agree to something neither of them can name, so the surface shows the word and the rest of
+the answer and withholds that act, saying in its place that this app has to be updated to do
+it (`ARCH-R985`).
+
 ### An instant
 
 Every instant the web API carries is an integer: whole seconds since the Unix epoch,
