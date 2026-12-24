@@ -107,9 +107,11 @@ finds when it runs and refuses by name where the two differ. What it reverts is 
 the operator read (`C9-R16`). A reset also claims back each part lemonfiber claimed, and a
 part it could not claim back is part of what the operator reads: the reading changes nothing
 and exits as one with reverts pending, a part that differs between reading and reset refuses
-the reset as moved, and a confirmed reset that could not claim a part back stops it again
-and exits non-zero, since a part nobody holds answers whoever on the network registers
-first (`ARCH-R982`).
+the reset as moved, and a confirmed reset that finds a part `Open` and could not claim it
+back stops it again and exits non-zero, since a part nobody holds answers whoever on the
+network registers first. A part whose adapter cannot confirm who holds it is left running
+with its record kept and named as one the reset could not check, and the reset still exits
+non-zero (`ARCH-R982`).
 
 ## States
 
@@ -136,7 +138,7 @@ Per managed value:
 | Service upgrade changes a schema | Detect the version change and re-baseline rather than reporting every field as drifted. |
 | Value changed by another tool | Indistinguishable from an operator edit. Treat identically — preserve. |
 | Operator wants a full reset to lemonfiber's state | Supported as an explicit, confirmed action naming what will be lost. |
-| A reset cannot claim a part back | The reading names it, changes nothing and exits as one with reverts pending; a change in it before the reset refuses as `STACK-13`; a confirmed reset stops the part again and exits non-zero, never as `LIFE-18` (`ARCH-R982`). |
+| A reset cannot claim a part back | The reading names it, changes nothing and exits as one with reverts pending; a change in it before the reset refuses as `STACK-13`; a confirmed reset stops a part it found `Open` again and exits non-zero, never as `LIFE-18`; a part whose holder it could not confirm is left running, named as unchecked, and the reset still exits non-zero (`ARCH-R982`). |
 | Drift in a value containing a secret | Report that it drifted without displaying either value. |
 | Very many drifted values | Summarise by service with detail on request. |
 | Expected-state record lost | Report that drift cannot be assessed; offer to re-baseline from current state. |
