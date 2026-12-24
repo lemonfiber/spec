@@ -244,6 +244,7 @@ Per connection:
 | The operator turned NZBHydra2's authentication off | Keep it, report it as drift, and the doctor reports the exposure; a reset turns it back on. |
 | The recorded NZBHydra2 password is missing or refused | Report it as refused, naming the setting; never turn authentication off to get back in. |
 | NZBHydra2's health check reads a page authentication now guards | The stack's check reads a path NZBHydra2 answers without a credential, so turning authentication on never reads as unhealthy. |
+| A claim leaves a part held by nobody once it has settled, or its adapter does not answer | Stop that service again with each service started `with` it, report the claim as failed saying why, and exit non-zero: a part nobody holds answers whoever on the network registers first (`ARCH-R982`). |
 | API key not yet generated | Service hasn't completed first start. Wait, then skip. |
 | Service rejects a value | Report the service's own error message; don't paraphrase it into something vaguer. |
 | Root folder path doesn't exist | Create it if within the data root; refuse and explain if outside. |

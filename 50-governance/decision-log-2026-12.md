@@ -325,6 +325,7 @@ now lives in this specification. How a decision is recorded is in the
 | Decision | Where it lives |
 |---|---|
 | A start that addresses a service already running while the part in front of it is not lemonfiber's runs the same first-start routine as one that starts it, so a part left running unclaimed is claimed by the next start that names it, or stopped again and reported as `LIFE-18` where it cannot be. Decided by the user, 2026-12-24, in 0.20.0 | [ARCH-R982](../20-architecture/contracts/capability-contracts-facets.md) |
+| A claim lemonfiber asks outside a first start, as a seed or a reset asks one, that leaves the part held by neither lemonfiber nor somebody else once it has settled, still open, still taking up the claim or not answering, stops that service again with what runs `with` it and is reported as failed, saying why, whatever `claim` answered, as a first start does, since a part nobody holds answers whoever on the network registers first. The seed then exits non-zero as a failed seed does; `LIFE-18` stays the refusal of a start. Decided by the user, 2026-12-24, in 0.20.0 | [ARCH-R982](../20-architecture/contracts/capability-contracts-facets.md) |
 
 ## Related
 
