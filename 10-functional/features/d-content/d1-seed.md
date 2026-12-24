@@ -245,6 +245,8 @@ Per connection:
 | The recorded NZBHydra2 password is missing or refused | Report it as refused, naming the setting; never turn authentication off to get back in. |
 | NZBHydra2's health check reads a page authentication now guards | The stack's check reads a path NZBHydra2 answers without a credential, so turning authentication on never reads as unhealthy. |
 | A claim leaves a part held by nobody once it has settled, or its adapter does not answer | Stop that service again with each service started `with` it, report the claim as failed saying why, and exit non-zero: a part nobody holds answers whoever on the network registers first (`ARCH-R982`). |
+| A part claimed against an account outside the house still waits for the operator's code | Report it `Open` naming that code, stop it again with each service started `with` it, and exit non-zero; install reports it and leaves it running (`ARCH-R329`, `ARCH-R982`). |
+| A part the seed could not claim cannot be stopped either | Raise `LIFE-19`, naming the service and why it could not be stopped (`ARCH-R982`). |
 | API key not yet generated | Service hasn't completed first start. Wait, then skip. |
 | Service rejects a value | Report the service's own error message; don't paraphrase it into something vaguer. |
 | Root folder path doesn't exist | Create it if within the data root; refuse and explain if outside. |
