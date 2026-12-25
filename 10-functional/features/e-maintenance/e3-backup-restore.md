@@ -5,7 +5,7 @@ kind: feature
 area: E
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 labels: [storage, updates]
 relates: [A5, A6, A7, E1, E4]
 ---
@@ -178,6 +178,7 @@ stated before that decision is agreed to rather than mentioned after it.
 | Archive corrupt | Detect during verification, before overwriting anything. |
 | Restore while the stack is running | Stop affected services first; state what will stop. |
 | Restore with a different data root | Detect the path difference and offer to re-point rather than restoring paths that don't exist. |
+| A single-service restore puts back state a part lemonfiber claimed keeps | Before anything is overwritten, forget lemonfiber's record that it claimed each part whose state the restore puts back: the restored service itself and each service bound to it through `joins` or `with`, directly or through another. Where what is installed cannot be read, forget every such record. Where that record cannot be written, refuse as `RESTORE-13` and touch nothing. The next start asks who holds each part again (`E3-R20`, `ARCH-R982`). |
 | Backup includes credentials no longer valid | Restore them; report which fail validation afterwards. |
 | Operator wants media backed up | Out of scope. State it and point at general-purpose backup tools — pretending to solve it badly is worse. |
 | Operator wants their configuration captured as it was **before** lemonfiber touched it | This is what the capture before an adoption is for, and it reads the existing setup's own host paths rather than lemonfiber's layout. |
@@ -211,6 +212,7 @@ stated before that decision is agreed to rather than mentioned after it.
 | **E3-R17** | A running backup or restore MUST be read from one reading the core keeps, whichever started it, carrying the bytes written, the bytes it will write — for a backup what the room check measured, for a restore what the archive's verification listed — the part being written now, named, and whether it is `working`, `paced` or `stalled`. The stream and the read MUST serve that one reading (`ARCH-R456`, `ARCH-R457`). |
 | **E3-R18** | Slowing backups down MUST be an operator setting, off where none is recorded. With a limit set, a backup MUST write no faster than it, and its reading MUST say `paced` with that limit. A restore MUST NOT be slowed. |
 | **E3-R19** | A running backup or restore that has written nothing for the minutes the operator's setting holds MUST read `stalled`, with when it last wrote, whether or not it is paced, and MUST NOT read `working` or `paced`. |
+| **E3-R20** | A single-service restore MUST, before it overwrites anything, forget lemonfiber's record that it claimed each part whose state it puts back: the restored service and every service bound to it through `joins` or `with`, directly or through another; every such record where what is installed cannot be read. Where that record cannot be written it MUST refuse as `RESTORE-13` (`CLAIM_UNFORGOTTEN`, HTTP 500, exiting as a failure) and overwrite nothing. A whole-stack restore, which puts the record back with the state it describes, and a rehearsed restore MUST leave the record as it is. |
 
 ## Related
 
