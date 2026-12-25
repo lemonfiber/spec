@@ -37,10 +37,12 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import catalogue  # noqa: E402
+import check_goal_coverage  # noqa: E402
 import check_no_stubs  # noqa: E402
 
 SCHEMA = {
@@ -76,6 +78,14 @@ class Catalogue(unittest.TestCase):
         pathlib.Path("70-operations/versions").mkdir(parents=True)
         self.schema(SCHEMA)
         self.tracker()
+        self.waits()
+
+    def waits(self, **declared):
+        """The waits check_goal_coverage declares, by feature: (why, requirements).
+        Every case starts with none, so the real list cannot decide a fixture."""
+        patched = mock.patch.dict(check_goal_coverage.AWAITING_A_VERSION, declared, clear=True)
+        patched.start()
+        self.addCleanup(patched.stop)
 
     def tearDown(self):
         os.chdir(self.cwd)
@@ -308,6 +318,49 @@ class WhatNoVersionLocks(Catalogue):
         _, said = self.act("0.16.0")
         self.assertIn("F3-R2", said)
         self.assertIn("locked by no manifest in the train", said)
+
+
+class WhatWaitsForAVersion(Catalogue):
+    """0.20.0 locks N24-R11 while N24-R1 to R10 wait, by check_goal_coverage's
+    declaration, for the version N1's app side lands in. The declaration is read from
+    there, so one entry answers both gates."""
+
+    WHY = "N24 requires N1, whose app side 1.0.0 completes"
+
+    def test_a_declared_wait_is_not_a_hole_in_the_train(self):
+        self.feature("N24", "building", requirements=11, area="n-companion")
+        self.waits(N24=(self.WHY, [f"N24-R{n}" for n in range(1, 11)]))
+        self.tracker("N24-R11")
+        self.manifest("0.20.0", ["N24-R11"])
+        code, said = self.act("0.20.0")
+        self.assertEqual(code, 0, said)
+        self.assertNotIn("locked by no manifest in the train", said)
+        self.assertIn(f"declared waiting ({self.WHY}): N24-R1, N24-R2", said)
+        self.assertIn("N24-R10", said)
+
+    def test_an_undeclared_sibling_still_refuses(self):
+        self.feature("N24", "building", requirements=12, area="n-companion")
+        self.waits(N24=(self.WHY, [f"N24-R{n}" for n in range(1, 11)]))
+        self.tracker("N24-R11")
+        self.manifest("0.20.0", ["N24-R11"])
+        code, said = self.act("0.20.0")
+        self.assertEqual(code, 1)
+        self.assertIn("locked by no manifest in the train", said)
+        refusal = next(line for line in said.splitlines() if "locked by no manifest in the train" in line)
+        self.assertTrue(refusal.endswith(": N24-R12"), refusal)
+
+    def test_a_declared_wait_this_version_locks_is_still_held_to_built(self):
+        self.feature("N24", "building", requirements=11, area="n-companion")
+        self.waits(N24=(self.WHY, [f"N24-R{n}" for n in range(1, 12)]))
+        self.tracker()
+        self.manifest("0.20.0", ["N24-R11"])
+        code, said = self.act("0.20.0")
+        self.assertEqual(code, 1)
+        self.assertIn("not built: N24-R11", said)
+        self.assertIn("are not built: N24-R11", said)
+
+    def test_the_declarations_are_check_goal_coverages_own(self):
+        self.assertIs(check_no_stubs.declared, check_goal_coverage.declared)
 
 
 class WhatIsNotAFeature(Catalogue):
