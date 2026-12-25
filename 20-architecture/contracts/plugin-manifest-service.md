@@ -133,6 +133,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks — see [`network.internal`](#held-inside-the-stack--networkinternal). `{ fronted = true }`: only on an adapter speaking `network.egress-guard` that `fronts` the service holding the tunnel, which it then runs inside, with no network of its own — see [`network.fronted`](#inside-the-guard-it-fronts--networkfronted). One of `via`, `fenced`, `internal` and `fronted`, never two. |
 | `joins` | array | | Other services of the same plugin, by id, that share one network with it which nothing else joins, with no route off the host: a database or a cache only its own plugin's services reach. A service it names is a joined sibling, which speaks, provides, asks and publishes nothing and has no network of its own — see [`joins`](#siblings-on-one-network--joins). |
 | `with` | string | | Another service of the same plugin, by id, that this one runs only beside: it starts only where that one starts, stops with it, and waits wherever that one waits, as a tracker that reads tables only its application creates runs with that application — see [`with`](#running-beside-another--with). |
+| `accounts_in` | array | | Only on a service a speaker of `owner.claim@1` claims, the service it `fronts` or the speaker itself where it fronts none: other services of the same plugin, by id, each declaring a `mount`, whose mount trees keep the accounts that decide who holds it, as a database keeps an application's. Where somebody else holds it, the remedy lemonfiber names is removing the plugin, deleting those trees and installing it again — see [`accounts_in`](#where-its-accounts-are-kept--accounts_in) (`ARCH-R987`). |
 | `egress` | table | | The hosts outside the machine it reaches, and the only ones: lemonfiber writes an egress service beside it that carries it to those hosts and nowhere else, while it has at least one to carry it to, and gives it no route off the host of its own. `hosts` (✔), those it reaches whenever it runs; `opens`, those it reaches only while one setting or the Plex link's mode opens them; and `read_at`, the version of it they were read from — see [`egress`](#reaching-out-through-an-egress--egress) (`ARCH-R498`, `ARCH-R496`). Not beside `via`, `fenced`, `internal`, `speaks` or `bind = "loopback"`. |
 | `listens` | integer | ✔ if `speaks`, or where it answers on a port other than `port` | The port it answers on inside the container: where `port` is published to, and where the services that ask and the proxy reach it, and lemonfiber where it declares no `contract`. Default `port`. |
 | `contract` | integer | | Only where it `speaks`: the port it speaks its contracts on inside the container, published on the loopback interface alone and reached by lemonfiber and nothing else. Default `listens`. Declared apart from `listens` where the service also answers the household or another service, so neither reaches its contract routes (`ARCH-R343`). |
@@ -798,6 +799,34 @@ run. `with` states that, inside the plugin, as `joins` states a shared network
 - **The plugin's alone.** The service the stack keeps for an `installed` part until its
   move carries no `with` (`ARCH-R275`); the plugin runs both services, and the stack only
   the one.
+
+### Where its accounts are kept — `accounts_in`
+
+```toml
+[[service]]
+id          = "trackarr"
+joins       = ["trackarr-postgres", "trackarr-valkey"]
+accounts_in = ["trackarr-postgres"]
+```
+
+A part claimed over `owner.claim@1` is claimable only while it holds no account, so a part
+somebody else holds is freed by taking away the accounts it holds. Most keep them in their
+own configuration directory, and resetting that frees them. Some keep them in another
+service of their plugin: Trackarr's are rows in its Postgres, whose data lies in that
+service's mount tree, which a removal leaves standing where it holds files (`F6-R7`), and
+which a reinstall then finds again. `accounts_in` names where they are (`ARCH-R987`):
+
+- **Only its own plugin's, and only what keeps files.** It names other services of the same
+  plugin, never the service itself, each declaring a `mount`, and it is declared only on a
+  service a speaker of `owner.claim@1` claims; anything else is refused at install as
+  `PLUGIN-3`, naming `service <id>.accounts_in`.
+- **The remedy names the trees.** Where `owner` answers `Theirs` for the service, seed's
+  refusal and the doctor say that only a part holding no account can be claimed, and name
+  as the remedy removing the plugin, deleting the mount tree of each service it names, by
+  its path on the machine, and installing the plugin again.
+- **Absent, the remedy is the configuration.** A service declaring none is freed by
+  resetting its configuration and running `lemonfiber seed`, the remedy seed and the doctor
+  name for it.
 
 ### Reaching out through an egress — `egress`
 

@@ -69,6 +69,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | `memory_mib` and `mem_limit_mib` above zero where declared | Service named |
 | A `command` health holds `run`, held as `args` is, and no `path`, and no other kind holds `run` | `service <id>.health` named (`ARCH-R952`) |
 | `with` names another service of the same plugin, not the service itself, and no chain of `with` comes back to where it started | `service <id>.with` named (`ARCH-R978`) |
+| `accounts_in` is declared only on a service a speaker of `owner.claim@1` claims, and names other services of the same plugin, not the service itself, each declaring a `mount` | `service <id>.accounts_in` named, as `PLUGIN-3` (`ARCH-R987`) |
 | `network.via` names a capability in its closed set, one the service does not provide | Service and capability named, with the set |
 | `network` declares `via` or `fenced`, never both | Service named |
 | `shape` is declared only where that shape permits | `service <id>.shape` named |
