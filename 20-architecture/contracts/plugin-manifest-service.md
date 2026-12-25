@@ -38,6 +38,12 @@ each is answered rather than deferred:
 - **Which service answers for a capability.** Exactly one may declare a given
   core name — see below.
 
+A service id is one DNS label of lowercase letters, digits and hyphens, at most 63 of them,
+beginning and ending with a letter or a digit, so `2fauth` is one and `My_Service` is not:
+it names the container on the stack's network, the directory its configuration is kept in
+and the entry it is written under, and `Komga` and `komga` would be two directories on a
+disk that minds case and one on a disk that does not (`ARCH-R986`).
+
 Service ids are unique within the manifest as well as across the stack, which
 was not a rule anything could break while there was one of them. Two services
 sharing an id is not a collision with anything installed; it is one name for two
@@ -93,7 +99,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
-| `id` | string | ✔ | Unique within this manifest, across the stack **and** across every installed plugin. A collision is refused, naming both. |
+| `id` | string | ✔ | Unique within this manifest, across the stack **and** across every installed plugin. A collision is refused, naming both. One DNS label: 1 to 63 lowercase ASCII letters, digits and hyphens, beginning and ending with a letter or a digit (`ARCH-R986`). |
 | `name` | string | ✔ | Human-facing |
 | `image` | string | ✔ | Registry path, without tag or digest |
 | `digest` | string | ✔ | `sha256:…`. What actually runs. |
