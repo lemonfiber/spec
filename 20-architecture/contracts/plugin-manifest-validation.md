@@ -23,6 +23,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | No unrecognised enum value | Value named, with the values available |
 | `plugin.id` not already installed | Both origins named (`F5-R12`) |
 | `service.id` collides with no other service in this manifest, the stack, or an installed plugin | Both named |
+| `service.id` is one DNS label of lowercase letters, digits and hyphens, at most 63, beginning and ending with a letter or a digit (`ARCH-R986`) | Service named |
 | No port the service publishes (`port`, each `publish.port`, and a `via` service's on its filler) is one another service publishes | Port and both services named |
 | `publish` only where `port` is | Service named |
 | `wiring.hostname` is not a name the stack's own proxy is written to answer on | Name given |
@@ -67,6 +68,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | A `confined` service declares no `shape` | Service named |
 | `memory_mib` and `mem_limit_mib` above zero where declared | Service named |
 | A `command` health holds `run`, held as `args` is, and no `path`, and no other kind holds `run` | `service <id>.health` named (`ARCH-R952`) |
+| `with` names another service of the same plugin, not the service itself, and no chain of `with` comes back to where it started | `service <id>.with` named (`ARCH-R978`) |
 | `network.via` names a capability in its closed set, one the service does not provide | Service and capability named, with the set |
 | `network` declares `via` or `fenced`, never both | Service named |
 | `shape` is declared only where that shape permits | `service <id>.shape` named |

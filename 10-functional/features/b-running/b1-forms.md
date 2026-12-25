@@ -40,6 +40,12 @@ Forms are named combinations, declared as data in the
 [bundle](../../../20-architecture/contracts/bundle.md), which also assigns each part its
 profile.
 
+Both tables count bundled services: the parts the bundle pins `installed`, one
+first-party plugin each (`ARCH-R263`). A part that runs more than one container
+counts once, as Trackarr does with its tracker, database, cache and adapter.
+`notify` and `watch` run beside whichever forms run and hold no installed part,
+so neither is listed.
+
 | Profile | Services | Count |
 |---------|----------|-------|
 | `search` | prowlarr, flaresolverr, nzbhydra2, trackarr | 4 |
@@ -50,7 +56,7 @@ profile.
 | `music` | lidarr | 1 |
 | `books` | bindery | 1 |
 | `subs` | bazarr | 1 |
-| `media` | jellyfin, seerr, calibre-web-automated, audiobookshelf | 4 |
+| `media` | jellyfin, seerr, calibre-web-automated, audiobookshelf, navidrome, door, request-gate, decline | 8 |
 | `tuning` | recyclarr, unpackerr | 2 |
 | `dash` | homepage | 1 |
 | `proxy` | caddy | 1 |
@@ -65,16 +71,16 @@ profile.
 
 | Form | Profiles | Services | Intent |
 |------|----------|----------|--------|
-| `search` | search | 4 | "Find me an NZB." |
+| `search` | search, proxy | 5 | "Find me an NZB." |
 | `dl` | usenet, torrent | 3 | "I have a link — fetch it." |
-| `hunt` | search, usenet, torrent | 7 | Search and grab, manually. |
-| `tv` | hunt + tv, subs | 9 | Automated television |
-| `movies` | hunt + movies, subs | 9 | Automated film |
-| `music` | hunt + music | 8 | Automated music |
-| `books` | hunt + books | 8 | Automated books & audiobooks |
-| `auto` | hunt + tv, movies, music, books, subs, tuning | 13 | Everything automated, nothing served |
-| `library` | media, proxy | 5 | Serve what exists. **Requires no third-party accounts.** |
-| `full` | all | 20 | The lot |
+| `hunt` | search, usenet, torrent, proxy | 8 | Search and grab, manually. |
+| `tv` | hunt + tv, subs | 10 | Automated television |
+| `movies` | hunt + movies, subs | 10 | Automated film |
+| `music` | hunt + music | 9 | Automated music |
+| `books` | hunt + books | 9 | Automated books & audiobooks |
+| `auto` | hunt + tv, movies, music, books, subs, tuning | 15 | Everything automated, nothing served |
+| `library` | media, proxy | 9 | Serve what exists. **Requires no third-party accounts.** |
+| `full` | all | 24 | The lot |
 | `proxy` | proxy | 1 | Friendly hostnames — composable |
 
 ### Forms compose
@@ -84,7 +90,9 @@ set union over profiles, so a service appearing in several active forms starts
 exactly once.
 
 This is what makes `proxy` viable as a form rather than a flag: a reverse proxy
-is an orthogonal concern that layers onto any other form.
+is an orthogonal concern that layers onto any other form. Every form that holds
+`search` holds `proxy` already, since Trackarr there is reached only through the
+proxy (`B1-R22`); `dl` is the one form it still layers onto.
 
 ### Closures are filtered by configured protocols
 

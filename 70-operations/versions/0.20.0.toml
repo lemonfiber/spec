@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 292 goals, seeded from the roadmap milestone this version serves;
+# 308 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -168,7 +168,43 @@
 # working right now while a mark stands, naming no service, by the user's decisions of
 # 2026-12-21. `N8-R10` has the app's trace name each curator it could not read and not say
 # nobody asked for the item, and `N8-R1` to `N8-R9`, which no version locked, ship with it,
-# by the user's decision of 2026-12-21.
+# by the user's decision of 2026-12-21. `G10-R27` has the household's web surface say,
+# wherever it offers playing, asking for something, live TV or signing in, that the act is
+# not working right now while the capabilities read answered to the member's session names
+# it, in the core's household sentence and naming no service, as `N3-R50` has the app do, by
+# the user's decisions of 2026-12-22.
+# `B2-R25` has a start wait on nothing held back for a value only the operator holds, and
+# name each such service with what it waits for, so a form holding Trackarr starts while
+# Trackarr waits for its announce URL, by the user's decision of 2026-12-23.
+# `ARCH-R978` and `ARCH-R979` let a service run only beside another of its plugin, started,
+# stopped and held back with it, so Trackarr's tracker waits with Trackarr, by the user's
+# decision of 2026-12-23.
+# `ARCH-R980` has the act that gives a held-back service its last value start it only where a
+# form holding it runs, so a settings change never starts a part this machine has not
+# installed, and `ARCH-R981` has the core make every mount source under the stack itself
+# before a start, refusing one whose tree belongs to another user, by the user's decision of
+# 2026-12-23.
+# `D1-R29` to `D1-R31` have lemonfiber claim Trackarr's first account, the administrator,
+# with secrets its plugin mints, and hand on that administrator's Torznab key, so nobody else
+# on the network registers first, and `ARCH-R982` claims a held-back part at the start that
+# first starts it; `ARCH-R983` and `ARCH-R984` record the key a source answers with as a
+# credential its contract names. By the user's
+# decision of 2026-12-23, which reverses that of 2026-12-18.
+# `ARCH-R985` has a client keep an answer of the version it speaks that holds a word of a
+# closed set its contract does not name, and show that word as one it has no word for, since
+# 0.20.0 adds `beside` to what a service waits for under the same `api_version`, by the user's
+# decision of 2026-12-23.
+# `E3-R20` has a restore forget lemonfiber's record that it claimed each part
+# whose state it puts back, refusing as `RESTORE-13` where it cannot, so a record never holds
+# over state from before its claim, by the user's decision of 2026-12-25.
+# `N25-R49` has the app show what the first start of a service came to, as the web console
+# does: each claim asked, each part it could not claim and whether it was stopped again, each
+# part left running whose holder could not be checked, a start's and an update's proofs and
+# what they could not stop again, and what a seed or a reset could not stop again, by the
+# user's decision of 2026-12-25.
+# `ARCH-R986` holds a service id, a plugin's or a stack's, to one DNS label of lowercase
+# letters, digits and hyphens, refused at install, by the checks a plugin's source is held to
+# and in a stack manifest, so a single-service restore can name every service there is, by the user's decision of 2026-12-25.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -359,6 +395,19 @@ goals   = [
     "D11-R20",
     "B2-R23",
     "B2-R24",
+    "B2-R25",
+    "ARCH-R978",
+    "ARCH-R979",
+    "ARCH-R980",
+    "ARCH-R981",
+    "D1-R29",
+    "D1-R30",
+    "D1-R31",
+    "ARCH-R982",
+    "ARCH-R983",
+    "ARCH-R984",
+    "E3-R20",
+    "ARCH-R985",
     "ARCH-R476",
     "ARCH-R477",
     "ARCH-R478",
@@ -397,9 +446,12 @@ goals   = [
     "N25-R46",
     "N25-R47",
     "N25-R48",
+    "N25-R49",
+    "ARCH-R986",
     "ARCH-R976",
     "ARCH-R977",
     "N3-R50",
+    "G10-R27",
     "N8-R1",
     "N8-R2",
     "N8-R3",
