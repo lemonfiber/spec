@@ -133,7 +133,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks — see [`network.internal`](#held-inside-the-stack--networkinternal). `{ fronted = true }`: only on an adapter speaking `network.egress-guard` that `fronts` the service holding the tunnel, which it then runs inside, with no network of its own — see [`network.fronted`](#inside-the-guard-it-fronts--networkfronted). One of `via`, `fenced`, `internal` and `fronted`, never two. |
 | `joins` | array | | Other services of the same plugin, by id, that share one network with it which nothing else joins, with no route off the host: a database or a cache only its own plugin's services reach. A service it names is a joined sibling, which speaks, provides, asks and publishes nothing and has no network of its own — see [`joins`](#siblings-on-one-network--joins). |
 | `with` | string | | Another service of the same plugin, by id, that this one runs only beside: it starts only where that one starts, stops with it, and waits wherever that one waits, as a tracker that reads tables only its application creates runs with that application — see [`with`](#running-beside-another--with). |
-| `egress` | table | | The hosts outside the machine it reaches, and the only ones: lemonfiber writes an egress service beside it that carries it to those hosts and nowhere else, and gives it no route off the host of its own. `hosts` (✔), those it reaches whenever it runs; `opens`, those it reaches only while one setting or the Plex link's mode opens them; and `read_at`, the version of it they were read from — see [`egress`](#reaching-out-through-an-egress--egress) (`ARCH-R498`, `ARCH-R496`). Not beside `via`, `fenced`, `internal`, `speaks` or `bind = "loopback"`. |
+| `egress` | table | | The hosts outside the machine it reaches, and the only ones: lemonfiber writes an egress service beside it that carries it to those hosts and nowhere else, while it has at least one to carry it to, and gives it no route off the host of its own. `hosts` (✔), those it reaches whenever it runs; `opens`, those it reaches only while one setting or the Plex link's mode opens them; and `read_at`, the version of it they were read from — see [`egress`](#reaching-out-through-an-egress--egress) (`ARCH-R498`, `ARCH-R496`). Not beside `via`, `fenced`, `internal`, `speaks` or `bind = "loopback"`. |
 | `listens` | integer | ✔ if `speaks`, or where it answers on a port other than `port` | The port it answers on inside the container: where `port` is published to, and where the services that ask and the proxy reach it, and lemonfiber where it declares no `contract`. Default `port`. |
 | `contract` | integer | | Only where it `speaks`: the port it speaks its contracts on inside the container, published on the loopback interface alone and reached by lemonfiber and nothing else. Default `listens`. Declared apart from `listens` where the service also answers the household or another service, so neither reaches its contract routes (`ARCH-R343`). |
 | `speaks` | array | | Each capability contract the service answers as an adapter, written `capability@major` from `contract/capabilities/index.json` (`ARCH-R200`), or `capability@major.minor` to name the minor it answers up to, read as minor `0` where none is named (`ARCH-R508`). A service that speaks a contract is asked over it, and no other way. See [capability-contracts.md](capability-contracts.md). |
@@ -819,7 +819,7 @@ hosts     = [{ host = "plex.tv", read_from = ["server/routes/auth.ts:90"] }]
 A service that holds what others must not reach, or that the household reaches, keeps no
 route off the host. Where it must still reach some hosts outside the machine, it names
 them, and lemonfiber writes an egress service beside it that carries it there and nowhere
-else (`ARCH-R498`):
+else, while it has at least one host to carry it to (`ARCH-R498`):
 
 - **It is the only way out.** The service declaring `egress` has no route off the host and no
   network of its own, and nothing of it is published on the host: the stack's proxy alone
@@ -833,6 +833,11 @@ else (`ARCH-R498`):
 - **It holds nothing worth taking.** It is confined, with no secret, configuration, mount,
   data, published port or contract. Its hosts arrive as `EGRESS_HOSTS`, computed on every
   apply, so a setting or the Plex link's mode changes what it carries at the next start.
+- **It is there only while it has somewhere to go.** Where `hosts` is empty and every
+  `opens` is closed, lemonfiber writes no egress service and points the service at none, so
+  the service has no route off the machine at all, rather than an egress that would refuse
+  to start on an empty list. The first apply after an `opens` that names a host is opened
+  writes it; the first apply after the last is closed takes it away.
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
