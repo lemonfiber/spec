@@ -48,6 +48,13 @@ position to notice is one already looking at the feature. A tag is cut only wher
 the gate prints no error and no warning (OPS-R70), so this is a refusal naming each
 requirement, not a warning beside a pass.
 
+A requirement declared as waiting for a version is not such a hole: the list that
+declares it is `check_goal_coverage.declared()`, read here rather than copied, so
+one entry answers both gates and the entry that check refuses once it stops being
+true stops excusing anything here too. Each one is named in the report with why it
+waits. A requirement declared waiting that this version locks is held to built like
+every other goal it locks; a declaration excuses only being locked nowhere.
+
 Usage:
   check_no_stubs.py --version X.Y.Z --repo <name>=<path> [...]
                     [--status <IMPLEMENTATION-STATUS.md>] [--spec <dir>]
@@ -71,6 +78,7 @@ import sys
 import tomllib
 
 import catalogue
+from check_goal_coverage import declared
 from gate import done_ids, parse_repos, tracked_done, trackers, within_cwd
 from manifest_repos import VERSIONS_DIR, manifest_for, unjudgeable
 from patterns import REQ_DEF, REQ_RETIRED_ROW
@@ -172,11 +180,15 @@ def feature_lines(
     return lines
 
 
-def closing(elsewhere: list[str], orphans: list[str], stubs: list[str]) -> tuple[int, list[str]]:
+def closing(
+    elsewhere: list[str], orphans: list[str], stubs: list[str], waits: dict[str, list[str]]
+) -> tuple[int, list[str]]:
     """The exit code, and the lines that end the report and say why."""
     lines: list[str] = []
     if elsewhere:
         lines.append("  · outside the feature catalogue, not OPS-R54's subject: " + ", ".join(elsewhere))
+    for note, ids in waits.items():
+        lines.append(f"  · locked by no manifest, declared waiting ({note}): {', '.join(ids)}")
     if orphans:
         lines.append("")
         lines.append(
@@ -197,20 +209,27 @@ def closing(elsewhere: list[str], orphans: list[str], stubs: list[str]) -> tuple
 
 
 def verdict(
-    goals: list[str], features: dict[str, dict], done: set[str], elsewhere_locked: set[str]
+    goals: list[str],
+    features: dict[str, dict],
+    done: set[str],
+    elsewhere_locked: set[str],
+    waiting: dict[str, str],
 ) -> tuple[int, list[str]]:
     """The gate's exit code and the lines explaining it.
 
     Identifiers outside the feature namespaces are reported rather than dropped.
     `0.10.0` locks six `ARCH-R` goals, which name no feature and never could; a
     gate that passes over them in silence is one nobody can tell from a gate that
-    looked at them and approved.
+    looked at them and approved. `waiting` is each requirement declared as waiting
+    for a version, with why; it excuses a requirement from being locked nowhere and
+    from nothing else.
     """
     is_feature = re.compile(catalogue.id_pattern()).fullmatch
     lines: list[str] = []
     stubs: list[str] = []
     orphans: list[str] = []
     elsewhere: list[str] = []
+    waits: dict[str, list[str]] = {}
 
     for feature, locked in grouped(goals).items():
         if not is_feature(feature):
@@ -226,10 +245,14 @@ def verdict(
         defines = requirements_of(front["path"])
         short = unfinished(locked, front, done)
         stubs.extend(short)
-        orphans.extend(by_number(defines - elsewhere_locked))
+        for one in by_number(defines - elsewhere_locked):
+            if one in waiting:
+                waits.setdefault(waiting[one], []).append(one)
+            else:
+                orphans.append(one)
         lines.extend(feature_lines(feature, locked, front, defines, short))
 
-    code, ending = closing(elsewhere, orphans, stubs)
+    code, ending = closing(elsewhere, orphans, stubs, waits)
     return code, lines + ending
 
 
@@ -281,7 +304,7 @@ def main() -> int:
         print(f"::error::{complaint}")
         return 2
 
-    code, lines = verdict(goals, features, done, locked_everywhere())
+    code, lines = verdict(goals, features, done, locked_everywhere(), declared())
     if lines:
         print(f"no-stubs: {path.name} — the {len(goals)} requirements it locks\n")
         print("\n".join(lines))
