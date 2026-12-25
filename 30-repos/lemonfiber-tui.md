@@ -73,14 +73,14 @@ render distinctly (`B3-R5`).
 
 ```
 ┌ Forms ──────────────────────────────────────────┐
-│  ● tv        8 services   running               │
-│    movies    8 services                          │
-│    library   4 services                          │
-│    full     18 services                          │
+│  ● tv       10 services   running               │
+│    movies   10 services                          │
+│    library   9 services                          │
+│    full     24 services                          │
 ├──────────────────────────────────────────────────┤
-│ tv → search, usenet, torrent, tv, subs          │
+│ tv → search, usenet, torrent, tv, subs, proxy   │
 │ starts: prowlarr, sabnzbd, gluetun, qbittorrent, │
-│         sonarr, bazarr  (+2 already running)     │
+│         sonarr, bazarr, caddy  (+3 running)      │
 │ [enter] switch   [space] compose   [esc] back    │
 └──────────────────────────────────────────────────┘
 ```

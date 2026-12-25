@@ -170,7 +170,7 @@ media_types = ["tv"]
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
-| `id` | string | ✔ | Unique. The name lemonfiber gives its Compose service. |
+| `id` | string | ✔ | Unique. The name lemonfiber gives its Compose service. One DNS label: 1 to 63 lowercase ASCII letters, digits and hyphens, beginning and ending with a letter or a digit; a manifest declaring any other is refused as `STACK-6` ([ARCH-R986](plugin-manifest.md#requirements)). |
 | `name` | string | ✔ | Human-facing |
 | `profile` | string | ✔ | **Exactly one** (`B1-R1`). MUST reference a declared profile. Assembled, the one its `[[plugin]]` names. |
 | `image` | string | ✔ | Without tag or digest |
@@ -596,8 +596,8 @@ description = "Serving what you have"
 [[form]]
 id = "search"
 name = "Search"
-description = "Find things. Nothing else runs."
-profiles = ["search"]
+description = "Find things. Only the indexers and the proxy run."
+profiles = ["search", "proxy"]
 
 [[form]]
 id = "dl"
@@ -609,19 +609,19 @@ profiles = ["usenet", "torrent"]
 id = "hunt"
 name = "Hunt"
 description = "Search and grab, manually."
-profiles = ["search", "usenet", "torrent"]
+profiles = ["search", "usenet", "torrent", "proxy"]
 
 [[form]]
 id = "tv"
 name = "TV"
 description = "Search, download and automate television"
-profiles = ["search", "usenet", "torrent", "tv", "subs"]
+profiles = ["search", "usenet", "torrent", "tv", "subs", "proxy"]
 
 [[form]]
 id = "library"
 name = "Library"
 description = "Serve what exists. Requires no third-party accounts."
-profiles = ["media"]
+profiles = ["media", "proxy"]
 
 [[form]]
 id = "proxy"

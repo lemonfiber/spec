@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: building
+maturity: built
 priority: P3
 labels: [mobile, extensibility, ux]
 requires: [N1, N5, F5, F6]
@@ -180,6 +180,37 @@ from those it would ask.
 | The value, where a service was stopped again | What you gave is kept | Wat je gaf blijft bewaard |
 | A proof owed | Not asked yet | Nog niet gevraagd |
 
+### A first start says what it claimed, and what it could not
+
+The first start of a service asks a claim of the part in front of it, through the
+service speaking `owner.claim` that fronts it, and asks the proofs it is owed
+(`ARCH-R982`, `ARCH-R958`). That first start can be a start, an update, a setting
+changed or a secret entered, and what each came to says what the claims came to: each
+claim asked, as a seed says a connection, a refused one naming why. A part it could not
+claim is named with the adapter asked and the stack's reason, and it is stopped again
+with each service started with it. A part lemonfiber's record says it holds whose holder
+could not be checked is named as left running, with the adapter asked and why
+(`ARCH-R329`).
+
+A start and an update say their proofs as a setting changed or a secret entered does:
+each proof asked, every service stopped again because one did not hold, why they could
+not be asked, and first, every service that could not be stopped again. A part that
+could not be stopped again is still running, and is never said to have been stopped.
+
+A seed and a reset that could not claim a part back stop it again, and say each service
+that stop left running, with the stack's reason. A reset names each connection it could
+not put back, as a seed names a connection, and a connection restarted to take a wiring
+up names the service it left as it was. A word the app has no word for is said as one
+(`ARCH-R985`).
+
+| Where | English | Dutch |
+|-------|---------|-------|
+| The claims a first start asked | What claiming the part in front of each service it starts came to | Wat het claimen van het onderdeel voor elke dienst die hij start opleverde |
+| A part that could not be claimed | Could not be claimed, and stopped again | Kon niet worden geclaimd, en is weer gestopt |
+| A part whose holder could not be checked | Left running: who holds it could not be checked | Blijft draaien: wie hem beheert kon niet worden nagegaan |
+| A service that could not be stopped again | Still running: it could not be stopped again | Draait nog: hij kon niet weer worden gestopt |
+| A connection a reset could not put back | Not put back | Niet teruggezet |
+
 ### Installed means proven and verified, and a failure says what went back
 
 An install is finished when its proofs held and the stack's own checks found
@@ -293,6 +324,15 @@ every appearance.
   with a proof that did not hold, with the stack's reason; never as stopped.
 - **Proofs the stack could not ask, or whose answer it could not keep.** Shown in
   the stack's words, and still owed.
+- **A first start that could not claim the part in front of a service.** The part is
+  named with the adapter asked and the stack's reason, and shown stopped again with each
+  service started with it; one the stack could not stop again is shown first, as still
+  running, never as stopped.
+- **A part lemonfiber's record says it holds whose holder could not be checked.** Shown
+  as left running, with the adapter asked and why; not as claimed and not as stopped.
+- **A seed or a reset that could not stop a part it could not claim back.** Each service
+  still running is named with the stack's reason; a reset names each connection it could
+  not put back.
 
 ## Requirements
 
@@ -346,6 +386,7 @@ every appearance.
 | **N25-R46** | Every service the stack reports a proof did not hold for and that it could not stop again (`unstopped`) MUST be named first in what the act came to, before anything else the app shows of it, grouped under the stack's reason it could not be stopped, in the stack's words, as still running though a proof owed it did not hold; that account MUST stay on screen once the act is done. Wherever the app shows services, one the status read marks as left running MUST be shown first among them, as that, with the proofs the mark names and the stack's reason, and once it is stopped as stopped again (`N25-R45`, `ARCH-R976`). It MUST NOT be shown as stopped, and MUST NOT be left out or folded into a count (`ARCH-R958`). The proofs and the reason MUST be shown to the operator alone. |
 | **N25-R47** | Where the stack says why the proofs owed the services an act started could not be asked, or why what they came to could not be kept (`unasked`), the app MUST show it in the stack's words with what the act came to, MUST NOT put a reason of its own in its place, and MUST NOT show any of those proofs as owed no longer. Where the stack says no such thing, the app MUST NOT say that a proof went unasked (`N25-R2`, `ARCH-R958`). It MUST be shown to the operator alone. |
 | **N25-R48** | Each installed plugin, and the account of an install or an update, MUST show each proof the plugin owes (`owed`) as owed, never as passed or failed, by the title and service the plugin's declared proofs give it and by its id where they give none, and a plugin that owes a proof MUST NOT be shown as having had every proof hold. The rehearsal of an install or an update MUST show each proof it would leave owed apart from the proofs it would ask (`N25-R1`, `N25-R2`, `ARCH-R958`). It MUST be shown to the operator alone. |
+| **N25-R49** | Where a start, an update, a setting changed (`N25-R12`, `N25-R25`, `N25-R30`) or a secret entered (`N25-R41`) starts a service for the first time (`ARCH-R982`), the app MUST show, with what the act came to, each claim it asked of the part in front of a service as `claimed` carries it, as a seed's connection is shown; each part it could not claim (`unclaimed`), with the adapter asked where the stack names one and the stack's reason, as stopped again with each service started with it unless the stack names it among those it could not stop again; and each part lemonfiber's record says it holds whose holder could not be checked (`unchecked`), as left running, with the adapter asked and the stack's reason (`ARCH-R329`). A start and an update MUST show their proofs, every service stopped again, why the proofs could not be asked and every service they could not stop again as `N25-R44` to `N25-R47` ask of a setting changed or a secret entered. A seed and a reset MUST show every service a stop of a part they could not claim back left running (`unstopped`), with the stack's reason, as `N25-R46` asks; a reset MUST show each connection it could not put back (`not_put_back`) as a seed's connection is shown; and a connection restarted to take a wiring up MUST show the service it left as it was (`left`), in the stack's words. A part the stack could not stop again MUST NOT be shown as stopped, and a word the app has no word for MUST be shown as one (`ARCH-R985`). It MUST be shown to the operator alone. |
 
 ## Notes
 
@@ -388,6 +429,7 @@ its `offer` (`ARCH-R145`, `ARCH-R146`). A record that cannot be read is refused 
 | `N25-R46` | `settings`: `entered.unstopped` and `change.unstopped`, each `service` and `because` | The mark `ARCH-R976` puts on a service in `status` |
 | `N25-R47` | `settings`: `entered.unasked` and `change.unasked`, absent where every owed proof was asked and what it came to kept | — |
 | `N25-R48` | `installed[].owed`, each a proof's id; `install.would.owed`, the same under `update.install`; the title and service of a declared proof from `installed[].request_proofs` and `installed[].run_proofs` | A title for the proof that asks a service to speak its contract, which no declared proof carries |
+| `N25-R49` | `lifecycle` and `update`: `claimed` (each a `Wiring`), `unclaimed` (`service`, `adapter`, `why`), `unchecked` (`service`, `adapter`, `why`), `proved`, `stopped`, `unasked`, `unstopped`; `settings`: `entered.claimed`, `change.claimed`, `entered.unchecked`, `change.unchecked`; `seed.unstopped`, `reset.unstopped`, `reset.not_put_back` (each a `Wiring`), and `left` on a connection `restarted`; `LIFE-18` where a first start could not claim a part and stopped it, `LIFE-19` where it could not stop it | Which service an unclaimed part was started with: the stack names the services it stopped, not what started them |
 
 ## Related
 

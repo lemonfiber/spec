@@ -63,6 +63,13 @@ update, not the safety net.
 
 If the backup fails, the update does not proceed.
 
+An update does not move a service the stack holds back
+([ARCH-R351](../../../20-architecture/contracts/plugin-manifest.md)). It names the
+service as held, and the change stays on offer to the next update. The update
+records nothing about that service, so no rollback reverses it. The service's
+first start runs the release this build pins, and that start is outside the
+update's backup.
+
 ### Updates are staged, not simultaneous
 
 Services update one at a time with health verified between each. A failed update
@@ -133,6 +140,7 @@ the app offers neither, and never presents one as the other
 | Two services must move together | Where a dependency exists, update as a unit and say so. |
 | Disk too full to pull | Detect before pulling; a failed pull from a full disk is confusing. |
 | Update available for a service not in the active form | Show it; updating it is fine even when stopped. |
+| Update available for a service held back | Don't move it. Name it as held and keep the change on offer. Its first start runs the pinned release, outside the update's backup. |
 | Operator wants to stay on an old version indefinitely | Entirely supported. Pinning is the default posture, and lemonfiber MUST NOT nag. |
 
 ## Acceptance criteria

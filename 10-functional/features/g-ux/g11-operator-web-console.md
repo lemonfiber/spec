@@ -108,6 +108,17 @@ stream says it, or the next time the operator opens the overview, and it is gone
 once the operator leaves the overview, as the companion's line is gone once its
 health screen has been opened (`N4-R28`). A replay that says `whole` adds nothing.
 
+### A word this console has no word for
+
+A newer lemonfiber can answer, under the version this console speaks, with a word
+its build has no entry for: a state, an outcome, a kind of thing a service waits
+for. The console says that word is one this page has no word for, where the word
+would stand, and draws everything else the answer carries as it would; it refuses
+nothing and leaves no blank. Where that word decides what an act does — what an
+install's yes approves, a credential's scope, whether a grant crosses, what an undo
+does, when a recipe runs — the console offers no such act and says in its place that
+this console has to be updated to do it (`ARCH-R985`).
+
 ### Before a stop
 
 A stop, an update, an uninstall, a configuration change, a restart and a switch

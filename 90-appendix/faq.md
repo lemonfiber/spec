@@ -18,7 +18,7 @@ a capability is on the roadmap, the answer says so.
 ### What is lemonfiber?
 
 A media stack you can run in slices, driven by a binary that sets itself up. It
-orchestrates twenty-three bundled services, every one self-hosted — Jellyfin, the
+orchestrates twenty-four bundled services, every one self-hosted — Jellyfin, the
 \*arr applications, indexers and download clients — as one Docker Compose stack, boots only the part
 you asked for, and verifies its own work rather than reporting green and hoping.
 
@@ -40,9 +40,9 @@ really is the VPN's.
 
 ### What does "runs in slices" mean?
 
-A **form** is a named subset of the stack. `lemonfiber up search` starts three
-containers. `lemonfiber up tv` starts eight — search, downloading, Sonarr and
-subtitles. `lemonfiber up full` starts eighteen. Same configuration, same data
+A **form** is a named subset of the stack. `lemonfiber up search` starts five
+services. `lemonfiber up tv` starts ten — search, downloading, Sonarr, subtitles
+and the proxy. `lemonfiber up full` starts twenty-four. Same configuration, same data
 directory, no separate installation. Partial stacks are a supported mode with
 their own tests, not the full stack with pieces missing.
 

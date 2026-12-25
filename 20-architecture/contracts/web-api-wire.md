@@ -4,8 +4,8 @@
 
 Part of the [web API contract](web-api.md): the particulars two clients must agree on to
 talk to the same server — the token's header, the address, the heartbeat, resuming the
-stream, a job's outcome, an action sent again, the payload's type and how an instant is
-written. The requirements it describes are listed with the rest of the contract's, under
+stream, a job's outcome, an action sent again, the payload's type, how an instant is
+written, and which versions and words a client reads. The requirements it describes are listed with the rest of the contract's, under
 [Requirements](web-api.md#requirements).
 
 ## The details two clients must agree on
@@ -261,6 +261,39 @@ header means nothing outside `/api/actions/<name>`.
 an untyped value. Generated types make this ordinary rather than laborious: the kind
 is the discriminator, and an untyped payload on the public surface means the
 generation has not been used.
+
+### A version, and a word
+
+The client declares the `api_version` it speaks. Because the built app is embedded from a
+pinned submodule ([ADR-0012](../../00-overview/decisions/0012-web-assets-embedded-at-build-time.md)),
+`build.rs` validates that declaration against the binary **at compile time** — the same
+protection `ARCH-R6` already gives the embedded stack's `schema_version`. A mismatched pair
+cannot be released.
+
+The runtime check remains, because a browser may hold a cached older app. A mismatch there
+refuses plainly and says which versions are involved, rather than rendering a page whose
+fields have quietly changed meaning.
+
+**A word is not a version.** `api_version` stays one number while a closed set in a payload
+gains a word: a state, an outcome, a kind of thing a service waits for. A client generated
+against the older contract then meets a word it has no type for, under a version it speaks.
+Refusing that answer turns every word the core adds into an outage of the whole screen, and
+bumping `api_version` for each one would refuse every older client for a word most of them
+never meet. So the client keeps the answer and says the word is one it has no word for
+(`ARCH-R985`):
+
+| Met in an answer of the version it speaks | The client |
+|---|---|
+| A word outside a closed set its contract names — an enum-like string, or the tag (`kind`, `state`, `outcome` and the like) that picks a variant — anywhere in the payload | Keeps the answer and every other entry; an SDK hands the value on as it came, and a surface shows it as one it has no word for |
+| The envelope's `kind` or `api_version` | Refuses, under `ARCH-R55` and `ARCH-R63` |
+| A required field missing, or a field of the wrong type | Refuses: the shape is wrong, not wider |
+
+A word a surface has no word for can still decide what an act does: the privileged shape an
+install's yes approves, the scope a credential is granted or ended by, whether a grant
+crosses, what an undo does, when a recipe runs. Offering that yes would have the operator
+agree to something neither of them can name, so the surface shows the word and the rest of
+the answer and withholds that act, saying in its place that this app has to be updated to do
+it (`ARCH-R985`).
 
 ### An instant
 
