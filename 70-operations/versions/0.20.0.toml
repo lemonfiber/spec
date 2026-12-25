@@ -194,7 +194,7 @@
 # closed set its contract does not name, and show that word as one it has no word for, since
 # 0.20.0 adds `beside` to what a service waits for under the same `api_version`, by the user's
 # decision of 2026-12-23.
-# `E3-R20` has a single-service restore forget lemonfiber's record that it claimed each part
+# `E3-R20` has a restore forget lemonfiber's record that it claimed each part
 # whose state it puts back, refusing as `RESTORE-13` where it cannot, so a record never holds
 # over state from before its claim, by the user's decision of 2026-12-25.
 #
