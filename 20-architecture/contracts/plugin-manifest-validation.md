@@ -23,6 +23,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | No unrecognised enum value | Value named, with the values available |
 | `plugin.id` not already installed | Both origins named (`F5-R12`) |
 | `service.id` collides with no other service in this manifest, the stack, or an installed plugin | Both named |
+| `service.id` is one DNS label of lowercase letters, digits and hyphens, at most 63, beginning and ending with a letter or a digit (`ARCH-R986`) | Service named |
 | No port the service publishes (`port`, each `publish.port`, and a `via` service's on its filler) is one another service publishes | Port and both services named |
 | `publish` only where `port` is | Service named |
 | `wiring.hostname` is not a name the stack's own proxy is written to answer on | Name given |

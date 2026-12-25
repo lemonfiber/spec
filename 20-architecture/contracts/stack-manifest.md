@@ -170,7 +170,7 @@ media_types = ["tv"]
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
-| `id` | string | ✔ | Unique. The name lemonfiber gives its Compose service. |
+| `id` | string | ✔ | Unique. The name lemonfiber gives its Compose service. One DNS label: 1 to 63 lowercase ASCII letters, digits and hyphens, beginning and ending with a letter or a digit; a manifest declaring any other is refused as `STACK-6` ([ARCH-R986](plugin-manifest.md#requirements)). |
 | `name` | string | ✔ | Human-facing |
 | `profile` | string | ✔ | **Exactly one** (`B1-R1`). MUST reference a declared profile. Assembled, the one its `[[plugin]]` names. |
 | `image` | string | ✔ | Without tag or digest |
