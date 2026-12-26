@@ -31,6 +31,7 @@ requirement is missing, or the decision is unnecessary. Both are worth finding.
 | [contracts/plugin-manifest.md](contracts/plugin-manifest.md) | **`plugin.toml`** — the lemonfiber ↔ plugin interface, and the Compose entry lemonfiber writes from it |
 | [contracts/plugin-manifest-service.md](contracts/plugin-manifest-service.md) | **`plugin.toml` `[[service]]`** — each service a plugin runs, field by field |
 | [contracts/plugin-manifest-service-environment.md](contracts/plugin-manifest-service-environment.md) | **`plugin.toml` a service's environment** — the four kinds of value a variable may hold |
+| [contracts/plugin-manifest-service-network.md](contracts/plugin-manifest-service-network.md) | **`plugin.toml` whose network a service runs in** — inside another's, inside a fence, inside the guard it fronts, and the setting that can decide it |
 | [contracts/plugin-manifest-proof.md](contracts/plugin-manifest-proof.md) | **`plugin.toml` `[[proof]]`** — what must hold before a plugin is installed |
 | [contracts/plugin-manifest-validation.md](contracts/plugin-manifest-validation.md) | **`plugin.toml` validation** — the rules a manifest is held to, and what each refusal names |
 | [contracts/plugin-manifest-recipe.md](contracts/plugin-manifest-recipe.md) | **`plugin.toml` `[[recipe]]`** — the ordered calls a plugin may declare, bounded by reading |

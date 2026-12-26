@@ -14,7 +14,7 @@ the program that installs the rules.
 ## What this repo is
 
 The source of `ghcr.io/lemonfiber/fence`, which lemonfiber runs beside each service that
-declares [`network.fenced`](../20-architecture/contracts/plugin-manifest-service.md#fenced-from-every-private-address--networkfenced).
+declares [`network.fenced`](../20-architecture/contracts/plugin-manifest-service-network.md#fenced-from-every-private-address--networkfenced).
 At start it installs nftables rules in the namespace it holds and reports healthy once
 every rule is in place. The rules refuse new connections to each range the core's
 `lemonfiber-outward` classes as internal, read from that crate, to every IPv6 range whose
