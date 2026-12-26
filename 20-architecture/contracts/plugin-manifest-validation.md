@@ -42,6 +42,9 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | `config_path` is one absolute path, not `/`, and outside the data root | Path named, with what is permitted |
 | Every `mount.from` is a relative path inside the service's own mount tree, `./mounts/<id>`, with no `..`, no interpolation and none inside another of its sources | Mount named, with what is permitted |
 | Every `mount.to` and `tmpfs` entry is an absolute path, not `/`, outside `/data` where the service takes data, and no other mount's target | Mount named, with what is permitted |
+| `pictures` is declared by exactly one service of a plugin that provides `dashboard.show`, the one its speaker fronts or the speaker itself, and by none of any other plugin, and is held to `mount.to`'s rules | Service named, with what is permitted (`ARCH-R991`) |
+| `dashboard_icon` is a file name of lowercase letters, digits, `.` and `-` ending `.png` | Value named (`ARCH-R313`) |
+| Every file under `pictures/` is `<service id>.png` of a declared service, a regular file reached through no symbolic link, a PNG by its signature, 16 to 1024 pixels wide and high by its header, and at most 128 KiB | Path named, with the bound (`ARCH-R994`) |
 | Every `env` name is a variable's name and none of `TZ`, `PUID` and `PGID` | Variable named |
 | A `user_mode` table names two different variables' names, neither `TZ` nor one the service's `env` declares | Variable named |
 | Every `env` value is a constant, `{ setting, default }`, `{ url_of }` (with `files` and `native` only) or `{ secret }`, and nothing else | Variable named, with the four kinds |
