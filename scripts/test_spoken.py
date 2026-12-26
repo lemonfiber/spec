@@ -125,7 +125,7 @@ class Spoken(unittest.TestCase):
         return next(one for one in self.asked() if one[0] == "run")
 
     def test_an_adapter_saying_what_its_manifest_names_holds(self):
-        status, out, err = self.held(adapter(["indexer.pull@1.1", "library.curate@1.11"]), "--built", "built-here")
+        status, out, err = self.held(adapter(["indexer.pull@1.1", "library.curate@1.11"]), "--built")
         self.assertEqual(status, 0, err)
         self.assertIn("service sonarr-adapter says it speaks ['indexer.pull@1.1', 'library.curate@1.11']", out)
         self.assertEqual(len(About.keys), 1)
@@ -133,7 +133,7 @@ class Spoken(unittest.TestCase):
 
     def test_an_adapter_naming_a_major_where_its_manifest_names_a_minor_is_refused_naming_both(self):
         About.answers = [answering("indexer.pull@1", "library.curate@1")]
-        status, _, err = self.held(adapter(["indexer.pull@1.1", "library.curate@1.11"]), "--built", "built-here")
+        status, _, err = self.held(adapter(["indexer.pull@1.1", "library.curate@1.11"]), "--built")
         self.assertEqual(status, 1)
         self.assertIn(
             "service sonarr-adapter: it says it speaks ['indexer.pull@1', 'library.curate@1'], "
@@ -145,10 +145,9 @@ class Spoken(unittest.TestCase):
         self.held(
             adapter(["indexer.pull@1.1", "library.curate@1.11"], tmpfs=["/tmp"], args=["serve"], config_path="/settings"),
             "--built",
-            "built-here",
         )
         run = self.run_of()
-        self.assertEqual(run[-3:], ["--", "built-here", "serve"])
+        self.assertEqual(run[-3:], ["--", spoken.BUILT, "serve"])
         self.assertEqual(run[run.index("--user") + 1], f"{os.getuid()}:{os.getgid()}")
         for flag in ("--read-only", "no-new-privileges", "127.0.0.1::8080"):
             self.assertIn(flag, run)
@@ -165,14 +164,14 @@ class Spoken(unittest.TestCase):
         self.assertEqual(self.run_of()[-1], f"ghcr.io/lemonfiber/door@{DIGEST}")
 
     def test_the_contract_port_is_asked_before_the_one_it_listens_on(self):
-        self.held(adapter(["indexer.pull@1.1", "library.curate@1.11"], contract=9090), "--built", "built-here")
+        self.held(adapter(["indexer.pull@1.1", "library.curate@1.11"], contract=9090), "--built")
         self.assertIn("127.0.0.1::9090", self.run_of())
 
     def test_where_no_image_is_handed_in_the_one_this_tree_builds_is_built_and_asked(self):
         status, _, err = self.held(adapter(["indexer.pull@1.1", "library.curate@1.11"]))
         self.assertEqual(status, 0, err)
-        self.assertEqual(self.asked()[0][:4], ["build", "-q", "-t", spoken.BUILT_HERE])
-        self.assertEqual(self.run_of()[-1], spoken.BUILT_HERE)
+        self.assertEqual(self.asked()[0], ["build", "-q", "-t", spoken.BUILT, "."])
+        self.assertEqual(self.run_of()[-1], spoken.BUILT)
 
     def test_an_image_that_cannot_be_built_is_refused(self):
         status, _, err = self.held(adapter(["indexer.pull@1.1"]), FAKE_BUILD="1")
@@ -202,35 +201,35 @@ class Spoken(unittest.TestCase):
         self.assertFalse(self.asked_file.exists())
 
     def test_an_adapter_that_stops_is_refused_with_what_it_said(self):
-        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", "b", FAKE_RUNNING="false")
+        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", FAKE_RUNNING="false")
         self.assertEqual(status, 1)
         self.assertIn("it stopped before it answered; it said:\nadapter: the plugin's key could not be read", err)
 
     def test_an_adapter_that_cannot_be_started_is_refused(self):
-        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", "b", FAKE_RUN_FAILS="1")
+        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", FAKE_RUN_FAILS="1")
         self.assertEqual(status, 1)
-        self.assertIn("it could not be started from b: no such image", err)
+        self.assertIn(f"it could not be started from {spoken.BUILT}: no such image", err)
         self.assertEqual(self.asked()[-1][:2], ["rm", "-f"])
 
     def test_an_about_refused_until_the_wait_ends_is_refused_with_the_last_answer(self):
         About.answers = [(401, b"")]
-        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", "b")
+        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built")
         self.assertEqual(status, 1)
         self.assertIn("its about did not answer 200 within 0s; the last answer was 401", err)
 
     def test_an_about_that_answers_after_a_refusal_is_asked_again(self):
         About.answers = [(503, b""), answering("indexer.pull@1.1")]
-        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", "b", "--within", "5")
+        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", "--within", "5")
         self.assertEqual(status, 0, err)
         self.assertEqual(len(About.keys), 2)
 
     def test_nothing_answering_is_refused_naming_why(self):
-        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", "b", FAKE_PORT="127.0.0.1:1")
+        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", FAKE_PORT="127.0.0.1:1")
         self.assertEqual(status, 1)
         self.assertIn("the last answer was no answer (", err)
 
     def test_a_port_published_nowhere_on_the_loopback_is_refused(self):
-        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", "b", FAKE_PORT="0.0.0.0:5")
+        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", FAKE_PORT="0.0.0.0:5")
         self.assertEqual(status, 1)
         self.assertIn("its port 8080 was published nowhere on 127.0.0.1", err)
 
@@ -238,13 +237,13 @@ class Spoken(unittest.TestCase):
         for body in (b'{"speaks": "indexer.pull@1"}', b'{"speaks": [1]}', b"[]"):
             with self.subTest(body=body):
                 About.answers = [(200, body)]
-                status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", "b")
+                status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built")
                 self.assertEqual(status, 1)
                 self.assertIn("its about named no list of contracts under `speaks`", err)
 
     def test_an_about_that_is_not_json_is_waited_on_as_no_answer(self):
         About.answers = [(200, b"not json")]
-        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built", "b")
+        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built")
         self.assertEqual(status, 1)
         self.assertIn("no answer (", err)
 
@@ -298,24 +297,6 @@ class Spoken(unittest.TestCase):
         for args in (["$HOME"], ["{{x}}"], [""], ["a" * 257], ["a\tb"], ["x"] * 17, "serve", [1]):
             with self.subTest(args=args):
                 self.assertIn("are not up to sixteen constant arguments (ARCH-R407)", self.refused(self.door(args=args)))
-
-    def test_a_built_image_that_is_no_reference_is_a_usage_error(self):
-        status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built=-v /:/host")
-        self.assertEqual(status, 2)
-        self.assertIn("is not an image reference", err)
-
-
-class Reference(unittest.TestCase):
-    def test_a_registry_path_with_a_tag_a_digest_or_both_is_one(self):
-        for raw in ("postgres", "first-party-live-built", "ghcr.io/lemonfiber-plugins/plex:main-c9ec3f02b244",
-                    f"localhost:5000/a/b@{DIGEST}", f"a/b:1.2@{DIGEST}"):
-            with self.subTest(raw=raw):
-                self.assertTrue(spoken.reference(raw))
-
-    def test_anything_else_is_not(self):
-        for raw in ("-v", "--privileged", "a:", "a@sha256:1", "a b", ":tag", None, "a/-b", "a:-x"):
-            with self.subTest(raw=raw):
-                self.assertFalse(spoken.reference(raw))
 
 
 class Differs(unittest.TestCase):

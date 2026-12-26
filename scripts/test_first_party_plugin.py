@@ -390,7 +390,7 @@ class WhatItSpeaks(unittest.TestCase):
     def test_the_image_built_here_is_handed_on_and_the_tooling_removed(self):
         self.assertEqual(
             self.asks("first-party-live-built", 0),
-            (0, ["--repository", "lemonfiber-plugins/sonarr", "--built", "first-party-live-built"], False),
+            (0, ["--repository", "lemonfiber-plugins/sonarr", "--built"], False),
         )
 
     def test_where_nothing_was_built_none_is_handed_on(self):
@@ -399,6 +399,12 @@ class WhatItSpeaks(unittest.TestCase):
     def test_an_adapter_saying_otherwise_fails_the_job_and_the_tooling_still_goes(self):
         status, _, kept = self.asks("first-party-live-built", 1)
         self.assertEqual((status, kept), (1, False))
+
+    def test_the_image_handed_on_is_tagged_as_the_script_asks_it(self):
+        import spoken
+
+        self.assertIn(f"docker build -q -t {spoken.BUILT} .", step("live", "The image this tree builds"))
+        self.assertIn(f"image={spoken.BUILT}", step("live", "The image this tree builds"))
 
     def test_it_is_asked_before_any_recording_is_taken(self):
         steps = [one.get("name") for one in yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]]

@@ -254,7 +254,7 @@ jobs:
         run: |
           set -euo pipefail
           trap 'rm -rf "${TOOLING}"' EXIT
-          python3 -I "${TOOLING}/scripts/spoken.py" --repository "${REPOSITORY}" ${BUILT:+--built "${BUILT}"}
+          python3 -I "${TOOLING}/scripts/spoken.py" --repository "${REPOSITORY}" ${BUILT:+--built}
       - name: Every image the recordings are taken from
         env:
           STANDS_IN: ${{ steps.built.outputs.as }}

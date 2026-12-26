@@ -2,7 +2,7 @@
 """What each service of a first-party plugin that speaks a contract says it speaks, held
 to its manifest — ARCH-R508, REPO-R120.
 
-    spoken.py --repository <owner/name> [--directory .] [--built <image>] [--within 60]
+    spoken.py --repository <owner/name> [--directory .] [--built] [--within 60]
 
 Every service of `plugin.toml` that declares `speaks` is started as lemonfiber runs an
 adapter: as the runner's own uid, read-only, with no capabilities, its configuration
@@ -21,8 +21,8 @@ privilege, its root is read-only, and it is on docker's default network, which t
 published on the loopback needs.
 
 A service that runs the image this repository builds (REPO-R112, `orgs.py`) is started
-from the image this tree builds: `--built`, or, where none is given and the tree holds a
-`Dockerfile`, the image built here from it. Every other service is started from the image
+from the image this tree builds, tagged `first-party-live-built`: built already where
+`--built` says so, and otherwise built here from the tree's `Dockerfile` where it holds one. Every other service is started from the image
 and digest its manifest pins.
 
 A tree that builds an adapter, a `Dockerfile` beside a `Cargo.toml`, in which no service
@@ -60,7 +60,8 @@ import orgs
 
 ABOUT = "/lemonfiber/adapter/v1/about"
 KEY_FILE = "lemonfiber.key"
-BUILT_HERE = "first-party-spoken"
+#: What the image this tree builds is tagged, here and by the workflow's step that builds it.
+BUILT = "first-party-live-built"
 LOGGED = 20
 
 #: A component of an image's path, as the distribution reference grammar spells one.
@@ -69,9 +70,7 @@ COMPONENT = r"[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*"
 #: then one or more path components. It begins with a letter or a digit, so it is never
 #: read as an option.
 NAME = re.compile(rf"(?:[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]+)?/)?{COMPONENT}(?:/{COMPONENT})*")
-TAG = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}")
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
-REFERENCE = re.compile(rf"{NAME.pattern}(?::{TAG.pattern})?(?:@{DIGEST.pattern})?")
 #: What a path handed to docker may not hold: the separators of `-v` and `--tmpfs`, and
 #: control characters.
 UNSAFE = re.compile(r"[:,\x00-\x1f\x7f]")
@@ -89,11 +88,6 @@ def speakers(manifest: dict) -> list[dict]:
 def contract_port(service: dict) -> int | None:
     """The port `service` speaks its contracts on inside its container."""
     return next((service[key] for key in ("contract", "listens", "port") if key in service), None)
-
-
-def reference(raw: object) -> bool:
-    """Whether `raw` is an image reference: a registry path, then a tag, a digest, or both."""
-    return isinstance(raw, str) and REFERENCE.fullmatch(raw) is not None
 
 
 def path(raw: object) -> bool:
@@ -158,12 +152,13 @@ def docker(*arguments: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["docker", *arguments], capture_output=True, text=True, check=False)
 
 
-def published(container: str, port: int) -> str:
-    """Where on this host the port `port` of `container` is reached."""
+def published(container: str, port: int) -> int:
+    """The port of this host's loopback that the port `port` of `container` is reached at."""
     answered = docker("port", container, f"{port}/tcp")
     for line in answered.stdout.splitlines():
-        if line.startswith("127.0.0.1:"):
-            return line.strip()
+        host, _, at = line.strip().partition(":")
+        if host == "127.0.0.1" and at.isdigit():
+            return int(at)
     raise Unasked(f"its port {port} was published nowhere on 127.0.0.1")
 
 
@@ -178,10 +173,10 @@ def last_said(container: str) -> str:
     return (logged.stdout + logged.stderr).strip()
 
 
-def about(address: str, key: str) -> tuple[int, object]:
-    """The status and the body `about` answers at `address` under `key`."""
+def about(port: int, key: str) -> tuple[int, object]:
+    """The status and the body `about` answers on this host's loopback at `port` under `key`."""
     request = urllib.request.Request(
-        f"http://{address}{ABOUT}", headers={"Authorization": f"Bearer {key}"}
+        f"http://127.0.0.1:{port}{ABOUT}", headers={"Authorization": f"Bearer {key}"}
     )
     try:
         with urllib.request.urlopen(request, timeout=5) as answer:
@@ -190,25 +185,33 @@ def about(address: str, key: str) -> tuple[int, object]:
         return refused.code, None
 
 
+def answered(container: str, port: int, key: str) -> tuple[int, object, str]:
+    """What `about` answers the adapter in `container` once, and how to name it."""
+    try:
+        status, body = about(published(container, port), key)
+    except (OSError, ValueError) as unanswered:
+        return 0, None, f"no answer ({unanswered})"
+    return status, body, f"{status}"
+
+
+def speaks_in(body: object) -> list[str]:
+    """The contracts an `about` answering `body` names."""
+    speaks = body.get("speaks") if isinstance(body, dict) else None
+    if not isinstance(speaks, list) or not all(isinstance(one, str) for one in speaks):
+        raise Unasked("its about named no list of contracts under `speaks`")
+    return speaks
+
+
 def said_by(container: str, port: int, key: str, within: float) -> list[str]:
     """The contracts the adapter in `container` names in its `about`, asked within
     `within` seconds of its start."""
     deadline = time.monotonic() + within
-    last = "nothing"
     while True:
         if not running(container):
             raise Unasked(f"it stopped before it answered; it said:\n{last_said(container)}")
-        try:
-            status, body = about(published(container, port), key)
-        except (OSError, ValueError) as unanswered:
-            status, body, last = 0, None, f"no answer ({unanswered})"
-        else:
-            last = f"{status}"
+        status, body, last = answered(container, port, key)
         if status == 200:
-            speaks = body.get("speaks") if isinstance(body, dict) else None
-            if not isinstance(speaks, list) or not all(isinstance(one, str) for one in speaks):
-                raise Unasked("its about named no list of contracts under `speaks`")
-            return speaks
+            return speaks_in(body)
         if time.monotonic() >= deadline:
             raise Unasked(f"its about did not answer 200 within {within:g}s; the last answer was {last}")
         time.sleep(1)
@@ -249,40 +252,65 @@ def beneath(root: pathlib.Path, raw: str) -> pathlib.Path | None:
     return path if path.is_relative_to(root) else None
 
 
-def built_here(root: pathlib.Path) -> str | None:
-    """The image built from the `Dockerfile` under `root`, or none where it could not be."""
+def built_here(root: pathlib.Path) -> bool:
+    """Whether the image the `Dockerfile` under `root` builds was built, as [`BUILT`]."""
     done = subprocess.run(
-        ["docker", "build", "-q", "-t", BUILT_HERE, str(root)], capture_output=True, text=True, check=False
+        ["docker", "build", "-q", "-t", BUILT, "."], cwd=root, capture_output=True, text=True, check=False
     )
     if done.returncode != 0:
         print(f"the image this tree builds could not be built:\n{done.stderr.strip()}", file=sys.stderr)
-        return None
-    return BUILT_HERE
+    return done.returncode == 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--repository", required=True)
-    parser.add_argument("--directory", default=".")
-    parser.add_argument("--built", default="")
-    parser.add_argument("--within", type=float, default=60.0)
-    asked = parser.parse_args(argv)
-    root = beneath(pathlib.Path.cwd().resolve(), asked.directory)
+def read(directory: str) -> tuple[pathlib.Path, dict, bool] | int:
+    """The tree under `directory`, its manifest, and whether it builds an adapter, or the
+    exit status where it cannot be read."""
+    root = beneath(pathlib.Path.cwd().resolve(), directory)
     found = root and beneath(root, "plugin.toml")
     dockerfile = root and beneath(root, "Dockerfile")
     crate = root and beneath(root, "Cargo.toml")
     if not found or not dockerfile or not crate:
-        print(f"{asked.directory} leads out of the working directory", file=sys.stderr)
+        print(f"{directory} leads out of the working directory", file=sys.stderr)
         return 2
     try:
         manifest = tomllib.loads(found.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as unread:
         print(f"plugin.toml could not be read: {unread}", file=sys.stderr)
         return 2
+    return root, manifest, dockerfile.is_file() and crate.is_file()
+
+
+def holds(service: dict, image: str, within: float) -> bool:
+    """Whether `service`, started from `image`, says it speaks what its manifest names,
+    each answer said."""
+    try:
+        said = ask(image, service, within)
+    except Unasked as why:
+        print(f"service {service['id']}: its about could not be asked: {why}", file=sys.stderr)
+        return False
+    wrong = differs(service["speaks"], said)
+    if wrong is not None:
+        print(f"service {service['id']}: {wrong} (ARCH-R508)", file=sys.stderr)
+        return False
+    print(f"service {service['id']} says it speaks {sorted(set(said))}, as plugin.toml names them")
+    return True
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--repository", required=True)
+    parser.add_argument("--directory", default=".")
+    parser.add_argument("--built", action="store_true")
+    parser.add_argument("--within", type=float, default=60.0)
+    asked = parser.parse_args(argv)
+    tree = read(asked.directory)
+    if isinstance(tree, int):
+        return tree
+    root, manifest, builds_adapter = tree
     own = orgs.image_of(asked.repository.lower())
     speaking = speakers(manifest)
     ours = [one for one in speaking if own is not None and one.get("image") == own]
-    if dockerfile.is_file() and crate.is_file() and not ours:
+    if builds_adapter and not ours:
         print(
             f"this tree builds an adapter, and no service of plugin.toml that speaks a contract runs "
             f"{own or 'the image this repository builds'}, so nothing holds what it says it speaks to the manifest",
@@ -293,29 +321,13 @@ def main(argv: list[str] | None = None) -> int:
         print("No service of plugin.toml speaks a contract, so no adapter is asked what it speaks.")
         return 0
     built = asked.built
-    if built and not reference(built):
-        print(f"--built {built!r} is not an image reference", file=sys.stderr)
-        return 2
-    if ours and not built and dockerfile.is_file():
-        built = built_here(root)
-        if built is None:
+    if ours and not built and (root / "Dockerfile").is_file():
+        if not built_here(root):
             return 1
-    failed = False
-    for service in speaking:
-        image = built if service in ours and built else f"{service['image']}@{service['digest']}"
-        try:
-            said = ask(image, service, asked.within)
-        except Unasked as why:
-            print(f"service {service['id']}: its about could not be asked: {why}", file=sys.stderr)
-            failed = True
-            continue
-        wrong = differs(service["speaks"], said)
-        if wrong is not None:
-            print(f"service {service['id']}: {wrong} (ARCH-R508)", file=sys.stderr)
-            failed = True
-            continue
-        print(f"service {service['id']} says it speaks {sorted(set(said))}, as plugin.toml names them")
-    return 1 if failed else 0
+        built = True
+    images = [BUILT if one in ours and built else f"{one['image']}@{one['digest']}" for one in speaking]
+    verdicts = [holds(one, image, asked.within) for one, image in zip(speaking, images, strict=True)]
+    return 0 if all(verdicts) else 1
 
 
 if __name__ == "__main__":
