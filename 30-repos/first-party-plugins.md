@@ -264,6 +264,10 @@ the client of their API family and what both answer alike from
 - **The manifest**, against the schema the core it targets publishes.
 - **Its claims and proofs**, against its recordings, and every image digest resolved on
   both platforms.
+- **Its conformance recordings**, held to the core's one judge by `lemonfiber plugin
+  conform`, at the lemonfiber `targets.toml` names, whether or not the repository holds tests
+  that call that judge themselves
+  ([ARCH-R988](../20-architecture/contracts/capability-contracts.md)).
 - **Each image under its posture**, the image started under what its manifest declares,
   healthy and answering its probes ([ARCH-R250](../20-architecture/contracts/plugin-manifest.md)),
   and each run proof run live, wherever a change moves a service's image, digest,

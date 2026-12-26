@@ -1,7 +1,9 @@
 # The verdict on a first-party plugin that carries no code of its own, as one job
 # (F3-R9, F5-R13, F10-R3): its manifest as the lemonfiber its `targets.toml` names
 # reads it, every claim, proof and contributed check against its recordings with the
-# committed `proofs.json` the one that run writes, and every pinned digest.
+# committed `proofs.json` the one that run writes, every conformance recording against the
+# contracts its services speak, by lemonfiber's own `plugin conform` (ARCH-R988), and every
+# pinned digest.
 #
 # The reader is the template's `.github/reader/`, at the commit named below, so a
 # repository calling this holds no Python of its own and refuses to carry one.
@@ -144,6 +146,12 @@ jobs:
           if git diff --exit-code -- proofs.json; then exit 0; fi
           echo "::error::proofs.json is not what this run writes. It is the record the release train reads, so it is generated and committed with the manifest it is about: commit what the reader writes (F3-R5)."
           exit 1
+      - name: Every conformance recording, held to the core's one judge
+        if: ${{ success() || failure() }}
+        run: |
+          set -euo pipefail
+          lemonfiber="$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import reader; print(reader.binary())' "${READER}")"
+          "${lemonfiber}" plugin conform .
       - name: Every pinned digest, and what vouches for it
         if: ${{ success() || failure() }}
         run: python3 .github/reader/reader.py image

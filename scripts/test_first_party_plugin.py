@@ -168,6 +168,55 @@ class TheRecord(unittest.TestCase):
         self.assertIn("is not what this run writes", done.stdout)
 
 
+class Conforms(unittest.TestCase):
+    """Every plugin's conformance recordings are held to `plugin conform`, by the lemonfiber
+    the reader holds, and the job fails where it does (ARCH-R988)."""
+
+    NAMED = "Every conformance recording, held to the core's one judge"
+
+    def conforms(self, verdict: int, held: bool = True) -> tuple[int, list[str], str]:
+        root = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        said = root / "said"
+        lemonfiber = root / "a lemonfiber"
+        lemonfiber.write_text(
+            f'#!/bin/sh\nprintf "%s\\n" "$@" > "{said}"\necho judged\nexit {verdict}\n', encoding="utf-8"
+        )
+        lemonfiber.chmod(0o755)
+        reader = root / ".github" / "reader"
+        reader.mkdir(parents=True)
+        answer = f"return {str(lemonfiber)!r}" if held else "raise SystemExit('no lemonfiber')"
+        (reader / "reader.py").write_text(f"def binary():\n    {answer}\n", encoding="utf-8")
+        done = subprocess.run(
+            ["bash", "-e", "-c", step("plugin", self.NAMED)],
+            cwd=root,
+            env={"PATH": os.environ["PATH"], "READER": ".github/reader"},
+            capture_output=True,
+            text=True,
+        )
+        asked = said.read_text(encoding="utf-8").splitlines() if said.exists() else []
+        return done.returncode, asked, done.stdout
+
+    def test_the_judge_is_asked_of_the_plugins_own_directory_and_heard(self):
+        self.assertEqual(self.conforms(0), (0, ["plugin", "conform", "."], "judged\n"))
+
+    def test_a_plugin_that_does_not_conform_fails_the_job(self):
+        self.assertEqual(self.conforms(1), (1, ["plugin", "conform", "."], "judged\n"))
+
+    def test_a_run_that_holds_no_lemonfiber_judges_nothing_and_fails(self):
+        self.assertEqual(self.conforms(0, held=False), (1, [], ""))
+
+    def test_it_runs_for_every_plugin_whatever_the_steps_before_it_found(self):
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["plugin"]["steps"]
+        names = [one.get("name") for one in steps]
+        judging = steps[names.index(self.NAMED)]
+        self.assertEqual(judging["if"], "${{ success() || failure() }}")
+        self.assertNotIn("continue-on-error", judging)
+        self.assertGreater(
+            names.index(self.NAMED), names.index("The lemonfiber targets.toml names, and what it says of this plugin")
+        )
+
+
 class HandedToLive(unittest.TestCase):
     """The live run reads with the lemonfiber the verdict read with, kept in `.lemonfiber/`."""
 
