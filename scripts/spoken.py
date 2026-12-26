@@ -39,9 +39,9 @@ The base is read from git alone. Where `--pull-head` names a pull request's head
 checkout is the merge of that head into its base branch, and the base is that merge's
 first parent: what the change would land on, though the base branch moved after the pull
 request branched from it. Otherwise it is `--base`, what the branch held before a push or
-a merge group. A run that names neither, a push that made its branch, a checkout that is
-not that merge, and a commit the checkout does not hold leave no base to read, and the
-adapter is refused, saying which.
+a merge group, where the checkout's history holds it. A run that names neither, a push
+that made its branch or rewrote it, a checkout that is not that merge, and one without the
+history leave no base to read, and the adapter is refused, saying which.
 
 `--directory` names a directory under the working directory, and its `plugin.toml`,
 `Dockerfile` and `Cargo.toml` are read only where each resolves beneath it.
@@ -323,7 +323,8 @@ def git(root: pathlib.Path, *arguments: str) -> subprocess.CompletedProcess[str]
 
 def base_of(root: pathlib.Path, base: str, pull_head: str) -> str:
     """The commit the change checked out at `root` is made on: the first parent of the merge
-    of `pull_head` where a pull request's head is named, and `base` otherwise."""
+    of `pull_head` where a pull request's head is named, and otherwise `base`, as the
+    history of the checkout names it."""
     if pull_head:
         parents = git(root, "rev-parse", "HEAD^@").stdout.split()
         if len(parents) != 2 or parents[1] != pull_head:
@@ -331,7 +332,10 @@ def base_of(root: pathlib.Path, base: str, pull_head: str) -> str:
         return parents[0]
     if NONE_BEFORE.fullmatch(base):
         raise Unread("this run names no commit it changes from")
-    return base
+    history = git(root, "rev-list", "HEAD").stdout.split()
+    if base not in history:
+        raise Unread(f"{base} is not in the history this checkout holds")
+    return history[history.index(base)]
 
 
 def built_at(root: pathlib.Path, commit: str) -> bool:
@@ -375,6 +379,17 @@ def added(root: pathlib.Path, base: str, pull_head: str, image: str) -> bool:
     return True
 
 
+def all_hold(speaking: list[dict], ours: list[dict], built: bool, within: float) -> bool:
+    """Whether every service of `speaking` says what its manifest names, each asked though one
+    before it says otherwise: from the image built here where it is one of `ours` and
+    `built` says there is one, and from its pin otherwise."""
+    held = True
+    for one in speaking:
+        image = BUILT if one in ours and built else f"{one['image']}@{one['digest']}"
+        held = holds(one, image, within) and held
+    return held
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repository", required=True)
@@ -402,11 +417,7 @@ def main(argv: list[str] | None = None) -> int:
         if not built_here(root):
             return 1
         built = True
-    held = True
-    for one in speaking:
-        image = BUILT if one in ours and built else f"{one['image']}@{one['digest']}"
-        held = holds(one, image, asked.within) and held
-    return 0 if held else 1
+    return 0 if all_hold(speaking, ours, built, asked.within) else 1
 
 
 if __name__ == "__main__":

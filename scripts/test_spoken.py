@@ -423,7 +423,15 @@ class TheChangeThatAddsTheAdapter(unittest.TestCase):
 
     def test_a_base_the_checkout_does_not_hold_is_refused(self):
         self.commit(ADAPTER)
-        self.refused(f"{'3a' * 20} cannot be read in this checkout", "--base", "3a" * 20)
+        self.refused(f"{'3a' * 20} is not in the history this checkout holds", "--base", "3a" * 20)
+        with self.assertRaisesRegex(spoken.Unread, "cannot be read in this checkout"):
+            spoken.built_at(self.tree, "3a" * 20)
+
+    def test_a_push_that_rewrote_its_branch_is_refused(self):
+        before = self.commit({"README.md": "x"})
+        self.git("reset", "--quiet", "--hard", self.empty)
+        self.commit(ADAPTER)
+        self.refused(f"{before} is not in the history this checkout holds", "--base", before)
 
     def test_a_shallow_checkout_is_refused(self):
         head = self.pull(ADAPTER)
@@ -431,7 +439,7 @@ class TheChangeThatAddsTheAdapter(unittest.TestCase):
         shallow = self.root / "shallow"
         self.git("clone", "--quiet", "--depth", "1", "--branch", "merged", f"file://{self.tree}", str(shallow))
         self.refused("is not the merge of the pull request's head", "--pull-head", head, tree=shallow)
-        self.refused(f"{self.empty} cannot be read in this checkout", "--base", self.empty, tree=shallow)
+        self.refused(f"{self.empty} is not in the history this checkout holds", "--base", self.empty, tree=shallow)
 
     def test_a_pull_request_whose_merge_is_not_checked_out_is_refused(self):
         head = self.pull(ADAPTER)
