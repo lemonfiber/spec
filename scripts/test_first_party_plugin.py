@@ -377,7 +377,14 @@ class WhatItSpeaks(unittest.TestCase):
             f"import sys\nopen({str(said)!r}, 'w').write('\\n'.join(sys.argv[1:]))\nsys.exit({verdict})\n",
             encoding="utf-8",
         )
-        env = {"PATH": os.environ["PATH"], "REPOSITORY": "lemonfiber-plugins/sonarr", "TOOLING": str(tooling), "BUILT": built}
+        env = {
+            "PATH": os.environ["PATH"],
+            "REPOSITORY": "lemonfiber-plugins/sonarr",
+            "TOOLING": str(tooling),
+            "BUILT": built,
+            "BASE": "",
+            "PULL_HEAD": "3a3a",
+        }
         done = subprocess.run(
             ["bash", "-c", step("live", "What each service that speaks a contract says it speaks")],
             cwd=root,
@@ -390,11 +397,21 @@ class WhatItSpeaks(unittest.TestCase):
     def test_the_image_built_here_is_handed_on_and_the_tooling_removed(self):
         self.assertEqual(
             self.asks("first-party-live-built", 0),
-            (0, ["--repository", "lemonfiber-plugins/sonarr", "--built"], False),
+            (0, ["--repository", "lemonfiber-plugins/sonarr", "--built", "--base", "", "--pull-head", "3a3a"], False),
         )
 
     def test_where_nothing_was_built_none_is_handed_on(self):
-        self.assertEqual(self.asks("", 0), (0, ["--repository", "lemonfiber-plugins/sonarr"], False))
+        self.assertEqual(
+            self.asks("", 0),
+            (0, ["--repository", "lemonfiber-plugins/sonarr", "--base", "", "--pull-head", "3a3a"], False),
+        )
+
+    def test_it_is_told_the_commit_each_event_changes_from_and_the_history_is_checked_out(self):
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]
+        asking = next(one for one in steps if one.get("name") == "What each service that speaks a contract says it speaks")
+        self.assertEqual(asking["env"]["BASE"], "${{ github.event.merge_group.base_sha || github.event.before }}")
+        self.assertEqual(asking["env"]["PULL_HEAD"], "${{ github.event.pull_request.head.sha }}")
+        self.assertEqual(steps[0]["with"], {"persist-credentials": False, "fetch-depth": 0, "filter": "blob:none"})
 
     def test_an_adapter_saying_otherwise_fails_the_job_and_the_tooling_still_goes(self):
         status, _, kept = self.asks("first-party-live-built", 1)

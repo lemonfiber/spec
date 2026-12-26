@@ -200,6 +200,18 @@ class Settle(unittest.TestCase):
         self.assertEqual(code, 0, printed)
         self.assertEqual((said["tag"], said["publish"]), ("v0.18.0", "yes"))
 
+    def test_before_the_manifest_runs_the_adapter_main_publishes_it_and_a_train_tag_does_not(self):
+        subprocess.run(["git", "remote", "add", "origin", str(self.root)], cwd=self.root, check=True)
+        self.commit({"plugin.toml": '[plugin]\nid = "jellyfin"\nversion = "0.18.0"\n', "src/main.rs": "fn main() {}"})
+        code, said, printed = self.settled("refs/heads/main")
+        self.assertEqual((code, said["publish"]), (0, "yes"), printed)
+        self.assertIn("nothing will pin ghcr.io/lemonfiber-plugins/jellyfin", printed)
+        (self.root / ".output").unlink()
+        code, said, printed = self.settled("refs/tags/v0.18.0")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(said, {})
+        self.assertIn("this revision ships nothing and v0.18.0 publishes nothing (REPO-R120)", printed)
+
     def test_another_branch_publishes_nothing(self):
         code, said, printed = self.settled("refs/heads/feature")
         self.assertNotEqual(code, 0)

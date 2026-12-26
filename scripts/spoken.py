@@ -3,6 +3,7 @@
 to its manifest — ARCH-R508, REPO-R120.
 
     spoken.py --repository <owner/name> [--directory .] [--built] [--within 60]
+              [--base <commit>] [--pull-head <commit>]
 
 Every service of `plugin.toml` that declares `speaks` is started as lemonfiber runs an
 adapter: as the runner's own uid, read-only, with no capabilities, its configuration
@@ -27,8 +28,20 @@ one. Every other service is started from the image and digest its manifest pins.
 
 A tree that builds an adapter, a `Dockerfile` beside a `Cargo.toml`, in which no service
 that speaks a contract runs the image this repository builds, is refused: nothing would
-hold that adapter to the manifest. A tree in which no service speaks a contract and that
-builds no adapter is not asked anything, and says so.
+hold that adapter to the manifest. The one exception is the change that adds the adapter,
+whose base commit builds none: a manifest names an image by the digest it was published
+under, and `main` publishes the adapter's first image only once that change merges. That
+revision is let through, says it ships nothing, and its other services are asked as ever.
+A tree in which no service speaks a contract and that builds no adapter is not asked
+anything, and says so.
+
+The base is read from git alone. Where `--pull-head` names a pull request's head, the
+checkout is the merge of that head into its base branch, and the base is that merge's
+first parent: what the change would land on, though the base branch moved after the pull
+request branched from it. Otherwise it is `--base`, what the branch held before a push or
+a merge group. A run that names neither, a push that made its branch, a checkout that is
+not that merge, and a commit the checkout does not hold leave no base to read, and the
+adapter is refused, saying which.
 
 `--directory` names a directory under the working directory, and its `plugin.toml`,
 `Dockerfile` and `Cargo.toml` are read only where each resolves beneath it.
@@ -75,10 +88,16 @@ DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 #: What a path handed to docker may not hold: the separators of `-v` and `--tmpfs`, and
 #: control characters.
 UNSAFE = re.compile(r"[:,\x00-\x1f\x7f]")
+#: What a push that made its branch names as the commit before it.
+NONE_BEFORE = re.compile(r"0*")
 
 
 class Unasked(Exception):
     """Why a service's `about` could not be asked."""
+
+
+class Unread(Exception):
+    """Why the commit a change is made on could not be read."""
 
 
 def speakers(manifest: dict) -> list[dict]:
@@ -297,14 +316,63 @@ def holds(service: dict, image: str, within: float) -> bool:
     return True
 
 
-def unheld(own: str | None) -> int:
-    """Refuse a tree that builds an adapter no service speaking a contract runs."""
-    print(
-        f"this tree builds an adapter, and no service of plugin.toml that speaks a contract runs "
-        f"{own or 'the image this repository builds'}, so nothing holds what it says it speaks to the manifest",
-        file=sys.stderr,
+def git(root: pathlib.Path, *arguments: str) -> subprocess.CompletedProcess[str]:
+    """`git` run under `root` with `arguments`, what it said kept."""
+    return subprocess.run(["git", *arguments], cwd=root, capture_output=True, text=True, check=False)
+
+
+def base_of(root: pathlib.Path, base: str, pull_head: str) -> str:
+    """The commit the change checked out at `root` is made on: the first parent of the merge
+    of `pull_head` where a pull request's head is named, and `base` otherwise."""
+    if pull_head:
+        parents = git(root, "rev-parse", "HEAD^@").stdout.split()
+        if len(parents) != 2 or parents[1] != pull_head:
+            raise Unread(f"the checkout is not the merge of the pull request's head {pull_head} into its base")
+        return parents[0]
+    if NONE_BEFORE.fullmatch(base):
+        raise Unread("this run names no commit it changes from")
+    return base
+
+
+def built_at(root: pathlib.Path, commit: str) -> bool:
+    """Whether `commit` builds an adapter in the directory `root`."""
+    listed = git(root, "ls-tree", "--name-only", "--end-of-options", commit, "Dockerfile", "Cargo.toml")
+    if listed.returncode != 0:
+        raise Unread(f"{commit} cannot be read in this checkout: {listed.stderr.strip()}")
+    return len(listed.stdout.split()) == 2
+
+
+def added(root: pathlib.Path, base: str, pull_head: str, image: str) -> bool:
+    """Whether the tree at `root`, no speaking service of which runs `image`, the adapter it
+    builds, is the change that adds that adapter, said either way."""
+    unrun = f"this tree builds an adapter, and no service of plugin.toml that speaks a contract runs {image}"
+    try:
+        commit = base_of(root, base, pull_head)
+        before = built_at(root, commit)
+    except Unread as why:
+        print(
+            f"{unrun}; only the change that adds the adapter may leave it so, and whether this is that "
+            f"change cannot be told: {why} (REPO-R120)",
+            file=sys.stderr,
+        )
+        return False
+    if before:
+        print(
+            f"{unrun}, so nothing holds what it says it speaks to the manifest; only the change that adds the "
+            f"adapter may leave it so, and {commit}, which this changes, builds one already (REPO-R120)",
+            file=sys.stderr,
+        )
+        return False
+    said = (
+        f"this change adds an adapter that no service of plugin.toml runs, so this revision ships nothing: no "
+        f"train tag publishes it, and every later change is refused until a service runs {image} (REPO-R120)"
     )
-    return 1
+    print(f"::warning::{said}")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as out:
+            out.write(f"### This revision ships nothing\n\n{said[0].upper()}{said[1:]}.\n")
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -313,6 +381,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--directory", default=".")
     parser.add_argument("--built", action="store_true")
     parser.add_argument("--within", type=float, default=60.0)
+    parser.add_argument("--base", default="")
+    parser.add_argument("--pull-head", default="")
     asked = parser.parse_args(argv)
     tree = read(asked.directory)
     if isinstance(tree, int):
@@ -321,8 +391,9 @@ def main(argv: list[str] | None = None) -> int:
     own = orgs.image_of(asked.repository.lower())
     speaking = speakers(manifest)
     ours = [one for one in speaking if own is not None and one.get("image") == own]
-    if builds_adapter and not ours:
-        return unheld(own)
+    image_built = own or "the image this repository builds"
+    if builds_adapter and not ours and not added(root, asked.base, asked.pull_head, image_built):
+        return 1
     if not speaking:
         print("No service of plugin.toml speaks a contract, so no adapter is asked what it speaks.")
         return 0

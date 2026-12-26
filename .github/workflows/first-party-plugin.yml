@@ -19,9 +19,12 @@
 # as lemonfiber runs an adapter and asked its `about`, from the image this tree builds where
 # it runs this repository's own and from its pin otherwise, and the contracts it names are
 # held to the ones its manifest names, minor included (ARCH-R508, REPO-R120, `spoken.py`).
-# A Dockerfile that builds an adapter the manifest does not run yet stands in for nothing,
-# and every service runs its pin. It is lemonfiber's own `plugin record --check`, by the
-# lemonfiber the `plugin` job built or fetched, handed on rather than built twice.
+# A Dockerfile that builds an adapter no service speaking a contract runs is refused there,
+# except in the change that adds the adapter, whose base commit builds none: its first image
+# is published once that change merges. In that change it stands in for nothing, every service runs its
+# pin, and the revision says it ships nothing. The recordings are taken by lemonfiber's own
+# `plugin record --check`, by the lemonfiber the `plugin` job built or fetched, handed on
+# rather than built twice.
 #
 # Both are skipped by a job-level condition where `what changed` found only paths no
 # part of the verdict reads (Q-R76), and run wherever that could not be decided.
@@ -163,9 +166,12 @@ jobs:
       run:
         working-directory: ${{ inputs.directory }}
     steps:
+      # Its history, for the commit this changes (`spoken.py`).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
       - name: The reader, from the template
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -239,7 +245,7 @@ jobs:
             echo "::warning::recorded from the image built here, which no pin names yet: this revision ships nothing until the first pin of that image merges"
           fi
           if [ -z "${stands_in}" ]; then
-            echo "Its own upstream speaks the contracts here, and is recorded from the image plugin.toml pins."
+            echo "The image this tree builds stands in for no service, so every service runs the image plugin.toml pins."
             exit 0
           fi
           docker build -q -t first-party-live-built .
@@ -252,10 +258,13 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           TOOLING: ${{ github.workspace }}/.spec-tooling
           BUILT: ${{ steps.built.outputs.image }}
+          BASE: ${{ github.event.merge_group.base_sha || github.event.before }}
+          PULL_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           trap 'rm -rf "${TOOLING}"' EXIT
-          python3 -I "${TOOLING}/scripts/spoken.py" --repository "${REPOSITORY}" ${BUILT:+--built}
+          python3 -I "${TOOLING}/scripts/spoken.py" --repository "${REPOSITORY}" ${BUILT:+--built} \
+            --base "${BASE}" --pull-head "${PULL_HEAD}"
       - name: Every image the recordings are taken from
         env:
           STANDS_IN: ${{ steps.built.outputs.as }}

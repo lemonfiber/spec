@@ -11,6 +11,7 @@ import json
 import os
 import pathlib
 import shutil
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -191,6 +192,7 @@ class Spoken(unittest.TestCase):
         status, _, err = self.held('[plugin]\nid = "sonarr"\n' + service("sonarr", UPSTREAM))
         self.assertEqual(status, 1)
         self.assertIn(f"no service of plugin.toml that speaks a contract runs {OWN}", err)
+        self.assertIn("cannot be told: this run names no commit it changes from (REPO-R120)", err)
         self.assertFalse(self.asked_file.exists())
 
     def test_an_adapter_built_in_a_repository_that_builds_no_image_by_name_is_refused_too(self):
@@ -312,6 +314,150 @@ class Spoken(unittest.TestCase):
         for args in (["$HOME"], ["{{x}}"], [""], ["a" * 257], ["a\tb"], ["x"] * 17, "serve", [1]):
             with self.subTest(args=args):
                 self.assertIn("are not up to sixteen constant arguments (ARCH-R407)", self.refused(self.door(args=args)))
+
+
+#: A manifest that runs no adapter, and one that runs the repository's own.
+UNRUN = '[plugin]\nid = "sonarr"\n' + service("sonarr", UPSTREAM)
+ADAPTER = {"Dockerfile": "FROM scratch\n", "Cargo.toml": "[package]\n"}
+
+
+class TheChangeThatAddsTheAdapter(unittest.TestCase):
+    """An adapter no speaking service runs is let through only in the change whose base
+    builds none, in every event the gate runs on (REPO-R120)."""
+
+    def setUp(self):
+        self.root = pathlib.Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.addCleanup(os.chdir, os.getcwd())
+        self.summary = self.root / "summary"
+        self.tree = self.root / "tree"
+        self.tree.mkdir()
+        self.git("init", "--quiet", "--initial-branch=main")
+        self.empty = self.commit({"plugin.toml": UNRUN})
+
+    def git(self, *arguments: str) -> str:
+        who = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+        return subprocess.run(
+            ["git", *who, *arguments], cwd=self.tree, capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    def commit(self, files: dict[str, str]) -> str:
+        for name, body in files.items():
+            (self.tree / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.tree / name).write_text(body, encoding="utf-8")
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "--allow-empty", "-m", "c")
+        return self.git("rev-parse", "HEAD")
+
+    def pull(self, *changes: dict[str, str], of: str = "main") -> str:
+        """The head of a pull request of `changes` branched from `of`, its merge into
+        `main` checked out as the forge checks it out."""
+        self.git("checkout", "--quiet", "-b", "pull", of)
+        for files in changes:
+            self.commit(files)
+        head = self.git("rev-parse", "HEAD")
+        self.git("checkout", "--quiet", "--detach", "main")
+        self.git("merge", "--quiet", "--no-ff", "-m", "merge", head)
+        return head
+
+    def judged(self, *argv: str, tree: pathlib.Path | None = None) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        os.chdir(tree or self.tree)
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(self.summary)}),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
+            status = spoken.main(["--repository", "lemonfiber-plugins/sonarr", *argv])
+        return status, out.getvalue(), err.getvalue()
+
+    def refused(self, why: str, *argv: str, tree: pathlib.Path | None = None) -> None:
+        status, out, err = self.judged(*argv, tree=tree)
+        self.assertEqual(status, 1, out + err)
+        self.assertIn(why, err)
+        self.assertNotIn("ships nothing", out)
+        self.assertFalse(self.summary.exists())
+
+    def test_a_pull_request_adding_it_in_several_commits_passes_and_ships_nothing(self):
+        head = self.pull(ADAPTER, {"src/main.rs": "fn main() {}\n"})
+        status, out, err = self.judged("--base", "", "--pull-head", head)
+        self.assertEqual(status, 0, err)
+        self.assertIn("::warning::this change adds an adapter that no service of plugin.toml runs, so this revision ships nothing", out)
+        self.assertIn("### This revision ships nothing", self.summary.read_text(encoding="utf-8"))
+
+    def test_with_no_summary_to_write_the_warning_alone_says_so(self):
+        head = self.pull(ADAPTER)
+        with mock.patch.object(spoken.os, "environ", {"PATH": os.environ["PATH"]}):
+            out = io.StringIO()
+            os.chdir(self.tree)
+            with contextlib.redirect_stdout(out):
+                self.assertTrue(spoken.added(self.tree, "", head, OWN))
+        self.assertIn("ships nothing", out.getvalue())
+
+    def test_a_pull_request_after_it_is_refused(self):
+        added = self.commit(ADAPTER)
+        head = self.pull({"src/main.rs": "fn main() {}\n"})
+        self.refused(f"{added}, which this changes, builds one already", "--pull-head", head)
+
+    def test_a_pull_request_branched_before_it_that_main_has_passed_is_refused(self):
+        added = self.commit(ADAPTER)
+        head = self.pull({"src/lib.rs": "//! x\n"}, of=self.empty)
+        self.refused(f"{added}, which this changes, builds one already", "--pull-head", head)
+
+    def test_a_push_of_it_passes_squashed_or_as_several_commits(self):
+        self.commit(ADAPTER)
+        self.assertEqual(self.judged("--base", self.empty)[0], 0)
+        self.commit({"src/main.rs": "fn main() {}\n"})
+        self.assertEqual(self.judged("--base", self.empty)[0], 0)
+
+    def test_a_push_after_it_is_refused(self):
+        added = self.commit(ADAPTER)
+        self.commit({"src/main.rs": "fn main() {}\n"})
+        self.refused("builds one already", "--base", added)
+
+    def test_a_run_naming_no_commit_before_it_is_refused(self):
+        self.commit(ADAPTER)
+        for argv in ((), ("--base", ""), ("--base", "0" * 40)):
+            with self.subTest(argv=argv):
+                self.refused("this run names no commit it changes from", *argv)
+
+    def test_a_base_the_checkout_does_not_hold_is_refused(self):
+        self.commit(ADAPTER)
+        self.refused(f"{'3a' * 20} cannot be read in this checkout", "--base", "3a" * 20)
+
+    def test_a_shallow_checkout_is_refused(self):
+        head = self.pull(ADAPTER)
+        self.git("checkout", "--quiet", "-b", "merged")
+        shallow = self.root / "shallow"
+        self.git("clone", "--quiet", "--depth", "1", "--branch", "merged", f"file://{self.tree}", str(shallow))
+        self.refused("is not the merge of the pull request's head", "--pull-head", head, tree=shallow)
+        self.refused(f"{self.empty} cannot be read in this checkout", "--base", self.empty, tree=shallow)
+
+    def test_a_pull_request_whose_merge_is_not_checked_out_is_refused(self):
+        head = self.pull(ADAPTER)
+        self.refused("is not the merge of the pull request's head", "--pull-head", self.empty)
+        self.git("checkout", "--quiet", head)
+        self.refused("is not the merge of the pull request's head", "--pull-head", head)
+
+    def test_a_base_holding_only_one_of_its_two_files_builds_no_adapter(self):
+        only = self.commit({"Dockerfile": "FROM scratch\n"})
+        self.commit(ADAPTER)
+        self.assertEqual(self.judged("--base", only)[0], 0)
+
+    def test_a_plugin_in_a_directory_is_judged_by_that_directory(self):
+        root = self.commit(ADAPTER)
+        nested = self.commit({f"part/{name}": body for name, body in {**ADAPTER, "plugin.toml": UNRUN}.items()})
+        self.assertEqual(self.judged("--directory", "part", "--base", root)[0], 0)
+        self.summary.unlink()
+        self.commit({"part/src/main.rs": "fn main() {}\n"})
+        self.refused("builds one already", "--directory", "part", "--base", nested)
+
+    def test_its_other_speaking_services_are_asked_all_the_same(self):
+        self.commit({**ADAPTER, "plugin.toml": UNRUN + service("door", "ghcr.io/lemonfiber/door", ["stream.guard@1"])})
+        status, out, err = self.judged("--base", self.empty)
+        self.assertEqual(status, 1)
+        self.assertIn("ships nothing", out)
+        self.assertIn("service door: its about could not be asked: it declares no port", err)
 
 
 class Differs(unittest.TestCase):
