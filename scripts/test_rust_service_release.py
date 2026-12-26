@@ -223,7 +223,7 @@ class HandedOn(unittest.TestCase):
     JOBS = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]
 
     def test_every_published_image_reaches_its_pin_and_only_what_settle_publishes_is_built(self):
-        self.assertEqual(set(self.JOBS), {"settle", "build", "publish", "manifest", "bundle"})
+        self.assertEqual(set(self.JOBS), {"conforms", "settle", "build", "publish", "manifest", "bundle"})
         self.assertEqual(self.JOBS["build"]["if"], "needs.settle.outputs.publish == 'yes'")
         self.assertEqual(self.JOBS["manifest"]["needs"], ["settle", "publish"])
         self.assertEqual(self.JOBS["manifest"]["if"], "inputs.pins == 'manifest'")
@@ -231,6 +231,16 @@ class HandedOn(unittest.TestCase):
         self.assertEqual(self.JOBS["bundle"]["needs"], ["settle", "publish"])
         self.assertEqual(self.JOBS["bundle"]["if"], "inputs.pins == 'bundle'")
         self.assertTrue(self.JOBS["bundle"]["uses"].endswith("bundle-image-pin.yml"))
+
+    def test_what_main_holds_is_judged_after_every_merge_and_holds_nothing_back(self):
+        judged = self.JOBS["conforms"]
+        self.assertEqual(
+            judged["if"], "github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.pins == 'manifest'"
+        )
+        self.assertEqual(judged["steps"][-1]["run"], "cargo test --locked --test conformance")
+        self.assertNotIn("secrets.", str(judged))
+        for name in ("settle", "build", "publish", "manifest", "bundle"):
+            self.assertNotIn("conforms", self.JOBS[name].get("needs", []))
 
     def test_no_job_that_builds_or_publishes_holds_the_release_key(self):
         for name in ("settle", "build", "publish"):

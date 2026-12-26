@@ -54,9 +54,27 @@ class Called(unittest.TestCase):
         self.assertEqual(JOBS["build"]["if"], "needs.settle.outputs.publish == 'yes'")
 
 
+class Conforms(unittest.TestCase):
+    """What `main` holds after a merge is judged by the plugin's own conformance test."""
+
+    def test_every_push_to_main_is_judged_a_pin_alone_included(self):
+        self.assertEqual(
+            JOBS["conforms"]["if"],
+            "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_owner == 'lemonfiber-plugins'",
+        )
+        self.assertNotIn("needs", JOBS["conforms"])
+        self.assertEqual(JOBS["conforms"]["steps"][-1]["run"], "cargo test --locked --test conformance")
+
+    def test_it_holds_no_secret_and_holds_nothing_back(self):
+        self.assertNotIn("secrets.", str(JOBS["conforms"]))
+        self.assertNotIn("permissions", JOBS["conforms"])
+        for name in ("settle", "build", "publish", "manifest"):
+            self.assertNotIn("conforms", JOBS[name].get("needs", []))
+
+
 class Pin(unittest.TestCase):
     def test_the_published_image_is_pinned_by_manifest_pin_on_the_adapters_branches(self):
-        self.assertEqual(set(JOBS), {"settle", "build", "publish", "manifest"})
+        self.assertEqual(set(JOBS), {"conforms", "settle", "build", "publish", "manifest"})
         self.assertEqual(JOBS["manifest"]["uses"], "./.github/workflows/manifest-pin.yml")
         self.assertEqual(JOBS["manifest"]["needs"], ["settle", "publish"])
         self.assertEqual(
