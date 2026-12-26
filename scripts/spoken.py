@@ -11,19 +11,19 @@ says. Its `about` is asked under that key at the port it speaks its contracts on
 contracts it names are held to the ones its `speaks` names, minor included, as a set: the
 comparison an install makes, which refuses the adapter otherwise.
 
-Nothing the manifest holds reaches `docker run` unchecked: the image is a registry path and the digest `sha256:` and 64 hexadecimal
-digits, the port a whole number from 1 to 65535, `config_path` and each `tmpfs` an
-absolute path other than `/` holding no `..`, no interpolation and neither docker's `:`
-nor `,`, and `args` up to sixteen constant arguments (ARCH-R407); a service holding
-anything else is refused, naming it, before docker is asked anything, and `--` ends
-docker's options before the image. The container gets no capability and no new
-privilege, its root is read-only, and it is on docker's default network, which the port
-published on the loopback needs.
+Nothing the manifest holds reaches `docker run` unchecked: the image is a registry path
+and the digest `sha256:` and 64 hexadecimal digits, the port a whole number from 1 to
+65535, `config_path` and each `tmpfs` an absolute path other than `/` holding no `..`,
+no interpolation and neither docker's `:` nor `,`, and `args` up to sixteen constant
+arguments (ARCH-R407); a service holding anything else is refused, naming it, before
+docker is handed any of it, and `--` ends docker's options before the image. The
+container gets no capability and no new privilege, its root is read-only, and it is on
+docker's default network, which the port published on the loopback needs.
 
 A service that runs the image this repository builds (REPO-R112, `orgs.py`) is started
 from the image this tree builds, tagged `first-party-live-built`: built already where
-`--built` says so, and otherwise built here from the tree's `Dockerfile` where it holds one. Every other service is started from the image
-and digest its manifest pins.
+`--built` says so, and otherwise built here from the tree's `Dockerfile` where it holds
+one. Every other service is started from the image and digest its manifest pins.
 
 A tree that builds an adapter, a `Dockerfile` beside a `Cargo.toml`, in which no service
 that speaks a contract runs the image this repository builds, is refused: nothing would
@@ -41,6 +41,7 @@ asked, or an adapter built here is held to nothing (each named on standard error
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import pathlib
@@ -189,7 +190,7 @@ def answered(container: str, port: int, key: str) -> tuple[int, object, str]:
     """What `about` answers the adapter in `container` once, and how to name it."""
     try:
         status, body = about(published(container, port), key)
-    except (OSError, ValueError) as unanswered:
+    except (OSError, ValueError, http.client.HTTPException) as unanswered:
         return 0, None, f"no answer ({unanswered})"
     return status, body, f"{status}"
 

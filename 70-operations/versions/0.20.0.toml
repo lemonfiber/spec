@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 310 goals, seeded from the roadmap milestone this version serves;
+# 311 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -209,6 +209,9 @@
 # mount trees keep its accounts, so the remedy for a Trackarr somebody else holds names the
 # directory to delete between removing and installing it again (`D1-R31`), by the user's
 # decision of 2026-12-26.
+# `ARCH-R988` has a plugin's own tests call the core's conformance judge, which fails where it
+# read nothing, and the core's comparison of `about` with the manifest, and moves every
+# first-party plugin onto both, by the user's decision of 2026-12-26.
 # `REPO-R120` has the shared plugin gate start each service that speaks a contract as
 # lemonfiber runs an adapter, from the image the commit builds where it runs the repository's
 # own, and hold the contracts its `about` names to the ones its manifest names, minor
@@ -457,6 +460,7 @@ goals   = [
     "N25-R49",
     "ARCH-R986",
     "ARCH-R987",
+    "ARCH-R988",
     "REPO-R120",
     "ARCH-R976",
     "ARCH-R977",

@@ -280,8 +280,8 @@ the client of their API family and what both answer alike from
   speaks a contract is started as lemonfiber runs an adapter, from the image built from
   the commit where it runs the repository's own image and from its pin otherwise, and its
   `about` is held to the manifest: the contracts it names, minor included, are the ones its
-  `speaks` names, the comparison an install makes (`REPO-R120`, `scripts/spoken.py`). A change to what the
-  adapter answers is recorded with `lemonfiber plugin record --adapter <that image>` in the
+  `speaks` names, the comparison an install makes (`REPO-R120`, `scripts/spoken.py`).
+  A change to what the adapter answers is recorded with `lemonfiber plugin record --adapter <that image>` in the
   same pull request, and the pull request that moves the adapter's pin to the image its
   `main` published holds every recording to that pin. The plugin holds no recorder of its
   own.

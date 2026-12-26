@@ -18,9 +18,10 @@
 # it (`first_pin.py`). Before any recording, each service that speaks a contract is started
 # as lemonfiber runs an adapter and asked its `about`, from the image this tree builds where
 # it runs this repository's own and from its pin otherwise, and the contracts it names are
-# held to the ones its manifest names, minor included (ARCH-R508, REPO-R120, `spoken.py`). A Dockerfile that builds an adapter the manifest does not run yet stands
-# in for nothing, and every service runs its pin. It is lemonfiber's own `plugin record --check`, by the lemonfiber the
-# `plugin` job built or fetched, handed on rather than built twice.
+# held to the ones its manifest names, minor included (ARCH-R508, REPO-R120, `spoken.py`).
+# A Dockerfile that builds an adapter the manifest does not run yet stands in for nothing,
+# and every service runs its pin. It is lemonfiber's own `plugin record --check`, by the
+# lemonfiber the `plugin` job built or fetched, handed on rather than built twice.
 #
 # Both are skipped by a job-level condition where `what changed` found only paths no
 # part of the verdict reads (Q-R76), and run wherever that could not be decided.

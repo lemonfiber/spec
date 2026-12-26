@@ -4,6 +4,7 @@ image this tree builds where it runs this repository's own — ARCH-R508, REPO-R
 from __future__ import annotations
 
 import contextlib
+import http.client
 import http.server
 import io
 import json
@@ -254,6 +255,12 @@ class Spoken(unittest.TestCase):
         status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built")
         self.assertEqual(status, 1)
         self.assertIn("no answer (", err)
+
+    def test_an_answer_cut_short_is_waited_on_as_no_answer(self):
+        with mock.patch.object(spoken, "about", side_effect=http.client.IncompleteRead(b"{")):
+            status, _, err = self.held(adapter(["indexer.pull@1.1"]), "--built")
+        self.assertEqual(status, 1)
+        self.assertIn("no answer (IncompleteRead", err)
 
     def test_a_service_declaring_no_port_cannot_be_asked(self):
         manifest = '[plugin]\nid = "door"\n' + service("door", "ghcr.io/lemonfiber/door", ["stream.guard@1"])
