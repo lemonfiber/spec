@@ -15,7 +15,10 @@
 # before that image's first pin, the very image and digest the Dockerfile's last FROM
 # builds on (ARCH-R285). A revision recorded so says it ships nothing, as the job's
 # `unpinned` output, a warning and its summary, and every bundle and train tag refuses
-# it (`first_pin.py`). A Dockerfile that builds an adapter the manifest does not run yet stands
+# it (`first_pin.py`). Before any recording, each service that speaks a contract is started
+# as lemonfiber runs an adapter and asked its `about`, from the image this tree builds where
+# it runs this repository's own and from its pin otherwise, and the contracts it names are
+# held to the ones its manifest names, minor included (ARCH-R508, REPO-R120, `spoken.py`). A Dockerfile that builds an adapter the manifest does not run yet stands
 # in for nothing, and every service runs its pin. It is lemonfiber's own `plugin record --check`, by the lemonfiber the
 # `plugin` job built or fetched, handed on rather than built twice.
 #
@@ -209,6 +212,7 @@ jobs:
           sparse-checkout: |
             scripts/first_pin.py
             scripts/orgs.py
+            scripts/spoken.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: The image this tree builds
@@ -219,12 +223,10 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -f Dockerfile ]; then
-            rm -rf "${TOOLING}"
             echo "No image is built here, so every service runs the image plugin.toml pins."
             exit 0
           fi
           stands_in="$(python3 -I "${TOOLING}/scripts/first_pin.py" stands-in --repository "${REPOSITORY}")"
-          rm -rf "${TOOLING}"
           read -r stands_in unpinned <<< "${stands_in}"
           if [ -n "${unpinned}" ]; then
             echo "unpinned=true" >> "$GITHUB_OUTPUT"
@@ -244,6 +246,15 @@ jobs:
             echo "image=first-party-live-built"
             echo "as=${stands_in}"
           } >> "$GITHUB_OUTPUT"
+      - name: What each service that speaks a contract says it speaks
+        env:
+          REPOSITORY: ${{ github.repository }}
+          TOOLING: ${{ github.workspace }}/.spec-tooling
+          BUILT: ${{ steps.built.outputs.image }}
+        run: |
+          set -euo pipefail
+          trap 'rm -rf "${TOOLING}"' EXIT
+          python3 -I "${TOOLING}/scripts/spoken.py" --repository "${REPOSITORY}" ${BUILT:+--built "${BUILT}"}
       - name: Every image the recordings are taken from
         env:
           STANDS_IN: ${{ steps.built.outputs.as }}
