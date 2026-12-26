@@ -93,6 +93,10 @@ name = "lemonfiber-wireguard"
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
+name = "lemonfiber-byparr"
+hooks = ["commit-msg", "pre-push"]
+
+[[repo]]
 name = "sdk-php"
 hooks = ["commit-msg", "pre-push"]
 
