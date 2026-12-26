@@ -19,7 +19,9 @@
 # A tag already published is kept, never moved. A commit on `main` whose adapter
 # service still runs `ghcr.io/lemonfiber/<id>-adapter`, the name the adapter had before
 # its repository moved to lemonfiber-plugins, publishes all the same, and nothing pins
-# it until the manifest names the image it is published as; a tag is refused there.
+# it until the manifest names the image it is published as; a tag is refused there. So is a
+# tag of a revision whose manifest declares no adapter service yet, which ships nothing
+# (REPO-R120), while a commit on `main` publishes the image that service first pins.
 #
 # The manifest names the adapter by digest, so the digest reaches it after the publish:
 # `manifest-pin`, called with `pin: adapter`, updates one rolling pull request on the
@@ -144,6 +146,8 @@ jobs:
                   print(f"::notice::the manifest's adapter service still runs {legacy}, so nothing will pin {image}")
               elif named != [image]:
                   sys.exit(f"::error::the manifest's adapter service does not name {image}")
+          elif tagged:
+              sys.exit(f"::error::plugin.toml declares no adapter service yet, so this revision ships nothing and {tag} publishes nothing (REPO-R120)")
           else:
               print(f"::notice::plugin.toml declares no adapter service yet, so nothing will pin {image}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:

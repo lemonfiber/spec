@@ -235,7 +235,7 @@ class TheStandIn(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         said = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").split())
         self.unpinned = said.get("unpinned") == "true"
-        self.assertFalse(tooling.exists())
+        self.assertTrue(tooling.exists(), "the tooling is kept for the step that asks each adapter")
         return said.get("as", ""), (self.bin / "asked").exists()
 
     def test_a_part_built_here_stands_in_for_its_own_service(self):
@@ -360,6 +360,76 @@ digest = "{self.UPSTREAM}"
 speaks = ["stream.guard@1"]
 """
         self.assertEqual(self.stands_in(manifest), ("", False))
+
+
+class WhatItSpeaks(unittest.TestCase):
+    """Each service that speaks a contract is asked its `about` before any recording is
+    taken, from the image the step before built where it built one, and the workflow's
+    own tooling is gone afterwards whatever it found (REPO-R120)."""
+
+    def asks(self, built: str, verdict: int) -> tuple[int, list[str], bool]:
+        root = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        tooling = root / ".spec-tooling"
+        (tooling / "scripts").mkdir(parents=True)
+        said = root / "said"
+        (tooling / "scripts" / "spoken.py").write_text(
+            f"import sys\nopen({str(said)!r}, 'w').write('\\n'.join(sys.argv[1:]))\nsys.exit({verdict})\n",
+            encoding="utf-8",
+        )
+        env = {
+            "PATH": os.environ["PATH"],
+            "REPOSITORY": "lemonfiber-plugins/sonarr",
+            "TOOLING": str(tooling),
+            "BUILT": built,
+            "BASE": "",
+            "PULL_HEAD": "3a3a",
+        }
+        done = subprocess.run(
+            ["bash", "-c", step("live", "What each service that speaks a contract says it speaks")],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        return done.returncode, said.read_text(encoding="utf-8").split("\n"), tooling.exists()
+
+    def test_the_image_built_here_is_handed_on_and_the_tooling_removed(self):
+        self.assertEqual(
+            self.asks("first-party-live-built", 0),
+            (0, ["--repository", "lemonfiber-plugins/sonarr", "--built", "--base", "", "--pull-head", "3a3a"], False),
+        )
+
+    def test_where_nothing_was_built_none_is_handed_on(self):
+        self.assertEqual(
+            self.asks("", 0),
+            (0, ["--repository", "lemonfiber-plugins/sonarr", "--base", "", "--pull-head", "3a3a"], False),
+        )
+
+    def test_it_is_told_the_commit_each_event_changes_from_and_the_history_is_checked_out(self):
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]
+        asking = next(one for one in steps if one.get("name") == "What each service that speaks a contract says it speaks")
+        self.assertEqual(asking["env"]["BASE"], "${{ github.event.merge_group.base_sha || github.event.before }}")
+        self.assertEqual(asking["env"]["PULL_HEAD"], "${{ github.event.pull_request.head.sha }}")
+        self.assertEqual(steps[0]["with"], {"persist-credentials": False, "fetch-depth": 0, "filter": "blob:none"})
+
+    def test_an_adapter_saying_otherwise_fails_the_job_and_the_tooling_still_goes(self):
+        status, _, kept = self.asks("first-party-live-built", 1)
+        self.assertEqual((status, kept), (1, False))
+
+    def test_the_image_handed_on_is_tagged_as_the_script_asks_it(self):
+        import spoken
+
+        self.assertIn(f"docker build -q -t {spoken.BUILT} .", step("live", "The image this tree builds"))
+        self.assertIn(f"image={spoken.BUILT}", step("live", "The image this tree builds"))
+
+    def test_it_is_asked_before_any_recording_is_taken(self):
+        steps = [one.get("name") for one in yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]]
+        self.assertLess(
+            steps.index("What each service that speaks a contract says it speaks"),
+            steps.index("Every recording, taken again from them"),
+        )
+        self.assertGreater(steps.index("What each service that speaks a contract says it speaks"), steps.index("The image this tree builds"))
 
 
 if __name__ == "__main__":
