@@ -183,7 +183,8 @@ content network
 
 `bundle/icons/icons.toml` names, for each picture, the repository, the full commit and
 the path it was copied from, its SHA-256 and its licence, and lists each first-party
-service that shows the generic one. The licences and their copyright lines lie beside it
+service that shows the generic one. `generic.png` is copied from nowhere: the drawing it
+was made from lies beside it. The licences and their copyright lines lie beside it
 and go out with the binary. Most pictures are
 [dashboard-icons](https://github.com/homarr-labs/dashboard-icons)', under Apache-2.0. A
 logo stays its owner's trademark, shown to say which service a link opens and nothing
@@ -218,7 +219,7 @@ project has said it does not build.
 | **REPO-R108** | Every catalogue release's index MUST carry, inside what the signature covers, the date it was published and, for each plugin, the `name`, `description`, `version` and `without_it` its manifest declares at the reviewed revision. |
 | **REPO-R91** | The default bundle MUST be `bundle/bundle.toml` at `schema = 2`, as the bundle contract states it ([ARCH-R265](../20-architecture/contracts/bundle.md), [ARCH-R266](../20-architecture/contracts/bundle.md)); and the catalogue MUST hold each pinned plugin's tree, copied byte for byte from the pinned revision, at `bundle/plugins/<id>/` ([ARCH-R267](../20-architecture/contracts/bundle.md)). |
 | **REPO-R92** | The catalogue's CI MUST refuse a bundle in which a copy differs from the tree fetched from its origin at the pinned revision, a pinned manifest or tree digest is not its copy's, a pin naming a release has a built image not tagged at it, the bundle fails the bundle contract's validation, or a pinned plugin fails a check `REPO-R61` holds a registration to. |
-| **REPO-R121** | The catalogue MUST hold the pictures the dashboard shows in `bundle/icons/`: PNG files each held to the bounds of [ARCH-R994](../20-architecture/contracts/plugin-manifest.md), `generic.png` among them, with `icons.toml` naming each one's source repository, full commit, path, SHA-256 and licence, and with each licence's text and notices beside them, which the binary's release MUST carry. A picture MUST be copied unchanged from a source whose licence allows shipping it with the binary. Its CI MUST refuse a picture `icons.toml` does not name or whose digest differs, a name `icons.toml` holds with no file, and a service of a pinned plugin that has a dashboard entry and neither a picture nor a line there saying it shows the generic one. |
+| **REPO-R121** | The catalogue MUST hold the pictures the dashboard shows in `bundle/icons/`: PNG files each held to the bounds of [ARCH-R994](../20-architecture/contracts/plugin-manifest.md), `generic.png` among them, drawn for lemonfiber from a drawing held beside it. `icons.toml` there MUST name the SHA-256 of every picture, and the source repository, full commit, path and licence of each one but `generic.png`; each licence's text and notices MUST lie beside them, and the binary's release MUST carry them. A picture MUST be copied unchanged from a source whose licence allows shipping it with the binary. Its CI MUST refuse a picture `icons.toml` does not name, whose digest differs, or that is not the file its source holds at that commit and path, a name `icons.toml` holds with no file, and a service of a pinned plugin that has a dashboard entry and neither a picture nor a line there saying it shows the generic one. |
 
 **Affected repos** (`GOV-R7`): `lemonfiber-plugins`.
 
