@@ -163,6 +163,14 @@ class Spoken(unittest.TestCase):
         self.assertEqual(status, 0, err)
         self.assertEqual(self.run_of()[-1], f"ghcr.io/lemonfiber/door@{DIGEST}")
 
+    def test_every_service_is_asked_though_one_before_it_says_otherwise(self):
+        manifest = '[plugin]\nid = "door"\n' + service("door", "ghcr.io/lemonfiber/door", ["stream.guard@1"], listens=8080)
+        manifest += service("door-two", "ghcr.io/lemonfiber/door", ["indexer.pull@1.1", "library.curate@1.11"], listens=8080)
+        status, out, err = self.held(manifest, files=())
+        self.assertEqual(status, 1)
+        self.assertIn("service door: it says it speaks", err)
+        self.assertIn("service door-two says it speaks", out)
+
     def test_the_contract_port_is_asked_before_the_one_it_listens_on(self):
         self.held(adapter(["indexer.pull@1.1", "library.curate@1.11"], contract=9090), "--built")
         self.assertIn("127.0.0.1::9090", self.run_of())

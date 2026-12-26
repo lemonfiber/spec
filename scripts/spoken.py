@@ -325,9 +325,11 @@ def main(argv: list[str] | None = None) -> int:
         if not built_here(root):
             return 1
         built = True
-    images = [BUILT if one in ours and built else f"{one['image']}@{one['digest']}" for one in speaking]
-    verdicts = [holds(one, image, asked.within) for one, image in zip(speaking, images, strict=True)]
-    return 0 if all(verdicts) else 1
+    held = True
+    for one in speaking:
+        image = BUILT if one in ours and built else f"{one['image']}@{one['digest']}"
+        held = holds(one, image, asked.within) and held
+    return 0 if held else 1
 
 
 if __name__ == "__main__":
