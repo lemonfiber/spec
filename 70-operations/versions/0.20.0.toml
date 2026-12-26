@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 311 goals, seeded from the roadmap milestone this version serves;
+# 312 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -216,6 +216,8 @@
 # lemonfiber runs an adapter, from the image the commit builds where it runs the repository's
 # own, and hold the contracts its `about` names to the ones its manifest names, minor
 # included (`ARCH-R508`), by the user's decision of 2026-12-26.
+# `REPO-R122` has the same gate refuse a port another first-party plugin publishes, whether
+# or not the bundle pins either, by the user's decision of 2026-12-26.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -462,6 +464,7 @@ goals   = [
     "ARCH-R987",
     "ARCH-R988",
     "REPO-R120",
+    "REPO-R122",
     "ARCH-R976",
     "ARCH-R977",
     "N3-R50",

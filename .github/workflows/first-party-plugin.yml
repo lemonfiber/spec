@@ -17,7 +17,8 @@
 # before that image's first pin, the very image and digest the Dockerfile's last FROM
 # builds on (ARCH-R285). A revision recorded so says it ships nothing, as the job's
 # `unpinned` output, a warning and its summary, and every bundle and train tag refuses
-# it (`first_pin.py`). Before any recording, each service that speaks a contract is started
+# it (`first_pin.py`). Before anything is started, every port the change has the manifest
+# publish is held to be published by no other first-party plugin (REPO-R122, `ports.py`). Before any recording, each service that speaks a contract is started
 # as lemonfiber runs an adapter and asked its `about`, from the image this tree builds where
 # it runs this repository's own and from its pin otherwise, and the contracts it names are
 # held to the ones its manifest names, minor included (ARCH-R508, REPO-R120, `spoken.py`).
@@ -228,8 +229,19 @@ jobs:
             scripts/first_pin.py
             scripts/orgs.py
             scripts/spoken.py
+            scripts/ports.py
+            30-repos/repos.toml
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Every port the change publishes, which no other first-party plugin publishes
+        env:
+          REPOSITORY: ${{ github.repository }}
+          TOOLING: ${{ github.workspace }}/.spec-tooling
+          BASE: ${{ github.event.merge_group.base_sha || github.event.before }}
+          PULL_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          python3 -I "${TOOLING}/scripts/ports.py" --repository "${REPOSITORY}"
+          --base "${BASE}" --pull-head "${PULL_HEAD}"
       - name: The image this tree builds
         id: built
         env:

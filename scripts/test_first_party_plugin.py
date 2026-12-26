@@ -411,6 +411,45 @@ speaks = ["stream.guard@1"]
         self.assertEqual(self.stands_in(manifest), ("", False))
 
 
+class ItsPorts(unittest.TestCase):
+    """The ports a plugin publishes are held to every other first-party plugin's before
+    anything is started, with the registry they are listed in (REPO-R122)."""
+
+    NAMED = "Every port the change publishes, which no other first-party plugin publishes"
+
+    def test_it_is_asked_for_this_repository_and_fails_the_job_where_a_port_is_taken(self):
+        for verdict in (0, 1, 2):
+            with self.subTest(verdict=verdict):
+                root = pathlib.Path(tempfile.mkdtemp())
+                self.addCleanup(shutil.rmtree, root, True)
+                (root / "tooling" / "scripts").mkdir(parents=True)
+                (root / "tooling" / "scripts" / "ports.py").write_text(
+                    f"import sys\nprint(*sys.argv[1:])\nsys.exit({verdict})\n", encoding="utf-8"
+                )
+                env = {
+                    "PATH": os.environ["PATH"],
+                    "REPOSITORY": "lemonfiber-plugins/grafana",
+                    "BASE": "",
+                    "PULL_HEAD": "3a3a",
+                    "TOOLING": str(root / "tooling"),
+                }
+                done = subprocess.run(
+                    ["bash", "-e", "-c", step("live", self.NAMED)], cwd=root, env=env, capture_output=True, text=True
+                )
+                self.assertEqual((done.returncode, done.stdout), (verdict, "--repository lemonfiber-plugins/grafana --base  --pull-head 3a3a\n"))
+
+    def test_the_script_and_the_registry_are_taken_before_and_nothing_is_started_yet(self):
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]
+        names = [one.get("name") for one in steps]
+        tooling = names.index("The workflow's own tooling, at the commit it runs")
+        self.assertLessEqual(
+            {"scripts/ports.py", "scripts/orgs.py", "30-repos/repos.toml"},
+            set(steps[tooling]["with"]["sparse-checkout"].split()),
+        )
+        self.assertLess(tooling, names.index(self.NAMED))
+        self.assertLess(names.index(self.NAMED), names.index("The image this tree builds"))
+
+
 class WhatItSpeaks(unittest.TestCase):
     """Each service that speaks a contract is asked its `about` before any recording is
     taken, from the image the step before built where it built one, and the workflow's
