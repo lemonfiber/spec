@@ -26,9 +26,10 @@ and it has no proxy, as lemonfiber runs it, since nothing uses the answer. The i
 check asks Byparr for the description of its API, where Byparr's own opens google.com.
 
 What keeps the browser safe on the pages it is sent to stays on, Firefox's settings and Safe
-Browsing's lists, and so does what a page may notice missing: the H.264 codec, the push
-connection and the checks of what the network can do. Byparr passes a challenge by looking
-like a browser a person uses, so nothing is turned off that a page could tell.
+Browsing's lists, and so does what a page may notice missing: the H.264 codec, the Widevine
+module, which only the amd64 browser fetches, the push connection and the checks of what the
+network can do. Byparr passes a challenge by looking like a browser a person uses, so nothing
+is turned off that a page could tell.
 
 ## What it holds, and what it does not
 
