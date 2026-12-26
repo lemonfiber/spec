@@ -73,7 +73,13 @@ or `minted`, 32 random bytes made for that run alone and written in base64. The 
 runs the service with those stand-ins and never with an operator's value, and grants it
 what its `shape` grants as lemonfiber runs it, so CI holds it to starting under its
 posture, passing its health check and answering its probes, and skips nothing
-(`REPO-R93`). Every recording taken that way says so in its note (`ARCH-R336`). The egress
+(`REPO-R93`). Every other setting holds its default in a recording. A setting or a secret
+whose `needs` the stand-ins and the defaults leave unmet is not written there, as an
+install does not write it (`ARCH-R349`). The same goes for each sibling the service
+`joins`, the adapter that `fronts` it and that adapter's rehearsal, and not for a
+[run](plugin-manifest-proof.md), which is given no setting and no secret (`ARCH-R284`). A
+recording taken with stand-ins says so in its note, naming each variable that held one and
+none that held a default or was not written (`ARCH-R336`). The egress
 guard dials a tunnel at a documentation address with keys made for the run; the tunnel
 never comes up, and the guard still starts and answers what it is asked:
 
