@@ -188,6 +188,7 @@ Per form: `inactive`, `partial` (some services healthy), `active` (all healthy),
 | Stopping while downloads are active | Report what's in flight and offer to wait. SABnzbd and qBittorrent both resume, but the operator should choose knowingly. |
 | Port conflict on start | Name the port, the service, and the conflicting process where the OS allows. |
 | A start or a restart names a service held back until the operator gives what it needs (`ARCH-R351`) | Start nothing and refuse as `STACK-21`, naming the service and everything it waits for, never by value; a proof owed it that did not hold refuses as `STACK-19` first. |
+| A start would run a service behind a fence on an engine whose containers cannot hold a fence's rules, or that could not be asked, and it would install a part or leave out a service already on this machine (`ARCH-R989`) | Change nothing and refuse as `STACK-22`, naming each such service and why; what runs keeps running. |
 | Image missing locally | Pull it, with progress. Don't fail with "no such image". |
 | Image pull fails | Report which image and why; leave already-started services running. |
 | A registry refuses an image for its rate limit | Wait and run the command again, at most three more times, saying each wait; then refuse as `LIFE-16`. |

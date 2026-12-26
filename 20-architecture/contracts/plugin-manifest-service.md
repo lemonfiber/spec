@@ -653,8 +653,11 @@ lemonfiber answers it with a fence rather than a check (`ARCH-R363`):
   an engine can be reached over SSH, or run its containers in a virtual machine. So on
   every apply and every start lemonfiber runs the fence image's `fence addresses` once, in
   a throwaway container on the host's network with every capability dropped, a read-only
-  root filesystem and no mount, and hands the fence what it answers. An address the host
-  took since the last start is picked up by the next. Where the answer is empty, cannot be
+  root filesystem and no mount, and hands the fence what it answers. It may leave out an
+  address the rules refuse without being handed it: one inside a range they refuse, or, for
+  a fence holding its service inside the stack, one outside that fence's networks. Those
+  change with every container that starts, and each change would have the fence created
+  again. An address the host took since the last start is picked up by the next. Where the answer is empty, cannot be
   read or holds anything that is not an address, the fenced service does not start, and
   the start names why.
 - **The fence refuses to start without the host's addresses.** A fence handed none could
@@ -669,6 +672,11 @@ lemonfiber answers it with a fence rather than a check (`ARCH-R363`):
   not write a Compose entry for, such as a `host_managed` one, or an engine whose
   containers cannot hold nftables rules, is refused at start. The refusal names the service
   and says why. Starting it unfenced is never the fallback.
+- **The engine is asked before anything changes.** An `up`, a `switch` or a start at boot
+  that would run a fenced service asks first whether the engine's containers hold the
+  rules. Where they do not, a start that would install a part, or that would leave out a
+  service already on this machine, is refused with nothing changed and what runs left
+  running (`ARCH-R989`). The doctor asks the same as `services.fence`.
 
 A service may not be both `fenced` and `via`, since each is a namespace of its own. Its
 asks are settled and its networks joined as any service's are; the fence holds those
