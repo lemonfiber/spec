@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 310 goals, seeded from the roadmap milestone this version serves;
+# 315 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -212,6 +212,10 @@
 # `ARCH-R988` has a plugin's own tests call the core's conformance judge, which fails where it
 # read nothing, and the core's comparison of `about` with the manifest, and moves every
 # first-party plugin onto both, by the user's decision of 2026-12-26.
+# `ARCH-R991` to `ARCH-R994` and `REPO-R121` have every picture a dashboard shows come from
+# the stack, so no browser in the house tells a content network which services run: Homepage
+# is in the default stack, so every full install shows its page, by the user's decision of
+# 2026-12-26.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -457,6 +461,11 @@ goals   = [
     "ARCH-R986",
     "ARCH-R987",
     "ARCH-R988",
+    "ARCH-R991",
+    "ARCH-R992",
+    "ARCH-R993",
+    "ARCH-R994",
+    "REPO-R121",
     "ARCH-R976",
     "ARCH-R977",
     "N3-R50",
