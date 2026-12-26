@@ -296,6 +296,16 @@ def holds(service: dict, image: str, within: float) -> bool:
     return True
 
 
+def unheld(own: str | None) -> int:
+    """Refuse a tree that builds an adapter no service speaking a contract runs."""
+    print(
+        f"this tree builds an adapter, and no service of plugin.toml that speaks a contract runs "
+        f"{own or 'the image this repository builds'}, so nothing holds what it says it speaks to the manifest",
+        file=sys.stderr,
+    )
+    return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repository", required=True)
@@ -311,12 +321,7 @@ def main(argv: list[str] | None = None) -> int:
     speaking = speakers(manifest)
     ours = [one for one in speaking if own is not None and one.get("image") == own]
     if builds_adapter and not ours:
-        print(
-            f"this tree builds an adapter, and no service of plugin.toml that speaks a contract runs "
-            f"{own or 'the image this repository builds'}, so nothing holds what it says it speaks to the manifest",
-            file=sys.stderr,
-        )
-        return 1
+        return unheld(own)
     if not speaking:
         print("No service of plugin.toml speaks a contract, so no adapter is asked what it speaks.")
         return 0
