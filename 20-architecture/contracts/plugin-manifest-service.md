@@ -131,7 +131,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `posture` | enum | | `standard` \| `confined`. How tightly the container is held, as declared. Default `standard`. `confined` only where the plugin's own CI runs the image under it. |
 | `memory_mib` | integer | | The memory it expects to need, in MiB. An estimate, summed into a form's footprint (`B1-R18`) and never written as a limit. |
 | `mem_limit_mib` | integer | | The most memory the container may hold, in MiB, written as its limit. |
-| `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks — see [`network.internal`](#held-inside-the-stack--networkinternal). `{ fronted = true }`: only on an adapter speaking `network.egress-guard` that `fronts` the service holding the tunnel, which it then runs inside, with no network of its own — see [`network.fronted`](#inside-the-guard-it-fronts--networkfronted). One of `via`, `fenced`, `internal` and `fronted`, never two. |
+| `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](plugin-manifest-service-network.md#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](plugin-manifest-service-network.md#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks; `{ internal = { setting, description, on, off } }`: it does so while the operator holds that setting `on` (`ARCH-R995`) — see [`network.internal`](plugin-manifest-service-network.md#held-inside-the-stack--networkinternal). `{ fronted = true }`: only on an adapter speaking `network.egress-guard` that `fronts` the service holding the tunnel, which it then runs inside, with no network of its own — see [`network.fronted`](plugin-manifest-service-network.md#inside-the-guard-it-fronts--networkfronted). One of `via`, `fenced`, `internal` and `fronted`, never two. |
 | `joins` | array | | Other services of the same plugin, by id, that share one network with it which nothing else joins, with no route off the host: a database or a cache only its own plugin's services reach. A service it names is a joined sibling, which speaks, provides, asks and publishes nothing and has no network of its own — see [`joins`](#siblings-on-one-network--joins). |
 | `with` | string | | Another service of the same plugin, by id, that this one runs only beside: it starts only where that one starts, stops with it, and waits wherever that one waits, as a tracker that reads tables only its application creates runs with that application — see [`with`](#running-beside-another--with). |
 | `accounts_in` | array | | Only on a service a speaker of `owner.claim@1` claims, the service it `fronts` or the speaker itself where it fronts none: other services of the same plugin, by id, each declaring a `mount`, whose mount trees keep the accounts that decide who holds it, as a database keeps an application's. Where somebody else holds it, the remedy lemonfiber names is removing the plugin, deleting those trees and installing it again — see [`accounts_in`](#where-its-accounts-are-kept--accounts_in) (`ARCH-R987`). |
@@ -556,186 +556,10 @@ it transcoding. The ceiling is written as the container's limit, for a service w
 upper bound is part of what makes it safe, such as one that answers a household page
 and must not be able to exhaust the machine.
 
-### Inside another service's network — `network.via`
+### Whose network it runs in — `network`
 
-```toml
-network = { via = "network.egress-guard" }
-```
-
-Some services must have no network of their own. A torrent client inside the egress
-guard's network namespace loses connectivity when the tunnel drops, rather than falling
-back to the home address (`C2-R12`). `network.via` asks for that, by capability
-(`ARCH-R236`):
-
-- the service is written into the network namespace of the service that holds the
-  tunnel: the filler, or where an adapter fills the capability, the upstream that adapter
-  fronts, which takes the `egress-guard` shape. It has no network of its own;
-- it starts only once that service reports healthy, one of the two start-order edges the
-  format writes, the other a fenced service's on its fence;
-- the ports it declares are published on that service's entry, on its own tier, since a
-  container with no network of its own publishes nothing;
-- it is an ask of the capability, settled, shown and counted as every ask is, so choosing
-  another egress guard moves the service inside the one chosen.
-
-The capabilities a service may take `via` are a closed set, and it holds
-`network.egress-guard` alone. A service may not take `via` a capability it provides.
-Starting the service starts the capability's filler first and waits until it is healthy,
-whatever profile the filler sits in. That is the one start-order edge allowed to cross a
-profile (`B1-R14`), because the client and the guard are two plugins and so two profiles.
-
-The client never learns the forwarded port from the guard itself: the core asks the
-guard's filler for it over `network.egress-guard` every minute while the stack runs (from
-the hosted `watch` loop, and from the dashboard's gather while a surface is open), when the
-stack starts and after every diagnosis whose VPN check ran, and sets it on the client over
-`download.torrent` when it changes ([capability-contracts](capability-contracts.md#the-forwarded-port),
-`ARCH-R251`). No script is mounted into the guard, and no endpoint is opened for it.
-
-### Inside the guard it fronts — `network.fronted`
-
-```toml
-[[service]]
-id      = "wireguard-adapter"
-speaks  = ["network.egress-guard@1"]
-fronts  = "wireguard"
-network = { fronted = true }
-```
-
-An egress guard that runs a control server, as Gluetun does, says over it whether its tunnel
-is up, and its adapter asks it there. One that runs none, such as WireGuard's own tools, has
-nobody to ask: what says the tunnel is up is the tunnel's interface, and only a process in
-the guard's network namespace sees it. `network.fronted` puts the adapter there
-(`ARCH-R919`):
-
-- the adapter is written into the network namespace of the service it `fronts`, which takes
-  the `egress-guard` shape, and has no network of its own;
-- it takes no shape, no device and no kernel capability of its own: it reads the interface
-  and sets nothing on it;
-- it starts only once that service reports healthy, and its contract port is published on
-  that service's entry, on the loopback interface alone, as every contract port is;
-- it is not an ask: no capability is settled for it, since the service it sits in is its own
-  plugin's.
-
-`fronted` is allowed only on a service that speaks `network.egress-guard` and `fronts`
-another, and only where the service it fronts takes the `egress-guard` shape. A service
-cannot take `via` the capability it provides, which is why this is a placement of its own
-rather than `via`. What the adapter answers from there is in
-[capability-contracts](capability-contracts.md#whether-the-tunnel-is-up).
-
-### Fenced from every private address — `network.fenced`
-
-```toml
-network = { fenced = true }
-```
-
-Some services fetch whatever address they are handed. A challenge solver drives a
-browser to the page an indexer sits behind, and that browser follows redirects and loads
-each resource the page names. An adapter can judge the address it is asked for, but not
-where the browser goes next, so a page can lead it to the router, a NAS, another service
-of the stack or a cloud's metadata address. `network.fenced` declares that, and
-lemonfiber answers it with a fence rather than a check (`ARCH-R363`):
-
-- **The fence is a container lemonfiber writes beside the service**, `<service>-fence`,
-  from the `fence` image it pins. It holds the service's networks and published ports, and
-  the service is written into its network namespace with none of its own, as a service
-  taking `via` is.
-- **At start the fence installs nftables rules in that namespace** and holds them. They
-  refuse every new connection the service opens to each range lemonfiber's check on a
-  name somebody else wrote refuses (loopback, the private and carrier-grade NAT ranges,
-  link-local and metadata, the IETF, documentation and benchmarking ranges, multicast
-  and reserved, IPv6 unique-local, link-local and site-local), read from the same list,
-  to every IPv6 range whose addresses carry an IPv4 one (mapped, compatible, NAT64, 6to4
-  and Teredo), and to each address of the engine's host lemonfiber hands it. Three things
-  pass: every connection out of the namespace's own loopback interface to any address but
-  `127.0.0.11`, which reaches nothing outside the namespace, so a service whose parts talk
-  to each other over it runs; the engine's own resolver at `127.0.0.11` on port 53 alone,
-  so names still resolve; and the answers to connections other services opened to it.
-- **lemonfiber asks the engine for its host's addresses.** The host that matters is the
-  one the engine's containers run on, which is not always the machine lemonfiber runs on:
-  an engine can be reached over SSH, or run its containers in a virtual machine. So on
-  every apply and every start lemonfiber runs the fence image's `fence addresses` once, in
-  a throwaway container on the host's network with every capability dropped, a read-only
-  root filesystem and no mount, and hands the fence what it answers. It may leave out an
-  address the rules refuse without being handed it: one inside a range they refuse, or, for
-  a fence holding its service inside the stack, one outside that fence's networks. Those
-  change with every container that starts, and each change would have the fence created
-  again. An address the host took since the last start is picked up by the next. Where the answer is empty, cannot be
-  read or holds anything that is not an address, the fenced service does not start, and
-  the start names why.
-- **The fence refuses to start without the host's addresses.** A fence handed none could
-  not refuse the host at an address no range covers.
-- **The fence alone holds `NET_ADMIN`.** The service gains no privilege. Kernel
-  capabilities belong to a process, so the service shares the namespace and cannot change
-  its rules.
-- **The service starts only once the fence reports healthy**, which it does once every
-  rule is in place. A fence that restarts restarts the service, so the service never runs
-  in a namespace whose rules were lost.
-- **Where no fence can be written, the service does not start.** A service lemonfiber does
-  not write a Compose entry for, such as a `host_managed` one, or an engine whose
-  containers cannot hold nftables rules, is refused at start. The refusal names the service
-  and says why. Starting it unfenced is never the fallback.
-- **The engine is asked before anything changes.** An `up`, a `switch` or a start at boot
-  that would run a fenced service asks first whether the engine's containers hold the
-  rules. Where they do not, a start that would install a part, or that would leave out a
-  service already on this machine, is refused with nothing changed and what runs left
-  running (`ARCH-R989`). The doctor asks the same as `services.fence`.
-
-A service may not be both `fenced` and `via`, since each is a namespace of its own. Its
-asks are settled and its networks joined as any service's are; the fence holds those
-networks in its place.
-
-### Held inside the stack — `network.internal`
-
-```toml
-network = { internal = true }
-```
-
-Some services have no business outside the stack at all. A dashboard asks the stack's
-services whether they are up and draws a page; a page it is configured with, or a
-widget it fetches, should never lead it to the router, the host or the internet.
-`network.internal` declares that, and lemonfiber answers it with the same fence a fenced
-service runs in, holding the opposite rules (`ARCH-R435`):
-
-- **The fence is the one `network.fenced` writes**: `<service>-fence`, from the pinned
-  `fence` image, holding the service's networks and published ports, alone holding
-  `NET_ADMIN`, handed the engine's host's addresses on every apply and every start,
-  healthy only once every rule is in place, restarting the service when it restarts, and
-  refusing to start without the host's addresses.
-- **Its rules pass only what is inside the stack.** A new connection the service opens
-  passes to an address inside one of the namespace's own networks, save that network's
-  gateway and every address of the engine's host, out of the namespace's own loopback
-  interface to any address but `127.0.0.11`, and to the fence's own answer on port 53,
-  and every other is refused, so the service reaches the services its asks join it to
-  and resolves their names, and reaches neither the host, the network the host is on nor
-  anywhere beyond it. The answers to connections others
-  opened to it pass, so its published port and its proxy route answer.
-- **lemonfiber asks the engine for the stack's networks.** It creates each network the
-  namespace holds before the fence, asks the engine for each one's subnet and gateway,
-  and hands them to the fence, so the rules name the subnets the engine actually gave
-  rather than a guess. A network created again may be given another subnet, so the fence
-  is created again with it. Where the engine names no subnet and gateway for one of them,
-  or the answer cannot be read, the service does not start and the start names why; the
-  fence refuses to start without them.
-- **Only the stack's own names resolve.** The engine's resolver forwards a name it does
-  not hold to the resolvers beyond the host, so a question it is asked is a way out of the
-  stack. The fence answers the namespace's questions itself: it passes to the engine's
-  resolver a question for the name of a service on one of the namespace's networks, which
-  lemonfiber hands it, and answers every other refused without passing it on. Nothing in
-  the namespace but the fence reaches the engine's resolver: the fence's own questions
-  leave from sockets carrying a mark, which only a holder of `NET_ADMIN` or `NET_RAW` can
-  set, so no container sharing the namespace but the fence holds either: the service
-  never takes a shape granting one, and never provides a capability another service runs
-  inside the network of.
-- **Names resolve as written.** The fence's only DNS search domain is `.`, so a name the
-  service asks for is never tried under the host's search domains, where a single label
-  could resolve to something on the network the host is on.
-- **Where no fence can be written, the service does not start**, as for a fenced
-  service; starting it unheld is never the fallback.
-
-A fence rather than a network the engine marks internal: the fence refuses the host by
-the addresses lemonfiber hands it, where an internal network leaves what reaches the host
-to the engine; the service keeps its published port and the networks its asks derive, so
-nothing else in the stack changes for it; and the rules are the ones `network.fenced`
-already proves. A service may be only one of `via`, `fenced` and `internal`.
+Inside another service's, inside a fence of its own, or inside the guard it fronts: the
+four forms are on [their own page](plugin-manifest-service-network.md).
 
 ### Siblings on one network — `joins`
 
@@ -976,7 +800,7 @@ name (`ARCH-R84`), rather than having it ignored:
 | Field | Why a plugin may not declare it |
 |-------|--------------------------------|
 | `grants` | Kernel capabilities, by name. No manifest, the stack's included, names a capability, a device or a group: a service that needs one declares a [shape](#shapes--the-only-route-to-a-device-or-a-privilege), which lemonfiber writes, so nothing a manifest writes can widen what it is given. |
-| `depends_on` | An ordering edge, by name. The one edge the format writes is [`network.via`](#inside-another-services-network--networkvia)'s, to whatever fills the capability it names, because a container inside another's network cannot start before that network exists; it is the edge that keeps torrent traffic inside the tunnel (`B1-R14`). Any other edge between services is a source of failures nobody can attribute, and one naming a service is a link by name. |
+| `depends_on` | An ordering edge, by name. The one edge the format writes is [`network.via`](plugin-manifest-service-network.md#inside-another-services-network--networkvia)'s, to whatever fills the capability it names, because a container inside another's network cannot start before that network exists; it is the edge that keeps torrent traffic inside the tunnel (`B1-R14`). Any other edge between services is a source of failures nobody can attribute, and one naming a service is a link by name. |
 | `[[wiring]]` | The bundle's [choices of filler and links by name](bundle.md#wiring--a-choice-of-filler-or-a-link-by-name) — `by`, `asks`, `filled_by`, `to`: who is chosen for whom, and who names whom. **Not the [`[[wiring]]`](plugin-manifest.md#wiring--how-the-stacks-own-services-reach-one-service) below**, which is spelled the same and says something else: `hostname`, `dashboard_group` and `service`, naming where lemonfiber puts *this* plugin's service on the proxy and the dashboard. One is a link between two services; the other is one service's own address. Since `ARCH-R127` made the plugin's a list too, the spelling no longer tells them apart and the file it is written in is what does. A plugin declares what it can do in `provides`, is asked for by whatever already asks, and asks in [`[[ask]]`](plugin-manifest.md#ask--what-a-plugins-service-asks-for), by capability only. In particular it cannot introduce a **by-name** link, which is `F4-R12`'s third clause: a by-name wiring is the operator's exception to make and a plugin naming another service is reaching into wiring it does not own. |
 | `host_managed` | Native-mode lifecycle is the operating system's (`B2-R15`). A plugin cannot install a system service. |
 | `profile` | Assigned, not declared: by the [bundle](bundle.md#profiles-and-forms-for-a-part) for a first-party plugin, and `plugin-<id>` for any other ([what lemonfiber writes](plugin-manifest.md#what-lemonfiber-writes)). |
