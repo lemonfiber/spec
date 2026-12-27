@@ -67,6 +67,14 @@ Entries are written for the operator, not the committer: the human-facing summar
 leads, and the identifiers are the link target, not the headline
 ([G2](../g-ux/g2-plain-language.md)).
 
+### What somebody has to do comes first
+
+An entry says what changed, in one line. Now and then a release asks something of the
+person taking it: a version to go back to first, or a command not to run. That is said in
+a paragraph of its own, written as a `Notice:` trailer on the commit that makes it so, and
+shown above everything else the release changed (`E5-R14`). It is for somebody who has to
+do or avoid something, never for a change that is only worth knowing.
+
 ### On the companion
 
 `N14-R4` requires the changelog to distinguish user-facing releases from those
@@ -105,6 +113,7 @@ nothing at all and reads as *no news*.
 | A yanked release | Mark it withdrawn with the reason; never silently remove it from the record. |
 | A hotfix off an old tag | Appears against the patched version, not the current train, with its cited fix. |
 | The generated notes and the release tags disagree | Enter `stale` and flag it; never present a changelog that contradicts what shipped. |
+| A release asks something of whoever takes it | Show each notice first, above the entries, on the release page and in the update flows. |
 | A requirement was withdrawn after it shipped | The historical entry stays (it did ship); the withdrawal is recorded, not erased. |
 
 ## Acceptance criteria
@@ -124,6 +133,7 @@ nothing at all and reads as *no news*.
 | **E5-R11** | When the generated changelog and the release tags disagree, the changelog MUST be flagged stale and MUST NOT be presented as current. |
 | **E5-R12** | A requirement withdrawn after it shipped MUST retain its historical entry; the withdrawal MUST be recorded, not erased. |
 | **E5-R13** | Generating and showing the changelog MUST each be reachable non-interactively. |
+| **E5-R14** | A commit MAY carry `Notice:` trailers, each one paragraph for somebody who has to do or avoid something because of the release. The release's record MUST hold every one in the order the commits were made, apart from the entries. The release page MUST show them above every entry, and so MUST each flow that shows what a release changed (`E5-R6`). A release whose commits carry none MUST read as it does without this rule. |
 
 ## Related
 
