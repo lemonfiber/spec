@@ -66,6 +66,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | Every `setting` is one the core publishes or in the plugin's own namespace | Setting named, with the namespace required |
 | Every `one_of` lists at least one value and no value twice, at most one reference to a setting declares it, and a reference's `default` is one of its setting's values unless it declares `recorded_with` | Variable and setting named, with the values (`ARCH-R348`) |
 | Every setting a `needs` names is one the same service reads and not the one the reference reads, and lists only values its choices hold where it declares them | Variable or secret named, with the setting (`ARCH-R348`) |
+| `reached_at` is `true`, on one variable at most of a service the household reaches on a port, beside no `one_of`, `needs` or `recorded_with`, and its `default` holds only host names and IP addresses, each with or without a port, with a comma between them | Variable named, with what was found (`ARCH-R1007`) |
 | No `{{secret:<id>}}` in a starting file, or in a file that stands in for one in a recording, names a secret that declares `needs`, and every setting the `needs` of a secret in an adapter's `upstream` names is one that adapter reads | File, placeholder and secret named, or secret and setting (`ARCH-R998`) |
 | Every `url_of` names a core capability its service does not ask `each` of, and is held to every rule an `[[ask]]` is | Variable and capability named |
 | `user_mode` is `uid` where the service speaks a contract or is `confined` | Service named |
