@@ -500,6 +500,11 @@ api_key = {{secret:upstream-key}}
   is refused by name, and the old value stays in force. A running service is stopped
   first and started again after, because some write their settings as they stop and would
   put the old value back (`ARCH-R318`).
+- **Undone on the same line.** Undoing a replacement looks only at that line, since many
+  services rewrite the rest of the file as they run. It puts the old value back there where
+  the line still holds the new one, or a hash of it the service made again under its own
+  salt, and is refused by name where the line is gone, stands twice or holds anything else
+  (`ARCH-R318`).
 - **Refused before it is published.** `lemonfiber plugin check`, `plugin conform` and
   `plugin record` refuse of a plugin's starting files what an install refuses, so its
   author reads it before an operator does (`ARCH-R997`).
