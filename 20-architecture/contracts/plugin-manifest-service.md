@@ -494,7 +494,9 @@ api_key = {{secret:upstream-key}}
   replaced secret is not written from the template again. lemonfiber keeps the files as
   shipped, finds the line a placeholder is on by the text around it, and replaces the
   value there alone, keeping everything the service wrote; a file where that line is gone
-  is refused by name, and the old value stays in force (`ARCH-R318`).
+  is refused by name, and the old value stays in force. A running service is stopped
+  first and started again after, because some write their settings as they stop and would
+  put the old value back (`ARCH-R318`).
 - **Refused before it is published.** `lemonfiber plugin check`, `plugin conform` and
   `plugin record` refuse of a plugin's starting files what an install refuses, so its
   author reads it before an operator does (`ARCH-R997`).

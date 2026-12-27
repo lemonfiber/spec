@@ -359,7 +359,8 @@ now lives in this specification. How a decision is recorded is in the
 | Decision | Where it lives |
 |---|---|
 | A rehearsal instance may hold the key of the service it stands in for: a starting file of the sibling an adapter names as `rehearsal` may name a secret declared as the service's that adapter fronts, and no other service's. Every other starting file still names only its own service's secrets. The sibling is already of the same plugin, at the same image digest, publishes no port and is held inside the stack, and the adapter presents one key to both instances. Decided by the user, 2026-12-27 | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R316`), [a service](../20-architecture/contracts/plugin-manifest-service.md) |
-| The commands a plugin's author runs, `plugin check`, `plugin conform` and `plugin record`, refuse of its starting files what an install refuses, so a plugin nobody can install is refused to its author and in its own checks. Decided by main, 2026-12-27 | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R997`) |
+| The commands a plugin's author runs, `plugin check`, `plugin conform` and `plugin record`, refuse of its starting files what an install refuses, so a plugin nobody can install is refused to its author and in its own checks. | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R997`) |
+| Replacing a minted secret stops each running service whose starting file holds it before the file is read, and starts it again once the file is written. Such a service reads the file only as it starts, and one that writes its settings as it stops would put the old value back over the new one | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R318`) |
 
 ## Related
 
