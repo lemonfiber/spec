@@ -5,8 +5,7 @@ kind: feature
 area: E
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.14.0
+maturity: building
 priority: P2
 labels: [updates, verification]
 relates: [E1, E2]
