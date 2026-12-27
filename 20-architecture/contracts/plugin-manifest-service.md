@@ -499,7 +499,8 @@ api_key = {{secret:upstream-key}}
   value there alone, keeping everything the service wrote; a file where that line is gone
   is refused by name, and the old value stays in force. A running service is stopped
   first and started again after, because some write their settings as they stop and would
-  put the old value back (`ARCH-R318`).
+  put the old value back (`ARCH-R318`). A file shipped with nothing but one placeholder
+  has no text around it, and its one line that is not blank is the line.
 - **Undone on the same line.** Undoing a replacement looks only at that line, since many
   services rewrite the rest of the file as they run. It puts the old value back there where
   the line still holds the new one, or a hash of it the service made again under its own

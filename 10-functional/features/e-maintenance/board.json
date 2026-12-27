@@ -94,16 +94,17 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.14.0",
-      "milestones": ["M9"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M9", "M11"],
       "milestone": "M9",
       "priority": "P2",
       "labels": ["updates", "verification"],
       "requires": [],
       "relates": ["E1", "E2"],
       "versions": [
-        {"version": "0.14.0", "status": "released"}
+        {"version": "0.14.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "e-maintenance/e5-changelog.md"
     }
