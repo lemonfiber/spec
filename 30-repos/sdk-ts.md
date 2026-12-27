@@ -46,6 +46,9 @@ SDKs are peers of one contract rather than copies of each other
 ([ADR-0025](../00-overview/decisions/0025-nothing-leaves-this-machine-unpinned.md)),
 and this is the first place that distinction does work.
 
+The caller's own `fetch` resolves the name, so this client judges the name and not what it
+resolves to: `localhost` anywhere, and a name under it in a browser alone (`ARCH-R999`).
+
 ## What it must not own
 
 - **Rendering.** No DOM, no components, no framework dependency. A consumer that

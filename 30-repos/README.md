@@ -40,6 +40,7 @@ flowchart TD
         grafanaimage["lemonfiber-grafana<br/>the metrics renderer's image"]
         ombiimage["lemonfiber-ombi<br/>the request service's image standing in for Seerr"]
         wireguardimage["lemonfiber-wireguard<br/>the egress guard's image standing in for Gluetun"]
+        byparrimage["lemonfiber-byparr<br/>the offered challenge solver's image"]
         fenceimage["lemonfiber-fence<br/>the fence"]
         egressimage["lemonfiber-egress<br/>the egress"]
         plugins["lemonfiber-plugins<br/>the reviewed catalogue"]
@@ -70,6 +71,7 @@ flowchart TD
     grafanaimage -->|image pinned by the grafana plugin| parts
     ombiimage -->|image pinned by the ombi plugin| parts
     wireguardimage -->|image pinned by the wireguard plugin| parts
+    byparrimage -->|image pinned by the byparr plugin| parts
     plugins -->|submodule, pinned; the bundle embedded| lemonfiber
     plugins -->|bundle pins a revision and its tree| parts
     lemonfiber -->|release CI generates| tap
@@ -102,6 +104,7 @@ flowchart TD
 | `lemonfiber-grafana` | [lemonfiber-grafana.md](lemonfiber-grafana.md) | Dockerfile | Grafana with its reporting, update checks, news feed, plugin preinstall and avatars turned off, so it sends nothing off the machine; the grafana plugin runs it as its upstream and pins it |
 | `lemonfiber-ombi` | [lemonfiber-ombi.md](lemonfiber-ombi.md) | Dockerfile | Ombi reaching The Movie Database over https, the one assembly that asks it rebuilt from the release's commit; the ombi plugin runs it as its upstream and pins it |
 | `lemonfiber-wireguard` | [lemonfiber-wireguard.md](lemonfiber-wireguard.md) | Dockerfile | linuxserver.io's WireGuard image writing its tunnel's configuration and a kill switch as it starts and reporting healthy once both are in place; the wireguard plugin runs it as its upstream and pins it |
+| `lemonfiber-byparr` | [lemonfiber-byparr.md](lemonfiber-byparr.md) | Dockerfile | Byparr with its browser's launch counter off, asking for nothing outside as it starts; the byparr plugin runs it as its upstream and pins it |
 | `lemonfiber-fence` | [lemonfiber-fence.md](lemonfiber-fence.md) | Dockerfile | The fence a fenced service runs behind, refusing every private address it opens; the bundle pins its image |
 | `lemonfiber-egress` | [lemonfiber-egress.md](lemonfiber-egress.md) | Rust | The one way out of a service with no route off the host, tunnelling to the hosts its manifest names alone; the bundle pins its image |
 | `lemonfiber-plugins` | [lemonfiber-plugins.md](lemonfiber-plugins.md) | TOML | Reviewed and signed, and never a runtime dependency |
@@ -131,7 +134,7 @@ flowchart TD
 | `lemonfiber-plugins/plex` | [first-party-plugins.md](first-party-plugins.md) | Rust | Plex as the media server, which the bundle neither ships nor offers: an adapter image in front of the upstream's, so the train tags it |
 | `lemonfiber-plugins/transmission` | [first-party-plugins.md](first-party-plugins.md) | Rust | Transmission as the torrent client, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
 | `lemonfiber-plugins/nzbget` | [first-party-plugins.md](first-party-plugins.md) | Rust | NZBGet as the Usenet download client, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
-| `lemonfiber-plugins/byparr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Byparr as the solver for an indexer's bot protection, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it |
+| `lemonfiber-plugins/byparr` | [first-party-plugins.md](first-party-plugins.md) | Rust | Byparr as the solver for an indexer's bot protection, which the bundle offers and does not ship: the adapter speaking indexer.proxy beside lemonfiber-byparr's image, which it pins; builds the adapter's image, so the train tags it |
 | `lemonfiber-plugins/ntfy` | [first-party-plugins.md](first-party-plugins.md) | TOML | The stack's own push server, ntfy, which the bundle offers and does not ship; its image is the upstream's, pinned by revision |
 | `lemonfiber-plugins/dashy` | [first-party-plugins.md](first-party-plugins.md) | Rust | Dashy as the dashboard, which the bundle offers and does not ship: the adapter speaking dashboard.show beside lemonfiber-dashy's image, which it pins; builds the adapter's image, so the train tags it |
 | `lemonfiber-plugins/traefik` | [first-party-plugins.md](first-party-plugins.md) | Rust | Traefik as the proxy, which the bundle offers and does not ship: the adapter speaking proxy.front beside the upstream's image, which it pins; builds the adapter's image, so the train tags it |
@@ -157,7 +160,7 @@ flowchart TD
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those seventy-three are the repositories this specification governs, which is not the
+Those seventy-four are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))

@@ -39,6 +39,7 @@ lemonfiber-plugins/
 │   └── <id>.toml            where it is, and the revision that was read
 ├── bundle/
 │   ├── bundle.toml          the default bundle: the stack's tables and each first-party plugin, pinned
+│   ├── icons/               the pictures the dashboard shows, their sources, digests and licences
 │   └── plugins/<id>/        a copy of each pinned plugin's tree, checked against its origin
 ├── registry/                the checks CI runs over an entry
 ├── targets.toml             the lemonfiber version the checks are held to
@@ -49,7 +50,8 @@ lemonfiber-plugins/
 ```
 
 One file per plugin, and **nothing in it that cannot be read as a diff** (`REPO-R60`).
-No archives, no encoded blobs, no generated artefacts. That constraint is what makes
+No archives, no encoded blobs, no generated artefacts, and one exception: the
+[pictures](#the-pictures), each held to a digest and a source. That constraint is what makes
 human review possible at all, and it is the property
 [F3-R10](../10-functional/features/f-extensibility/f3-stack-manifests.md) asks for.
 
@@ -170,6 +172,25 @@ pinned revision may target a commit of the core's `main` rather than a release, 
 train refuses to tag the core unless the core commit it tags holds that commit
 (`OPS-R89`).
 
+### The pictures
+
+`bundle/icons/` holds what the dashboard shows beside each service: `<service id>.png`
+for each first-party service that has one, and `generic.png`, drawn for lemonfiber and
+standing for no product, for the rest. The binary compiles the directory in with the
+bundle, and the household's browsers get every picture from the stack and none from a
+content network
+([its picture](../20-architecture/contracts/plugin-manifest-wiring.md#its-picture--from-this-machine-never-from-outside)).
+
+`bundle/icons/icons.toml` names, for each picture, the repository, the full commit and
+the path it was copied from, its SHA-256 and its licence, and lists each first-party
+service that shows the generic one. `generic.png` is copied from nowhere: the drawing it
+was made from lies beside it. The licences and their copyright lines lie beside it
+and go out with the binary. Most pictures are
+[dashboard-icons](https://github.com/homarr-labs/dashboard-icons)', under Apache-2.0. A
+logo stays its owner's trademark, shown to say which service a link opens and nothing
+more. A picture is never fetched by a build: moving one is a reviewed pull request that
+moves the file, its commit and its digest together (`REPO-R121`).
+
 ## What it never becomes
 
 **Not a runtime dependency.** An installed plugin keeps working with this repository
@@ -191,13 +212,14 @@ project has said it does not build.
 | **REPO-R57** | A catalogue release MUST be signed, and what the signature covers MUST be exactly what was reviewed. |
 | **REPO-R58** | The catalogue MUST NOT publish anything an installed plugin resolves at run time. |
 | **REPO-R59** | The catalogue MUST hold no service, no database and no state beyond the repository itself. |
-| **REPO-R60** | The catalogue MUST register each plugin as an origin and the revision of it that was reviewed, MUST hold no copy of a registered plugin's manifest or recordings other than the bundle's copies (`REPO-R91`), and MUST contain nothing that cannot be reviewed as a readable diff. |
+| **REPO-R60** | The catalogue MUST register each plugin as an origin and the revision of it that was reviewed, MUST hold no copy of a registered plugin's manifest or recordings other than the bundle's copies (`REPO-R91`), and MUST contain nothing that cannot be reviewed as a readable diff but the pictures of `REPO-R121`. |
 | **REPO-R61** | Its CI MUST fetch each registered revision and, from the data in that revision alone, validate the manifest against the published schema, run every declared proof against the plugin's recorded fixtures, and check its declared reach statically; a registration failing any of these MUST be refused before human review. |
 | **REPO-R62** | The catalogue MUST NOT execute anything from a registered repository, and MUST read that repository as data only. |
 | **REPO-R63** | Every catalogue release's index MUST carry a serial higher than every earlier release's, inside what the signature covers. |
 | **REPO-R108** | Every catalogue release's index MUST carry, inside what the signature covers, the date it was published and, for each plugin, the `name`, `description`, `version` and `without_it` its manifest declares at the reviewed revision. |
 | **REPO-R91** | The default bundle MUST be `bundle/bundle.toml` at `schema = 2`, as the bundle contract states it ([ARCH-R265](../20-architecture/contracts/bundle.md), [ARCH-R266](../20-architecture/contracts/bundle.md)); and the catalogue MUST hold each pinned plugin's tree, copied byte for byte from the pinned revision, at `bundle/plugins/<id>/` ([ARCH-R267](../20-architecture/contracts/bundle.md)). |
 | **REPO-R92** | The catalogue's CI MUST refuse a bundle in which a copy differs from the tree fetched from its origin at the pinned revision, a pinned manifest or tree digest is not its copy's, a pin naming a release has a built image not tagged at it, the bundle fails the bundle contract's validation, or a pinned plugin fails a check `REPO-R61` holds a registration to. |
+| **REPO-R121** | The catalogue MUST hold the pictures the dashboard shows in `bundle/icons/`: PNG files each held to the bounds of [ARCH-R994](../20-architecture/contracts/plugin-manifest.md), `generic.png` among them, drawn for lemonfiber from a drawing held beside it. `icons.toml` there MUST name the SHA-256 of every picture, and the source repository, full commit, path and licence of each one but `generic.png`; each licence's text and notices MUST lie beside them, and the binary's release MUST carry them. A picture MUST be copied unchanged from a source whose licence allows shipping it with the binary. Its CI MUST refuse a picture `icons.toml` does not name, whose digest differs, or that is not the file its source holds at that commit and path, a name `icons.toml` holds with no file, and a service of a pinned plugin that has a dashboard entry and neither a picture nor a line there saying it shows the generic one. |
 
 **Affected repos** (`GOV-R7`): `lemonfiber-plugins`.
 

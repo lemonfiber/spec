@@ -143,7 +143,7 @@ Per member: `within-quota`, `near-quota`, `quota-exhausted`, `unlimited`.
 
 | ID | Requirement |
 |----|-------------|
-| **D7-R1** | Approval policy MUST be selectable in plain language, with per-member override supported. |
+| **D7-R1** | Approval policy MUST be selectable in plain language, with per-member override supported. Where the request service holds no account for the member yet, it MUST be asked to make one before the override is refused. |
 | **D7-R2** | Quotas MUST be expressed in terms the household understands — requests per period or volume per period. |
 | **D7-R3** | On an operator's surface, estimated size MUST be shown before a request is submitted. A member is told what it leaves of their allowance (`D7-R15`). |
 | **D7-R4** | Estimates MUST be labelled as estimates. |

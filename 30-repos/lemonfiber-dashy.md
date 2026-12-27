@@ -2,8 +2,10 @@
 
 **Status:** Accepted
 
-The image of the offered dashboard: Dashy, with a patch so that its server reaches only
-the addresses its page names, and pings nothing. One Dockerfile and the patch.
+The image of the offered dashboard: Dashy, changed so that its server reaches only the
+addresses its page names and pings nothing, its page asks no other host for a version, a
+theme or a script, and its system information reads as its widget expects. One
+Dockerfile, a patch of the server and a script that edits the built page.
 
 **Implements:** `OPS-R93`. Its place in the organisation is
 [an image lemonfiber builds](README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own).
@@ -21,12 +23,24 @@ holds `/cors-proxy` and `/status-check` to the addresses the page names (each en
 status check and each status-page widget's two addresses), and its `/ping-check` refuses
 every host.
 
+Dashy's own server and page also ask on their own account: the server for Dashy's latest
+version each time it starts, the page's debug panel for the same, and seven of its themes
+for a background or a script. None of them is asked here. The page's icons are the
+[pictures lemonfiber puts in its container](../20-architecture/contracts/plugin-manifest-wiring.md#its-picture--from-this-machine-never-from-outside)
+(`ARCH-R993`), which is the plugin's doing and changes nothing in this image: a `conf.yml`
+its owner writes by hand may still name an icon set, and the browser then asks for it.
+
+Dashy's `/system-info` answers without the `success` its system information widget looks
+for, and with the free memory as a fraction where the widget reads a percentage, so the
+widget shows an error. This image answers both as the widget reads them.
+
 ## What it holds, and what it does not
 
 | Holds | Does not hold |
 |---|---|
 | One Dockerfile, from Dashy's image pinned by digest | The plugin's manifest, its recordings or its adapter, which are `lemonfiber-plugins/dashy`'s |
-| The patch, a unified diff of Dashy's server applied with `patch --forward` in a build stage, so a Dashy whose code the patch no longer fits fails the build | Any credential |
+| `dashy.patch`, a unified diff of Dashy's server applied with `patch --forward` in a build stage, so a Dashy whose code the patch no longer fits fails the build | Any credential |
+| `outside.sh`, run in the same stage over the built page: it takes out each request to another host the page makes by itself, and fails the build where Dashy no longer holds what it edits, or where the server or a stylesheet names a host it does not know | The pictures, which the binary carries |
 
 ## Releasing
 

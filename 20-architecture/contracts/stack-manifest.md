@@ -198,8 +198,8 @@ media_types = ["tv"]
 `grants` and `depends_on` are not fields. A service needing a kernel capability or a
 device takes a [shape](plugin-manifest-service.md#shapes--the-only-route-to-a-device-or-a-privilege),
 and the two start-order edges the format writes are
-[`network.via`](plugin-manifest-service.md#inside-another-services-network--networkvia)'s
-and [`network.fenced`](plugin-manifest-service.md#fenced-from-every-private-address--networkfenced)'s,
+[`network.via`](plugin-manifest-service-network.md#inside-another-services-network--networkvia)'s
+and [`network.fenced`](plugin-manifest-service-network.md#fenced-from-every-private-address--networkfenced)'s,
 a fenced service on the fence lemonfiber writes beside it (`ARCH-R363`).
 
 Both spellings of the old field, `grants` and the `capabilities` it was called until

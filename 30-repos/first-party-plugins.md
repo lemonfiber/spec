@@ -114,8 +114,10 @@ part's is.
 `lemonfiber-plugins/transmission`, `lemonfiber-plugins/nzbget` and `lemonfiber-plugins/byparr` are offered the same way, each a
 second filler of what a part fills: Transmission in qBittorrent's place as the torrent client,
 NZBGet in SABnzbd's as the Usenet download client, and Byparr in FlareSolverr's as the solver
-an indexer's bot protection is passed with. Each builds an adapter image, so the train tags it,
-and each repository is held to everything below as a part's is.
+an indexer's bot protection is passed with. `lemonfiber-plugins/byparr` runs `lemonfiber-byparr`'s
+image as its upstream, which it pins (`OPS-R93`): Byparr with its browser's launch counter off.
+Each builds an adapter image, so the train tags it, and each repository is held to everything
+below as a part's is.
 
 `lemonfiber-plugins/dashy` is offered the same way, Dashy in Homepage's place as the dashboard. It runs
 `lemonfiber-dashy`'s image as its upstream, which it pins (`OPS-R93`), and builds an adapter

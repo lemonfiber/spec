@@ -51,6 +51,9 @@ and test for itself:
   supplied it is enforced during the TLS handshake so nothing is written to an
   unverified peer (`ARCH-R60`, `ARCH-R99`,
   [ADR-0025](../00-overview/decisions/0025-nothing-leaves-this-machine-unpinned.md)).
+  A named host given without a pin is resolved once, accepted only where every
+  address it resolves to is loopback, and reached at those addresses, through no
+  proxy (`ARCH-R999`).
   The pin is given when the client is built and the client configures the
   transport itself; there is no way to supply one address without the other, and
   no seam through which a caller can reach verification to weaken it. The rule

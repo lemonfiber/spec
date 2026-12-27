@@ -233,7 +233,7 @@ Each by-name link says why: it is a service configured in another's own terms, o
 making another's own calls, so it is about that service. Everything else asks.
 
 The torrent client's link to the tunnel is not here. It is
-[`network.via`](plugin-manifest-service.md#inside-another-services-network--networkvia)
+[`network.via`](plugin-manifest-service-network.md#inside-another-services-network--networkvia)
 on the client's own service, an ask of `network.egress-guard`, so a substitute egress
 guard takes the client inside its own network.
 
@@ -246,7 +246,7 @@ tag    = "0.18.0"
 digest = "sha256:9e1d…"
 ```
 
-A service declaring [`network.fenced`](plugin-manifest-service.md#fenced-from-every-private-address--networkfenced)
+A service declaring [`network.fenced`](plugin-manifest-service-network.md#fenced-from-every-private-address--networkfenced)
 runs inside a fence lemonfiber writes beside it (`ARCH-R363`), and this is the image that
 fence runs. It is pinned here, beside the parts, because the fence is not a part: no
 plugin declares it, and lemonfiber writes one for each fenced service. `image` is the

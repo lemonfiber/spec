@@ -42,6 +42,9 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | `config_path` is one absolute path, not `/`, and outside the data root | Path named, with what is permitted |
 | Every `mount.from` is a relative path inside the service's own mount tree, `./mounts/<id>`, with no `..`, no interpolation and none inside another of its sources | Mount named, with what is permitted |
 | Every `mount.to` and `tmpfs` entry is an absolute path, not `/`, outside `/data` where the service takes data, and no other mount's target | Mount named, with what is permitted |
+| `pictures` is declared by exactly one service of a plugin that provides `dashboard.show`, the one its speaker fronts or the speaker itself, and by none of any other plugin, and is held to `mount.to`'s rules | Service named, with what is permitted (`ARCH-R991`) |
+| `dashboard_icon` is a file name of lowercase letters, digits, `.` and `-` ending `.png` | Value named (`ARCH-R313`) |
+| Every file under `pictures/` is `<service id>.png` of a declared service, a regular file reached through no symbolic link, a PNG by its signature, 16 to 1024 pixels wide and high by its header, and at most 128 KiB | Path named, with the bound (`ARCH-R994`) |
 | Every `env` name is a variable's name and none of `TZ`, `PUID` and `PGID` | Variable named |
 | A `user_mode` table names two different variables' names, neither `TZ` nor one the service's `env` declares | Variable named |
 | Every `env` value is a constant, `{ setting, default }`, `{ url_of }` (with `files` and `native` only) or `{ secret }`, and nothing else | Variable named, with the four kinds |
@@ -51,7 +54,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | A `minted` secret's `of` names one of the plugin's own services, and no capture names it | Secret named |
 | `minted` is `true`, `"password"` or `"email"` | Secret named, with the three |
 | `lapses_s` is a positive whole number of seconds, declared only beside `recorded_with`, on a secret that is neither `minted` nor `carried_from`, whose `of` names a service an adapter speaking `owner.claim@1` fronts and whose id that adapter's `upstream` names | Secret named, with what is missing |
-| Every `{{secret:<id>}}` in a starting file names a `[[secret]]` the manifest declares whose `of` is one of the plugin's own services, its form is absent, `pbkdf2` or `bcrypt` (`ARCH-R406`), and the file is UTF-8; no service's files hold more than 16 placeholders in all | File and placeholder, or service, named |
+| Every `{{secret:<id>}}` in a starting file names a `[[secret]]` the manifest declares whose `of` is the service the file lies under or, where an adapter names that service as its `rehearsal`, the service this adapter `fronts` (`ARCH-R316`), its form is absent, `pbkdf2` or `bcrypt` (`ARCH-R406`), and the file is UTF-8; no service's files hold more than 16 placeholders in all | File and placeholder, or service, named |
 | `upstream` is declared only on a service that `speaks`, every field name is lowercase letters, digits and `_` starting with a letter, and every value is `{ secret }` naming a `[[secret]]` the manifest declares whose `of` is one of the plugin's own services | Service, field and secret named |
 | Every `stand_ins` host is a DNS name, or `*.` followed by one of at least two labels, that no party and no service of the plugin answers to, its file sits beneath the plugin's source and holds `port`, `tls`, `headers` and `answers` in their shapes within 64 KiB, no answer holding both `body` and `text` nor `text` without a `Content-Type` in `headers`, and a service whose file says `tls` declares `trusts`, an absolute path; the hosts the plugin's services reach on one port all say `tls` alike, one host on one port has one file, and no host on a port is one label beneath a `*.` host on that port (`ARCH-R950`) | Service and entry named |
 | Every `stand_in_env` name is upper-case letters, digits and `_` starting with a letter or `_`, is no variable lemonfiber writes and is not in the same service's `env`, and every host it names is in the `stand_ins` of that service or of the service it `fronts` and does not begin `*.` (`ARCH-R956`) | Service and variable named |
@@ -63,6 +66,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | Every `setting` is one the core publishes or in the plugin's own namespace | Setting named, with the namespace required |
 | Every `one_of` lists at least one value and no value twice, at most one reference to a setting declares it, and a reference's `default` is one of its setting's values unless it declares `recorded_with` | Variable and setting named, with the values (`ARCH-R348`) |
 | Every setting a `needs` names is one the same service reads and not the one the reference reads, and lists only values its choices hold where it declares them | Variable or secret named, with the setting (`ARCH-R348`) |
+| No `{{secret:<id>}}` in a starting file, or in a file that stands in for one in a recording, names a secret that declares `needs`, and every setting the `needs` of a secret in an adapter's `upstream` names is one that adapter reads | File, placeholder and secret named, or secret and setting (`ARCH-R998`) |
 | Every `url_of` names a core capability its service does not ask `each` of, and is held to every rule an `[[ask]]` is | Variable and capability named |
 | `user_mode` is `uid` where the service speaks a contract or is `confined` | Service named |
 | A `confined` service declares no `shape` | Service named |
@@ -72,6 +76,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | `accounts_in` is declared only on a service a speaker of `owner.claim@1` claims, and names other services of the same plugin, not the service itself, each declaring a `mount` | `service <id>.accounts_in` named, as `PLUGIN-3` (`ARCH-R987`) |
 | `network.via` names a capability in its closed set, one the service does not provide | Service and capability named, with the set |
 | `network` declares `via` or `fenced`, never both | Service named |
+| `network.internal` is `true` or a table of `setting`, `description`, `on` and `off` and nothing else: a setting in the manifest's own namespace that no variable and no other service of the manifest reads, and three texts a description may hold (`ARCH-R940`) | `service <id>.network` named, with the key and what it breaks (`ARCH-R995`) |
 | `shape` is declared only where that shape permits | `service <id>.shape` named |
 | Every `provides` entry is a published core name or namespaced with the plugin's id | Capability named, with the namespace required |
 | Every `[[proof]]` carries `id`, `title`, `expect`, `why` and exactly one of `request` and `run` | Proof and field named |

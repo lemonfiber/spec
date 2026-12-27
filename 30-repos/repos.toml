@@ -223,6 +223,16 @@ note = "linuxserver.io's WireGuard image writing its tunnel's configuration and 
 pinned_in = "wireguard"
 
 [[repo]]
+name = "lemonfiber-byparr"
+node = "byparrimage"
+group = "impl"
+label = "lemonfiber-byparr<br/>the offered challenge solver's image"
+spec = ["lemonfiber-byparr.md"]
+lang = "Dockerfile"
+note = "Byparr with its browser's launch counter off, asking for nothing outside as it starts; the byparr plugin runs it as its upstream and pins it"
+pinned_in = "byparr"
+
+[[repo]]
 name = "lemonfiber-fence"
 node = "fenceimage"
 group = "impl"
@@ -517,7 +527,7 @@ org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
-note = "Byparr as the solver for an indexer's bot protection, which the bundle offers and does not ship: an adapter image in front of the upstream's, so the train tags it"
+note = "Byparr as the solver for an indexer's bot protection, which the bundle offers and does not ship: the adapter speaking indexer.proxy beside lemonfiber-byparr's image, which it pins; builds the adapter's image, so the train tags it"
 plugin = "byparr"
 image = true
 
@@ -844,6 +854,11 @@ label = "image pinned by the ombi plugin"
 from = "lemonfiber-wireguard"
 to = "parts"
 label = "image pinned by the wireguard plugin"
+
+[[edge]]
+from = "lemonfiber-byparr"
+to = "parts"
+label = "image pinned by the byparr plugin"
 
 [[edge]]
 from = "lemonfiber-plugins"
