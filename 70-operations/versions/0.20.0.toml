@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 326 goals, seeded from the roadmap milestone this version serves;
+# 327 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -233,6 +233,8 @@
 # `E5-R14` has a release say first what somebody has to do or avoid because of it.
 # `ARCH-R997` has the commands a plugin's author runs refuse of its starting files what an
 # install refuses, so a plugin nobody can install is not offered.
+# `C6-R36` has a household service that answers only the addresses it is told answer at the
+# ones the household reaches it at, Homepage the first, by the user's decision of 2026-12-27.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -525,6 +527,7 @@ goals   = [
     "C10-R38",
     "C10-R39",
     "C6-R35",
+    "C6-R36",
     "G10-R22",
     "G10-R23",
     "G10-R24",

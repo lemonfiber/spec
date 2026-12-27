@@ -5,7 +5,7 @@ kind: feature
 area: C
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 labels: [security, web]
 relates: [A7, B6, C1, D6]
 ---
@@ -59,6 +59,16 @@ publish address the operator can pin to one interface — and a diagnostic that
 reports what is *actually* listening rather than what was intended (`C6-R17`,
 `C6-R13`). "Bound to the LAN" is the intent; "published on every interface unless
 you say otherwise" is the fact, and the fact is what gets written down.
+
+### A household service answers where the household opens it
+
+Some services answer only the addresses they are told, and refuse a request that names
+any other. That is a protection worth keeping: a page on the internet cannot have a
+browser in the house read such a service by pointing a name of its own at it. But a
+service told `localhost` alone is published to the house and answers nobody in it, and
+nothing on the screen says why. So lemonfiber tells each one where the household reaches
+it, and nothing more (`C6-R36`). An operator who opens it at another address adds that
+address, and the ones lemonfiber gave stay.
 
 ### Admin exposure requires authentication, enforced by refusal
 
@@ -209,6 +219,7 @@ listening, not what was intended.
 | A household service needs another service's administrative credential | Only for one operation that must answer at any hour, held alone, through fixed calls, and confined (`C6-R20`). Anything else keeps to the admin tier. |
 | The request service needs to reach the curators and the media server | Through the request gate, which holds the media server's credential and a request key on each curator's adapter, hands the request service only tokens of its own, answers a fixed list of calls and refuses the rest (`C6-R22`–`C6-R25`, `C6-R29`, `C6-R30`, [ADR-0032](../../../00-overview/decisions/0032-the-request-service-reaches-the-arrs-through-a-gate.md), [ADR-0060](../../../00-overview/decisions/0060-the-request-gate-asks-a-curator-over-its-contract.md)). |
 | The front door's address changes | Jellyfin's allowed origin changes with it (`C6-R21`). An empty list is never written, because Jellyfin reads it as every origin. |
+| The address recorded for the household, or the domain, changes | Each service that answers only the addresses it is told is told the new one, and answers the old one no longer unless the operator named it (`C6-R36`). |
 | A plugin's service is bound to the wrong tier | Caught the way every other wrong binding is caught: by checking what is actually listening against the policy (`C6-R13`), not by trusting what was declared. |
 
 ## Acceptance criteria
@@ -250,6 +261,7 @@ listening, not what was intended.
 | **C6-R33** | Each host of the request service's egress list MUST be read from the request service's source at the version the stack pins it at, naming each file and line it was read from, and the list MUST name that version; the plugin's checks MUST fail where the request service's pin names another version than the list was read at. |
 | **C6-R34** | lemonfiber MUST tell the request service, through its adapter, to reach the hosts of its egress list through its egress service and every service of the stack it reaches directly, `plex.tv` and `discover.provider.plex.tv` among them in `fronted` mode, and which hosts its egress carries, on every apply where what the request service holds differs from what it would be told; each such write MUST be rehearsed (`F13-R4`) and journalled (`E4-R1`), and the request service MUST be restarted after a write that changed what it holds (`ARCH-R497`). |
 | **C6-R35** | Replacing the certificate paired phones pin MUST be read before it is done. Asked bare, the core MUST replace nothing and MUST answer the certificate presented now in the form a phone compares (`N1-R73`), that every paired phone will refuse the machine until it is paired again (`C6-R19`), the device keys and push endpoints registered, that a browser reaching a surface over that certificate will meet a new one, and an offer naming the fingerprint to be replaced. The yes MUST carry that offer and the operator password in one request, and MUST be refused with a code of its own where the certificate changed since the offer; a bare confirm MUST NOT be a yes. Every surface that replaces it, the command line included, MUST go through that offer. A replacement MUST be journaled as not reversible, MUST raise an operator alert, and MUST answer the new pairing material (`N1-R62`), which the surface MUST show at once with its QR code (`G1-R15`). |
+| **C6-R36** | A household service that answers only the addresses it is told MUST be told, without the operator setting anything, this machine's own name `localhost`, the address recorded as `lan-host`, each with the port the service is published at, and the service's own name under the recorded domain where that is one a network resolves ([`G5-R16`](../g-ux/g5-front-door.md)). It MUST be told beside them each address the operator names for it, and MUST be told them again when the address, the domain or what the operator names changes. It MUST NOT be told a value that has it answer every address, the operator's own among them, so any other address stays refused. |
 
 **Affected repos** (`GOV-R7`): `lemonfiber` writes every Compose entry
 (`ARCH-R224`), so it publishes the household tier on a configurable address; it
@@ -264,7 +276,9 @@ network, mints the gate's tokens and writes its files. Under `C6-R31`–`C6-R34`
 `lemonfiber-egress` builds the egress image the gate and Seerr are carried out by,
 `lemonfiber-plugins/seerr` declares the hosts Seerr reaches and its features' settings and writes
 Seerr's proxy, and `lemonfiber` writes the list, keeps Seerr off every route off
-the host, tells Seerr its proxy and restarts it, and names each closed feature.
+the host, tells Seerr its proxy and restarts it, and names each closed feature. Under
+`C6-R36`, `lemonfiber-plugins/homepage` declares which of its values holds the addresses
+it answers, and `lemonfiber` writes them.
 
 ## Related
 
