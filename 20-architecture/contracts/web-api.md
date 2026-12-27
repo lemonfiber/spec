@@ -811,7 +811,9 @@ again, the payload's type and how an instant is written — are on
 | **ARCH-R58** | An SDK's contract types MUST be generated from the artefact; hand-written response shapes MUST NOT be used. |
 | **ARCH-R59** | The per-run token MUST be sent in the `X-Lemonfiber-Token` header. |
 | **ARCH-R60** | A client MUST refuse a base address that does not resolve to a loopback address unless `ARCH-R99`'s condition is met, and MUST NOT refuse a loopback address for being named rather than numeric. |
+| **ARCH-R999** | A client that resolves a host name itself MUST resolve it once, when the address is given to it, MUST accept it without a certificate pin only where every address it resolved to is loopback, and MUST then connect to those addresses and to no other, asking for the stack there by the name. It MUST NOT send a request for an address without a pin through a proxy. A client whose caller's own `fetch` resolves the name cannot see what it resolves to: it meets `ARCH-R60` by the name alone, and MUST accept no name but `localhost` and, in a browser, a name under it. |
 | **ARCH-R61** | The event stream MUST emit a heartbeat at least every 15 seconds, and a client MUST treat twice that in silence as a broken stream. |
+| **ARCH-R1000** | A client MUST refuse an event stream once one event's data, or one line that has not ended, is longer than 16,777,216, counted in the stream's bytes or in the characters they decode to, with an error naming that limit, and MUST NOT limit how much a stream carries in all. |
 | **ARCH-R62** | Every event MUST carry an `id`, and a resuming client MUST send the last one it saw as `Last-Event-ID`. |
 | **ARCH-R63** | A client MUST expose a payload typed by its `kind`, never as an untyped value. |
 | **ARCH-R64** | The contract artefact MUST be published with every release, and an SDK MUST vendor it from an exact revision recorded beside the copy. |
