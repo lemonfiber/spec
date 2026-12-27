@@ -18,16 +18,17 @@
 # builds on (ARCH-R285). A revision recorded so says it ships nothing, as the job's
 # `unpinned` output, a warning and its summary, and every bundle and train tag refuses
 # it (`first_pin.py`). Before anything is started, every port the change has the manifest
-# publish is held to be published by no other first-party plugin (REPO-R122, `ports.py`). Before any recording, each service that speaks a contract is started
-# as lemonfiber runs an adapter and asked its `about`, from the image this tree builds where
-# it runs this repository's own and from its pin otherwise, and the contracts it names are
-# held to the ones its manifest names, minor included (ARCH-R508, REPO-R120, `spoken.py`).
-# A Dockerfile that builds an adapter no service speaking a contract runs is refused there,
-# except in the change that adds the adapter, whose base commit builds none: its first image
-# is published once that change merges. In that change it stands in for nothing, every service runs its
-# pin, and the revision says it ships nothing. The recordings are taken by lemonfiber's own
-# `plugin record --check`, by the lemonfiber the `plugin` job built or fetched, handed on
-# rather than built twice.
+# publish is held to be published by no other first-party plugin (REPO-R122, `ports.py`).
+# Before any recording, each service that speaks a contract is started as lemonfiber runs
+# an adapter and asked its `about`, from the image this tree builds where it runs this
+# repository's own and from its pin otherwise, and the contracts it names are held to the
+# ones its manifest names, minor included (ARCH-R508, REPO-R120, `spoken.py`). A
+# Dockerfile that builds an adapter no service speaking a contract runs is refused there,
+# except in the change that adds the adapter, whose base commit builds none: its first
+# image is published once that change merges. In that change it stands in for nothing,
+# every service runs its pin, and the revision says it ships nothing. The recordings are
+# taken by lemonfiber's own `plugin record --check`, by the lemonfiber the `plugin` job
+# built or fetched, handed on rather than built twice.
 #
 # Both are skipped by a job-level condition where `what changed` found only paths no
 # part of the verdict reads (Q-R76), and run wherever that could not be decided.

@@ -34,11 +34,11 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import orgs
 import spoken
 
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = "plugin.toml"
 HELD_AT = "https://raw.githubusercontent.com/{repository}/main/" + MANIFEST
 #: How long it waits before each further try, in seconds.
@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         if not added:
             print("It publishes no port it did not publish before.")
             return 0
-        held = others(orgs.load(HERE.parent / orgs.REGISTRY), args.repository)
+        held = others(orgs.load(ROOT / orgs.REGISTRY), args.repository)
         with ThreadPoolExecutor(AT_ONCE) as reading:
             manifests = list(reading.map(fetched, held))
     except (OSError, ValueError, Unread) as why:
