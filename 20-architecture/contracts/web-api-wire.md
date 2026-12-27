@@ -31,6 +31,19 @@ A host name is accepted only if it resolves to a loopback address. Refusing the 
 printed address may contain. Refusing a name that resolves *off* loopback is the
 protection that matters, and resolving before connecting is what provides it.
 
+Resolving provides it only where the connection goes to what was resolved. A name asked
+for a second time may be answered otherwise, and one that stands for this machine over
+IPv4 may stand for another over IPv6. So a client that resolves a name does it once and
+connects to the addresses it checked, and gives a request that no pin holds to no proxy,
+since a proxy decides where a request goes (`ARCH-R999`).
+
+`sdk-ts` hands its request to the `fetch` its caller gave it, which resolves the name, and
+never sees the answer. It judges the name instead. `localhost` is accepted everywhere: what
+holds it on this machine is the platform's own resolver. A name under it, as
+`stack.localhost`, is accepted in a browser alone, which is left to keep such names on this
+machine; elsewhere the system's resolver may ask the network for one. Neither is a check
+the client makes, so an address written in numbers is the one that needs nobody's word.
+
 That protection is against a browser: a page the operator visits cannot read a
 cross-origin response, but it can send a request the server acts on, and DNS
 rebinding defeats a naive origin check. A page has no pin to offer and never
@@ -53,6 +66,17 @@ The server emits a comment line at least every **15 seconds** when nothing else 
 been sent. A client treats the stream as broken once **twice** that has passed in
 silence, which tolerates one missed beat without pretending a dead connection is a
 quiet one.
+
+### The size of an event
+
+A client holds a line until it ends and an event until a blank line does, so a stream that
+ends neither would be held without a bound. One event's data, and one line that has not
+ended, is 16,777,216 long at most; past that the client refuses the stream and names the
+limit (`ARCH-R1000`). `sdk-rust` and `sdk-php` count the stream's bytes, `sdk-python` and
+`sdk-ts` the characters they decode to. Each is counted on its own and given back as it
+ends, so a stream may run for as long as it likes. Once an SDK's reader is held to
+Lunarlight's vectors it counts bytes, and refuses at the two further points
+[that page](../lunarlight.md#what-an-sdks-event-stream-reader-changes) lists.
 
 ### Resumption
 
