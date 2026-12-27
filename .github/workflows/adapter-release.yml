@@ -19,7 +19,9 @@
 # A tag already published is kept, never moved. A commit on `main` whose adapter
 # service still runs `ghcr.io/lemonfiber/<id>-adapter`, the name the adapter had before
 # its repository moved to lemonfiber-plugins, publishes all the same, and nothing pins
-# it until the manifest names the image it is published as; a tag is refused there.
+# it until the manifest names the image it is published as; a tag is refused there. So is a
+# tag of a revision whose manifest declares no adapter service yet, which ships nothing
+# (REPO-R120), while a commit on `main` publishes the image that service first pins.
 #
 # The manifest names the adapter by digest, so the digest reaches it after the publish:
 # `manifest-pin`, called with `pin: adapter`, updates one rolling pull request on the
@@ -69,6 +71,24 @@ env:
   SBOM_SCANNER: docker/buildkit-syft-scanner:1.12.0@sha256:ae4f3b554449e7e25548e7d8ccc029d17357348e30c6e3df01b92bc93654d6a9
 
 jobs:
+  # What `main` holds, judged once more after each merge: two pull requests green apart can
+  # merge into recordings taken from an image the manifest no longer pins (ARCH-R988). It
+  # holds nothing back, so a fix is published as any commit is.
+  conforms:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_owner == 'lemonfiber-plugins'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: conformance
+      - name: Every conformance recording on main, held to the core's one judge
+        run: cargo test --locked --test conformance
+
   settle:
     if: github.event_name == 'push' && github.repository_owner == 'lemonfiber-plugins'
     runs-on: ubuntu-latest
@@ -144,6 +164,8 @@ jobs:
                   print(f"::notice::the manifest's adapter service still runs {legacy}, so nothing will pin {image}")
               elif named != [image]:
                   sys.exit(f"::error::the manifest's adapter service does not name {image}")
+          elif tagged:
+              sys.exit(f"::error::plugin.toml declares no adapter service yet, so this revision ships nothing and {tag} publishes nothing (REPO-R120)")
           else:
               print(f"::notice::plugin.toml declares no adapter service yet, so nothing will pin {image}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:

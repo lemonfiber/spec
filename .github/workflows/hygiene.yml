@@ -493,10 +493,13 @@ jobs:
       # of a second otherwise. A link that is wrong still fails on its first
       # answer, since a 404 or 410 is not retried. Like `--accept`, these beat a
       # caller's `lychee.toml`.
+      # The Scorecard badge is passed over: it is a picture drawn by a service that is
+      # not ours, and the page it links to on scorecard.dev is still checked. An
+      # `--exclude` here adds to the `exclude` list of a caller's `lychee.toml`.
       - name: lychee link check
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: "--no-progress --max-retries 5 --retry-wait-time 4 --accept 200,206,429,500..=599 ."
+          args: "--no-progress --max-retries 5 --retry-wait-time 4 --accept 200,206,429,500..=599 --exclude '^https://api[.]scorecard[.]dev/' ."
           fail: true
 
   invite:

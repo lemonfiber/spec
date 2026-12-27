@@ -168,6 +168,55 @@ class TheRecord(unittest.TestCase):
         self.assertIn("is not what this run writes", done.stdout)
 
 
+class Conforms(unittest.TestCase):
+    """Every plugin's conformance recordings are held to `plugin conform`, by the lemonfiber
+    the reader holds, and the job fails where it does (ARCH-R988)."""
+
+    NAMED = "Every conformance recording, held to the core's one judge"
+
+    def conforms(self, verdict: int, held: bool = True) -> tuple[int, list[str], str]:
+        root = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        said = root / "said"
+        lemonfiber = root / "a lemonfiber"
+        lemonfiber.write_text(
+            f'#!/bin/sh\nprintf "%s\\n" "$@" > "{said}"\necho judged\nexit {verdict}\n', encoding="utf-8"
+        )
+        lemonfiber.chmod(0o755)
+        reader = root / ".github" / "reader"
+        reader.mkdir(parents=True)
+        answer = f"return {str(lemonfiber)!r}" if held else "raise SystemExit('no lemonfiber')"
+        (reader / "reader.py").write_text(f"def binary():\n    {answer}\n", encoding="utf-8")
+        done = subprocess.run(
+            ["bash", "-e", "-c", step("plugin", self.NAMED)],
+            cwd=root,
+            env={"PATH": os.environ["PATH"], "READER": ".github/reader"},
+            capture_output=True,
+            text=True,
+        )
+        asked = said.read_text(encoding="utf-8").splitlines() if said.exists() else []
+        return done.returncode, asked, done.stdout
+
+    def test_the_judge_is_asked_of_the_plugins_own_directory_and_heard(self):
+        self.assertEqual(self.conforms(0), (0, ["plugin", "conform", "."], "judged\n"))
+
+    def test_a_plugin_that_does_not_conform_fails_the_job(self):
+        self.assertEqual(self.conforms(1), (1, ["plugin", "conform", "."], "judged\n"))
+
+    def test_a_run_that_holds_no_lemonfiber_judges_nothing_and_fails(self):
+        self.assertEqual(self.conforms(0, held=False), (1, [], ""))
+
+    def test_it_runs_for_every_plugin_whatever_the_steps_before_it_found(self):
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["plugin"]["steps"]
+        names = [one.get("name") for one in steps]
+        judging = steps[names.index(self.NAMED)]
+        self.assertEqual(judging["if"], "${{ success() || failure() }}")
+        self.assertNotIn("continue-on-error", judging)
+        self.assertGreater(
+            names.index(self.NAMED), names.index("The lemonfiber targets.toml names, and what it says of this plugin")
+        )
+
+
 class HandedToLive(unittest.TestCase):
     """The live run reads with the lemonfiber the verdict read with, kept in `.lemonfiber/`."""
 
@@ -235,7 +284,7 @@ class TheStandIn(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         said = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").split())
         self.unpinned = said.get("unpinned") == "true"
-        self.assertFalse(tooling.exists())
+        self.assertTrue(tooling.exists(), "the tooling is kept for the step that asks each adapter")
         return said.get("as", ""), (self.bin / "asked").exists()
 
     def test_a_part_built_here_stands_in_for_its_own_service(self):
@@ -360,6 +409,115 @@ digest = "{self.UPSTREAM}"
 speaks = ["stream.guard@1"]
 """
         self.assertEqual(self.stands_in(manifest), ("", False))
+
+
+class ItsPorts(unittest.TestCase):
+    """The ports a plugin publishes are held to every other first-party plugin's before
+    anything is started, with the registry they are listed in (REPO-R122)."""
+
+    NAMED = "Every port the change publishes, which no other first-party plugin publishes"
+
+    def test_it_is_asked_for_this_repository_and_fails_the_job_where_a_port_is_taken(self):
+        for verdict in (0, 1, 2):
+            with self.subTest(verdict=verdict):
+                root = pathlib.Path(tempfile.mkdtemp())
+                self.addCleanup(shutil.rmtree, root, True)
+                (root / "tooling" / "scripts").mkdir(parents=True)
+                (root / "tooling" / "scripts" / "ports.py").write_text(
+                    f"import sys\nprint(*sys.argv[1:])\nsys.exit({verdict})\n", encoding="utf-8"
+                )
+                env = {
+                    "PATH": os.environ["PATH"],
+                    "REPOSITORY": "lemonfiber-plugins/grafana",
+                    "BASE": "",
+                    "PULL_HEAD": "3a3a",
+                    "TOOLING": str(root / "tooling"),
+                }
+                done = subprocess.run(
+                    ["bash", "-e", "-c", step("live", self.NAMED)], cwd=root, env=env, capture_output=True, text=True
+                )
+                self.assertEqual((done.returncode, done.stdout), (verdict, "--repository lemonfiber-plugins/grafana --base  --pull-head 3a3a\n"))
+
+    def test_the_script_and_the_registry_are_taken_before_and_nothing_is_started_yet(self):
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]
+        names = [one.get("name") for one in steps]
+        tooling = names.index("The workflow's own tooling, at the commit it runs")
+        self.assertLessEqual(
+            {"scripts/ports.py", "scripts/orgs.py", "30-repos/repos.toml"},
+            set(steps[tooling]["with"]["sparse-checkout"].split()),
+        )
+        self.assertLess(tooling, names.index(self.NAMED))
+        self.assertLess(names.index(self.NAMED), names.index("The image this tree builds"))
+
+
+class WhatItSpeaks(unittest.TestCase):
+    """Each service that speaks a contract is asked its `about` before any recording is
+    taken, from the image the step before built where it built one, and the workflow's
+    own tooling is gone afterwards whatever it found (REPO-R120)."""
+
+    def asks(self, built: str, verdict: int) -> tuple[int, list[str], bool]:
+        root = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        tooling = root / ".spec-tooling"
+        (tooling / "scripts").mkdir(parents=True)
+        said = root / "said"
+        (tooling / "scripts" / "spoken.py").write_text(
+            f"import sys\nopen({str(said)!r}, 'w').write('\\n'.join(sys.argv[1:]))\nsys.exit({verdict})\n",
+            encoding="utf-8",
+        )
+        env = {
+            "PATH": os.environ["PATH"],
+            "REPOSITORY": "lemonfiber-plugins/sonarr",
+            "TOOLING": str(tooling),
+            "BUILT": built,
+            "BASE": "",
+            "PULL_HEAD": "3a3a",
+        }
+        done = subprocess.run(
+            ["bash", "-c", step("live", "What each service that speaks a contract says it speaks")],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        return done.returncode, said.read_text(encoding="utf-8").split("\n"), tooling.exists()
+
+    def test_the_image_built_here_is_handed_on_and_the_tooling_removed(self):
+        self.assertEqual(
+            self.asks("first-party-live-built", 0),
+            (0, ["--repository", "lemonfiber-plugins/sonarr", "--built", "--base", "", "--pull-head", "3a3a"], False),
+        )
+
+    def test_where_nothing_was_built_none_is_handed_on(self):
+        self.assertEqual(
+            self.asks("", 0),
+            (0, ["--repository", "lemonfiber-plugins/sonarr", "--base", "", "--pull-head", "3a3a"], False),
+        )
+
+    def test_it_is_told_the_commit_each_event_changes_from_and_the_history_is_checked_out(self):
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]
+        asking = next(one for one in steps if one.get("name") == "What each service that speaks a contract says it speaks")
+        self.assertEqual(asking["env"]["BASE"], "${{ github.event.merge_group.base_sha || github.event.before }}")
+        self.assertEqual(asking["env"]["PULL_HEAD"], "${{ github.event.pull_request.head.sha }}")
+        self.assertEqual(steps[0]["with"], {"persist-credentials": False, "fetch-depth": 0, "filter": "blob:none"})
+
+    def test_an_adapter_saying_otherwise_fails_the_job_and_the_tooling_still_goes(self):
+        status, _, kept = self.asks("first-party-live-built", 1)
+        self.assertEqual((status, kept), (1, False))
+
+    def test_the_image_handed_on_is_tagged_as_the_script_asks_it(self):
+        import spoken
+
+        self.assertIn(f"docker build -q -t {spoken.BUILT} .", step("live", "The image this tree builds"))
+        self.assertIn(f"image={spoken.BUILT}", step("live", "The image this tree builds"))
+
+    def test_it_is_asked_before_any_recording_is_taken(self):
+        steps = [one.get("name") for one in yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]]
+        self.assertLess(
+            steps.index("What each service that speaks a contract says it speaks"),
+            steps.index("Every recording, taken again from them"),
+        )
+        self.assertGreater(steps.index("What each service that speaks a contract says it speaks"), steps.index("The image this tree builds"))
 
 
 if __name__ == "__main__":
