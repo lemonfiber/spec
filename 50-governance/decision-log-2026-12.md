@@ -384,6 +384,12 @@ now lives in this specification. How a decision is recorded is in the
 | Homepage answers at the machine's own name on the local network too, `<machine>.local`, wherever lemonfiber hands the household that name, as it does on a Mac and on Windows. Without it Homepage refused the very link lemonfiber gave out. The user chose this as an addition to the choice above | [C6-R36](../10-functional/features/c-trust/c6-web-security.md), [ARCH-R1007](../20-architecture/contracts/plugin-manifest.md) |
 | A one-off run the core makes of one image itself, as a start does to ask the engine whether it holds a fence's rules, is run again where the engine could not fetch that image: the image the core names counts as the one the output names, since the engine names none where a layer is cut off. A run whose container was created is never made again, and once every try has failed the same act waits no more for that image, so nobody sits through the same waits for each question. A start such a run stopped keeps its own refusal, with the rate limit as its cause where that was why. Decided by main, 2026-12-27 | [B2-R22, B2-R24](../10-functional/features/b-running/b2-lifecycle.md) |
 
+## 2026-12-28
+
+| Decision | Where it lives |
+|---|---|
+| The dashboard's page, and not the adapter in front of it, joins the network of each ask of `dashboard.show`, alone with the one service it shows the status of. The page's own server makes that check and found no service on the adapter's networks, so every check failed, and on Homepage the waiting checks could keep the pictures from drawing. The page then reaches each service it shows, 14 in the default stack and 15 with torrents, and each of them the page, on any port they listen on; no service gains a path to another. The user chose this over the page and the adapter both joining, and over a page that checks only what it already reached. Decided by the user, 2026-12-28 | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R242`) |
+
 ## Related
 
 - [Decision log](decision-log.md)
