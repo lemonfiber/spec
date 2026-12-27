@@ -87,18 +87,22 @@ telling, exactly as it does for the core's own alerts (`B9-R5`), and a failure o
 problem is told as `problem` and an import or an addition as `completion`.
 
 **Where a filler reaches it.** A container reaches this machine as `host.docker.internal`, so
-the address seed hands each filler is `https://host.docker.internal:<port>/api/notify/events`,
-at the port the web surface was last served encrypted on where a container reaches it: on the
-network, or on an engine that forwards that name to this machine's own loopback. It is handed
-with the digest of the certificate the surface presents, which the adapter pins, so the key it
-sends crosses no connection in clear and reaches nothing but this core. The surface answers
-that name at this door and at the metrics query endpoint a renderer reads (`ARCH-R548`), and
-at no other. `LEMONFIBER_EVENTS_ADDRESS`, an `https` address the
-web surface is reached at, takes the place of `host.docker.internal` and its port, with the
-same certificate pinned. Where neither exists, seed asks no filler and says why. On an engine
-that does not resolve `host.docker.internal` by itself, each adapter asked for `events` is
-told it is the engine's host gateway, as is a filler of `metrics.render`, and no other service
-is (`ARCH-R409`).
+the address seed hands each filler is `https://host.docker.internal:<port>/api/notify/events`.
+The port is that of a listener of its own, which serves this door and the metrics query
+endpoint a renderer reads (`ARCH-R548`) and answers everything else `404`, so a container that
+reaches it reaches neither the console nor its sign-in. It runs while the web surface is served
+encrypted, on the address containers reach this machine at and the household's network does not,
+wherever the engine has one, so the web surface itself need not be on the network for the
+stack to tell the core anything. The port stays the same from run to run, and a filler is handed
+it again at each seed. The address goes with the digest of the certificate the surface presents,
+which the adapter pins, so the key it sends crosses no connection in clear and reaches nothing
+but this core. `LEMONFIBER_EVENTS_ADDRESS`, an `https` address the web surface is reached at,
+takes the place of `host.docker.internal` and its port, with the same certificate pinned; only
+then does the web surface answer the two paths, by that address. Where neither exists, seed asks
+no filler and says why. On an engine that does not resolve `host.docker.internal` by itself, each
+adapter asked for `events` is told it is the engine's host gateway, as is a filler of
+`metrics.render`, and no other service is (`ARCH-R409`). One that runs behind a fence reaches it
+only where the operator allows its plugin to (`ARCH-R990`).
 
 The core delivers each alert worth telling to every back-end that is not held, each on its own,
 so one that fails costs the others nothing (`B9-R7`). It speaks each kind itself: ntfy, gotify,
