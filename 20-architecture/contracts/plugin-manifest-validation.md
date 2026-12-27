@@ -75,6 +75,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | `accounts_in` is declared only on a service a speaker of `owner.claim@1` claims, and names other services of the same plugin, not the service itself, each declaring a `mount` | `service <id>.accounts_in` named, as `PLUGIN-3` (`ARCH-R987`) |
 | `network.via` names a capability in its closed set, one the service does not provide | Service and capability named, with the set |
 | `network` declares `via` or `fenced`, never both | Service named |
+| `network.internal` is `true` or a table of `setting`, `description`, `on` and `off` and nothing else: a setting in the manifest's own namespace that no variable and no other service of the manifest reads, and three texts a description may hold (`ARCH-R940`) | `service <id>.network` named, with the key and what it breaks (`ARCH-R995`) |
 | `shape` is declared only where that shape permits | `service <id>.shape` named |
 | Every `provides` entry is a published core name or namespaced with the plugin's id | Capability named, with the namespace required |
 | Every `[[proof]]` carries `id`, `title`, `expect`, `why` and exactly one of `request` and `run` | Proof and field named |

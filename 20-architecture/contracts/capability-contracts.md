@@ -375,7 +375,7 @@ fails that one wiring with what the curator said. Neither stops the rest of the 
 control server, as Gluetun does, says so over it, and its adapter asks it there. A guard
 that runs none, such as linuxserver.io's WireGuard image, has nobody to ask, so its adapter
 sits inside the guard's network namespace with no privilege of its own
-([`network.fronted`](plugin-manifest-service.md#inside-the-guard-it-fronts--networkfronted))
+([`network.fronted`](plugin-manifest-service-network.md#inside-the-guard-it-fronts--networkfronted))
 and reads the tunnel's interface there: the tunnel is up where the interface exists and the
 bytes it has received grew within the last 210 seconds (`ARCH-R920`).
 
