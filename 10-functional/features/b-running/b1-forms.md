@@ -120,7 +120,8 @@ either way (`B1-R21`).
 The footprint is the stack's estimate, not a measurement. Each service may declare
 the memory it expects to need; a form's footprint is the sum over the services it
 would start, and the services that declare nothing are named beside it, so a sum
-that is short says so.
+that is short says so. A service behind a fence (`ARCH-R363`) brings a second
+container, which holds under 1 MiB at rest, so the sum counts 1 MiB for each.
 
 ### What is running names what brought it
 
@@ -227,7 +228,7 @@ operator would notice is a form of their own the app does not believe exists.
 | **B1-R15** | Which profiles require a configured provider MUST be declared by the bundle or the stack manifest declaring the profile; lemonfiber MUST NOT identify them by name. |
 | **B1-R16** | Status MUST name, for each service, every active form whose closure holds it, and MUST NOT name a superseded form. |
 | **B1-R17** | Status MUST report each service an active form's closure filtered out, with the provider it needs and the forms that asked for it. |
-| **B1-R18** | A service MAY declare the memory it expects to need; a form's introspection MUST report the sum over the services it would start as the stack's estimate, MUST name the services that declare none, and MUST NOT present it as a measurement. |
+| **B1-R18** | A service MAY declare the memory it expects to need; a form's introspection MUST report the sum over the services it would start as the stack's estimate, counting 1 MiB more for the fence of each that runs behind one, MUST name the services that declare none, and MUST NOT present it as a measurement. |
 | **B1-R19** | Where a form is active, the condition status reports for the whole stack MUST be worked out over the services the active forms hold and those present, and MUST NOT count a service that is neither. |
 | **B1-R20** | Status MUST NOT list among its services a service an active form's closure filtered out while that service is not present; it is reported as filtered (`B1-R17`). |
 | **B1-R21** | A form's introspection MUST name, among the services it would start, those already running, and MUST NOT present one of them as a service that starting the form would bring up; where what is running could not be read, it MUST say so rather than present every service as one that would start. |
