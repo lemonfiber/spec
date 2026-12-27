@@ -218,6 +218,15 @@ off         = "Homepage may ask GitHub whether a newer Homepage is out, and reac
 A service that must never reach outside declares `true`, and a rehearsal sibling may
 declare nothing else (`ARCH-R554`).
 
+## Reaching the core from behind a fence
+
+**A service behind a fence does not reach the core by itself.** One that speaks a capability
+with an `events` operation, or fills `metrics.render`, is refused at install unless the
+operator allows its plugin to reach the core (`ARCH-R990`), and no manifest can ask for that.
+A release before 0.23.0 does neither: it installs such a service, its events and its metrics
+queries are refused by the fence, and nothing says so. This holds for `fenced`, for `internal`
+and for a confined service that publishes a port.
+
 ## Related
 
 - [The `[[service]]` table](plugin-manifest-service.md) — the service whose network this is
