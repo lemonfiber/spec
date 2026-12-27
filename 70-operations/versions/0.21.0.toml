@@ -1,6 +1,6 @@
 # More glue — queue self-healing, library cleanup, transcoding and playback statistics.
 #
-# 67 goals, seeded from the roadmap milestone this version serves;
+# 68 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `H5-R1` to `H5-R15` moved to 0.19.0 with the queue's read (ADR-0063), by the maintainer's
 # decision of 2026-11-08.
@@ -20,6 +20,8 @@
 # logs, by the maintainer's decision of 2026-12-13.
 # `ARCH-R995` and `ARCH-R996` let a setting hold a service inside the stack, off until the
 # operator turns it on, Homepage's the first, by the user's decision of 2026-12-26.
+# `ARCH-R998` keeps a secret its settings do not need out of an adapter's `upstream.json` and
+# out of every starting file, by main's decision of 2026-12-27.
 version = "0.21.0"
 milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: self-healing, cleanup, transcoding, statistics"
@@ -94,6 +96,7 @@ goals   = [
     "ARCH-R556",
     "ARCH-R995",
     "ARCH-R996",
+    "ARCH-R998",
 ]
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.

@@ -481,6 +481,9 @@ api_key = {{secret:upstream-key}}
   [`rehearsal`](#rehearsal--a-second-instance-the-adapter-configures), whose files may also
   name a secret of the service that adapter `fronts`. A credential that crosses is another
   service's and stays out of this plugin's files.
+- **None that declares `needs`.** A starting file is written once, and a setting that
+  changes later does not write it again, so a secret read only under some settings'
+  values goes in the service's environment or an adapter's `upstream` (`ARCH-R998`).
 - **Held as a secret is.** A file holding one is readable by the service's owner alone,
   and it is recorded, diffed and shown with the placeholder where the value is.
 - **Text, and one syntax.** A file with a placeholder is UTF-8, and any other form, or a

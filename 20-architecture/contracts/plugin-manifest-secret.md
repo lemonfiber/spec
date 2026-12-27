@@ -51,7 +51,10 @@ does: the egress guard's WireGuard key is asked for only where `gluetun:vpn-type
 `needs` is not met, nobody is asked for the secret and it is not written, though a value already held is kept
 (`ARCH-R349`); where it is met and no value is held, the service waits for it, named
 (`ARCH-R351`). A secret handed to an adapter in its `upstream` holds the adapter back as one
-in a service's environment holds that service (`ARCH-R932`). A value captured or entered is held in the secret store in
+in a service's environment holds that service (`ARCH-R932`), and its field is left out of
+`upstream.json` while its `needs` are not met. A starting file names no secret that declares
+`needs`: it is written once, before a setting changes, and a hash of a value nobody gave is a
+password anybody can use (`ARCH-R998`). A value captured or entered is held in the secret store in
 the plugin's namespace, as `<plugin id>:<secret id>`. An assembled part's plugin id is its
 service's, so the egress guard's key is `gluetun:wireguard-key` whether the bundle
 assembles the part or installs it. Of an assembled part's secrets, only one the operator
