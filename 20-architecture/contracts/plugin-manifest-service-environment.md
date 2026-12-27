@@ -23,7 +23,7 @@ DATABASE_URL          = { secret = "db-password", within = "postgres://trackarr:
 | Value | Written as |
 |-------|------------|
 | A string, an integer or a boolean | A constant: the value exactly as declared |
-| `{ setting = "<name>", default = <constant> }`, with `recorded_with` where only the operator holds it, `was` where an earlier release kept it in the stack's environment file, `one_of` where the service accepts only some values and `needs` where it is read only beside other settings' values | The operator's value for that setting, or the default where none is recorded; nothing where its `needs` are not met |
+| `{ setting = "<name>", default = <constant> }`, with `reached_at` where it holds the addresses the service answers at, `recorded_with` where only the operator holds it, `was` where an earlier release kept it in the stack's environment file, `one_of` where the service accepts only some values and `needs` where it is read only beside other settings' values | The operator's value for that setting, or the default where none is recorded; nothing where its `needs` are not met |
 | `{ url_of = "<capability>" }`, with `files` and `native` where needed | `http://<service>:<port>`: the service the ask reaches, at the port it `listens` on |
 | `{ secret = "<name>" }`, with `within` where the service reads it inside a URL | The value of the `[[secret]]` the manifest declares by that name, or the URL `within` names with that value in place of `{secret}`, in a file of the service's own and never in the project |
 
@@ -171,6 +171,26 @@ one of its setting's values unless it declares `recorded_with`, and every settin
 reads, listing only values that setting's choices hold where it declares them. A
 manifest failing any is refused naming the variable or the secret and the setting
 (`ARCH-R348`).
+
+**A setting may hold the addresses its service answers at.** Some services refuse a
+request that names an address they were not told, which keeps a page on the internet from
+reading them through a browser in the house. `reached_at = true` on such a setting's
+reference has lemonfiber fill in where the household reaches the service, so nobody has to
+work that out; what the operator records is added to it:
+
+```toml
+[service.env.HOMEPAGE_ALLOWED_HOSTS]
+setting     = "homepage:allowed-hosts"
+default     = ""
+reached_at  = true
+description = "Other addresses you open this page at, with a comma between them, such as home.example.org or 192.0.2.7:3000. The ones lemonfiber gives your household already work."
+```
+
+With `lan-host` at `192.0.2.7` and the domain `home.arpa`, Homepage is written
+`localhost:3000,192.0.2.7:3000,home.home.arpa`. On a machine lemonfiber hands the household
+by its own name, `<machine>.local:3000` stands there too, read from what composes that
+address. The operator may still record `*`, on its own, and is told that the service then
+answers at any address (`ARCH-R1007`).
 
 **A value outside the choices is refused by name.** A setting's choices are the values
 its `one_of` lists whose `needs` the other settings' values meet. Setting a value that is
