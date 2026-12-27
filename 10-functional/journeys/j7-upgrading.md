@@ -24,6 +24,12 @@ $ lemonfiber update stack --check
     A backup will be taken automatically before updating.
 ```
 
+Updating lemonfiber itself changes only lemonfiber. Its plugins keep running at the copies
+they were installed from, and the update of the stack is what brings them along
+(`ARCH-R1002`). Until then `up` and the doctor name each one that is behind, and nothing
+stops working (`ARCH-R1004`). Only the two guards, the request gate and the decline service,
+come along by themselves at the next start (`ARCH-R1003`).
+
 ## The one genuinely irreversible operation
 
 The \*arrs migrate their SQLite schema on first start, and **there is no
