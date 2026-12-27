@@ -6,9 +6,6 @@ exclude = [
   # rather than by accepting 403 everywhere — a blanket 403 would also pass a link
   # that had genuinely gone, which is the one thing this check exists to catch.
   "^https://opensource\\.org/",
-  # The scorecard badge is drawn by a service that at times takes longer to answer than the
-  # check waits. The page the badge links to, on scorecard.dev, is still checked.
-  "^https://api\\.scorecard\\.dev/",
 ]
 exclude_loopback = true
 # There is deliberately no `accept` list here.

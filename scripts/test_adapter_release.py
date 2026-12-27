@@ -54,9 +54,27 @@ class Called(unittest.TestCase):
         self.assertEqual(JOBS["build"]["if"], "needs.settle.outputs.publish == 'yes'")
 
 
+class Conforms(unittest.TestCase):
+    """What `main` holds after a merge is judged by the plugin's own conformance test."""
+
+    def test_every_push_to_main_is_judged_a_pin_alone_included(self):
+        self.assertEqual(
+            JOBS["conforms"]["if"],
+            "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_owner == 'lemonfiber-plugins'",
+        )
+        self.assertNotIn("needs", JOBS["conforms"])
+        self.assertEqual(JOBS["conforms"]["steps"][-1]["run"], "cargo test --locked --test conformance")
+
+    def test_it_holds_no_secret_and_holds_nothing_back(self):
+        self.assertNotIn("secrets.", str(JOBS["conforms"]))
+        self.assertNotIn("permissions", JOBS["conforms"])
+        for name in ("settle", "build", "publish", "manifest"):
+            self.assertNotIn("conforms", JOBS[name].get("needs", []))
+
+
 class Pin(unittest.TestCase):
     def test_the_published_image_is_pinned_by_manifest_pin_on_the_adapters_branches(self):
-        self.assertEqual(set(JOBS), {"settle", "build", "publish", "manifest"})
+        self.assertEqual(set(JOBS), {"conforms", "settle", "build", "publish", "manifest"})
         self.assertEqual(JOBS["manifest"]["uses"], "./.github/workflows/manifest-pin.yml")
         self.assertEqual(JOBS["manifest"]["needs"], ["settle", "publish"])
         self.assertEqual(
@@ -199,6 +217,18 @@ class Settle(unittest.TestCase):
         code, said, printed = self.settled("refs/tags/v0.18.0")
         self.assertEqual(code, 0, printed)
         self.assertEqual((said["tag"], said["publish"]), ("v0.18.0", "yes"))
+
+    def test_before_the_manifest_runs_the_adapter_main_publishes_it_and_a_train_tag_does_not(self):
+        subprocess.run(["git", "remote", "add", "origin", str(self.root)], cwd=self.root, check=True)
+        self.commit({"plugin.toml": '[plugin]\nid = "jellyfin"\nversion = "0.18.0"\n', "src/main.rs": "fn main() {}"})
+        code, said, printed = self.settled("refs/heads/main")
+        self.assertEqual((code, said["publish"]), (0, "yes"), printed)
+        self.assertIn("nothing will pin ghcr.io/lemonfiber-plugins/jellyfin", printed)
+        (self.root / ".output").unlink()
+        code, said, printed = self.settled("refs/tags/v0.18.0")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(said, {})
+        self.assertIn("this revision ships nothing and v0.18.0 publishes nothing (REPO-R120)", printed)
 
     def test_another_branch_publishes_nothing(self):
         code, said, printed = self.settled("refs/heads/feature")

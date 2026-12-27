@@ -1,7 +1,9 @@
 # The verdict on a first-party plugin that carries no code of its own, as one job
 # (F3-R9, F5-R13, F10-R3): its manifest as the lemonfiber its `targets.toml` names
 # reads it, every claim, proof and contributed check against its recordings with the
-# committed `proofs.json` the one that run writes, and every pinned digest.
+# committed `proofs.json` the one that run writes, every conformance recording against the
+# contracts its services speak, by lemonfiber's own `plugin conform` (ARCH-R988), and every
+# pinned digest.
 #
 # The reader is the template's `.github/reader/`, at the commit named below, so a
 # repository calling this holds no Python of its own and refuses to carry one.
@@ -15,9 +17,18 @@
 # before that image's first pin, the very image and digest the Dockerfile's last FROM
 # builds on (ARCH-R285). A revision recorded so says it ships nothing, as the job's
 # `unpinned` output, a warning and its summary, and every bundle and train tag refuses
-# it (`first_pin.py`). A Dockerfile that builds an adapter the manifest does not run yet stands
-# in for nothing, and every service runs its pin. It is lemonfiber's own `plugin record --check`, by the lemonfiber the
-# `plugin` job built or fetched, handed on rather than built twice.
+# it (`first_pin.py`). Before anything is started, every port the change has the manifest
+# publish is held to be published by no other first-party plugin (REPO-R122, `ports.py`).
+# Before any recording, each service that speaks a contract is started as lemonfiber runs
+# an adapter and asked its `about`, from the image this tree builds where it runs this
+# repository's own and from its pin otherwise, and the contracts it names are held to the
+# ones its manifest names, minor included (ARCH-R508, REPO-R120, `spoken.py`). A
+# Dockerfile that builds an adapter no service speaking a contract runs is refused there,
+# except in the change that adds the adapter, whose base commit builds none: its first
+# image is published once that change merges. In that change it stands in for nothing,
+# every service runs its pin, and the revision says it ships nothing. The recordings are
+# taken by lemonfiber's own `plugin record --check`, by the lemonfiber the `plugin` job
+# built or fetched, handed on rather than built twice.
 #
 # Both are skipped by a job-level condition where `what changed` found only paths no
 # part of the verdict reads (Q-R76), and run wherever that could not be decided.
@@ -137,6 +148,12 @@ jobs:
           if git diff --exit-code -- proofs.json; then exit 0; fi
           echo "::error::proofs.json is not what this run writes. It is the record the release train reads, so it is generated and committed with the manifest it is about: commit what the reader writes (F3-R5)."
           exit 1
+      - name: Every conformance recording, held to the core's one judge
+        if: ${{ success() || failure() }}
+        run: |
+          set -euo pipefail
+          lemonfiber="$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import reader; print(reader.binary())' "${READER}")"
+          "${lemonfiber}" plugin conform .
       - name: Every pinned digest, and what vouches for it
         if: ${{ success() || failure() }}
         run: python3 .github/reader/reader.py image
@@ -159,9 +176,12 @@ jobs:
       run:
         working-directory: ${{ inputs.directory }}
     steps:
+      # Its history, for the commit this changes (`spoken.py`).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
       - name: The reader, from the template
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -209,8 +229,20 @@ jobs:
           sparse-checkout: |
             scripts/first_pin.py
             scripts/orgs.py
+            scripts/spoken.py
+            scripts/ports.py
+            30-repos/repos.toml
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Every port the change publishes, which no other first-party plugin publishes
+        env:
+          REPOSITORY: ${{ github.repository }}
+          TOOLING: ${{ github.workspace }}/.spec-tooling
+          BASE: ${{ github.event.merge_group.base_sha || github.event.before }}
+          PULL_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          python3 -I "${TOOLING}/scripts/ports.py" --repository "${REPOSITORY}"
+          --base "${BASE}" --pull-head "${PULL_HEAD}"
       - name: The image this tree builds
         id: built
         env:
@@ -219,12 +251,10 @@ jobs:
         run: |
           set -euo pipefail
           if [ ! -f Dockerfile ]; then
-            rm -rf "${TOOLING}"
             echo "No image is built here, so every service runs the image plugin.toml pins."
             exit 0
           fi
           stands_in="$(python3 -I "${TOOLING}/scripts/first_pin.py" stands-in --repository "${REPOSITORY}")"
-          rm -rf "${TOOLING}"
           read -r stands_in unpinned <<< "${stands_in}"
           if [ -n "${unpinned}" ]; then
             echo "unpinned=true" >> "$GITHUB_OUTPUT"
@@ -236,7 +266,7 @@ jobs:
             echo "::warning::recorded from the image built here, which no pin names yet: this revision ships nothing until the first pin of that image merges"
           fi
           if [ -z "${stands_in}" ]; then
-            echo "Its own upstream speaks the contracts here, and is recorded from the image plugin.toml pins."
+            echo "The image this tree builds stands in for no service, so every service runs the image plugin.toml pins."
             exit 0
           fi
           docker build -q -t first-party-live-built .
@@ -244,6 +274,18 @@ jobs:
             echo "image=first-party-live-built"
             echo "as=${stands_in}"
           } >> "$GITHUB_OUTPUT"
+      - name: What each service that speaks a contract says it speaks
+        env:
+          REPOSITORY: ${{ github.repository }}
+          TOOLING: ${{ github.workspace }}/.spec-tooling
+          BUILT: ${{ steps.built.outputs.image }}
+          BASE: ${{ github.event.merge_group.base_sha || github.event.before }}
+          PULL_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          trap 'rm -rf "${TOOLING}"' EXIT
+          python3 -I "${TOOLING}/scripts/spoken.py" --repository "${REPOSITORY}" ${BUILT:+--built} \
+            --base "${BASE}" --pull-head "${PULL_HEAD}"
       - name: Every image the recordings are taken from
         env:
           STANDS_IN: ${{ steps.built.outputs.as }}

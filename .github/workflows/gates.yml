@@ -732,7 +732,7 @@ jobs:
       if: ${{ ((steps.plan.outputs.hygiene == 'true')) && (steps.hygiene--links--0.outcome != 'failure') && (steps.hygiene--links--1.outcome != 'failure') && (steps.hygiene--links--2.outcome != 'failure') }}
       uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
       with:
-        args: --no-progress --max-retries 5 --retry-wait-time 4 --accept 200,206,429,500..=599 .
+        args: --no-progress --max-retries 5 --retry-wait-time 4 --accept 200,206,429,500..=599 --exclude '^https://api[.]scorecard[.]dev/' .
         fail: true
       continue-on-error: true
       timeout-minutes: 10

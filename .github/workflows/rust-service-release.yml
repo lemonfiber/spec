@@ -88,6 +88,23 @@ env:
   SBOM_SCANNER: docker/buildkit-syft-scanner:1.12.0@sha256:ae4f3b554449e7e25548e7d8ccc029d17357348e30c6e3df01b92bc93654d6a9
 
 jobs:
+  # What `main` holds, judged once more after each merge, as `adapter-release` judges it
+  # (ARCH-R988). An image a `bundle` table pins belongs to no plugin and has no recordings.
+  conforms:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && inputs.pins == 'manifest'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: conformance
+      - name: Every conformance recording on main, held to the core's one judge
+        run: cargo test --locked --test conformance
+
   settle:
     runs-on: ubuntu-latest
     timeout-minutes: 15
