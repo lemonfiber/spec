@@ -710,6 +710,12 @@ else, while it has at least one host to carry it to (`ARCH-R498`):
 The doctor names each `opens` that is closed, by its `name`, and the setting or mode that
 opens it, as information and not as a fault (`ARCH-R496`).
 
+A setting an `opens` names needs no variable that reads it: it is listed among the
+plugin's settings, `off` until the operator sets it, saying which hosts it lets which
+service reach and for what, and `lemonfiber settings set` takes it. Where a variable of
+the service reads it too, its reference may describe it and declare its choices
+(`ARCH-R940`).
+
 ### Shapes — the only route to a device or a privilege
 
 | Shape | Written as | Who may declare it |
