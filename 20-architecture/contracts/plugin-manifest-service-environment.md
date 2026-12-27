@@ -73,8 +73,9 @@ or `minted`, 32 random bytes made for that run alone and written in base64. The 
 runs the service with those stand-ins and never with an operator's value, and grants it
 what its `shape` grants as lemonfiber runs it, so CI holds it to starting under its
 posture, passing its health check and answering its probes, and skips nothing
-(`REPO-R93`). Every other setting holds its default in a recording. A setting or a secret
-whose `needs` the stand-ins and the defaults leave unmet is not written there, as an
+(`REPO-R93`). Every other setting holds its default in a recording, save `timezone`
+and `locale`, which hold what the core publishes where nothing is recorded, as they do in
+an install nobody changed. A setting or a secret whose `needs` the stand-ins and the defaults leave unmet is not written there, as an
 install does not write it (`ARCH-R349`). The same goes for each sibling the service
 `joins`, the adapter that `fronts` it and that adapter's rehearsal, and not for a
 [run](plugin-manifest-proof.md), which is given no setting and no secret (`ARCH-R284`). A

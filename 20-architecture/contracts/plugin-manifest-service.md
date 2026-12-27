@@ -302,6 +302,11 @@ rehearsal     = { service = "cross-seed-rehearsal", at = "/rehearsal" }
 - **The whole directory, read-write.** lemonfiber mounts the sibling's whole configuration
   directory at `at`, held to the rules `shares_config` is held to and not its path, and no
   path inside it.
+- **It may hold the key of the service it stands in for.** The adapter presents one
+  credential to both instances, so a starting file of the sibling may name a secret declared
+  as the service's that the adapter `fronts`, and no other service's (`ARCH-R316`). A
+  replaced key is written into the sibling's file as into the upstream's, and both restart
+  with it (`ARCH-R318`).
 
 ### `rebuilt` — what a backup leaves out
 
@@ -471,9 +476,11 @@ cost 10, as `$2b$10$<salt><hash>` (`ARCH-R316`, `ARCH-R406`):
 api_key = {{secret:upstream-key}}
 ```
 
-- **Only the plugin's own.** A placeholder names a `[[secret]]` whose `of` is one of the
-  plugin's own services. A credential that crosses is another service's and stays out
-  of this plugin's files.
+- **Only the service's own.** A placeholder names a `[[secret]]` whose `of` is the service
+  the file is for. The one exception is the sibling an adapter names as its
+  [`rehearsal`](#rehearsal--a-second-instance-the-adapter-configures), whose files may also
+  name a secret of the service that adapter `fronts`. A credential that crosses is another
+  service's and stays out of this plugin's files.
 - **Held as a secret is.** A file holding one is readable by the service's owner alone,
   and it is recorded, diffed and shown with the placeholder where the value is.
 - **Text, and one syntax.** A file with a placeholder is UTF-8, and any other form, or a
@@ -487,7 +494,12 @@ api_key = {{secret:upstream-key}}
   replaced secret is not written from the template again. lemonfiber keeps the files as
   shipped, finds the line a placeholder is on by the text around it, and replaces the
   value there alone, keeping everything the service wrote; a file where that line is gone
-  is refused by name, and the old value stays in force (`ARCH-R318`).
+  is refused by name, and the old value stays in force. A running service is stopped
+  first and started again after, because some write their settings as they stop and would
+  put the old value back (`ARCH-R318`).
+- **Refused before it is published.** `lemonfiber plugin check`, `plugin conform` and
+  `plugin record` refuse of a plugin's starting files what an install refuses, so its
+  author reads it before an operator does (`ARCH-R997`).
 
 ### Environment — four kinds of value
 
@@ -709,6 +721,12 @@ else, while it has at least one host to carry it to (`ARCH-R498`):
 
 The doctor names each `opens` that is closed, by its `name`, and the setting or mode that
 opens it, as information and not as a fault (`ARCH-R496`).
+
+A setting an `opens` names needs no variable that reads it: it is listed among the
+plugin's settings, `off` until the operator sets it, saying which hosts it lets which
+service reach and for what, and `lemonfiber settings set` takes it. Where a variable of
+the service reads it too, its reference may describe it and declare its choices
+(`ARCH-R940`).
 
 ### Shapes — the only route to a device or a privilege
 

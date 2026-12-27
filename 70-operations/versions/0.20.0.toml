@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 316 goals, seeded from the roadmap milestone this version serves;
+# 317 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -219,6 +219,8 @@
 # 2026-12-26.
 # `ARCH-R989` asks the engine whether it can hold a fence before a start changes anything, and
 # refuses with nothing changed where it cannot, by the user's decision of 2026-12-26.
+# `ARCH-R997` has the commands a plugin's author runs refuse of its starting files what an
+# install refuses, so a plugin nobody can install is not offered.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -470,6 +472,7 @@ goals   = [
     "ARCH-R994",
     "REPO-R121",
     "ARCH-R989",
+    "ARCH-R997",
     "ARCH-R976",
     "ARCH-R977",
     "N3-R50",
