@@ -354,6 +354,13 @@ now lives in this specification. How a decision is recorded is in the
 | Every container `lemonfiber plugin record` starts for a recording holds each setting's declared default, or its stand-in where only the operator holds the value, as an install nobody changed does, and by the same rule no setting and no secret whose `needs` are unmet. A run keeps the entry's constants, `TZ`, `PUID` and `PGID` alone. Before, a recording held only the settings that declare a stand-in, and secrets an install would leave out. Decided by the user, 2026-12-26 | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R295`, `ARCH-R336`), [a service's environment](../20-architecture/contracts/plugin-manifest-service-environment.md) |
 | A setting can hold a service inside the stack: `network.internal` names one in place of `true`, in a form any plugin can use, off until the operator turns it on. Homepage gets the first, for a household that would rather it did not ask GitHub whether a newer Homepage is out: left off, it keeps asking and its manifest says so; on, it reaches only the stack's own services, and widgets and checks added by hand for an address outside the stack stop working, which the setting says before it is chosen. Where the engine cannot hold a fence, turning it on is refused and nothing changes. The user chose a setting over blocking it for everybody and over an image of lemonfiber's own with the question taken out, 2026-12-26. 0.21.0 locks it | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R995`, `ARCH-R996`) |
 
+## 2026-12-27
+
+| Decision | Where it lives |
+|---|---|
+| A rehearsal instance may hold the key of the service it stands in for: a starting file of the sibling an adapter names as `rehearsal` may name a secret declared as the service's that adapter fronts, and no other service's. Every other starting file still names only its own service's secrets. The sibling is already of the same plugin, at the same image digest, publishes no port and is held inside the stack, and the adapter presents one key to both instances. Decided by the user, 2026-12-27 | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R316`), [a service](../20-architecture/contracts/plugin-manifest-service.md) |
+| The commands a plugin's author runs, `plugin check`, `plugin conform` and `plugin record`, refuse of its starting files what an install refuses, so a plugin nobody can install is refused to its author and in its own checks. Decided by main, 2026-12-27 | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R997`) |
+
 ## Related
 
 - [Decision log](decision-log.md)
