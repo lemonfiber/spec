@@ -71,7 +71,9 @@ bytes are served on a pass the core issues instead.
 - **The image.** The pass service runs `ghcr.io/lemonfiber/lemonfiber` at the running
   release, pinned by the digest resolved when the project is written, as every other image
   of the project is pinned. A build no image was published for writes the project without
-  the pass service and says so.
+  the pass service and says so. So does a start that cannot learn the digest, with fetching
+  switched off or the registry not answering. Its container from before is then taken away
+  (`ARCH-R439`), and live television plays in a browser again after a start that can.
 
 ## Live TV
 

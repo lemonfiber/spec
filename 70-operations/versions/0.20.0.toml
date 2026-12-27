@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 325 goals, seeded from the roadmap milestone this version serves;
+# 326 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -229,6 +229,7 @@
 # working under this one and move to its copies with `lemonfiber update stack`, the two guards
 # by themselves at the next start, by the user's decision of 2026-12-27.
 # `ARCH-R1005` names each service still running outside the fence it is placed behind.
+# `ARCH-R1006` names each container left of a service the project no longer declares.
 # `E5-R14` has a release say first what somebody has to do or avoid because of it.
 # `ARCH-R997` has the commands a plugin's author runs refuse of its starting files what an
 # install refuses, so a plugin nobody can install is not offered.
@@ -491,6 +492,7 @@ goals   = [
     "ARCH-R1003",
     "ARCH-R1004",
     "ARCH-R1005",
+    "ARCH-R1006",
     "E5-R14",
     "ARCH-R976",
     "ARCH-R977",
