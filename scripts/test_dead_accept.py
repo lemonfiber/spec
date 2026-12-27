@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The step that refuses a lychee `accept` list which cannot run (Q-R54).
+"""The step that refuses a lychee `accept` list which cannot run, and what the check
+passes over (Q-R54).
 
 The shared link check passes `--accept` on the command line, and a command-line
 argument beats a config file. Five repositories carried
@@ -22,6 +23,8 @@ Run:  python3 scripts/test_dead_accept.py
 from __future__ import annotations
 
 import pathlib
+import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -32,6 +35,8 @@ import yaml
 HERE = pathlib.Path(__file__).resolve().parent
 WORKFLOW = HERE.parent / ".github" / "workflows" / "hygiene.yml"
 STEP = "An accept list in the caller's config is not the one that runs"
+CHECK = "lychee link check"
+BADGE = "https://api.scorecard.dev/projects/github.com/lemonfiber/spec/badge"
 
 
 def step_script() -> str:
@@ -134,6 +139,30 @@ class ADeadAcceptList(unittest.TestCase):
     def test_a_key_merely_ending_in_accept(self):
         self.config('do_not_accept = ["500"]\n')
         self.assertEqual(self.run_step()[0], 0)
+
+
+class WhatTheCheckPassesOver(unittest.TestCase):
+    """The hosts the shared link check asks nothing of, as the action's shell reads them."""
+
+    def excluded(self) -> list[str]:
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["links"]["steps"]
+        words = shlex.split(next(s for s in steps if s.get("name") == CHECK)["with"]["args"])
+        self.assertEqual(words[-1], ".")
+        return [words[at + 1] for at, word in enumerate(words) if word == "--exclude"]
+
+    def passed_over(self, link: str) -> bool:
+        return any(re.search(one, link) for one in self.excluded())
+
+    def test_the_scorecard_badge_is_passed_over(self):
+        self.assertTrue(self.passed_over(BADGE))
+
+    def test_the_page_it_links_to_and_every_other_host_are_checked(self):
+        for link in (
+            "https://scorecard.dev/viewer/?uri=github.com/lemonfiber/spec",
+            "https://api-scorecard.dev/projects",
+            "https://example.com/?from=https://api.scorecard.dev/",
+        ):
+            self.assertFalse(self.passed_over(link), link)
 
 
 if __name__ == "__main__":
