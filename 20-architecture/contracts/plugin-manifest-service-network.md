@@ -128,6 +128,10 @@ lemonfiber answers it with a fence rather than a check (`ARCH-R363`):
   rules. Where they do not, a start that would install a part, or that would leave out a
   service already on this machine, is refused with nothing changed and what runs left
   running (`ARCH-R989`). The doctor asks the same as `services.fence`.
+- **A service still running outside its fence is said to be.** A stack from a release that
+  had no fences runs its services on networks of their own until a start creates them again,
+  and a start of one service leaves the others as they are. Each such start names them, and
+  the doctor fails for each until a start puts it behind its fence (`ARCH-R1005`).
 
 A service may not be both `fenced` and `via`, since each is a namespace of its own. Its
 asks are settled and its networks joined as any service's are; the fence holds those
