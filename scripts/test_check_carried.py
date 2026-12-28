@@ -231,7 +231,7 @@ class Behind(Forge):
         self.commit(self.web)
         for step in ("images", "streams"):
             with self.subTest(step):
-                out = self.refused("has changed src/0.ts, src/1.ts, src/2.ts, src/3.ts, src/4.ts", step)
+                out = self.refused("has changed src/0.ts, src/1.ts, src/2.ts and 2 more", step)
                 self.assertIn("::error::lemonfiber-web: the release carries it at", out)
 
     def test_a_plugin_no_train_moves(self):

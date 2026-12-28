@@ -111,7 +111,7 @@ AWAITING_A_VERSION = {
     ),
     "N23": (
         "N23 requires N1, whose app side 1.0.0 completes, B10, locked by 0.15.0, released, and C7, locked by 0.6.0, released",
-        [f"N23-R{n}" for n in range(1, 13)],
+        [f"N23-R{n}" for n in range(1, 14)],
     ),
     "N24": (
         "N24 requires N1, whose app side 1.0.0 completes, and D2 and D3, locked by 0.4.0, released",

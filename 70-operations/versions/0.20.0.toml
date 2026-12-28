@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 360 goals, seeded from the roadmap milestone this version serves;
+# 359 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -248,7 +248,7 @@
 # the fence's part is `lemonfiber-fence`'s. All moved here from 0.23.0 by the user's decisions of
 # 2026-12-28.
 # `OPS-R101` has the train refuse a release carrying a web app, a plugin or an image older
-# than its source, by main's decision of 2026-12-28.
+# than its source, by the maintainer's decision of 2026-12-28.
 # `ARCH-R942` also enters a secret an adapter runs without until it is given, by main's
 # decision of 2026-12-28.
 # `ARCH-R545` and `ARCH-R547` have an adapter answer metrics for the service it fronts, whose
@@ -256,8 +256,6 @@
 # `C5-R15` to `C5-R18` have the drive guard stop what it guards when the settings go with the
 # drive, `B8-R17` refuses a start over a mount point left behind, and `E3-R10` keeps the archive's
 # data root on a machine that has none, by main's decision of 2026-12-28.
-# `N23-R13` is the companion's side of `C5-R15`: what the drive guard stopped, could not stop,
-# and left writing.
 # `N2-R45` has the companion show every remedy of a refusal, as `B8-R17`'s needs.
 # `G11-R52` has the console show every remedy of a refusal, as `N2-R45` has the companion.
 # `B10-R17` to `B10-R19` have the doctor say that a job this machine keeps running has
@@ -521,7 +519,6 @@ goals   = [
     "C5-R17",
     "C5-R18",
     "B8-R17",
-    "N23-R13",
     "E3-R10",
     "ARCH-R986",
     "ARCH-R987",
