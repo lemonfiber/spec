@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 332 goals, seeded from the roadmap milestone this version serves;
+# 334 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -198,6 +198,9 @@
 # `E3-R20` has a restore forget lemonfiber's record that it claimed each part
 # whose state it puts back, refusing as `RESTORE-13` where it cannot, so a record never holds
 # over state from before its claim, by the user's decision of 2026-12-25.
+# `E3-R21` has a backup that finds no file refused, and `E3-R22` has a backup of one service
+# hold its mount tree beside its configuration directory, by main's decision of 2026-12-28:
+# a backup of one service held none of its files and was called a success.
 # `N25-R49` has the app show what the first start of a service came to, as the web console
 # does: each claim asked, each part it could not claim and whether it was stopped again, each
 # part left running whose holder could not be checked, a start's and an update's proofs and
@@ -440,6 +443,8 @@ goals   = [
     "ARCH-R983",
     "ARCH-R984",
     "E3-R20",
+    "E3-R21",
+    "E3-R22",
     "ARCH-R985",
     "ARCH-R476",
     "ARCH-R477",
