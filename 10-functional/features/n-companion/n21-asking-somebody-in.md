@@ -153,6 +153,7 @@ As everywhere (`N6-R1`). Here it decides whether somebody has an account.
 | **N21-R11** | The text handed over MUST carry, after the invitation's own address, the join link (`D6-R22`) and the address that turns the invitation down, each as the stack gave it, where the stack gives them (`G5-R14`). Each MUST also be offered as a code another device can scan, labelled with what it opens, and the first code shown MUST be the join link where there is one, otherwise the invitation's own address. |
 | **N21-R12** | Where the stack says why an invitation carries no join link (`D6-R24`), the app MUST show that sentence with the invitation, and MUST NOT present the invitation as failed. |
 | **N21-R13** | Where the stack answers the action `invite` as `unconfigured` ([`D6-R27`](../d-content/d6-household-identity.md)), the app MUST offer no invitation, and MUST show in its place the stack's own words on where people make their account, with the address as text and as a code another device can scan. |
+| **N21-R14** | Who is in the household MUST be shown with every remark the stack makes about it (`noted`), in the stack's words. An account the stack says nobody has claimed MUST NOT be shown as somebody who is in the household. A member MUST NOT be shown any of this. |
 
 ## Notes
 
@@ -174,6 +175,7 @@ material, and `reissue` takes a name.
 | `N21-R10` | `withdrawn`: offers nobody took up, removed. `suspended`: accounts somebody had been in, reset and not claimed again in time, switched off and kept. On a rehearsal, each names what would be | — |
 | `N21-R11` | `join`, the link the companion opens; `decline`, the address that turns the invitation down | — |
 | `N21-R12` | `unjoinable`, why there is no join link | — |
+| `N21-R14` | `noted` on the reading of the household, each remark in the stack's words | — |
 
 **`D6-R13` is not a row here.** An offer nobody claimed is withdrawn, and
 withdrawal removes the account, so there is no member left to re-issue to without
