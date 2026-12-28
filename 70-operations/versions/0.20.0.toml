@@ -297,8 +297,10 @@
 # locked again, by main's decision of 2026-12-28.
 # `C10-R40` keeps a revoked integration key revoked through a restore, and `ARCH-R1020` drops the
 # core's own keys then, by main's decision of 2026-12-28.
-# `E3-R24` has a restore name, before it is agreed to, what it brings back that was changed or
-# taken away since, by main's decision of 2026-12-28.
+# `E3-R24` and `E3-R25` have a restore keep out what was taken away since the backup, people among
+# it, and name what else differs, by the user's decision of 2026-12-28. `E3-R26` names the backups
+# this lemonfiber cannot put back, and `F6-R20`, `N2-R50` and `G11-R59` each step after an act that
+# did not come through, by main's decision of that day.
 # `N2-R48` and `G11-R57` have the companion and the console show what a restore brings back, and
 # `N2-R49` and `G11-R58` a scheduled run that goes on after a stop, by main's decision of
 # 2026-12-28.
@@ -697,6 +699,11 @@ goals   = [
     "N2-R49",
     "N2-R48",
     "E3-R24",
+    "E3-R25",
+    "E3-R26",
+    "F6-R20",
+    "N2-R50",
+    "G11-R59",
     "C10-R40",
     "E1-R3",
     "ARCH-R431",
