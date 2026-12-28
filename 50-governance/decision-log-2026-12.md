@@ -457,6 +457,7 @@ now lives in this specification. How a decision is recorded is in the
 | Removing configuration and forgetting take lemonfiber's own jobs off the machine, since the settings they read go with it. Forgetting stops where one stays, since it keeps nothing that could name it afterwards. A stack stopped by any removal stays stopped at the next login, as after `lemonfiber down`. Decided by main, 2026-12-28 | [A6-R14](../10-functional/features/a-getting-started/a6-uninstall.md) |
 | `E1-R3` no longer calls every migrating update irreversible: an update of a plugin keeps the earlier version with its data (`ARCH-R1008`) and can be undone, so the update says which of the two holds. Decided by main, 2026-12-28 | [E1-R3](../10-functional/features/e-maintenance/e1-stack-updates.md) |
 | An operation that stops services for their files waits for a scheduled run first: a stop does not stop such a run and a backup refuses while one goes, so an update that met one stopped the stack, was refused its backup and started everything again with nothing updated. Decided by main, 2026-12-28 | [ARCH-R431, ARCH-R443](../20-architecture/contracts/plugin-manifest.md) |
+| A stop names each scheduled run it does not reach: `docker compose stop` and `down` leave a one-off run alone, so `lemonfiber down` answered as if everything had stopped while one still wrote. The run ends by itself, so the stop does not fail for it. Decided by main, 2026-12-28 | [ARCH-R431](../20-architecture/contracts/plugin-manifest.md) |
 
 ## Related
 
