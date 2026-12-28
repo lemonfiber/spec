@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 priority: P3
 labels: [mobile, extensibility, ux]
 requires: [N1, N5, F5, F6]
@@ -65,6 +65,22 @@ asks no approval of its own, but it is a write into another service's
 configuration, so the rehearsal of an install or update names each adapter that
 does, the service whose files it writes, and where that service's directory lands
 inside it.
+
+### Reaching lemonfiber itself is approved on its own
+
+A service behind a fence cannot reach this machine. One that needs the core, to read
+the stack's numbers or tell it events, reaches it only where the operator lets its
+plugin through (`ARCH-R990`). The app asks that on a switch of its own, which starts
+off every time (`N25-R50`).
+
+It says exactly what the switch opens: one port of this machine, the one the core's
+listener answers on. The approval opens neither the internet, nor the household's
+network, nor any other port. It does not say that only the core can be reached there:
+while the listener is stopped, something else on this machine could answer on that port.
+
+The stack refuses the install without it. The app says so beforehand, with what would
+not work, so the operator decides on what the plugin is for and not on how to get past
+a refusal.
 
 ### A starting file says which secrets it names
 
@@ -387,6 +403,7 @@ every appearance.
 | **N25-R47** | Where the stack says why the proofs owed the services an act started could not be asked, or why what they came to could not be kept (`unasked`), the app MUST show it in the stack's words with what the act came to, MUST NOT put a reason of its own in its place, and MUST NOT show any of those proofs as owed no longer. Where the stack says no such thing, the app MUST NOT say that a proof went unasked (`N25-R2`, `ARCH-R958`). It MUST be shown to the operator alone. |
 | **N25-R48** | Each installed plugin, and the account of an install or an update, MUST show each proof the plugin owes (`owed`) as owed, never as passed or failed, by the title and service the plugin's declared proofs give it and by its id where they give none, and a plugin that owes a proof MUST NOT be shown as having had every proof hold. The rehearsal of an install or an update MUST show each proof it would leave owed apart from the proofs it would ask (`N25-R1`, `N25-R2`, `ARCH-R958`). It MUST be shown to the operator alone. |
 | **N25-R49** | Where a start, an update, a setting changed (`N25-R12`, `N25-R25`, `N25-R30`) or a secret entered (`N25-R41`) starts a service for the first time (`ARCH-R982`), the app MUST show, with what the act came to, each claim it asked of the part in front of a service as `claimed` carries it, as a seed's connection is shown; each part it could not claim (`unclaimed`), with the adapter asked where the stack names one and the stack's reason, as stopped again with each service started with it unless the stack names it among those it could not stop again; and each part lemonfiber's record says it holds whose holder could not be checked (`unchecked`), as left running, with the adapter asked and the stack's reason (`ARCH-R329`). A start and an update MUST show their proofs, every service stopped again, why the proofs could not be asked and every service they could not stop again as `N25-R44` to `N25-R47` ask of a setting changed or a secret entered. A seed and a reset MUST show every service a stop of a part they could not claim back left running (`unstopped`), with the stack's reason, as `N25-R46` asks; a reset MUST show each connection it could not put back (`not_put_back`) as a seed's connection is shown; and a connection restarted to take a wiring up MUST show the service it left as it was (`left`), in the stack's words. A part the stack could not stop again MUST NOT be shown as stopped, and a word the app has no word for MUST be shown as one (`ARCH-R985`). It MUST be shown to the operator alone. |
+| **N25-R50** | Where an install, an update or a move in place needs the operator to let a plugin reach the core (`ARCH-R990`), the app's reading MUST show each such plugin, with each of its services that would reach the core and the capability that needs it. It MUST say what the approval opens, one port of this machine, the one the core's listener answers on, and that it opens neither the internet, nor the household's network, nor any other port, and MUST NOT say that nothing but the core can answer there. It MUST say, before the yes, that the stack refuses the act for that plugin without the approval, and what would not work. The operator MUST approve each plugin on a switch of its own, apart from the offer and from every other approval; the switch MUST start off on every reading, MUST NOT be set by any control that approves more than one thing, and MUST NOT be carried over from an earlier reading or another plugin; and the yes MUST carry `core@<plugin>` for exactly the plugins switched on. Where a start would install such a part, the app MUST say that a start cannot take the approval, and why, with no switch. Under an installed plugin the app MUST show whether it reaches the core or is held off, for which services, and MUST offer giving and ending the approval, saying before the yes what each would do. It MUST be shown to the operator alone. |
 
 ## Notes
 
@@ -430,6 +447,7 @@ its `offer` (`ARCH-R145`, `ARCH-R146`). A record that cannot be read is refused 
 | `N25-R47` | `settings`: `entered.unasked` and `change.unasked`, absent where every owed proof was asked and what it came to kept | — |
 | `N25-R48` | `installed[].owed`, each a proof's id; `install.would.owed`, the same under `update.install`; the title and service of a declared proof from `installed[].request_proofs` and `installed[].run_proofs` | A title for the proof that asks a service to speak its contract, which no declared proof carries |
 | `N25-R49` | `lifecycle` and `update`: `claimed` (each a `Wiring`), `unclaimed` (`service`, `adapter`, `why`), `unchecked` (`service`, `adapter`, `why`), `proved`, `stopped`, `unasked`, `unstopped`; `settings`: `entered.claimed`, `change.claimed`, `entered.unchecked`, `change.unchecked`; `seed.unstopped`, `reset.unstopped`, `reset.not_put_back` (each a `Wiring`), and `left` on a connection `restarted`; `LIFE-18` where a first start could not claim a part and stopped it, `LIFE-19` where it could not stop it | Which service an unclaimed part was started with: the stack names the services it stopped, not what started them |
+| `N25-R50` | | How the readings name a plugin that needs the approval, apart from `approvals`, with its services and the capability each needs; and whether an installed plugin has it |
 
 ## Related
 
