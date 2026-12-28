@@ -9,13 +9,16 @@
 # plugin the bundle does not pin from there, so a copy of a plugin's repository moves
 # nothing but its own pin.
 #
+# It answers in the plugins' organisation, and in the two repositories of `lemonfiber`
+# that hold a first-party plugin the bundle pins, each named.
+#
 # It runs on each push to main, so the job holding the release App's key runs from main
 # behind the calling repository's `release` environment, whose branch policy admits main
 # and `v*` tags only. `author` holds the run's own token, able to read the repository and
 # its pull requests and nothing else, and no secret: it finds the pull request the pushed
 # commit merged and answers only where the release App opened it from this repository's
 # pin branch. `bump` runs only on that answer, mints the App's token for the catalogue
-# alone, `lemonfiber/lemonfiber-plugins` in the other organisation from the plugin's,
+# alone, `lemonfiber/lemonfiber-plugins`, whichever organisation the plugin is in,
 # able to dispatch a workflow and nothing else, and holds the release App's login to the
 # token's own App before it asks.
 #
@@ -64,7 +67,8 @@ jobs:
     if: >-
       github.event_name == 'push'
       && github.ref == 'refs/heads/main'
-      && github.repository_owner == 'lemonfiber-plugins'
+      && (github.repository_owner == 'lemonfiber-plugins'
+      || contains(fromJSON('["lemonfiber/lemonfiber-decline", "lemonfiber/lemonfiber-request-gate"]'), github.repository))
       && (inputs.pin == 'adapter' || inputs.pin == 'image')
     runs-on: ubuntu-latest
     timeout-minutes: 5
