@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 433 goals, seeded from the roadmap milestone this version serves;
+# 441 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -317,10 +317,20 @@
 # `N2-R49` and `G11-R58` a scheduled run that goes on after a stop, by main's decision of
 # 2026-12-28.
 # `N2-R52` and `G11-R61` have them show what a restore leaves for the operator to do, likewise.
+# `F14-R26` was a goal of 0.18.0 and also keeps the password in force until the media server took
+# the new one, so it is locked again, and `ARCH-R1029` has an adapter answer a first run only from
+# what the server says or keeps, by main's decision of 2026-12-28.
 # `D11-R25` stops notices to somebody who was removed or switched off, wherever that happened, by
 # main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
 # promise more since, so they are locked again, as `E3-R10` is, by main's decision of 2026-12-28.
+# `ARCH-R285` was a goal of 0.18.0 and also has a check of a plugin's recordings refuse an adapter
+# whose releases an install would refuse, so it is locked again, by main's decision of that day.
+# `B1-R23` says which services are in the stack here, for whatever watches or measures it. `K2-R3`,
+# `K2-R10` and `K2-R15` were goals of 0.19.2 and follow it: no monitor for a service that never ran
+# here, one stopped alone is expected down, and an act that takes a monitor away says its history
+# goes with it. `B8-R5` was a goal of 0.15.0 and also counts a `switch` as a start. The five are
+# locked by main's decision of 2026-12-28.
 # `B10-R17` to `B10-R19` have the doctor say that a job this machine keeps running has
 # stopped doing its work, with no monitor installed, and an install start it again; `G11-R51`
 # and `N10-R14` are the console's and the companion's sides of them, by the user's decision
@@ -651,6 +661,8 @@ goals   = [
     "ARCH-R1025",
     "ARCH-R1026",
     "ARCH-R1027",
+    "ARCH-R1029",
+    "F14-R26",
     "A2-R22",
     "C4-R17",
     "C4-R18",
@@ -761,6 +773,12 @@ goals   = [
     "A4-R14",
     "N3-R10",
     "N1-R42",
+    "ARCH-R285",
+    "B1-R23",
+    "B8-R5",
+    "K2-R3",
+    "K2-R10",
+    "K2-R15",
     "C4-R2",
     "B4-R10",
     "A2-R17",

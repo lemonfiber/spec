@@ -157,7 +157,7 @@ the operator most needs to see and the one that looks most like success.
 | **B8-R2** | lemonfiber MUST detect the platform and configure or instruct the correct autostart mechanism for it. |
 | **B8-R3** | Where a prerequisite belongs to Docker Desktop, lemonfiber MUST verify its state and MUST NOT assume it. |
 | **B8-R4** | An unverifiable prerequisite MUST produce `enabled-unverified`, and MUST NOT be reported as working autostart. |
-| **B8-R5** | The form started at boot MUST be the last-run form unless a specific form is pinned. |
+| **B8-R5** | The form started at boot MUST be the last-run form unless a specific form is pinned. A form started by a `switch` is a last-run form as one started by an `up` is. |
 | **B8-R6** | After a boot, lemonfiber MUST verify the stack came back, including VPN tunnel and forwarded port. |
 | **B8-R7** | A forwarded port that changed across a reconnect MUST be re-pushed to the download client. |
 | **B8-R8** | A failed boot start MUST be reported at the operator's next interaction, with the reason. |

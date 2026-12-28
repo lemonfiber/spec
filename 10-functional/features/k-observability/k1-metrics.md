@@ -112,7 +112,7 @@ reachable as plain subcommands, so the scripter is never forced through a UI.
 | ID | Requirement |
 |----|-------------|
 | **K1-R1** | Metrics MUST be collected, stored and drawn on the machine, by the core, the web surface and any renderer installed, using open-source components, and MUST NOT be shipped to a third party or a hosted observability plane. |
-| **K1-R2** | The core MUST scrape the exporter each service in the stack declares, on a schedule. |
+| **K1-R2** | The core MUST scrape the exporter each service in the stack here (`B1-R23`) declares, on a schedule. |
 | **K1-R3** | Scrape targets MUST be generated from the stack's definition, not configured by hand. |
 | **K1-R4** | Dashboards MUST be generated as files from the stack's definition; a renderer's dashboards MUST be provisioned from them read-only, and anything it saves outside them MUST be reported as drift. |
 | **K1-R5** | The core MUST report each target as up only where it answered its last scrape, and MUST NOT treat a running exporter container as a healthy target. |
@@ -122,7 +122,7 @@ reachable as plain subcommands, so the scripter is never forced through a UI.
 | **K1-R9** | The core's metrics store MUST enforce a retention bound and MUST surface projected disk growth. |
 | **K1-R10** | A target reachable only inside the VPN namespace MUST be scraped across the correct network path and MUST NOT be reported down for a namespace mismatch. |
 | **K1-R11** | Scraping while the store cannot be written MUST be distinguished from a healthy pipeline. |
-| **K1-R12** | A service with no available exporter MUST be reported as unmonitored rather than implied to be covered. |
+| **K1-R12** | A service in the stack here (`B1-R23`) with no available exporter MUST be reported as unmonitored rather than implied to be covered. One that is declared and is not in the stack here MUST be in no list, target, dashboard or proof, and asking for its dashboard by name MUST be answered that it has not been started here. |
 | **K1-R13** | Regenerating targets and dashboards, and running the pipeline proof, MUST each be reachable non-interactively. |
 | **K1-R14** | A failed target, series or render check MUST be distinguished from success, and each failure MUST carry a remedy ([G4](../g-ux/g4-error-model.md)). |
 
