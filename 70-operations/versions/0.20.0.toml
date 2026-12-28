@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 328 goals, seeded from the roadmap milestone this version serves;
+# 332 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -236,6 +236,8 @@
 # `C6-R36` and `ARCH-R1007` have a household service that answers only the addresses it is
 # told answer at the ones the household reaches it at, Homepage the first, by the user's
 # decisions of 2026-12-27.
+# `F6-R19` and `ARCH-R1008` to `ARCH-R1010` have the undoing of a plugin's update bring the
+# earlier version back with its data, by the user's decisions of 2026-12-28.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -530,6 +532,10 @@ goals   = [
     "C6-R35",
     "C6-R36",
     "ARCH-R1007",
+    "F6-R19",
+    "ARCH-R1008",
+    "ARCH-R1009",
+    "ARCH-R1010",
     "G10-R22",
     "G10-R23",
     "G10-R24",
