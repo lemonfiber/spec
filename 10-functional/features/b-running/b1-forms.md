@@ -152,6 +152,15 @@ that failed still reads as something to look at. With no form up there is nothin
 to count against, and every service counts. A service an active form filtered out
 is listed with what was filtered and not among the services, unless it is there.
 
+### What is in the stack here
+
+A stack declares more than a household runs: one that started `library` has no Sonarr, and
+no use for an alarm that Sonarr is down. So what the outside watcher watches and what the
+metrics measure is what is in the stack here (`B1-R23`): what the forms last started hold,
+and whatever else has a container that lemonfiber did not stop, as after one form is
+started beside another. A service that stopped, fell over or lost its container stays in,
+because it is down, and that is what an operator wants to hear.
+
 ### Forms are data, not code
 
 Adding or changing a form is an edit to the bundle in `lemonfiber-plugins`, or to the
@@ -239,6 +248,7 @@ operator would notice is a form of their own the app does not believe exists.
 | **B1-R20** | Status MUST NOT list among its services a service an active form's closure filtered out while that service is not present; it is reported as filtered (`B1-R17`). |
 | **B1-R21** | A form's introspection MUST name, among the services it would start, those already running, and MUST NOT present one of them as a service that starting the form would bring up; where what is running could not be read, it MUST say so rather than present every service as one that would start. |
 | **B1-R22** | A form whose closure holds a service declaring `egress` at the `lan` or `proxied` tier MUST hold the profile of the bundle's `proxy.front` filler too, since the stack's proxy is the one way the household reaches that service, and reading the bundle MUST refuse a form that does not, naming the form and the service ([`ARCH-R498`](../../../20-architecture/contracts/plugin-manifest.md), [`ARCH-R520`](../../../20-architecture/contracts/plugin-manifest.md)). |
+| **B1-R23** | A service is *in the stack here* where a form last started holds it, or where it has a container here that lemonfiber did not stop. The forms last started are those the last `up` or `switch` that started them named, or every form where it named none; where none was ever started, none holds anything. Such a form holds what starting it now would bring up here (`B1-R4`), and so none that this machine's configuration leaves out, none that is not installed and none another filler was chosen over; it does hold one that waits for a value only the operator gives (`ARCH-R351`), one that runs only at the times its schedule names, and one that was stopped or whose container is gone. Everything that watches or measures the stack MUST take its services from this one rule. |
 
 ## Related
 
