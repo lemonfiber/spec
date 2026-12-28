@@ -32,7 +32,7 @@
       "status": "accepted",
       "maturity": "building",
       "shipped": null,
-      "milestones": ["M16", "M13"],
+      "milestones": ["M16", "M11", "M13"],
       "milestone": "M16",
       "priority": "P2",
       "labels": ["observability", "verification"],
@@ -40,6 +40,7 @@
       "relates": ["G7"],
       "versions": [
         {"version": "0.19.2", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.23.0", "status": "planned"}
       ],
       "path": "k-observability/k2-uptime.md"
