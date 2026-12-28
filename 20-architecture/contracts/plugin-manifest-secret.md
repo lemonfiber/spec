@@ -205,7 +205,10 @@ whose credential it carries is removed or passed over, when it is revoked, and w
 operation that gave it is undone. lemonfiber writes the plugin's secrets file and
 environment entries again without the credential and restarts its services that read it,
 and the next seed reports each connection the credential carried `not-granted` with its
-cure. The entry a connection made inside the plugin's service is left as it is: no
+cure. An install that is undone and had also minted a secret for the plugin takes the
+plugin's containers off instead: the secret they start on goes back with it, so nothing is
+left to restart them on, and each file of the plugin that remains is written without either
+credential. The entry a connection made inside the plugin's service is left as it is: no
 capability contract deletes one. lemonfiber cannot take back a copy the plugin's service
 already keeps, in that entry or elsewhere in its own database or configuration, so every
 end says that the plugin may still hold the credential and offers
