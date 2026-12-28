@@ -319,12 +319,11 @@ them as passed ([C5](../../10-functional/features/c-trust/c5-storage.md)).
 
 ### The networks
 
-Every network in the project, and every service's place on it, is derived by
-lemonfiber from the settled asks between capabilities, the stack's links by name and the
-pass service's one network (`ARCH-R241`). There is no shared default network: two
-services share a network only where one of the rules below joins them, so every link is one the wiring states. No
-manifest, first-party or third-party, names a network, a subnet or an address, and none
-has a field in which to.
+Every network in the project, and every service's place on it, is derived by lemonfiber from the settled asks
+between capabilities, the stack's links by name and the pass service's one network (`ARCH-R241`). There is no
+shared default network: two services share a network only where one of the rules below joins them, so every link
+is one the wiring states. No manifest, first-party or third-party, names a network, a subnet or an address, and
+none has a field in which to.
 
 - **An ask is a network.** Each settled ask is a network of its own, joining the asking
   service and the service the ask reaches — the adapter, or the upstream where the ask is
