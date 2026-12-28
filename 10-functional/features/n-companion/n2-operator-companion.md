@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 priority: P1
 labels: [mobile, ux, verification]
 requires: [N1, C1, C3, G7]
@@ -164,6 +164,20 @@ writes the stack and leaves it running, for good and with no yes of its own
 names each the same way, says it takes no yes and is not undone, and names a guard
 the act could not move as still on offer, with the stack's reason.
 
+A plugin that is installed already, from an earlier release's copy, takes no
+service's place: an update brings it from its version to this release's copy
+(`ARCH-R1002`). The app says so wherever it names one, in the confirmation, in
+what the update came to, after a start, and for a guard.
+
+### What a start or an update left as it was
+
+A start can leave something running that is not as the stack is written: a service
+outside its fence (`ARCH-R1005`), a container of a service the stack no longer has
+(`ARCH-R1006`), or live TV in a browser gone because the pass service was taken
+away. An update can leave services stopped: one it started only to prove it, and
+one the stack holds back. The app names each with what came of the act (`N2-R44`),
+since nothing else on that screen says it.
+
 ### A start can offer to install a part
 
 A start on a machine that has never run a part the bundle installs offers to
@@ -318,10 +332,10 @@ and a note beside it says a preview cannot ask.
 | **N2-R28** | The operator MUST be able to see what the household is playing now. It MUST list every session the media server reports. Each session MUST name the member, the title or the series, season and episode, the device, and whether it is paused. The list MUST be kept current from the stack's `playing` event without the operator asking again. It MUST say plainly when nothing is playing, and MUST say when it last heard where the stream has stopped. A member MUST NOT be shown this list or any other member's session. |
 | **N2-R29** | The operator MUST be able to choose, for the whole household and for each member, what happens to what they ask for and how many requests a period allows, in the stack's words (`D7-R1`, `D7-R2`). The change MUST be rehearsed first and the rehearsal MUST show what would change, labelled as a rehearsal (`N6-R1`); only a separate act MUST apply it. Naming only a limit MUST leave the policy as it is, and naming only a policy MUST leave the limit as it is. It MUST be offered only on the operator's side. |
 | **N2-R30** | Where the stack warns about a choice rather than a fault, the app MUST offer accepting it, and before it is accepted MUST show what the stack says the choice costs and MUST take an explicit confirmation distinct from viewing the finding (`N2-R5`). An accepted warning MUST stay readable as accepted and MUST NOT be presented as resolved (`G7-R14`). The app MUST NOT offer accepting a fault, or a warning the stack does not raise in that answer. It MUST be offered only on the operator's side. |
-| **N2-R31** | Where the stack reports moves in place an update would take (`ARCH-R299`), the update's confirmation MUST name each one, the stack's own service and the plugin that would take its place, apart from the services the update would change (`N2-R17`), before it is agreed to. |
-| **N2-R32** | The app MUST report what became of each move in place an applied update tried, as taken or as not taken, and where one was not taken MUST state why in the stack's words. A move MUST NOT be reported as how a service took the update (`N2-R18`). |
-| **N2-R33** | Where what a start came to names moves in place on offer (`ARCH-R299`), the app MUST name each one, the stack's own service and the plugin that would take its place, and MUST say that a start does not take it and an update does. |
-| **N2-R34** | Where an act's rehearsal or account names one of lemonfiber's own guards moved onto its plugin (`ARCH-R299`), the app MUST name each, the stack's own service and the plugin that takes its place, and MUST say the move takes no yes of its own and is not undone; a guard the act could not move MUST be named as still on offer with the stack's reason. |
+| **N2-R31** | Where the stack reports moves in place an update would take (`ARCH-R299`), the update's confirmation MUST name each one, the stack's own service and the plugin that would take its place, apart from the services the update would change (`N2-R17`), before it is agreed to. Where the stack names the version a plugin is updated from (`ARCH-R1002`), the confirmation MUST instead name it as an update from that version to this release's copy, never as taking a service's place, with each service the update moves to another version, a step the stack refuses with its reason, and, where the installed copy was withdrawn, why. |
+| **N2-R32** | The app MUST report what became of each move in place an applied update tried, as taken or as not taken, and where one was not taken MUST state why in the stack's words. A move MUST NOT be reported as how a service took the update (`N2-R18`). A plugin updated, or not, MUST be reported the same way, as updated from its version to this release's copy or as staying at that version. |
+| **N2-R33** | Where what a start came to names moves in place on offer (`ARCH-R299`), the app MUST name each one, the stack's own service and the plugin that would take its place, and MUST say that a start does not take it and an update does. A plugin named as behind (`ARCH-R1004`) MUST be named the same way, by the version it is installed at. |
+| **N2-R34** | Where an act's rehearsal or account names one of lemonfiber's own guards moved onto its plugin (`ARCH-R299`), the app MUST name each, the stack's own service and the plugin that takes its place, and MUST say the move takes no yes of its own and is not undone; a guard the act could not move MUST be named as still on offer with the stack's reason. A guard updated from an installed copy (`ARCH-R1003`) MUST be named as updated from that version to this release's copy, never as taking a service's place. |
 | **N2-R35** | Where a start's rehearsal, or what a start came to, names parts it would install from this build (`ARCH-R298`), the app MUST name each by its plugin and, where its install could not be read, give the stack's reason, and where the start wrote and started nothing for want of a yes, MUST say so. |
 | **N2-R36** | A start's yes MUST carry back the offer its rehearsal named, and MUST NOT be offered where an install it names could not be read, the app saying why. Where the stack takes no offer for a start over the web API, the app MUST NOT offer a yes for a start whose rehearsal names an install, and MUST say it is agreed at the terminal. |
 | **N2-R37** | Where what a start came to names services taking `render` that it wrote without the host's render devices, the app MUST name each, say it runs without hardware transcoding, and give the stack's reason the group owning those devices was not asked or not kept, in the stack's words (`ARCH-R237`). |
@@ -331,6 +345,7 @@ and a note beside it says a preview cannot ask.
 | **N2-R41** | The operator MUST be able to run a run-and-exit service now (`ARCH-R443`). The app MUST ask for one explicit confirmation naming the service before it sends `run` with `now`, and MUST then show what the stack answered: how the run ended, with its exit code and last lines where it failed (`N2-R39`), or, where nothing ran, the stack's reason in its own words. It MUST NOT show the service as run, or its health as changed, before the stack answers. |
 | **N2-R42** | Before an action that takes `wait` is agreed to, the app MUST name each download still coming down inside what that action would stop, with how far along it is and the kind of client holding it, as the stack answers (`ARCH-R447`). These actions are a stop, by form or by service; an update; and a configuration change. The app MUST offer letting the downloads finish first, beside going ahead now, and going ahead MUST say that they will be interrupted (`A6-R11`). Where the stack names nothing, the app MUST add nothing. Where the stack cannot be asked, the app MUST say it could not find out and MUST still offer the action. |
 | **N2-R43** | Where the rehearsal of a start, a switch or an update states `taking[]`, the app MUST show each service that takes a privileged shape with what the shape gives; the operator MUST approve each one apart from the offer, agreeing to the offer MUST approve none of them, and the yes MUST send `<shape>@<service>` in `approved` for exactly the services approved. A start whose install was not approved is refused and a move that was not approved stays on offer, and the app MUST say which service was not approved and why it needs the shape (`ARCH-R475`, `N25-R11`). |
+| **N2-R44** | What a start or a restart came to MUST name each service the stack says it left running outside its fence, and MUST say what that means and that a start of the whole stack cures it (`ARCH-R1005`). What a start came to MUST name each container of a service the stack no longer has, with the command that removes it and whether it was cut off from its network, and MUST NOT offer to remove it (`ARCH-R1006`, `N2-R21`); and MUST say, in the stack's words, what the household misses where the start took the pass service away. What an update came to MUST name each service it stopped again because it did not run before, and each it stopped for its backup and did not start again, with the stack's reason. Where the stack names none of these, the app MUST add nothing. It MUST be shown to the operator alone. |
 
 ## Notes
 
