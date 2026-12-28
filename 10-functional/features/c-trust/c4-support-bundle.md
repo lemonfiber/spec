@@ -53,7 +53,7 @@ reads all of it once more.
 
 What neither catches is a credential that nothing marks as one, and everything that is
 not a credential. A log can say who watched what, on which device and from which
-address, and those stay. So the bundle says it, before it is made and on its first page,
+address, and those can stay. So the bundle says it, before it is made and on its first page,
 and the operator reads it before anybody else does.
 
 ### The names lemonfiber knows are replaced
