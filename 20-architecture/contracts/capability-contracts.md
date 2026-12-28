@@ -537,7 +537,8 @@ is said in Plex's own terms (`ARCH-R378`):
   dashboard holds none (`C6-R20`). `the list it shows` answers the list applied
   (`ARCH-R308`). From minor `1`, the list carries `hosts`, every name the stack's network
   reaches a service by that an entry's check is given at, and the filler asks no other
-  host for a status (`ARCH-R434`).
+  host for a status (`ARCH-R434`). A check reads up by the statuses lemonfiber itself reads
+  a health path up by, a service that asks its caller to sign in among them (`ARCH-R432`).
 
 ## The indexer's challenge solver
 
