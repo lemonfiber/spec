@@ -5,8 +5,7 @@ kind: feature
 area: C
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.18.0
+maturity: building
 labels: [verification, security]
 relates: [A7, B4, C1, G8]
 ---
@@ -35,9 +34,8 @@ log line — are the ones that matter.
 
 ### One command produces one shareable file
 
-Diagnostics results, service versions, platform details, sanitised
-configuration, recent logs, and remediation history — collected, redacted, and
-written to a single archive.
+Diagnostics results, service versions, platform details, sanitised configuration
+and recent logs — collected, redacted, and written to a single archive.
 
 ### Settings go through an allow-list, free text through a search
 
@@ -54,8 +52,24 @@ reads all of it once more.
 
 What neither catches is a credential that nothing marks as one, and everything that is
 not a credential. A log can say who watched what, on which device and from which
-address, and those stay. So the bundle says it, before it is made and on its first page,
+address, and those can stay. So the bundle says it, before it is made and on its first page,
 and the operator reads it before anybody else does.
+
+### The names lemonfiber knows are replaced
+
+A log can say who watched what, on which device. Lemonfiber knows many of those names:
+it keeps what was asked for, who asked and which devices it let in, and the stack's
+media server knows the members. Each becomes a stand-in such as `<member-1>` or
+`<title-4>`, the same one wherever the value stands, so somebody helping can still
+follow one title through three services' logs.
+
+A name can also be an ordinary word. A member called Will, or a film called Lost, must
+not turn "the connection will be lost" into nonsense, so such a value is replaced only
+where the line shows that it is a name.
+
+What can stay is a title only a service holds, somebody who is not a member, and a name
+used as an ordinary word. The bundle says so, and the operator reads it before anybody
+else does.
 
 ### Redaction is consistent, not destructive
 
@@ -119,7 +133,8 @@ size is stated before writing.
 | Diagnostics cannot run | Collect what's available; note what's missing. A bundle from a broken system is exactly when it's needed. |
 | Docker unreachable | Collect filesystem and configuration only; state the limitation. |
 | Media filenames are sensitive | Offer to redact filenames. Some operators consider their library contents private. |
-| Bundle contains a hostname or LAN IP | Allow-listed as safe by default; offer to redact for the cautious. |
+| Bundle contains the household's hostname, domain or LAN address | Replaced where lemonfiber knows it (`C4-R17`). |
+| The media server does not answer, or cannot be asked who its members are | The bundle is made without its members' names replaced. Its first page says so and why, and names the update that helps where one is on offer (`C4-R18`). |
 | Operator shares an old bundle | Bundles are timestamped and carry the lemonfiber and stack versions. |
 | Insufficient disk to write | Report before collecting rather than failing partway. |
 | A plugin is installed | The bundle records which plugins, from where, at what version, and whether each was reviewed. That is the most useful thing it can say about a stack that no longer matches the bundled one. |
@@ -145,6 +160,8 @@ size is stated before writing.
 | **C4-R14** | Insufficient disk space MUST be detected before collection begins. |
 | **C4-R15** | A bundle MUST record which plugins are installed, with origin, version and whether each was reviewed. It MUST NOT collect a plugin's own configuration, and MUST say that it was withheld and why, naming the plugin. |
 | **C4-R16** | The diagnosis a bundle holds MUST give each finding's code beside the finding, wherever the finding carries one. |
+| **C4-R17** | In every free text a bundle holds, log lines and findings among them, the bundle MUST replace each value that a record of lemonfiber's own, or the media server of its stack for its members, holds as the name of a member or of somebody invited, the name of a device or an alert endpoint, the title or the maker of something asked for, cleaned up or played, or an address or the domain the household reaches this machine at. A stand-in MUST name the kind and a number and nothing else, MUST be the same for the same value throughout one bundle, and MUST be numbered in the order the values are met. Credentials MUST be replaced first. A value MUST be found by whole words, whatever their case, their accents and the punctuation that joins them, the longest first; an address MUST be found only as it is written. In a script written without spaces between its words, or with endings joined to them, as Chinese, Japanese, Korean and Thai are, a value MUST be found wherever its characters stand in a row. A value of common words or digits only, or of fewer than four letters, where a character of such a script counts as two, MUST be replaced only where the text shows it is a name: between quotes or brackets, after a label, in a name of several words written with its capitals or joined without spaces, for a title before a year or an episode, or for an address in a link or before a port. Where the operator asks to have media filenames shown (`C4-R13`), titles MUST stay as they are, and the bundle MUST say, before it is written and on its first page, that filenames and titles are shown. |
+| **C4-R18** | Finding what to replace under `C4-R17` MUST NOT ask anything outside this machine, MUST wait no longer than 5 seconds for the media server, and MUST NOT keep a bundle from being made: where a record cannot be read, the bundle's first page MUST name the kind that may not all have been replaced, and where the media server named no member, it MUST say so, why, and what the operator can do about it where there is something. Nothing in a bundle may tell which record a value came from. A bundle MUST NOT hold a list of what it replaced, and MUST say, before it is written and on its first page, what is replaced and what can still be in it. |
 
 ## Related
 
