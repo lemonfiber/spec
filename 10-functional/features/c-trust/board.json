@@ -9,9 +9,9 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.18.0",
-      "milestones": ["M2", "M3", "M6", "M14"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M2", "M3", "M6", "M14", "M11"],
       "milestone": "M2",
       "priority": null,
       "labels": ["verification"],
@@ -21,6 +21,7 @@
         {"version": "0.1.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
         {"version": "0.2.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.8.0", "status": "released"}
       ],
       "path": "c-trust/c1-diagnostics.md"
@@ -76,7 +77,7 @@
       "status": "accepted",
       "maturity": "shipped",
       "shipped": "0.18.0",
-      "milestones": ["M5", "M14"],
+      "milestones": ["M5", "M14", "M11"],
       "milestone": "M5",
       "priority": null,
       "labels": ["verification", "security"],
@@ -84,6 +85,7 @@
       "relates": ["A7", "B4", "C1", "G8"],
       "versions": [
         {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.7.0", "status": "released"}
       ],
       "path": "c-trust/c4-support-bundle.md"

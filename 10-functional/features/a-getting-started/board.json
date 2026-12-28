@@ -29,9 +29,9 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.18.0",
-      "milestones": ["M3", "M14"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M3", "M14", "M11"],
       "milestone": "M3",
       "priority": null,
       "labels": ["ux", "wiring"],
@@ -39,7 +39,8 @@
       "relates": ["A1", "A3", "A4", "G1", "G4"],
       "versions": [
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.2.0", "status": "released"}
+        {"version": "0.2.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "a-getting-started/a2-setup-wizard.md"
     },
@@ -71,9 +72,9 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.18.0",
-      "milestones": ["M9", "M14"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M9", "M14", "M11"],
       "milestone": "M9",
       "priority": null,
       "labels": ["ux"],
@@ -81,7 +82,8 @@
       "relates": ["A2", "A5", "C5", "C9", "E4"],
       "versions": [
         {"version": "0.13.0", "status": "released"},
-        {"version": "0.18.0", "status": "released"}
+        {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "a-getting-started/a4-reconfiguration.md"
     },

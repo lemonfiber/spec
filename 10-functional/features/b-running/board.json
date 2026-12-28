@@ -88,6 +88,7 @@
       "requires": ["G4"],
       "relates": ["B3", "C1", "C4"],
       "versions": [
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.21.0", "status": "planned"},
         {"version": "0.8.0", "status": "released"}
       ],

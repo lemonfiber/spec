@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 368 goals, seeded from the roadmap milestone this version serves;
+# 380 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -272,6 +272,8 @@
 # `N25-R51` is the companion's side of both.
 # `ARCH-R1017`, `D11-R24`, `C1-R19`, `A2-R21`, `A4-R14` and `N3-R10` have a stack that a browser can
 # play nothing from say so, by main's decision of 2026-12-28.
+# `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
+# promise more since, so they are locked again, as `E3-R10` is, by main's decision of 2026-12-28.
 # `B10-R17` to `B10-R19` have the doctor say that a job this machine keeps running has
 # stopped doing its work, with no monitor installed, and an install start it again; `G11-R51`
 # and `N10-R14` are the console's and the companion's sides of them, by the user's decision
@@ -658,6 +660,12 @@ goals   = [
     "A2-R21",
     "A4-R14",
     "N3-R10",
+    "N1-R42",
+    "C4-R2",
+    "B4-R10",
+    "A2-R17",
+    "F6-R13",
+    "F6-R8",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.2 touches and no version locked.
