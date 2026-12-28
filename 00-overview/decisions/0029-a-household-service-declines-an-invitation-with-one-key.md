@@ -267,7 +267,10 @@ it off even seconds after a lock (`ARCH-R1028`). An operator who does it at the 
 server itself, in the seconds between the server's lock and the service's next look,
 leaves nothing on the server that tells. That account is let in again. The household
 listing shows each lock while it stands, so the operator sees it and can switch the
-account off after that, which holds.
+account off after that, which holds. The server takes an account's policy only as a
+whole. An account an operator switches off in the moment between the service's read and
+its write is switched back to how it was read. That holds for every policy the service
+writes, and nothing on its side can close it.
 
 ### 3. A declined account is kept, disabled, until the operator acts
 

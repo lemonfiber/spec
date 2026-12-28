@@ -5,7 +5,7 @@ kind: feature
 area: D
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 labels: [seed, wiring]
 relates: [A7, C9, D2, E3]
 ---
@@ -209,19 +209,20 @@ of the operation; a run that deliberately writes nothing is a rehearsal, and
 
 ### The request service reaches the curators through a gate
 
-Seerr is household tier, and a key to a curator or to the media server is
-administration of that service. So the connections *curator → Seerr* and *media
-server → Seerr* are made through the request gate
+Seerr is household tier, and a key to a curator or to the media server is administration
+of that service. So the connections *curator → Seerr* and *media server → Seerr* are
+made through the request gate
 ([ADR-0032](../../../00-overview/decisions/0032-the-request-service-reaches-the-arrs-through-a-gate.md)).
 Seerr is registered with each curator at the gate's route for the media type it files
 and holds a token lemonfiber minted for that route; the gate asks the curator's adapter
 over `library.curate` with a request key of its own and holds no curator's key
 ([ADR-0060](../../../00-overview/decisions/0060-the-request-gate-asks-a-curator-over-its-contract.md),
-`D1-R19`). Once
-Seerr is initialised, lemonfiber speaks to it with Seerr's own key, and the
-administrator's password the initialising sign-in carried is rotated (`D1-R20`). A
-stack whose Seerr already holds the keys has them taken back, each move proved
-through Seerr before anything is revoked (`D1-R21`).
+`D1-R19`). Once Seerr is initialised, lemonfiber speaks to it with Seerr's own key, and
+the administrator's password the initialising sign-in carried is rotated (`D1-R20`). It
+is sent again each time the household moves to another media server, to sign Seerr's
+owner in there, as a new password that is replaced right after (`D1-R32`). A stack whose
+Seerr already holds the keys has them taken back, each move proved through Seerr before
+anything is revoked (`D1-R21`).
 
 ## States
 
@@ -286,7 +287,7 @@ Per connection:
 | **D1-R17** | Each curator that fulfils requests MUST be registered with the request service as a fulfilment target, and one absent from the stack MUST NOT be; where a target the request service holds fetches at a quality profile or files into a root folder that the curator it reaches does not hold, as where another curator has come to fulfil its media type, that one MUST be replaced with the one a target registered anew with that curator is given, and one the curator holds MUST be kept as the target holds it. |
 | **D1-R18** | Every connection named in the wiring graph MUST be made where the services at both ends are in the stack, and each MUST be proven against the service that received it rather than against a stand-in for it. |
 | **D1-R19** | The request service MUST reach each fulfilling curator and the media server only through the request gate: each curator MUST be registered with it at the gate's route for the media type it files and with the token lemonfiber minted for that route, never with the curator's own key, and it MUST be left holding no media server API key and no media server administrator's session ([ADR-0032](../../../00-overview/decisions/0032-the-request-service-reaches-the-arrs-through-a-gate.md)). |
-| **D1-R20** | Once the request service is initialised, lemonfiber MUST authenticate to it with the request service's own API key and MUST NOT send it the media server administrator's password; the password the initialising sign-in carried MUST be rotated once that sign-in completes. |
+| **D1-R20** | Once the request service is initialised, lemonfiber MUST authenticate to it with the request service's own API key and MUST NOT send it the media server administrator's password, save to sign its owner in through another media server (`D1-R32`); the password such a sign-in carried, the initialising one or that one, MUST be rotated right after it, whatever it came to. |
 | **D1-R21** | Where the request service is found holding a credential of an \*arr or of Jellyfin, lemonfiber MUST move it to the request gate and prove the move through the request service before revoking anything, MUST then revoke or rotate every credential the request service held, and MUST report any consumer the rotation could not update. |
 | **D1-R22** | lemonfiber MUST claim NZBHydra2 over `owner.claim@1` at install and on every seed, with an administrator and a password its plugin mints and hands to the adapter in front of it (`ARCH-R328`, `ARCH-R329`), and the plugin MUST prove that a read of its configuration presenting nothing is refused. |
 | **D1-R23** | Where NZBHydra2 moves in place from the stack's own, the move MUST file the administrator and password lemonfiber set on it under its plugin's secrets (`ARCH-R315`) and MUST NOT remove or change any indexer, setting or history the service holds. |
@@ -298,6 +299,9 @@ Per connection:
 | **D1-R29** | lemonfiber MUST claim Trackarr over `owner.claim@1` at each first start of it (`ARCH-R982`) and on every seed (`ARCH-R329`), with an administrator named `lemonfiber` whose password and panic password its plugin mints and hands to the adapter in front of it, registered through Trackarr's own sign-up while Trackarr holds no account at all, and MUST register no account where Trackarr holds one. |
 | **D1-R30** | Trackarr's adapter MUST hand on, as the key of the Torznab API `indexer.source` answers, the key of the administrator lemonfiber claimed, read from Trackarr signed in as that administrator; while Trackarr is anything but `Ours` it MUST hand on no key, and the plugin MUST declare no key the operator gives. The adapter MUST keep, in its own configuration, the mark Trackarr sets on a sign-in as that administrator, and present it with each sign-in, so that failed sign-ins others send under that name do not pause its own. |
 | **D1-R31** | Where Trackarr's administrator is an account lemonfiber did not register, seeding MUST report it as refused naming the plugin's secret; the adapter MUST NOT register, sign in as, change or remove any account Trackarr holds, and MUST NOT send a sign-in Trackarr would count as failed against an account lemonfiber did not register; the indexer search MUST be handed no Torznab API of it; and the doctor MUST report it, naming the service, that only a Trackarr holding no account can be claimed, and as the remedy removing Trackarr, deleting the directory its database keeps its accounts in, which the doctor names by its path, and installing Trackarr again (`ARCH-R987`). |
+| **D1-R32** | Where the chosen media server is another than the one the request service signs its household in through, seeding MUST first point the request service at the chosen one, and then sign its owner in again through it as the account it already is. The password that sign-in carries MUST be a new one, which the chosen media server took just before, and MUST be replaced again right after it, whatever the sign-in came to: accepted, refused, cut off or unanswered (`D1-R20`). Where the media server cannot be asked or does not take the new password, the sign-in MUST NOT be made, and seeding MUST report that. Each time, the password in force MUST be kept until the media server has taken the one that replaces it; a replacement after the sign-in that fails MUST be reported as failed and made on the next seed. A request service whose owner has no account of a media server MUST be left as it is and reported. |
+| **D1-R33** | Where the request service cannot sign a household in through the chosen media server, the rehearsal of that choice MUST say so before the yes and before anything else, naming both, where the request service declares the media servers it signs in through (`ARCH-R1043`), and MUST say that it is not known where it declares none, and seeding MUST report it as failed, naming both and what to do: choose another request service or another media server. It MUST NOT be reported as unmatched. |
+| **D1-R34** | Before the yes to a choice that moves the household to another media server, the rehearsal MUST name each member whose requests stay behind in the request service and how many: every request already decided, and with it the message that it has arrived. Where the request service does not answer, it MUST say that this is not known. |
 
 ## Related
 
