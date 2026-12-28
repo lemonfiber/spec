@@ -133,6 +133,7 @@ jobs:
           coverage run --append scripts/test_ports.py
           coverage run --append scripts/test_orgs.py
           coverage run --append scripts/test_bundle_image_pin.py
+          coverage run --append scripts/test_check_followed.py
           coverage run --append scripts/test_imagetools.py
           coverage run --append scripts/test_published_index.py
           coverage run --append scripts/test_nested_images.py

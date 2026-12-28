@@ -15,12 +15,36 @@ import tempfile
 import unittest
 
 import manifest_pin
+import manifest_repos
+import orgs
 import yaml
+from workflow_expression import decides
 
 WORKFLOWS = pathlib.Path(__file__).resolve().parent.parent / ".github/workflows"
 WORKFLOW = yaml.safe_load((WORKFLOWS / "first-party-bundle.yml").read_text(encoding="utf-8"))
 JOBS = WORKFLOW["jobs"]
 BOT = "lemonfiber-release-train[bot]"
+REGISTRY = orgs.load(pathlib.Path(__file__).resolve().parent.parent / orgs.REGISTRY)
+#: The services whose image the bundle pins in a table of its own, which `bundle-image-pin`
+#: moves (OPS-R94, OPS-R98): neither is a plugin, and neither calls this workflow.
+PINNED_APART = {"fence", "egress"}
+
+
+def followed() -> list[str]:
+    """Every repository of a plugin the train tags, whose merged pin the bundle follows."""
+    return [name for name, one in manifest_repos.train_plugins(REGISTRY).items() if one not in PINNED_APART]
+
+
+def runs(repository: str, **changed: str) -> bool:
+    """Whether a push to main of `<owner>/<name>` merging an image pin is judged at all."""
+    github = {
+        "event_name": "push",
+        "ref": "refs/heads/main",
+        "repository": repository,
+        "repository_owner": repository.partition("/")[0],
+    }
+    pin = changed.pop("pin", "image")
+    return decides(JOBS["author"]["if"], {"github": {**github, **changed}, "inputs": {"pin": pin}})
 
 
 def step(job: str, named: str) -> dict:
@@ -64,15 +88,34 @@ class Author(unittest.TestCase):
     def test_the_release_apps_login_is_named_once(self):
         self.assertEqual(WORKFLOW["env"]["RELEASE_BOT"], BOT)
 
-    def test_only_a_push_to_main_in_the_plugins_organisation_is_judged(self):
-        guard = JOBS["author"]["if"]
-        for held in (
-            "github.event_name == 'push'",
-            "github.ref == 'refs/heads/main'",
-            "github.repository_owner == 'lemonfiber-plugins'",
-            "(inputs.pin == 'adapter' || inputs.pin == 'image')",
+    def test_it_runs_for_every_repository_whose_plugin_the_train_tags(self):
+        tagged = followed()
+        self.assertEqual({orgs.org_of(REGISTRY, name) for name in tagged}, set(orgs.ORGS))
+        for name in tagged:
+            with self.subTest(name):
+                self.assertTrue(runs(orgs.full_name(REGISTRY, name)))
+
+    def test_it_runs_for_no_other_repository_of_the_core_organisation(self):
+        for name in sorted(set(orgs.names_in(REGISTRY, orgs.CORE_ORG)) - set(followed())):
+            with self.subTest(name):
+                self.assertFalse(runs(f"{orgs.CORE_ORG}/{name}"))
+
+    def test_it_runs_for_no_copy_of_a_plugins_repository(self):
+        for name in ("lemonfiber-decline", "lemonfiber-request-gate", "sonarr"):
+            with self.subTest(name):
+                self.assertFalse(runs(f"somebody/{name}"))
+
+    def test_only_a_push_to_main_following_a_known_pin_is_judged(self):
+        self.assertTrue(runs("lemonfiber-plugins/sonarr", pin="adapter"))
+        for changed in (
+            {"event_name": "pull_request"},
+            {"ref": "refs/heads/other"},
+            {"ref": "refs/tags/v0.20.0"},
+            {"pin": "nested"},
         ):
-            self.assertIn(held, guard)
+            for repository in ("lemonfiber-plugins/sonarr", "lemonfiber/lemonfiber-decline"):
+                with self.subTest(repository, changed=changed):
+                    self.assertFalse(runs(repository, **changed))
 
     def test_the_judge_holds_a_read_token_and_no_secret(self):
         job = JOBS["author"]
