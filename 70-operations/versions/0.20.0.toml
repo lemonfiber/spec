@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 429 goals, seeded from the roadmap milestone this version serves;
+# 431 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -316,6 +316,7 @@
 # `N2-R48` and `G11-R57` have the companion and the console show what a restore brings back, and
 # `N2-R49` and `G11-R58` a scheduled run that goes on after a stop, by main's decision of
 # 2026-12-28.
+# `N2-R52` and `G11-R61` have them show what a restore leaves for the operator to do, likewise.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
 # promise more since, so they are locked again, as `E3-R10` is, by main's decision of 2026-12-28.
 # `B10-R17` to `B10-R19` have the doctor say that a job this machine keeps running has
@@ -734,6 +735,8 @@ goals   = [
     "N2-R51",
     "G11-R59",
     "G11-R60",
+    "G11-R61",
+    "N2-R52",
     "C10-R40",
     "E1-R3",
     "ARCH-R431",
