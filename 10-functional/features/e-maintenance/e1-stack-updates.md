@@ -55,6 +55,11 @@ Any update that will migrate a database says so, plainly, before proceeding:
 > Returning to 4.0.15 afterwards is not possible.
 > A backup will be taken first.
 
+That is a service the stack runs itself. An update of a plugin keeps the earlier version
+with its data, so it can be undone ([F6-R19](../f-extensibility/f6-plugin-lifecycle.md)):
+there the update says until when, and what is set aside. It always says which of the two
+holds (`E1-R3`).
+
 ### Backup is automatic and unconditional
 
 Before any update that touches service state, a backup is taken
@@ -149,7 +154,7 @@ the app offers neither, and never presents one as the other
 |----|-------------|
 | **E1-R1** | All service images MUST be pinned to an immutable digest, of the multi-architecture index rather than of one platform's image, in the manifest that declares the service, a bundled part's in its own plugin manifest, with the version tag recorded alongside it and shown wherever a version is shown. No service MAY resolve an image by tag when it runs. |
 | **E1-R2** | Available updates MUST be shown with current version, target version, and the significance of the jump before anything is applied. |
-| **E1-R3** | An update that will migrate service state MUST state that the change is irreversible before proceeding. |
+| **E1-R3** | An update that will migrate service state MUST state before proceeding whether it can be undone, until when, and what is then set aside; where it cannot, it MUST say why, that returning is not possible by itself, and whether restoring the backup taken first leads back. |
 | **E1-R4** | A backup MUST be taken automatically before any update touching service state. |
 | **E1-R5** | If the pre-update backup fails, the update MUST NOT proceed. |
 | **E1-R6** | Services MUST be updated one at a time with health verified between each. |
