@@ -457,8 +457,9 @@ through the gate.
   touching a key, or any Jellyfin administration.
 - Seerr reaches none of the download clients, the indexers or the admin-tier
   services.
-- The core stops sending the Jellyfin administrator's password through Seerr, and the
-  one sign-in that must is followed by a rotation.
+- The core stops sending the Jellyfin administrator's password through Seerr, and each
+  sign-in that must, the initialising one and one where the household moves to another
+  media server (`D1-R32`), is followed by a rotation.
 - Each token is revocable and rotatable alone, without touching an \*arr key or any
   other consumer.
 - Every refused call and every removal is recorded and reported, so a Seerr release
@@ -482,8 +483,9 @@ through the gate.
 - Migration rotates the \*arr keys. The \*arrs replace a key in one step, so between
   the reset and the propagation every consumer holds the old key. `A7-R4`'s
   validate-before-destroy ordering cannot hold for a key the service regenerates.
-- Seerr sees the administrator's password once, at initialisation, and at every
-  sign-in the operator makes to Seerr's own settings with the administrator's account.
+- Seerr sees the administrator's password at initialisation, at a move to another media
+  server, and at every sign-in the operator makes to Seerr's own settings with the
+  administrator's account.
 - The gate's body checks are a second reading of the \*arrs' resource shapes, kept in
   step with each pin.
 
