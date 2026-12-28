@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 priority: P3
 labels: [mobile, observability, ux]
 requires: [N1, E4]
@@ -52,6 +52,15 @@ to act on it from the same place is the difference between a record and a museum
 
 Where a change cannot be reversed, that is said rather than the field being
 quietly absent.
+
+### Undoing a plugin's update says what goes back with it
+
+Putting an update of a plugin back puts more back than a version. A service that
+ran another image before the update gets its data of that moment back, and where it
+holds the household's accounts, those go back with it
+([F6-R19](../f-extensibility/f6-plugin-lifecycle.md)). So the app rehearses that undo
+first and says of each service what happens to its data (`N11-R11`). An operator who
+reads it only afterwards has lost the choice.
 
 ### A change that happened with others is not a change that happened alone
 
@@ -102,6 +111,8 @@ stream of lines would make both unusable for the question they answer.
   did not happen.
 - **A service whose upstream is unreachable.** The pin and the licence are still
   facts and are still shown.
+- **An undone update of a plugin that did not hold.** The newer version is put back on
+  and runs. The app says that, with why, and never that the earlier version is back.
 - **Two changes at the same instant.** Ordered deterministically and shown as
   concurrent rather than as one preceding the other.
 
@@ -119,6 +130,7 @@ stream of lines would make both unusable for the question they answer.
 | **N11-R8** | Where an upstream cannot be reached, the pin and the licence MUST still be shown. |
 | **N11-R9** | An empty record MUST be told apart from a record that could not be read. |
 | **N11-R10** | Changes at the same instant MUST be ordered deterministically and MUST NOT be presented as one preceding the other. |
+| **N11-R11** | Before the operator agrees to put back an update of a plugin (`F6-R19`), the app MUST rehearse it, labelled as a rehearsal, and MUST name the plugin, the version it goes back from and the version it goes back to, and for each service whether its data goes back and to what moment, or stays as it is (`ARCH-R1009`). Where data goes back, it MUST say that what the service stored since is set aside and comes back where the undo is undone, and, of a service that holds the household's accounts, that accounts, passwords and limits changed since go back too. The report, and the change's row for as long as the earlier version is kept, MUST say the same, and the report MUST name `lemonfiber seed` where data went back. Where the undo was refused or turned back, the app MUST give the stack's reason and MUST NOT say that the earlier version is back; where the stack names a service left stopped, the app MUST name it with why. It MUST be shown to the operator alone. |
 
 ## Related
 
