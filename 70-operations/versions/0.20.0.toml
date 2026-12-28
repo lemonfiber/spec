@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 413 goals, seeded from the roadmap milestone this version serves;
+# 414 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -305,7 +305,8 @@
 # it, and name what else differs, by the user's decision of 2026-12-28. `E3-R26` names the backups
 # this lemonfiber cannot put back, and `F6-R20`, `N2-R50` and `G11-R59` each step after an act that
 # did not come through, by main's decision of that day. `E3-R27` has a restore of the whole stack
-# start lemonfiber's hosted commands again and name what goes on as it was, likewise.
+# start lemonfiber's hosted commands again and name what goes on as it was, likewise. `E3-R28`
+# has a restore open no account that is shut now, by main's decision of that day.
 # `N2-R48` and `G11-R57` have the companion and the console show what a restore brings back, and
 # `N2-R49` and `G11-R58` a scheduled run that goes on after a stop, by main's decision of
 # 2026-12-28.
@@ -708,6 +709,7 @@ goals   = [
     "E3-R25",
     "E3-R26",
     "E3-R27",
+    "E3-R28",
     "F6-R20",
     "N2-R50",
     "G11-R59",
