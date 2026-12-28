@@ -450,10 +450,79 @@ class ItsPorts(unittest.TestCase):
         self.assertLess(names.index(self.NAMED), names.index("The image this tree builds"))
 
 
+class WhatItPulls(unittest.TestCase):
+    """Every image a recording is taken from is pulled before any recording is, but for the
+    one the tree built, a registry that puts it off is asked again, and the workflow's own
+    tooling is gone afterwards."""
+
+    NAMED = "Every image the recordings are taken from"
+    MANIFEST = f"""[plugin]
+id = "door"
+
+[[service]]
+id     = "door"
+image  = "ghcr.io/lemonfiber/door"
+digest = "sha256:{'a' * 64}"
+
+[[service]]
+id     = "door-adapter"
+image  = "ghcr.io/lemonfiber-plugins/door"
+digest = "sha256:{'b' * 64}"
+fronts = "door"
+"""
+    OWN = "ghcr.io/lemonfiber/door@sha256:" + "a" * 64
+    ADAPTER = "ghcr.io/lemonfiber-plugins/door@sha256:" + "b" * 64
+
+    def pulls(self, stands_in: str, refused: int = 0) -> tuple[int, list[str], bool]:
+        root = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        (root / "plugin.toml").write_text(self.MANIFEST, encoding="utf-8")
+        tooling = root / ".spec-tooling"
+        (tooling / "scripts").mkdir(parents=True)
+        for script in ("imagetools.py", "pull_images.py"):
+            shutil.copy(pathlib.Path(__file__).with_name(script), tooling / "scripts")
+        waits = tooling / "scripts" / "imagetools.py"
+        waits.write_text(waits.read_text(encoding="utf-8").replace("FIRST_WAIT_S = 5", "FIRST_WAIT_S = 0"), encoding="utf-8")
+        (root / "bin").mkdir()
+        docker = root / "bin" / "docker"
+        docker.write_text(
+            '#!/bin/sh\nasked="$(dirname "$0")/asked"\necho "$*" >> "$asked"\n'
+            f'if [ "$(wc -l < "$asked")" -le {refused} ]; then\n'
+            '  echo "error from registry: retry-after: 157.237µs, allowed: 44000/minute" >&2\n  exit 1\nfi\n',
+            encoding="utf-8",
+        )
+        docker.chmod(0o755)
+        env = {"PATH": f"{root / 'bin'}:{os.environ['PATH']}", "STANDS_IN": stands_in, "TOOLING": str(tooling)}
+        done = subprocess.run(
+            ["bash", "-c", step("live", self.NAMED)], cwd=root, env=env, capture_output=True, text=True
+        )
+        asked = root / "bin" / "asked"
+        said = asked.read_text(encoding="utf-8").splitlines() if asked.exists() else []
+        return done.returncode, [one.removeprefix("pull --quiet ") for one in said], tooling.exists()
+
+    def test_every_image_but_the_one_built_here_is_pulled(self):
+        for stands_in, pulled in (("", [self.OWN, self.ADAPTER]), ("adapter", [self.OWN]), ("built", [self.ADAPTER])):
+            with self.subTest(stands_in=stands_in):
+                self.assertEqual(self.pulls(stands_in), (0, pulled, False))
+
+    def test_a_pull_the_registry_puts_off_is_asked_again(self):
+        self.assertEqual(self.pulls("adapter", refused=2), (0, [self.OWN] * 3, False))
+
+    def test_a_registry_that_never_answers_fails_the_job(self):
+        self.assertEqual(self.pulls("", refused=9), (1, [self.OWN] * 4, False))
+
+    def test_the_scripts_it_runs_are_checked_out(self):
+        steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]
+        tooling = next(one for one in steps if one.get("with", {}).get("path") == ".spec-tooling")
+        self.assertLessEqual(
+            {"scripts/imagetools.py", "scripts/pull_images.py"}, set(tooling["with"]["sparse-checkout"].split())
+        )
+
+
 class WhatItSpeaks(unittest.TestCase):
     """Each service that speaks a contract is asked its `about` before any recording is
     taken, from the image the step before built where it built one, and the workflow's
-    own tooling is gone afterwards whatever it found (REPO-R120)."""
+    own tooling is kept for the pull after it, and gone where it stopped (REPO-R120)."""
 
     def asks(self, built: str, verdict: int) -> tuple[int, list[str], bool]:
         root = pathlib.Path(tempfile.mkdtemp())
@@ -482,16 +551,16 @@ class WhatItSpeaks(unittest.TestCase):
         )
         return done.returncode, said.read_text(encoding="utf-8").split("\n"), tooling.exists()
 
-    def test_the_image_built_here_is_handed_on_and_the_tooling_removed(self):
+    def test_the_image_built_here_is_handed_on_and_the_tooling_kept(self):
         self.assertEqual(
             self.asks("first-party-live-built", 0),
-            (0, ["--repository", "lemonfiber-plugins/sonarr", "--built", "--base", "", "--pull-head", "3a3a"], False),
+            (0, ["--repository", "lemonfiber-plugins/sonarr", "--built", "--base", "", "--pull-head", "3a3a"], True),
         )
 
     def test_where_nothing_was_built_none_is_handed_on(self):
         self.assertEqual(
             self.asks("", 0),
-            (0, ["--repository", "lemonfiber-plugins/sonarr", "--base", "", "--pull-head", "3a3a"], False),
+            (0, ["--repository", "lemonfiber-plugins/sonarr", "--base", "", "--pull-head", "3a3a"], True),
         )
 
     def test_it_is_told_the_commit_each_event_changes_from_and_the_history_is_checked_out(self):

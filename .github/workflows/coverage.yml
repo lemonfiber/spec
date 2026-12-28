@@ -136,6 +136,7 @@ jobs:
           coverage run --append scripts/test_bundle_image_pin.py
           coverage run --append scripts/test_check_followed.py
           coverage run --append scripts/test_imagetools.py
+          coverage run --append scripts/test_pull_images.py
           coverage run --append scripts/test_published_index.py
           coverage run --append scripts/test_nested_images.py
           coverage report --fail-under=100

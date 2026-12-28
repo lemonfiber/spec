@@ -391,8 +391,17 @@ jobs:
           ref: main
           path: ${{ env.PINNED }}
           persist-credentials: false
+      - name: Check out spec's scripts at this workflow's commit
+        if: needs.settle.outputs.mode == 'publish'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/spec
+          ref: ${{ job.workflow_sha }}
+          path: .spec-tooling
+          persist-credentials: false
       - name: The image to run, built here or as published
         env:
+          TOOLING: ${{ github.workspace }}/.spec-tooling
           MODE: ${{ needs.settle.outputs.mode }}
           IMAGE: ${{ needs.settle.outputs.image }}
           DIGEST: ${{ needs.publish.outputs.digest }}
@@ -402,7 +411,7 @@ jobs:
           if [ "$MODE" = prove ]; then
             docker build --quiet --tag first-party-image:candidate "$DIRECTORY"
           else
-            docker pull --quiet "${IMAGE}@${DIGEST}"
+            python3 -I "$TOOLING/scripts/pull_images.py" "${IMAGE}@${DIGEST}"
             docker tag "${IMAGE}@${DIGEST}" first-party-image:candidate
           fi
       - name: How the manifest says it runs
