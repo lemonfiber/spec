@@ -170,6 +170,7 @@ bought a product without that feature.
 | Killswitch test leaves the tunnel down | Restore the previous state and verify restoration before reporting. |
 | Multiple IP-echo sources disagree | Prefer agreement of two; report inconsistency rather than picking one. |
 | Gluetun healthy but qBittorrent not sharing its namespace | This is the misconfiguration the check exists to catch. Report as `leaking` with the network mode named. |
+| The guard was started again under the download client | The client has no network until it is started again. Nothing leaks. The next start does it, and the doctor names it until then (`ARCH-R1013`). |
 
 ## Acceptance criteria
 

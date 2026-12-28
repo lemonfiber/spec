@@ -132,6 +132,10 @@ lemonfiber answers it with a fence rather than a check (`ARCH-R363`):
   had no fences runs its services on networks of their own until a start creates them again,
   and a start of one service leaves the others as they are. Each such start names them, and
   the doctor fails for each until a start puts it behind its fence (`ARCH-R1005`).
+- **A service that runs inside another's network loses it where the engine starts that other
+  again by itself**, after a crash for one. Nothing gets out by that, and nothing gets in
+  either: a torrent client then stands still behind a guard that is up. The next start puts it
+  back, and the doctor names it until then (`ARCH-R1013`).
 
 A service may not be both `fenced` and `via`, since each is a namespace of its own. Its
 asks are settled and its networks joined as any service's are; the fence holds those

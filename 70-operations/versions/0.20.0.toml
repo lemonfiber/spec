@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 362 goals, seeded from the roadmap milestone this version serves;
+# 364 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -205,6 +205,9 @@
 # the user's decision of 2026-12-28, and `ARCH-R1011` and `ARCH-R1012` have a service's files
 # copied through that engine with their owners and put back whole or not at all: one restore
 # of a service writing as root made every later one refuse.
+# `ARCH-R1013` has a start put a service back into the network of the guard that was started
+# again under it, and `G8-R19` has `lemonfiber forget` say what goes for good and refuse while
+# a service runs, both by main's decisions of 2026-12-28.
 # `N25-R49` has the app show what the first start of a service came to, as the web console
 # does: each claim asked, each part it could not claim and whether it was stopped again, each
 # part left running whose holder could not be checked, a start's and an update's proofs and
@@ -476,6 +479,8 @@ goals   = [
     "E3-R23",
     "ARCH-R1011",
     "ARCH-R1012",
+    "ARCH-R1013",
+    "G8-R19",
     "ARCH-R985",
     "ARCH-R476",
     "ARCH-R477",
