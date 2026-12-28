@@ -5,7 +5,7 @@
 Part of the [`plugin.toml` contract](plugin-manifest.md): the secrets a plugin holds and
 the bundled things it changes, each declared before it is held. The requirements this
 page describes are listed with the rest of the contract's, under
-[Requirements](plugin-manifest.md#requirements).
+[Requirements](plugin-manifest.md#requirements), but for the one at the end of this page.
 
 ## `[[secret]]` and `[[override]]` — declared before they are held
 
@@ -321,3 +321,9 @@ arrives in `0.18.0` — held only while a recipe could not be written down at al
 They are in the format for the reason they always were: a rule that cannot be
 stated for want of a field is not being enforced, and adding the field later
 would make every manifest written against this version wrong.
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| **ARCH-R1018** | A credential entered over the one held with `lemonfiber config set` MUST be put in force as a replacement is ([`ARCH-R318`](plugin-manifest.md)): each running service that reads it as it starts, and each running inside the network of one, MUST be stopped before the value is written and started again after, starting none that was not running. The answer MUST name each service that reads it with whether it holds the new value, and each that did not come up again with why and `lemonfiber up --service <id>`. A rehearsal, and a change that waits for a yes, MUST name each service it would stop. Where one will not stop, the value MUST NOT be written and everything stopped MUST be started again. Where what runs cannot be read, a credential that a service of the stack or of a plugin is reached with MUST NOT be replaced so, nor such a replacement undone: each MUST be refused before anything is written, with the value in force kept, and a rehearsal of either MUST say so. A credential the operator brings from outside the machine (the VPN key, the indexer's key, the Usenet password), a secret entered where none is held and a setting MUST still be written then; the answer, its rehearsal and the reading a yes is given to MUST say that what runs could not be read, with why, and MUST name each service that reads it, which may go on without the new value, with `lemonfiber up --service <id>`. Undoing a credential so entered MUST restart each running service that reads it. A yes given to a reading that named other services to restart than stand when it is answered MUST be refused, saying that this is what changed. |
