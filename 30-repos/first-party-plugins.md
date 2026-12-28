@@ -158,8 +158,10 @@ part's is.
 `lemonfiber-plugins/perses` puts Perses in the metrics renderer's place in Grafana's stead, the
 substitute that proves `metrics.render`
 ([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
-neither shipped nor offered. It is held inside the stack as Grafana is, and reaches the core only
-where the operator approves `core@perses`. It builds an adapter image, so the train tags it, and
+neither shipped nor offered. It draws only what the core provisions: everybody, its administrator
+too, reads and nobody saves, and its sign-up is off, so its one account is the administrator
+lemonfiber mints. It is held inside the stack as Grafana is, and reaches the core only where the
+operator approves `core@perses`. It builds an adapter image, so the train tags it, and
 its repository is held to everything below as a part's is.
 
 `lemonfiber-plugins/uptime-kuma` puts Uptime Kuma in the outside watcher's place, filling `status.watch`

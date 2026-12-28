@@ -90,10 +90,11 @@ problem is told as `problem` and an import or an addition as `completion`.
 the address seed hands each filler is `https://host.docker.internal:<port>/api/notify/events`.
 The port is that of a listener of its own, which serves this door and the metrics query
 endpoint a renderer reads (`ARCH-R548`) and answers everything else `404`, so a container that
-reaches it reaches neither the console nor its sign-in. It runs while the web surface is served
-encrypted, on the address containers reach this machine at and the household's network does not,
-wherever the engine has one, so the web surface itself need not be on the network for the
-stack to tell the core anything. The port stays the same from run to run, and a filler is handed
+reaches it reaches neither the console nor its sign-in. The background job that scrapes the metrics
+runs it, so it answers while the console is closed, and a running console stands in while the job
+does not; it is there only where something in the stack tells events or draws metrics. It listens
+on the address containers reach this machine at and the household's network does not, and nowhere
+else. The port stays the same from run to run, and a filler is handed
 it again at each seed. The address goes with the digest of the certificate the surface presents,
 which the adapter pins, so the key it sends crosses no connection in clear and reaches nothing
 but this core. `LEMONFIBER_EVENTS_ADDRESS`, an `https` address the web surface is reached at,
