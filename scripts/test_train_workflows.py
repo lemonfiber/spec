@@ -166,14 +166,6 @@ class TheWiring(unittest.TestCase):
         self.assertLess(position("execute-version.yml", STEP), position("execute-version.yml", BUNDLE))
         self.assertLess(position("execute-version.yml", BUNDLE), position("execute-version.yml", TAG_LOOP))
 
-    def test_a_release_refuses_a_plugin_the_bundle_does_not_follow_before_anything_is_tagged(self):
-        name = "The bundle follows every plugin it pins and the train tags (OPS-R86)"
-        asked = step("execute-version.yml", name)
-        self.assertEqual(asked["run"], "python3 scripts/check_followed.py --core checkouts/lemonfiber")
-        self.assertNotIn("if", asked)
-        self.assertNotIn("continue-on-error", asked)
-        self.assertLess(position("execute-version.yml", name), position("execute-version.yml", TAG_LOOP))
-
     def test_a_pre_release_reads_no_bundle_or_image_pin(self):
         """A pre-release is what the plugins are built against, so its bundle may pin them by
         revision alone (OPS-R86), and nothing here asks otherwise."""
@@ -186,6 +178,14 @@ class TheWiring(unittest.TestCase):
                 or "check_image_pins.py" in str(one.get("run", ""))
             ]
         )
+
+    def test_a_release_refuses_a_plugin_the_bundle_does_not_follow_before_anything_is_tagged(self):
+        name = "The bundle follows every plugin it pins and the train tags (OPS-R86)"
+        asked = step("execute-version.yml", name)
+        self.assertEqual(asked["run"], "python3 scripts/check_followed.py --core checkouts/lemonfiber")
+        self.assertNotIn("if", asked)
+        self.assertNotIn("continue-on-error", asked)
+        self.assertLess(position("execute-version.yml", name), position("execute-version.yml", TAG_LOOP))
 
     def test_a_pre_release_is_one_run(self):
         """It tags no first-party plugin, so nothing it does waits on a step."""
