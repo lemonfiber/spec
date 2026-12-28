@@ -5,8 +5,7 @@ kind: feature
 area: F
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.19.2
+maturity: building
 priority: P1
 labels: [extensibility, verification, updates]
 requires: [F3, F4, E4]
