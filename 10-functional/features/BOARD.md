@@ -5,11 +5,11 @@
 Generated from feature frontmatter and the version manifests by
 `scripts/gen_board.py` — do not edit by hand; `just board` regenerates it.
 
-**116 features** in areas A–N, **2143 requirements**.
+**116 features** in areas A–N, **2144 requirements**.
 Counted here rather than restated: prose that quotes a number goes stale
 silently, and this file is regenerated from the features themselves.
 
-Grouped by **maturity**, which says how far the implementation has got — 41 shipped, 36 built, 30 building, 8 planned, 1 withdrawn.
+Grouped by **maturity**, which says how far the implementation has got — 41 shipped, 38 built, 28 building, 8 planned, 1 withdrawn.
 **Status** is the other question, about the specification rather than the
 code, and the two move independently.
 
@@ -65,6 +65,7 @@ code, and the two move independently.
 |----|---------|------|----------|--------|----------|
 | [A7](a-getting-started/a7-credential-management.md) | Credential management & rotation | A | operator | accepted | `0.13.0`, `0.18.0`, `0.20.0` |
 | [B2](b-running/b2-lifecycle.md) | Lifecycle control | B | operator | accepted | `0.15.0`, `0.18.0`, `0.19.2`, `0.20.0`, `0.8.0` |
+| [B10](b-running/b10-hosting.md) | Hosting long-running commands | B | operator | accepted | `0.15.0`, `0.20.0` |
 | [D1](d-content/d1-seed.md) | Service auto-wiring | D | operator | accepted | `0.12.0`, `0.17.0`, `0.18.0`, `0.20.0`, `0.4.0` |
 | [D4](d-content/d4-request-flow.md) | Household request flow | D | household | accepted | `0.11.0`, `0.19.2`, `0.20.0` |
 | [E5](e-maintenance/e5-changelog.md) | Changelog & release notes | E | operator | accepted | `0.14.0`, `0.20.0` |
@@ -73,6 +74,7 @@ code, and the two move independently.
 | [F5](f-extensibility/f5-plugin-catalogue.md) | The plugin catalogue and what vouches for a plugin | F | operator | accepted | `0.17.0`, `0.18.0`, `0.20.0` |
 | [F14](f-extensibility/f14-every-part-is-a-plugin.md) | Every part is a plugin | F | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0` |
 | [G3](g-ux/g3-accessibility.md) | Accessibility | G | both | accepted | `0.10.0`, `0.20.0`, `0.9.0` |
+| [G8](g-ux/g8-privacy.md) | Privacy stance | G | both | accepted | `0.10.0`, `0.11.0`, `0.14.0`, `0.18.0`, `0.20.0` |
 | [G10](g-ux/g10-household-web.md) | The household's web surface | G | household | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.23.0` |
 | [H1](h-glue/h1-cross-seed.md) | Cross-seeding | H | operator | accepted | `0.20.0` |
 | [H2](h-glue/h2-autobrr.md) | Announce-driven grabbing | H | operator | accepted | `0.20.0` |
@@ -113,7 +115,6 @@ code, and the two move independently.
 | [B6](b-running/b6-remote-stack.md) | Controlling a stack on another machine | B | operator | accepted | `0.15.0`, `0.20.0` |
 | [B8](b-running/b8-autostart.md) | Autostart & boot persistence | B | operator | accepted | `0.15.0`, `0.19.2`, `0.20.0` |
 | [B9](b-running/b9-notification-backends.md) | Open notification back-ends | B | both | accepted | `0.23.0` |
-| [B10](b-running/b10-hosting.md) | Hosting long-running commands | B | operator | accepted | `0.15.0`, `0.20.0` |
 | [C1](c-trust/c1-diagnostics.md) | Diagnostics | C | operator | accepted | `0.1.0`, `0.18.0`, `0.2.0`, `0.20.0`, `0.8.0` |
 | [C4](c-trust/c4-support-bundle.md) | Support bundle | C | operator | accepted | `0.18.0`, `0.20.0`, `0.7.0` |
 | [C5](c-trust/c5-storage.md) | Storage & hardlink management | C | operator | accepted | `0.2.0`, `0.20.0`, `0.6.0` |
@@ -124,7 +125,6 @@ code, and the two move independently.
 | [E3](e-maintenance/e3-backup-restore.md) | Backup & restore | E | operator | accepted | `0.14.0`, `0.18.0`, `0.20.0`, `0.24.0`, `0.3.0` |
 | [F6](f-extensibility/f6-plugin-lifecycle.md) | Plugin lifecycle | F | operator | accepted | `0.16.0`, `0.18.0`, `0.19.2`, `0.20.0` |
 | [G5](g-ux/g5-front-door.md) | The front door | G | both | accepted | `0.10.0`, `0.11.0`, `0.17.0`, `0.18.0`, `0.19.2`, `0.20.0` |
-| [G8](g-ux/g8-privacy.md) | Privacy stance | G | both | accepted | `0.10.0`, `0.11.0`, `0.14.0`, `0.18.0`, `0.20.0` |
 | [G11](g-ux/g11-operator-web-console.md) | The operator's web console | G | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.23.0`, `0.24.0` |
 | [H6](h-glue/h6-library-cleanup.md) | Library cleanup | H | both | accepted | `0.21.0` |
 | [K2](k-observability/k2-uptime.md) | Uptime monitoring | K | operator | accepted | `0.19.2`, `0.20.0`, `0.23.0` |

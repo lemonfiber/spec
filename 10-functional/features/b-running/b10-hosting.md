@@ -5,7 +5,7 @@ kind: feature
 area: B
 audience: operator
 status: accepted
-maturity: building
+maturity: built
 labels: [cli, storage, household]
 requires: [C5, D7, G4]
 relates: [B2, B5, B8, G1]
