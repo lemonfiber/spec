@@ -423,6 +423,7 @@ now lives in this specification. How a decision is recorded is in the
 | A restore onto a machine with no data root keeps the archive's and says whether it is there. It was refused before, and accepting the re-point wrote an empty one. Decided by main, 2026-12-28 | [E3-R10](../10-functional/features/e-maintenance/e3-backup-restore.md) |
 | The companion names each service the drive guard stopped, could not stop, and left running though it still writes where the drive was, the last with the command that stops it and no button, since the operator chose what is guarded. It follows C5-R15, decided by main, 2026-12-28 | [N23-R13](../10-functional/features/n-companion/n23-what-keeps-going.md) |
 | The companion shows every remedy of a refusal instead of the first, since a refusal whose second way out is not shown leaves somebody stuck. Several refusals carry more than one; a start refused over a mount point left behind (`B8-R17`) is an example, to connect the drive or to name the location again. Decided by main, 2026-12-28 | [N2-R45](../10-functional/features/n-companion/n2-operator-companion.md) |
+| The shared plugin gate asks what a service speaks before it takes any recording again, and a workflow that takes the recordings again only to propose them does not ask, since the pull request proposing them is asked before it merges. The rule said it asked wherever recordings are taken again, which the two workflows moving a pin never did. Decided by main, 2026-12-28 | [REPO-R120](../30-repos/first-party-plugins.md) |
 
 ## Related
 
