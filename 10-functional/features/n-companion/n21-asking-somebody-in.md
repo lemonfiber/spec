@@ -43,20 +43,18 @@ is asked for or shown.
 
 ### The invitation is the stack's address, handed over by the operator
 
-What the person needs is one address and how long it stands. The stack builds the
-address from what the machine is called on the network, and the app hands that
-address over as it came — as text, and as a code another phone can scan from this
-one's screen. It builds no address of its own, and it sends nothing itself: the
-operator hands it over through the device's own sharing, to whomever they choose.
+What the person needs is one link and how long it is good. The stack builds the address
+from what the machine is called on the network, and the app hands that address over as
+it came — as text, and as a code another phone can scan from this one's screen. It
+builds no address of its own, and it sends nothing itself: the operator hands it over
+through the device's own sharing, to whomever they choose.
 
-The stack also gives every invitation the address that turns it down (`D6-R15`,
-`G5-R14`). The text handed over carries it after the invitation's own address, as
-the stack gave it, so a person who does not want the account can refuse it without
-asking the operator. Where the stack mints a join link (`D6-R22`), the text carries it
-too, so somebody with the app is taken straight into it. Each address is offered as a
-code of its own, labelled with what it opens, and the first code is the join link where
-there is one, otherwise the invitation's own address (`N21-R11`). Where the stack says
-why there is no join link, that sentence travels with the invitation (`N21-R12`).
+The page the link opens is also where the person declines. Where the stack mints a join
+link (`D6-R22`), the text carries it too, so somebody with the app is taken straight
+into it. Each address is offered as a code of its own, labelled with what it opens, and
+the first code is the join link where there is one, otherwise the invitation's own
+address (`N21-R11`). Where the stack says why there is no join link, that sentence
+travels with the invitation (`N21-R12`).
 
 An address that is a number can stop working when a router hands the number to
 something else, and the stack says so with the invitation. That caution goes
@@ -64,11 +62,11 @@ wherever the address goes.
 
 ### What was found is an answer, and four answers are not one
 
-Offering somebody an account twice is ordinary. The stack says what it found: a
-new account made, an invitation already standing, a person who has already joined,
-or a password taken off an account that was already theirs. Each means a different
-thing to say to the person, and none of them is a failure. *Already joined* shown
-as *invited* sends somebody a link to an account they have been using for a year.
+Offering somebody an account twice is ordinary. The stack says what it found: a new
+account made, an invitation already standing, a person who has already joined, or a new
+way in to an account that was already theirs. Each means a different thing to say to the
+person, and none of them is a failure. *Already joined* shown as *invited* sends
+somebody a link to an account they have been using for a year.
 
 ### Watching and asking can arrive separately
 
@@ -80,16 +78,15 @@ without anybody having to remember.
 
 ### A new password is theirs to choose
 
-Where somebody has lost the way into their account, the stack takes the password
-off and hands back an invitation to send, and the person chooses the next one at
-the media server. The app offers that act. It never shows, sets or carries a
-password, because the operator is not supposed to know one (`D6-R2`).
+Where somebody has lost the way into their account, the stack makes the old password
+worthless, signs the person out at once, and hands back an invitation to send, whose
+page is where they choose the next one. The app offers that act. It never shows, sets or
+carries a password, because the operator is not supposed to know one (`D6-R2`).
 
 ### An account that runs the media server is not a household member's
 
-The stack refuses to take the password off the account it signs in with, and
-the app shows that refusal with its reason rather than hiding the person from the
-list.
+The stack refuses to reset the account it signs in with, and the app shows that refusal
+with its reason rather than hiding the person from the list.
 
 ### What lapsed on the way past is said, in two words
 
@@ -118,7 +115,7 @@ As everywhere (`N6-R1`). Here it decides whether somebody has an account.
 | Made | An account was made; the address is ready to hand over. |
 | Waiting | An invitation already stood for this person; it is the one to send. |
 | Joined | They are already in the household. Nothing is sent. |
-| Reset | Their password was taken off; the address is ready to hand over. |
+| Reset | Their old password no longer works and they were signed out; the link is ready to hand over. |
 | Not yet asking | They can watch, and the request service has not been told yet. |
 | Refused | The stack refused, with its reason. |
 | Unknown | The answer could not be read. Never rendered as sent. |
@@ -141,19 +138,22 @@ As everywhere (`N6-R1`). Here it decides whether somebody has an account.
 | ID | Requirement |
 |----|-------------|
 | **N21-R1** | The app MUST offer inviting a person, with libraries, an age limit and what happens to unrated material chosen in the stack's terms, and MUST NOT ask for or show anything in the media server's own terms (`D6-R5`). |
-| **N21-R2** | An invitation MUST be handed over as the address the stack gave, both as text and as a code another device can scan, and the app MUST NOT construct, shorten or alter an address of its own (`D6-R4`). |
+| **N21-R2** | An invitation MUST be handed over as the personal link the stack gave (`D6-R29`), both as text and as a code another device can scan, and the app MUST NOT construct, shorten or alter an address of its own (`D6-R4`). |
 | **N21-R3** | Handing an invitation over MUST be an act of the operator's through the device's own sharing, and the app MUST NOT send an invitation to anybody itself. |
 | **N21-R4** | Where the stack carries a caution about the address, it MUST be shown with the address and MUST travel with it when it is handed over. |
 | **N21-R5** | What the stack found MUST be shown as the standing it gave — *made*, *waiting*, *joined* or *reset* — and *joined* and *reset* MUST NOT be presented as a new invitation (`D6-R6`). |
 | **N21-R6** | Where an account was made and the request service has not been told, the app MUST say that the person can watch and cannot yet ask, and MUST NOT present the invitation as complete or as failed (`D6-R12`). |
-| **N21-R7** | The app MUST offer taking a member's password off so they can choose a new one, and MUST NOT show, set, accept or transmit a password (`D6-R2`, `D6-R10`). |
+| **N21-R7** | The app MUST offer resetting a member's way in so they can choose a new password, and MUST NOT show, set, accept or transmit a password, a one-time code the operator asked for excepted (`D6-R2`, `D6-R10`, `D6-R31`). |
 | **N21-R8** | A refusal about a person MUST be shown with the stack's reason and the name that was asked for, and MUST NOT be rendered as an error to retry. |
 | **N21-R9** | A rehearsed invitation MUST be labelled as a rehearsal (`N6-R1`), and MUST NOT be presented as an account that exists. |
 | **N21-R10** | Invitations the stack withdrew on the way past MUST be shown with the answer they arrived on, and MUST NOT be dropped. |
-| **N21-R11** | The text handed over MUST carry, after the invitation's own address, the join link (`D6-R22`) and the address that turns the invitation down, each as the stack gave it, where the stack gives them (`G5-R14`). Each MUST also be offered as a code another device can scan, labelled with what it opens, and the first code shown MUST be the join link where there is one, otherwise the invitation's own address. |
+| **N21-R11** | The text handed over MUST carry the personal link and, after it, the join link (`D6-R22`) where the stack gives one, each as the stack gave it with what it is for (`G5-R14`). Each MUST also be offered as a code another device can scan, labelled with what it opens, and the first code shown MUST be the join link where there is one, otherwise the personal link. |
 | **N21-R12** | Where the stack says why an invitation carries no join link (`D6-R24`), the app MUST show that sentence with the invitation, and MUST NOT present the invitation as failed. |
 | **N21-R13** | Where the stack answers the action `invite` as `unconfigured` ([`D6-R27`](../d-content/d6-household-identity.md)), the app MUST offer no invitation, and MUST show in its place the stack's own words on where people make their account, with the address as text and as a code another device can scan. |
 | **N21-R14** | Who is in the household MUST be shown with every remark the stack makes about it (`noted`), in the stack's words. An account the stack says nobody has claimed MUST NOT be shown as somebody who is in the household. A member MUST NOT be shown any of this. |
+| **N21-R15** | The app MUST offer asking for a one-time code with an invitation or a reset, as a choice that is off, saying that whoever reads the code can use it. A code given MUST be shown once, as letters to type and never as a code to scan, with the words that it is not shown again, MUST NOT be kept on the phone, and MUST be put into the text handed over only where the operator chooses that (`D6-R31`). |
+| **N21-R16** | The app's household list MUST show the operator how each person gets in, in the stack's words (`way_in`, `D6-R35`): that somebody is on a one-time code without a password of their own, since when, and until when their link is good or that it has run out, with reissuing beside it; that an invitation is open and until when; when and by which way a password was chosen; and that an account has no password and lets in anybody who knows its name (`D6-R36`). It MUST show that an account is locked after wrong passwords and until when, and one that stays off because the stack could not tell why (`D6-R39`). What the stack does not know MUST be shown as not known. A member MUST NOT be shown any of this. |
+| **N21-R17** | Before a reset the app MUST offer to say that a device is lost, saying that everybody then signs in again at the request service. After it, the app MUST show where the person was signed out, where they are still signed in and where that is not known, each in the stack's words (`signed_out`, `D6-R37`), and MUST NOT show the reset as having signed them out everywhere where one of them says otherwise. |
 
 ## Notes
 
@@ -164,7 +164,7 @@ material, and `reissue` takes a name.
 | Row | Carried | Not carried |
 |---|---|---|
 | `N21-R1` | The `invite` action's `libraries`, `age_limit` and `unrated`; `applied` on the answer says what was written | The libraries there are to choose from, as a list to pick in. `household` names each member's libraries, not the set a new member could be given |
-| `N21-R2` | `address`, built from the machine's name on the network | — |
+| `N21-R2` | `link` | — |
 | `N21-R3` | — | Nothing is needed: handing over is the device's act, not the stack's |
 | `N21-R4` | `caution` | — |
 | `N21-R5` | `standing`: `made`, `waiting`, `joined`, `reset` | `declined` (`D6-R16`), which `N9-R7` also waits on |
@@ -173,9 +173,12 @@ material, and `reissue` takes a name.
 | `N21-R8` | The refusal, as `error` | — |
 | `N21-R9` | `rehearsed` | — |
 | `N21-R10` | `withdrawn`: offers nobody took up, removed. `suspended`: accounts somebody had been in, reset and not claimed again in time, switched off and kept. On a rehearsal, each names what would be | — |
-| `N21-R11` | `join`, the link the companion opens; `decline`, the address that turns the invitation down | — |
+| `N21-R11` | `link`, `join` | — |
 | `N21-R12` | `unjoinable`, why there is no join link | — |
 | `N21-R14` | `noted` on the reading of the household, each remark in the stack's words | — |
+| `N21-R15` | `code` | — |
+| `N21-R16` | `way_in`, `chosen`, `code_used`, `invited_at`, `link_until`, `locked` | — |
+| `N21-R17` | `signed_out` | — |
 
 **`D6-R13` is not a row here.** An offer nobody claimed is withdrawn, and
 withdrawal removes the account, so there is no member left to re-issue to without

@@ -3,9 +3,10 @@
 **Status:** Accepted
 
 Part of the [web API contract](web-api.md): how a caller is admitted, by the per-run
-token, a session or an integration key, and the limit wrong answers meet. The requirements
-it describes are listed with the rest of the contract's, under
-[Requirements](web-api.md#requirements).
+token, a session or an integration key, and the limit wrong answers meet. The
+requirements it describes are listed with the rest of the contract's, under
+[Requirements](web-api.md#requirements), apart from the one under
+[Requirements](#requirements) below.
 
 ## Getting in
 
@@ -41,14 +42,17 @@ header** to read and a client has one thing to hold rather than two.
 
 **An invitation is claimed at the same door.** The body
 `{ "name": …, "password": …, "claim": … }` is a claim
-([D6-R25](../../10-functional/features/d-content/d6-household-identity.md)): `claim` is the
-token the invitation's join link carries, and `password` is the one the person chose, which
-the core sets on their own account at the media server before it opens their session. The
-reply is the same `admission` envelope. A claim is counted against the same attempts as a
-sign-in. An invitation that is not open, whether its token is unknown, spent, lapsed or
-declined, is refused `401` under one code, so a guess learns nothing about which; a password
-shorter than the minimum is refused under a code of its own naming it. The token travels in
-the body, never in a URL the core receives (`ARCH-R219`).
+([D6-R25](../../10-functional/features/d-content/d6-household-identity.md)): `claim` is
+the secret the invitation's join link carries, and `password` is the one the person
+chose. The core hands both to the service that serves the invitation's page, which sets
+the password as the person, one claim at a time, and then opens their session. The reply
+is the same `admission` envelope. A claim is counted against the same attempts as a
+sign-in. An invitation that is not open, whether its secret is unknown, lapsed or
+declined, is refused `401` under one code, so a guess learns nothing about which; one
+that was used already has a code of its own, which only its own secret earns, so the
+person learns that somebody was first; a password shorter than the minimum is refused
+under a code of its own naming it. The token travels in the body, never in a URL the
+core receives (`ARCH-R219`).
 
 The `invitation` envelope carries `join`, the link the companion opens, and where it carries
 none for a reason other than a rehearsal, `unjoinable`, saying why in words every surface can
@@ -336,3 +340,9 @@ address: there is one password, and choosing a new source address per attempt is
 ordinary shape of the attack. The refusal says how long is left, in whole seconds, in
 `Retry-After` and in its problem's `retry_after` alike (`ARCH-R138`), so a client waits
 rather than retrying into the limit and extending it.
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| **ARCH-R1036** | The actions `invite` and `reissue` MUST take `with_code`, whether a one-time code is wanted, false where it is not given; `reissue` MUST take `lost`, whether a device is lost, false where it is not given, and MUST be offered and agreed to where it is true, its reading saying who is signed out where. `GET /api/household` MUST carry for each member `way_in`: `password`, `code`, `open` or `not-known`, or `invited` where nobody got in yet; `chosen`, when and by which way the password was chosen, `code_used`, `invited_at` and `link_until`, each absent where it does not apply or is not recorded; `locked`, with when, until when and how it stands (`ARCH-R1037`), where the account is locked or was left off because it could not be told; and the sentence the stack says about each (`D6-R35`, `D6-R39`). A member MUST NOT be answered any of this. |

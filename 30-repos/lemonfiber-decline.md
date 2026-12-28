@@ -2,23 +2,28 @@
 
 **Status:** Accepted
 
-The decline service: the one image that answers an invitation's decline address.
-Rust, one crate, one image.
+The decline service: the one image that answers an invitation, at the page its personal
+link opens. Rust, one crate, one image.
 
-**Implements:** [ADR-0029](../00-overview/decisions/0029-a-household-service-declines-an-invitation-with-one-key.md),
-for `D6-R15`, `D6-R16`, `D6-R21` and `G5-R14`. Its place in the organisation is
-[an image lemonfiber builds](README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own).
+**Implements:**
+[ADR-0029](../00-overview/decisions/0029-a-household-service-declines-an-invitation-with-one-key.md),
+for `D6-R15`, `D6-R16`, `D6-R21` and `G5-R14`, and its §2c for `D6-R38`; and
+[ADR-0072](../00-overview/decisions/0072-the-personal-link-opens-an-invited-account.md),
+for `D6-R28` to `D6-R34`. Its place in the organisation is [an image lemonfiber
+builds](README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own).
 
 ---
 
 ## What this repo is
 
 The source of `ghcr.io/lemonfiber/decline`, which the stack runs as the service
-`decline`. It answers three routes on its own origin, a page naming what would be
-declined, the refusal, and its health. Once a minute it takes back every invitation
-whose window has closed. It makes five fixed Jellyfin calls with the one API key
-minted for it alone, and changes an account in one of two ways: it switches it off,
-or, under the guards ADR-0029 §2a states, removes it.
+`decline`. It answers its own origin with the page an invitation is answered on, a
+chosen password, the refusal, and its health. Once a minute it takes back every
+invitation whose window has closed. It makes five fixed calls to the media server with
+the one key minted for it alone: it switches an account off, removes one under the
+guards ADR-0029 §2a states as ADR-0072 amends them, ends a one-time code after its first
+use, and lets an account in again 15 minutes after the media server locked it. A chosen
+password it sets as the person, never with that key.
 
 ## What it holds, and what it does not
 
