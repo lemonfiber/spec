@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 447 goals, seeded from the roadmap milestone this version serves;
+# 499 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -328,6 +328,15 @@
 # `F14-R17`, goals of 0.18.0, tell a call that came to no whole answer from one outside the contract and
 # name a capability a plugin lost where somebody runs into it, so they are locked again, by main's
 # decision of 2026-12-28.
+# `D6-R28` to `D6-R40`, `ARCH-R1030` to `ARCH-R1039`, `G11-R62` to `G11-R64`, `N21-R15` to `N21-R17`
+# and `N3-R51` open an invited account by a personal link, its name alone opening nothing, with a
+# one-time code where the operator asks for one, have a reset sign the person out when it is issued,
+# let an account in again 15 minutes after the media server locked it, and have the household's
+# address refuse the keys of lemonfiber's own services, by the user's decisions of 2026-12-28.
+# `D6-R2` to `D6-R4`, `D6-R10`, `D6-R15`, `D6-R22` to `D6-R26`, `G5-R14`, `G1-R15`, `C6-R20`,
+# `ARCH-R218`, `ARCH-R219`, `ARCH-R303`, `ARCH-R307`, `ARCH-R359`, `ARCH-R368`, `N21-R2`, `N21-R7` and
+# `N21-R11` were goals of earlier versions and change with it, so they are locked again.
+# `lemonfiber-decline`, `lemonfiber-door` and `emby` are searched for it.
 # `D11-R25` stops notices to somebody who was removed or switched off, wherever that happened, by
 # main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
@@ -349,7 +358,7 @@ milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana", "perses"]
-satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr", "prowlarr", "plex", "grafana", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python"]
+satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "lemonfiber-decline", "lemonfiber-door", "emby", "cross-seed", "autobrr", "prowlarr", "plex", "grafana", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python"]
 goals   = [
     "H1-R1",
     "H1-R2",
@@ -670,6 +679,58 @@ goals   = [
     "ARCH-R1026",
     "ARCH-R1027",
     "ARCH-R1029",
+    "D6-R28",
+    "D6-R29",
+    "D6-R30",
+    "D6-R31",
+    "D6-R32",
+    "D6-R33",
+    "D6-R34",
+    "D6-R35",
+    "D6-R36",
+    "D6-R37",
+    "D6-R38",
+    "D6-R39",
+    "D6-R40",
+    "ARCH-R1030",
+    "ARCH-R1031",
+    "ARCH-R1032",
+    "ARCH-R1033",
+    "ARCH-R1034",
+    "ARCH-R1035",
+    "ARCH-R1036",
+    "ARCH-R1037",
+    "ARCH-R1038",
+    "ARCH-R1039",
+    "G11-R62",
+    "G11-R63",
+    "G11-R64",
+    "N21-R15",
+    "N21-R16",
+    "N21-R17",
+    "N3-R51",
+    "D6-R2",
+    "D6-R3",
+    "D6-R4",
+    "D6-R10",
+    "D6-R15",
+    "D6-R22",
+    "D6-R23",
+    "D6-R24",
+    "D6-R25",
+    "D6-R26",
+    "G5-R14",
+    "G1-R15",
+    "C6-R20",
+    "ARCH-R218",
+    "ARCH-R219",
+    "ARCH-R303",
+    "ARCH-R307",
+    "ARCH-R359",
+    "ARCH-R368",
+    "N21-R2",
+    "N21-R7",
+    "N21-R11",
     "ARCH-R1028",
     "F14-R16",
     "F14-R17",

@@ -8,6 +8,10 @@
 
 **Amended** by [ADR-0054](0054-a-media-server-credential-crosses-the-stack-only-over-tls-the-core-pins.md): §6. The key reaches Jellyfin only over an internal TLS port with a certificate the core makes, whose SHA-256 the core hands the service with the key.
 
+**Amended** by [ADR-0072](0072-the-personal-link-opens-an-invited-account.md): an invited account holds a password nobody is told, the page takes a chosen password as well as a refusal, a claim is read from the record, and the guards and fields of §2a and §2b change with it.
+
+**Amended** 2026-12-28, by the maintainer: an account the server locked for wrong passwords is let in again after 15 minutes (§2c), and the household's address refuses the keys lemonfiber made for its own services (§4a), whose use no media server can be asked about (§4).
+
 ## Context
 
 `D6-R15` gives every invitation a decline address, `G5-R14` puts it in the
@@ -167,16 +171,99 @@ A declined invitation is never taken back: §3 keeps it for the operator.
 ### 2b. What the service may do, and nothing else
 
 The service makes five calls to Jellyfin and no others: `GET /Users/{id}`,
-`GET /System/ActivityLog/Entries`, `POST /Users/{id}/Policy`, `DELETE /Users/{id}`,
-and `GET /System/Info` for the one proof after a key change. It acts only on
-account ids the core's table names. Its whole effect on the server is one of two
-changes to such an account:
+`GET /System/ActivityLog/Entries`, `POST /Users/{id}/Policy`, `DELETE /Users/{id}`, and
+`GET /System/Info` for the one proof after a key change. It acts only on account ids the
+core's table names, and on an account the server itself locked (§2c). Its whole effect
+on the server is one of these changes to such an account, and the ones ADR-0072 adds for
+a one-time code:
 
 - **`IsDisabled` from `false` to `true`**, on a refusal, or at a lapse.
+- **A lock lifted**, as §2c says: `IsDisabled` from `true` to `false`, with the sign-in
+  provider, the wrong passwords allowed and the wrong passwords counted.
 - **The account removed**, at a lapse, and only under the five guards of §2a.
 
-It never switches an account back on, never changes any other field, and never
-removes an account a refusal names.
+It never switches an account back on except one the server locked for wrong passwords
+(§2c), never changes any other field, and never removes an account a refusal names.
+
+### 2c. An account the server locked for wrong passwords is let in again after 15 minutes
+
+After as many wrong passwords as the account allows, Jellyfin switches the account off
+itself. Its answer then looks the same as an account the operator switched off, and
+nothing on the server switches it on again. Anybody who reaches a sign-in page could
+keep a member out that way. Emby lifts its own lock after a minute, so the service does
+nothing there. lemonfiber's own administrator can be locked that way for a minute by
+anybody who knows its name: an open session and a key go on, and a sign-in of
+lemonfiber's own waits (`D6-R38`).
+
+**When it looks.** Every ten seconds the service asks the server for `UserLockedOut`
+entries alone, from the date of the last one it saw. One question is out at a time.
+Where the server does not answer, it asks less often, at most a minute apart, until it
+answers again, and says since when it could not look. How somebody signs in, and through
+which address, makes no difference to it.
+
+**How the two are told apart.** Jellyfin writes a `UserLockedOut` entry for the account
+in `GET /System/ActivityLog/Entries` only where it switched off, itself, an account that
+was on. An operator's switch-off writes none. The service takes an account for locked
+only where every one of these holds:
+
+| Guard | Read from |
+|-------|-----------|
+| The server says it locked this account | A `UserLockedOut` entry with the account's id |
+| The lock is fresh, so hardly anybody could have switched the account off in its place unseen | The entry's date is no more than two minutes ago, and not in the future |
+| The account is off | `Policy.IsDisabled` |
+| The wrong passwords explain it | `Policy.InvalidLoginAttemptCount` is at least `Policy.LoginAttemptsBeforeLockout`, and that is more than none |
+| Nobody else keeps it closed | No refusal, and no invitation taken back at its lapse, is recorded for the account's present offer |
+
+**What it does.** It first writes the lock to its own record, with the provider and the
+number of wrong passwords allowed that it is about to set aside. It then takes the
+server's lock over as one of its own: in one write of the policy it switches the account
+on, sets the sign-in provider to the server's `InvalidAuthProvider`, allows any number
+of wrong passwords and puts the count back to none. No password opens the account then,
+and a session that was open goes on. Fifteen minutes after the date of the server's
+entry it writes the provider and the number allowed back. The same write puts the count
+of wrong passwords at none again, because those offered in the meantime are counted too
+and the next wrong one would lock the account at once. This second write, which lifts
+the hold, never switches an account on.
+
+**From then on, off means the operator.** The server's own lock and an operator's
+switch-off use the same field, so while the account is off nobody could say which it is.
+Because the service moves its waiting to another field within seconds, an account that
+is found off at any later time was switched off by somebody else. It then stays off; the
+service writes back only the provider and the number allowed, and records it. A provider
+or a number that is no longer what the service wrote was changed by somebody else, and
+stays as it is.
+
+**What it does when it cannot tell.** Where one of the guards fails for an account that
+has a `UserLockedOut` entry and is off, the account stays off, the service records that
+it could not tell and why, and the household listing and the doctor say so. A lock that
+fell while the service was not running is one of those. A read that does not answer is
+tried again ten seconds later, for as long as the lock is fresh. A record it cannot read
+is set aside, never taken for an empty one, and no lock is taken over until a new one
+can be written.
+
+**An administrator is the one exception to staying away from administrators.** The
+service never touches an administrator's account, except to take over and lift a lock
+the server itself put on it, and then in these four fields alone: `IsDisabled`, the
+sign-in provider, the wrong passwords allowed and the wrong passwords counted. Otherwise
+anybody at home could keep the operator out with five wrong passwords.
+
+**A service that stops half-way.** Because the record is written first, the service
+finishes every lock in it when it starts, before it does anything else, an
+administrator's first. Where the service does not come back, the doctor names every
+account whose provider refuses every password and whose time has passed or that no
+record explains, an administrator's first, and `lemonfiber doctor --fix` puts the
+account's own provider back through the media server's adapter, without the service. The
+adapter signs in as the administrator lemonfiber made for itself. Its password is drawn
+at random and no number of wrong passwords locks it, so nobody can close the way the
+repair takes.
+
+**What is left.** An operator who switches an account off through lemonfiber, or a
+restore that does, also puts its count of wrong passwords at none, so the service leaves
+it off even seconds after a lock (`ARCH-R1028`). An operator who does it at the media
+server itself, in the seconds between the server's lock and the service's next look,
+leaves nothing on the server that tells. That account is let in again. The household
+listing shows each lock while it stands, so the operator sees it and can switch the
+account off after that, which holds.
 
 ### 3. A declined account is kept, disabled, until the operator acts
 
@@ -189,7 +276,7 @@ Three rules replace the 48-hour lapse for a declined account:
 | Refusal record | Account | Reported as |
 |----------------|---------|-------------|
 | Present | Disabled and unclaimed | `declined` (`D6-R16`, `N9-R7`) |
-| Absent | Disabled | `suspended`: disabled by the operator, or by the server's own lockout |
+| Absent | Disabled | `suspended`: disabled by the operator, or by the server's own lockout where the service could not tell (§2c). A lock the service took over is not `suspended`: the listing says until when nobody can sign in. |
 | Present | Still enabled, because the write failed | `declined`, not yet enforced. The core disables it on that read, as it holds the administrator's session. |
 
 An invitation taken back at its lapse is read from the core's own offer record and the
@@ -217,25 +304,79 @@ containment:
 - **It has one consumer.**
 - **Jellyfin lists it by name**, so an operator reading Jellyfin's own key list
   can see what holds it.
-- **It carries a last-used date.** The service uses it only for a refusal, for an
-  invitation taken back at its lapse, or for the one proof after a key change, and
-  records each of the first two. The doctor compares that date with the refusal and
-  lapse records and names a use none of them explains.
+- **Its use cannot be told.** Jellyfin 10.11.11 and 12.4 list a last-used date for a key
+  and never write it. Emby 4.11.0.28 dates a key's first use and did not move that date
+  for uses more than three minutes later. No list of sessions or devices, no log and no
+  activity entry of any of the three names a key that was used. The service uses it for
+  a refusal, for an invitation taken back at its lapse, for a claim or a one-time code
+  (ADR-0072), for looking for locks and lifting them (§2c), and for the one proof after
+  a key change. The doctor therefore says that a stolen key would not show there
+  (`D6-R40`), and does not say that the key has not been used.
 
 The service sends it in `Authorization: MediaBrowser … Token="…"`, the one scheme
 every supported line accepts.
 
+### 4a. The door refuses the keys lemonfiber made for its own services
+
+The decline service and the request gate reach the media server inside the stack, at its
+internal TLS port. Neither has a reason to come in at the household's address. So the
+stream guard, on its plain and its encrypted port alike, answers `403` to a request that
+carries one of their keys, whatever it asks for, and passes nothing on.
+
+**It looks everywhere, not in a list of places.** Jellyfin 10.11.11 and 12.4 take a
+token from the `Token` field of `Authorization`, with its value percent-encoded or not,
+and from `ApiKey` in the query. With the older ways switched on, as they are by default
+on 10.11.11, they also take it from the `Token` field of `X-Emby-Authorization`, from
+`X-Emby-Token`, from `X-MediaBrowser-Token` and from `api_key` in the query, and
+`Authorization` may then name the scheme `Emby`. The guard passes most of a request's
+headers on unread. It therefore looks for a value of a key's shape anywhere in the
+address and in every header, as it came and with percent-encoding undone, and compares
+its SHA-256 with those it was handed.
+
+**It never holds a key.** It is handed the SHA-256 of each and compares in constant
+time.
+
+**No gap while a key changes.** A new key's SHA-256 is handed to the guard before the
+service is handed the key, and the old one's stays until the media server no longer
+holds that key. That is so for a rotation, for a service that goes, and where another
+media server takes over. Where the guard cannot be told, the change stops there and says
+so.
+
+**It writes down each try**: which of the keys, from which address, when first, when
+last and how often. It keeps at most a hundred such lines and writes them at most once a
+minute, so many tries fill neither the disk nor the list, and it never writes a key or a
+token. The doctor names each try as a key in somebody else's hands, with the command
+that replaces that key.
+
+**Every other token is treated as before**, a key the operator made by hand included.
+
+**It knows every place a token can sit.** A media server's declaration names each place
+the server reads a token from, a field inside a header included, which Jellyfin's and
+Emby's own apps use. The guard reads the token there, so it sees two that disagree and
+refuses the request. It strips none silently (`ARCH-R368`).
+
+**What the door guards, and what it leaves to the media server.** The guard answers for
+the bytes: the paths a declaration names, on which the media server would hand out a
+stream, a picture or a file without asking who is there. On every other path it judges
+no item and passes the request on, and what a member may read there is the media
+server's own judgement. It counts no streams. lemonfiber sets no limit on how many a
+member may play at once, and how Emby counts them for one an operator set there is not
+known.
+
+**What it does not see.** A key used from inside the stack's own networks, or on this
+machine at the media server's own port, does not pass the guard. The doctor says so.
+
 ### 5. Hand-over and rotation (`A7`)
 
 **Hand-over.** The core writes the key to a file in the service's configuration
-directory, owner-only (`A7-R8`), mounted read-only. It is not passed as an
-environment variable, because `docker compose config` and `docker inspect` print
-the environment, which `A7-R3` refuses. The core writes a second read-only file at
-each invitation: the invitation table, holding each token only as a hash, with its
-account id, issue time and lapse time, and the line's `claimed` strategy. The
-refusal record and the lapse record are the only things the service writes. The
-key joins the credential inventory: *Jellyfin decline key — used by the decline
-service — generated by lemonfiber* (`A7-R1`).
+directory, owner-only (`A7-R8`), mounted read-only. It is not passed as an environment
+variable, because `docker compose config` and `docker inspect` print the environment,
+which `A7-R3` refuses. The core writes a second read-only file at each invitation: the
+invitation table, holding each token only as a hash, with its account id, issue time and
+lapse time, and the line's `claimed` strategy. The records of refusals, lapses, claims
+and locks are the only things the service writes. The key joins the credential
+inventory: *Jellyfin decline key — used by the decline service — generated by
+lemonfiber* (`A7-R1`).
 
 **Rotation** follows `A7-R4` to `A7-R6`:
 
@@ -349,6 +490,8 @@ every supported line.
 | **Reuse the existing `lemonfiber` key** | A second consumer of a shared key cannot be revoked without breaking the first, and Jellyfin's key list could no longer say which service used it. |
 | **A general reverse proxy to Jellyfin under the page's origin** | It is the single hole `C6-R12` refuses, and a bug in the proxy exposes the whole API with the service's key behind it. |
 | **The page as a Jellyfin plugin** | It would be code lemonfiber ships into the media server, running with the server's full rights, rebuilt for each major's runtime. It is more power than this service holds, not less. |
+| **Have the door, the request gate and the core tell the service of each refused sign-in** | Two more keys and a change in four parts, and a house where the media server is reached past the door would not notice a lock. Looking every ten seconds costs the server a few milliseconds. |
+| **Leave the account off for the fifteen minutes and switch it on then** | An operator who switches the account off within that time changes nothing on the server, so the service would switch their account back on. Taking the lock over into another field leaves one meaning for *off*. It also keeps the member's television playing. |
 
 ## Consequences
 
@@ -377,6 +520,9 @@ every supported line.
 - The service can remove an account. The guards confine that to an account nobody
   was ever seen in, so what a wrong removal costs is a re-issue, but it is a call
   that cannot be undone.
+- A guesser gets as many tries every quarter of an hour as an account allows wrong
+  passwords, five by default: at most 480 a day.
+- A stolen key that is used from inside the stack or on this machine is not noticed.
 - Closing CORS breaks any browser client served from an origin the list does not
   name.
 - Homepage's dashboard loses its Jellyfin widget's numbers, because Homepage

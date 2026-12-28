@@ -54,10 +54,10 @@ household.
 
 ### The invitation carries the right link
 
-[Invitations](../d-content/d6-household-identity.md) contain the household front
-door, the address that declines the invitation, and nothing else — the addresses,
-a QR code, and what to do on arrival. The operator doesn't have to decide what to
-send, because lemonfiber decides.
+[Invitations](../d-content/d6-household-identity.md) contain the household front door,
+the personal link, where the person chooses a password or declines, and nothing else —
+the addresses, a QR code, and what to do on arrival. The operator doesn't have to decide
+what to send, because lemonfiber decides.
 
 ### The address is stable and shown
 
@@ -158,7 +158,7 @@ then every request at the address an invitation names fails while everything rea
 | **G5-R11** | A change of host address MUST be detected and reflected. |
 | **G5-R12** | The front door MUST be configurable, with consequences stated. |
 | **G5-R13** | "Service unreachable" MUST be distinguished from "network unreachable". |
-| **G5-R14** | Invitations MUST contain the household front door address, the address that declines the invitation ([`D6-R15`](../d-content/d6-household-identity.md)) and, where the core mints one, the join link the companion opens ([`D6-R22`](../d-content/d6-household-identity.md)), and nothing else. |
+| **G5-R14** | Invitations MUST contain the personal link ([`D6-R29`](../d-content/d6-household-identity.md)), the household address to sign in at afterwards, where the core mints one the join link the companion opens ([`D6-R22`](../d-content/d6-household-identity.md)), where the operator asked for one the one-time code (`D6-R31`), and nothing else. |
 | **G5-R15** | What a service is to the household MUST be judged by the contract the adapter in front of it speaks, and never by its name or the API it answers in. A service whose adapter speaks `request.intake` is where asking begins. One whose adapter speaks `media.serve` is a shelf, never the front door, where every media type the adapter declares is shelf media (`music`, `books`, `comics`, `audiobooks`, `podcasts`), and is the library otherwise, including where it declares none. |
 | **G5-R16** | Where a household service is reached only through the stack's proxy ([`ARCH-R498`](../../../20-architecture/contracts/plugin-manifest.md)), its address MUST be `https://<label>.<domain>` where a domain a network resolves is recorded, and otherwise `http://<host>:<port>` at the port the proxy publishes for it ([`ARCH-R520`](../../../20-architecture/contracts/plugin-manifest.md)), the host chosen as for any other address (`G5-R8`, `G5-R9`), and only while the proxy runs. The door, setup's answer, the dashboard's panels and Jellyfin's cross-origin allow-list ([`C6-R21`](../c-trust/c6-web-security.md)) MUST each name that one address. |
 | **G5-R17** | On every run the doctor MUST ask the media server for its page where the household asks for it, presenting no credential: through the stream guard, on the port the household asks at, where the media server publishes to this machine alone, and at the media server's own port where it is published to the household and the guard passes it nothing. It MUST ask where the media server runs, and the guard as well where it asks through one. It MUST fail where the guard answers that it could not reach the media server, that it was not answered in time, or that it holds nothing to enforce, and where nothing answers at the address asked. The finding MUST name the media server as what the household cannot reach, and the way out with its command. Where what it asks through does not run, or is still starting, the check MUST say so and judge neither. `status` MUST ask the same, and while the answer is such a failure MUST show as unhealthy the service that did not answer, the guard or the media server, and MUST NOT call the stack active, whatever the engine says of the containers. Where no answer came within the short wait `status` allows itself, it MUST leave the service as the engine says; the doctor, which waits longer, is what fails on it. |

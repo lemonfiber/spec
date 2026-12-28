@@ -29,25 +29,28 @@ $ lemonfiber invite ana
     ○ Films and TV only
     ○ Age-limited  →  [12 ▾]
 
-  ✓ ana can sign in — unclaimed until she sets a password, and expires in 48 hours
+  ✓ ana is invited — the link works once, for 48 hours
 
   Send this:
-  http://mediabox.local:8096
+  http://mediabox.local:5056/invitation/5d1c…
 
   ▄▄▄▄▄▄▄  ▄ ▄▄  ▄▄▄▄▄▄▄
   █ ▄▄▄ █ ▀█▄▀▄  █ ▄▄▄ █     [QR code]
   █ ███ █ █ ▄▀▄  █ ███ █
   ▀▀▀▀▀▀▀ ▀ ▀ ▀  ▀▀▀▀▀▀▀
 
-  Tell her to sign in as `ana`. She will be asked to set a password.
+  They choose their password there, or say they would rather not. After that they sign in as `ana` at http://mediabox.local:8096
 ```
 
-Two things the operator never does: **choose someone else's password**, and
-decide which of four URLs to send.
+With `--code` the answer also carries a one-time code, ten letters they can type with
+their name on a television before they have opened the link.
+
+Two things the operator never does: **choose someone else's password**, and decide which
+of four URLs to send.
 
 ## Ana's half
 
-She opens the link, sets her own password, and lands at **Seerr**.
+They open the link, choose their password, and are shown where to sign in: **Seerr**.
 
 That's the front door (`G5-R2`), and choosing it over Jellyfin is the
 non-obvious call. Jellyfin is where she *watches* — but it's where she
