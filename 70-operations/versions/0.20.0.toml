@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 380 goals, seeded from the roadmap milestone this version serves;
+# 383 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -265,8 +265,9 @@
 # data root on a machine that has none, by main's decision of 2026-12-28.
 # `N2-R45` has the companion show every remedy of a refusal, as `B8-R17`'s needs.
 # `G11-R52` has the console show every remedy of a refusal, as `N2-R45` has the companion.
-# `G5-R17` has the doctor and `status` ask the media server through the guard, as the household
-# does, by main's decision of 2026-12-28.
+# `G5-R17` has the doctor and `status` ask the media server where the household asks it, `G5-R18` has
+# the front door name it there, and `D6-R27` and `N21-R13` refuse to invite to one that signs its own
+# people in, by main's decisions of 2026-12-28.
 # `ARCH-R1016` and `G11-R53` have an install and an update of a plugin name, in what the operator
 # agrees to, each service of others they start again, by main's decision of 2026-12-28.
 # `N25-R51` is the companion's side of both.
@@ -651,6 +652,9 @@ goals   = [
     "K1-R4",
     "OPS-R101",
     "G5-R17",
+    "G5-R18",
+    "D6-R27",
+    "N21-R13",
     "ARCH-R1016",
     "G11-R53",
     "N25-R51",

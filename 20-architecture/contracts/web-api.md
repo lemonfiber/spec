@@ -703,7 +703,7 @@ sentence to show somebody:
 | State | Means | What a client says |
 |---|---|---|
 | `available` | This stack can do it, and this credential may | offers it |
-| `unconfigured` | The stack has it; something must be set up first | offers it, and says what is missing; a household member's page does neither for `play` ([`D11-R24`](../../10-functional/features/d-content/d11-watching-what-the-house-holds.md)) |
+| `unconfigured` | The stack has it; something must be set up first | offers it, and says what is missing; a household member's page does neither for `play` ([`D11-R24`](../../10-functional/features/d-content/d11-watching-what-the-house-holds.md)), and no surface offers `invite` ([`D6-R27`](../../10-functional/features/d-content/d6-household-identity.md)) |
 | `unpermitted` | The stack has it; this credential may not | says it is not theirs to do, not that it is broken |
 | *absent* | This stack does not have it, or the part filling what it needs does not declare the operation it asks (`ARCH-R511`) | says the stack is too old, naming what would provide it |
 

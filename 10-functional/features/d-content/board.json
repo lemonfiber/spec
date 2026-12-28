@@ -117,9 +117,9 @@
       "audience": "both",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.19.2",
-      "milestones": ["M8", "M14", "M16"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M8", "M14", "M16", "M11"],
       "milestone": "M8",
       "priority": null,
       "labels": ["household", "security"],
@@ -129,7 +129,8 @@
         {"version": "0.11.0", "status": "released"},
         {"version": "0.17.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.2", "status": "released"}
+        {"version": "0.19.2", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "d-content/d6-household-identity.md"
     },

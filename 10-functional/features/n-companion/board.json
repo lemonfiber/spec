@@ -402,9 +402,9 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.19.2",
-      "milestones": ["M14", "M16"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M14", "M16", "M11"],
       "milestone": "M14",
       "priority": "P2",
       "labels": ["mobile", "household", "ux"],
@@ -412,7 +412,8 @@
       "relates": ["N3", "N9", "N13", "N4"],
       "versions": [
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.2", "status": "released"}
+        {"version": "0.19.2", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "n-companion/n21-asking-somebody-in.md"
     },
