@@ -5,8 +5,7 @@ kind: feature
 area: A
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.13.0
+maturity: building
 labels: [ux]
 relates: [A4, A7, E3, G4]
 ---
@@ -41,7 +40,7 @@ Four independent tiers, each explicitly chosen:
 |------|---------|-------|
 | **1. Stop** | Nothing. Services stopped. | Everything |
 | **2. Remove services** | Containers, networks, and pulled images | All config, all media |
-| **3. Remove configuration** | Service config, lemonfiber's own state, credentials | All media |
+| **3. Remove configuration** | Service config, lemonfiber's own state and jobs, credentials | All media |
 | **4. Remove media** | The library and downloads | Nothing |
 
 Tier 4 is never bundled with anything else and always requires a separate,
@@ -164,6 +163,7 @@ what that does to its session and its pairing.
 | **A6-R11** | In-flight downloads MUST be reported, with an option to wait. |
 | **A6-R12** | Before configuration removal, lemonfiber MUST offer to produce a backup. |
 | **A6-R13** | Uninstall MUST NOT require or attempt privilege escalation. |
+| **A6-R14** | Removing configuration, and `lemonfiber forget`, MUST take every job this installation of lemonfiber put on this machine off it, the job of each run-and-exit service included, after the backup where one is made and before the first file goes, and MUST leave a job of another installation or of anybody else. One of another installation MUST be named, before and after, with the directory it belongs to and the command that takes it off, and is no reason to refuse. What is shown before it is confirmed MUST name each job that goes and say what it does. The jobs MUST be read from the machine's own service manager and not from the settings, so that one is found where those are gone. Where one cannot be taken off, the removal of configuration MUST go on and MUST name it, why, and a command that takes it off, which MUST work on a machine without settings; `lemonfiber forget` MUST be refused before any file goes, naming it, why, and each it did take off. Stopping, removing services and removing media MUST leave the jobs. After any of those three, a job MUST NOT start the stack or a service of it until the operator starts it, and what is shown before and after MUST say so. |
 
 ## Related
 
