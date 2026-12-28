@@ -444,13 +444,15 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": [],
-      "milestone": null,
+      "milestones": ["M11"],
+      "milestone": "M11",
       "priority": "P2",
       "labels": ["mobile", "queue", "ux"],
       "requires": ["N1", "B10", "C7"],
       "relates": ["C5", "N2", "N8", "N10", "N16"],
-      "versions": [],
+      "versions": [
+        {"version": "0.20.0", "status": "planned"}
+      ],
       "path": "n-companion/n23-what-keeps-going.md"
     },
     {

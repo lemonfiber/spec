@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 389 goals, seeded from the roadmap milestone this version serves;
+# 390 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -273,6 +273,8 @@
 # decision of 2026-12-28.
 # `N25-R51` is the companion's side of both, and `G11-R53` and `N25-R51` say it of a switch of forms too.
 # `ARCH-R1018` puts a credential typed by hand in force at once, by main's decision of 2026-12-28.
+# `N23-R13` is the companion's side of `C5-R15`: what the drive guard stopped, could not stop,
+# and left writing.
 # `N2-R46` and `G11-R54` name what a backup does not hold in what it came to, and `N2-R47` and
 # `G11-R55` name what an update of the stack stops before it is agreed to, by main's decisions of
 # 2026-12-28.
@@ -665,6 +667,7 @@ goals   = [
     "ARCH-R1016",
     "G11-R53",
     "N25-R51",
+    "N23-R13",
     "N2-R46",
     "N2-R47",
     "G11-R54",
