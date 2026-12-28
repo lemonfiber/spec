@@ -531,6 +531,7 @@ maintainer's behalf, within what the maintainer has decided.
 |---|---|
 | Before 1.0 lemonfiber keeps nothing for an earlier release: no move of old settings, names, journals, Compose files or volumes, and no manifest field for one. An old volume, file or setting stays where it is, untouched, and is not read. Asking per reader whether somebody still needs it was the alternative. Decided by the user, 2026-12-28 | [ARCH-R228, ARCH-R249, ARCH-R252, ARCH-R276, ARCH-R323, ARCH-R337, ARCH-R342](../20-architecture/contracts/plugin-manifest.md), [ARCH-R246](../20-architecture/contracts/stack-manifest.md) |
 | `depends_on` is still refused by name, with `network.via` in its place: it is Compose's word, so somebody describing their own stack today may write it. `grants` and `capabilities` were this project's own and are unknown fields now. Decided by main, 2026-12-29 | [ARCH-R246](../20-architecture/contracts/stack-manifest.md), [ADR-0043](../00-overview/decisions/0043-the-core-writes-every-compose-entry-from-one-typed-service-model.md) |
+| A grant recorded without the service whose credential it is counts as no grant. Reading it as one for the service its secret names was the alternative, and kept a reader for an earlier release. Decided by main, 2026-12-29 | [ARCH-R923](../20-architecture/contracts/plugin-manifest.md) |
 | The copies of a plugin that count as lemonfiber's own go back to the oldest release the build names, and no further. Decided by main, 2026-12-29 | [ARCH-R1001](../20-architecture/contracts/bundle.md) |
 
 ## Related

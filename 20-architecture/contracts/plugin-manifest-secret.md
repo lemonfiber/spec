@@ -193,9 +193,9 @@ credential it is; the seed reports its connection `not-granted`; and
 approve it, rehearsed and taking an offer as a revoke does. An update names, of what its
 asks would carry, only what no grant it holds covers, and is refused while any of it is
 neither approved nor declined; a grant for an ask the updated plugin no longer makes ends
-with the update. A grant an earlier release recorded holds no service: it is read as
-holding the one its secret's `of` names and written back so in the run that reads it, and
-where that service is gone it has ended (`ARCH-R923`).
+with the update. A grant recorded without the service whose credential it is counts as
+none: nothing crosses on it, and what it would have carried waits like any other
+(`ARCH-R923`).
 
 **What an ended grant leaves.** A grant ends when its plugin is removed, when the service
 whose credential it carries is removed or passed over, when it is revoked, and when the
