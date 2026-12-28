@@ -51,7 +51,7 @@ flowchart TD
         docs["website-docs.lemonfiber.app<br/>the documentation text"]
         lfdev["tool-lfdev<br/>the developer command line"]
         brand["brand<br/>design tokens"]
-        parts["lemonfiber-plugins/*<br/>forty-three first-party plugins"]
+        parts["lemonfiber-plugins/*<br/>forty-four first-party plugins"]
     end
 
     web -->|submodule, pinned| lemonfiber
@@ -150,7 +150,8 @@ flowchart TD
 | `lemonfiber-plugins/wireguard` | [first-party-plugins.md](first-party-plugins.md) | Rust | WireGuard as the egress guard, which the bundle neither ships nor offers, standing in for Gluetun: the adapter speaking network.egress-guard inside the namespace of lemonfiber-wireguard's image, which it pins and which holds the tunnel and its kill switch, so the train tags it |
 | `lemonfiber-plugins/cross-seed` | [first-party-plugins.md](first-party-plugins.md) | Rust | cross-seed as the cross-seeding tool, which the bundle offers and does not ship: the adapter speaking torrent.crossseed beside the upstream's image and a rehearsal instance for a dry run, so the train tags it |
 | `lemonfiber-plugins/autobrr` | [first-party-plugins.md](first-party-plugins.md) | Rust | autobrr as the announce watcher, which the bundle offers and does not ship: the adapter speaking release.announce beside the upstream's image and a decider for a replay, so the train tags it |
-| `lemonfiber-plugins/grafana` | [first-party-plugins.md](first-party-plugins.md) | Rust | Grafana as the metrics renderer, which the bundle neither ships nor offers until its adapter speaks metrics.render: lemonfiber-grafana's image, which it pins, provisioned read-only from the dashboards the core generates |
+| `lemonfiber-plugins/grafana` | [first-party-plugins.md](first-party-plugins.md) | Rust | Grafana as the metrics renderer, which the bundle offers and does not ship: the adapter speaking metrics.render beside lemonfiber-grafana's image, which it pins, held inside the stack and provisioned read-only from the dashboards the core generates, so the train tags it |
+| `lemonfiber-plugins/perses` | [first-party-plugins.md](first-party-plugins.md) | Rust | Perses as the metrics renderer in Grafana's stead, the substitute that proves metrics.render, which the bundle neither ships nor offers: the adapter speaking metrics.render beside the upstream's image, held inside the stack, so the train tags it |
 | `adapter-kit-servarr` | [adapter-kit-servarr.md](adapter-kit-servarr.md) | Rust | One copy of the Servarr client, taken by each Servarr adapter at a commit |
 | `adapter-kit-music` | [adapter-kit-music.md](adapter-kit-music.md) | Rust | One copy of music.curate as a music curator answers it, taken by each music curator's adapter at a commit |
 | `adapter-kit-jellyfin` | [adapter-kit-jellyfin.md](adapter-kit-jellyfin.md) | Rust | One copy of the Jellyfin-family client and the contracts as Jellyfin and Emby answer them alike, taken by each of their adapters at a commit |
@@ -160,7 +161,7 @@ flowchart TD
 | `brand` | [brand.md](brand.md) | CSS/SVG | Tokens are generated; the marks are not open |
 | `.github` | this page | Markdown | Org-wide community health files; no spec of its own |
 
-Those seventy-four are the repositories this specification governs, which is not the
+Those seventy-five are the repositories this specification governs, which is not the
 same as every repository in the organisation and is no longer close to it. A
 plugin is a repository too, and where one comes from is the reviewed catalogue's
 to answer ([F5](../10-functional/features/f-extensibility/f5-plugin-catalogue.md))

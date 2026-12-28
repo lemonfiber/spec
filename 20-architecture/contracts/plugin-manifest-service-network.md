@@ -227,7 +227,7 @@ declare nothing else (`ARCH-R554`).
 **A service behind a fence does not reach the core by itself.** One that speaks a capability
 with an `events` operation, or fills `metrics.render`, is refused at install unless the
 operator allows its plugin to reach the core (`ARCH-R990`), and no manifest can ask for that.
-A release before 0.23.0 does neither: it installs such a service, its events and its metrics
+A release before 0.20.0 does neither: it installs such a service, its events and its metrics
 queries are refused by the fence, and nothing says so. This holds for `fenced`, for `internal`
 and for a confined service that publishes a port.
 

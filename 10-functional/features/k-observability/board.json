@@ -11,13 +11,14 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": ["M13"],
-      "milestone": "M13",
+      "milestones": ["M11", "M13"],
+      "milestone": "M11",
       "priority": "P2",
       "labels": ["observability", "verification"],
       "requires": [],
       "relates": ["B3", "G7"],
       "versions": [
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.23.0", "status": "planned"}
       ],
       "path": "k-observability/k1-metrics.md"

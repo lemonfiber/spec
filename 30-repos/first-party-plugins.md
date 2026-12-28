@@ -148,11 +148,19 @@ is.
 where the dashboards the web surface draws are not enough. It runs `lemonfiber-grafana`'s image
 as its upstream, which it pins (`OPS-R93`), its dashboards and its datasource provisioned
 read-only from the files the core generates and its queries answered by the core's store
-([ARCH-R548](../20-architecture/contracts/capability-contracts-metrics.md)). It is offered the
-same way once its adapter speaks `metrics.render`. Until then its manifest declares no
-`provides` and the bundle neither ships nor offers it, so no plugin fills `metrics.render`, and
-`F14-R31` exempts that capability from proof by a substitute while none does. Its repository is
-held to everything below as a part's is.
+([ARCH-R548](../20-architecture/contracts/capability-contracts-metrics.md)). It is held inside
+the stack, so it reaches neither the internet nor the household's network, and its queries reach
+the core only where the operator approves `core@grafana`
+([ARCH-R990](../20-architecture/contracts/plugin-manifest.md)). It is offered the same way. It
+builds an adapter image, so the train tags it, and its repository is held to everything below as a
+part's is.
+
+`lemonfiber-plugins/perses` puts Perses in the metrics renderer's place in Grafana's stead, the
+substitute that proves `metrics.render`
+([F14-R31](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md)), and is
+neither shipped nor offered. It is held inside the stack as Grafana is, and reaches the core only
+where the operator approves `core@perses`. It builds an adapter image, so the train tags it, and
+its repository is held to everything below as a part's is.
 
 `lemonfiber-plugins/uptime-kuma` puts Uptime Kuma in the outside watcher's place, filling `status.watch`
 ([ADR-0061](../00-overview/decisions/0061-the-outside-watcher-is-a-capability-the-core-provisions.md)),

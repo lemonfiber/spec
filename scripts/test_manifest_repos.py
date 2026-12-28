@@ -327,6 +327,7 @@ class PluginReposTests(Workspace):
             "cross-seed",
             "autobrr",
             "grafana",
+            "perses",
             "gatus",
             "ombi",
             "jackett",

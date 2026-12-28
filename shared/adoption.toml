@@ -204,6 +204,10 @@ name = "grafana"
 hooks = ["commit-msg", "pre-push"]
 
 [[repo]]
+name = "perses"
+hooks = ["commit-msg", "pre-push"]
+
+[[repo]]
 name = "plex"
 hooks = ["commit-msg", "pre-push"]
 
