@@ -154,6 +154,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `certificate` | table | | A self-signed certificate lemonfiber makes for the service and writes beneath its configuration directory before it first starts: `key` (✔) and `certificate` (✔), relative paths, and `names` (✔), the host names it is made out to — see [`certificate`](#certificate--one-lemonfiber-makes-for-it) (`ARCH-R356`). Not on a service that provides `stream.guard`, which the core makes one for already. |
 | `replaces` | string | | An id the [bundle reserves](bundle.md#the-reserved-register), or the plugin's own id where the bundle [offers the plugin](bundle.md#offered--a-first-party-plugin-the-stack-does-not-ship), of the service this service moves in place of: the same container name, configuration directory and data, so an install moves the bundled service rather than running beside it (`ARCH-R299`). It names the service's own id, and only that service may take the reserved id, port and hostname (`ARCH-R222`). Only a first-party plugin's install honours it (`F14-R29`), and the service keeps the stack's setting, secret and credential names for that id, so the move migrates none (`ARCH-R273`). |
 | `shape` | enum | | `egress-guard` \| `render`. The one privileged shape lemonfiber writes for this service, from a closed set; each names who may declare it, and the operator approves it apart from the offer — see [shapes](#shapes--the-only-route-to-a-device-or-a-privilege) (`F14-R12`, `F14-R21`, `ARCH-R237`, `ARCH-R238`). |
+| `last_rules` | string | | Only on a service whose shape is `egress-guard`: the absolute path of the file its image runs firewall commands from after its own rules. lemonfiber writes the file and mounts it read-only, so the guard's network stays closed until its last rule stands (`ARCH-R236`, `ARCH-R1050`). |
 | `metrics` | table | | `{ port, path, series }`: the exporter it is scraped through, on `port` and `path` inside the stack, and the series it is expected to emit. `port` is published on `127.0.0.1` at a port the engine chooses, on the entry of the service whose network it shares where it runs inside another's, and the core scrapes it there. A service settled without it is `unmonitored` ([metrics](capability-contracts-metrics.md), `ARCH-R545`). |
 
 ### The image is named by digest
@@ -383,6 +384,10 @@ the service's sources. `to` is an absolute path and not `/`; on a service that t
 it lies outside `/data`; and no two of the service's mounts share a target. So a further
 mount widens nothing a reader has to judge: it is a place lemonfiber gave the service,
 landing where the image reads it.
+
+A service that runs inside another's network also gets `/lemonfiber`, read-only: a
+volume holding the one program that waits until that network is shut (`ARCH-R236`). No
+`to` may lie in it.
 
 The tree is apart from the configuration directory because a container writes its
 configuration directory. A source inside it would be a path the container could replace
@@ -839,7 +844,7 @@ name (`ARCH-R84`), rather than having it ignored:
 | `host_managed` | Native-mode lifecycle is the operating system's (`B2-R15`). A plugin cannot install a system service. |
 | `profile` | Assigned, not declared: by the [bundle](bundle.md#profiles-and-forms-for-a-part) for a first-party plugin, and `plugin-<id>` for any other ([what lemonfiber writes](plugin-manifest.md#what-lemonfiber-writes)). |
 | `environment` | Free-form variables. A free-form pair is how a manifest would configure its way past what the format says it does, and a value carrying `${…}` would read the stack's environment file, credentials included. A service's environment is [`env`](#environment--four-kinds-of-value) instead, where every value is one of four typed kinds and nothing is interpolated. |
-| `ports`, `volumes`, `networks`, `network_mode`, `devices`, `cap_add`, `user`, `privileged`, `entrypoint`, `command` | Compose's own keys. Each is what lemonfiber writes from the typed fields above or never writes at all, `command` from `args` alone and `entrypoint` never, and a manifest naming one is naming the output rather than declaring the service. |
+| `ports`, `volumes`, `networks`, `network_mode`, `devices`, `cap_add`, `user`, `privileged`, `entrypoint`, `command` | Compose's own keys. Each is what lemonfiber writes from the typed fields above or never writes at all, `command` from `args` and `entrypoint` never, save on a service that runs inside another's network, where lemonfiber writes its own waiting program ahead of the image's own start (`ARCH-R236`), and a manifest naming one is naming the output rather than declaring the service. |
 | `last_release` | An abandonment signal maintained by the people reviewing the bundled pins, in the bundle beside each pin (`F2-R14`). Self-reported by a plugin it would signal nothing. |
 
 ## Requirements

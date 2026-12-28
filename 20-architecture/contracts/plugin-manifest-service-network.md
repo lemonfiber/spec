@@ -21,7 +21,9 @@ back to the home address (`C2-R12`). `network.via` asks for that, by capability
   tunnel: the filler, or where an adapter fills the capability, the upstream that adapter
   fronts, which takes the `egress-guard` shape. It has no network of its own;
 - it starts only once that service reports healthy, one of the two start-order edges the
-  format writes, the other a fenced service's on its fence;
+  format writes, the other a fenced service's on its fence. After a restart of its own
+  the engine starts the two at once, so lemonfiber also holds the program back inside
+  its container until the network refuses everything but the tunnel (`ARCH-R236`);
 - the ports it declares are published on that service's entry, on its own tier, since a
   container with no network of its own publishes nothing;
 - it is an ask of the capability, settled, shown and counted as every ask is, so choosing
@@ -116,9 +118,12 @@ lemonfiber answers it with a fence rather than a check (`ARCH-R363`):
 - **The fence alone holds `NET_ADMIN`.** The service gains no privilege. Kernel
   capabilities belong to a process, so the service shares the namespace and cannot change
   its rules.
-- **The service starts only once the fence reports healthy**, which it does once every
-  rule is in place. A fence that restarts restarts the service, so the service never runs
-  in a namespace whose rules were lost.
+- **The service's program starts only once every rule is in place**, whoever starts the
+  containers. lemonfiber waits until the fence reports healthy; the engine, after a
+  restart of its own, does not, so the program is also held back inside its own
+  container until the kernel refuses what the fence refuses (`ARCH-R363`). A fence that
+  restarts alone leaves the service in a network that went away, where nothing passes in
+  or out.
 - **Where no fence can be written, the service does not start.** A service lemonfiber does
   not write a Compose entry for, such as a `host_managed` one, or an engine whose
   containers cannot hold nftables rules, is refused at start. The refusal names the service
@@ -162,8 +167,8 @@ service runs in, holding the opposite rules (`ARCH-R435`):
 - **The fence is the one `network.fenced` writes**: `<service>-fence`, from the pinned
   `fence` image, holding the service's networks and published ports, alone holding
   `NET_ADMIN`, handed the engine's host's addresses on every apply and every start,
-  healthy only once every rule is in place, restarting the service when it restarts, and
-  refusing to start without the host's addresses.
+  healthy only once every rule is in place, its service's program held back until then,
+  and refusing to start without the host's addresses.
 - **Its rules pass only what is inside the stack.** A new connection the service opens
   passes to an address inside one of the namespace's own networks, save that network's
   gateway and every address of the engine's host, out of the namespace's own loopback
@@ -246,6 +251,7 @@ The contract's other rows are in [the manifest contract](plugin-manifest.md#requ
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R1015** | A service that other services run inside the network of, and that is granted a capability to keep a firewall there, MUST NOT be connected to a network while it runs, since a firewall may let in only the networks it was on when it started. Where the project puts it on one, lemonfiber MUST take away what runs inside it, then the service itself, and MUST start it on every network the project gives it, and what runs inside it only once it reports healthy; nothing that runs inside it MAY have a network of its own meanwhile. One act MUST do this at most once: a start that installs several parts does it after the last of them and before anything is seeded. An install and an update MUST name, before either is agreed to, each service they start again for this ([`ARCH-R1016`](web-api.md)), and a start MUST say it as it does it. |
+| **ARCH-R1050** | A service taking the `egress-guard` shape MAY declare `last_rules`, the one absolute path inside its container of the file whose `iptables` and `ip6tables` commands it runs, one to a line, after its own rules and before it dials. lemonfiber MUST refuse it, naming `service <id>.last_rules`, on a service without that shape, and where the path is not absolute and plain, holds `..`, or lies in or above any path lemonfiber mounts in that service: its configuration directory, another mount, scratch in memory, `/data` or `/lemonfiber`. lemonfiber alone MUST write that file and MUST mount it read-only; no manifest, setting or plugin's file MAY add a line to it. It MUST hold, in this order: the line that lets IPv4 packets live beyond this machine where the engine was shown to take it (`ARCH-R236`), the same for IPv6 where it was shown to take that, and last, always, the line refusing `127.0.0.11`. The network MUST be written closed from its first moment over IPv4 only where the line for IPv4 is written, and over IPv6 only where the line for IPv6 is; where the network has an IPv6 address and the line for IPv6 is not written, the services inside are held over IPv6 by `fence wait` alone, which asks for both, and the start's answer and the doctor MUST say so. `fence wait` MUST be told in its command that the guard has last rules, and MUST then start nothing until `127.0.0.11` is refused as well, whoever started the containers: the guard refuses its interfaces before it reads the file, and that resolver asks from the machine itself, past every rule on an interface. After each start of the guard lemonfiber makes, it MUST ask from inside that network, by running the `fence` image once in a throwaway container joined to it with every capability dropped, whether `127.0.0.11` is refused, which it is only where the guard ran the file to its end; where it is not, the start MUST fail on the guard, naming it and the file, and no service MAY be started inside it. A guard declaring no `last_rules` MUST be written without a closed network, the services inside it held by `fence wait` alone, and the start's answer and the doctor MUST say so, naming the guard. |
 
 ## Related
 
