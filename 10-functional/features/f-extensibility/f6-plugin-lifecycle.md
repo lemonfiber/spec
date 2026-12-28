@@ -215,7 +215,7 @@ see why something is absent will try again.
 | **F6-R5** | A failure of either MUST reverse the install through the journal. |
 | **F6-R6** | A reversal that cannot complete MUST report the exact resulting state — what went back, what did not, and what each leaves. |
 | **F6-R7** | Removing a plugin MUST reverse its journalled changes, and MUST inherit the rollback layer's refusals for drift and for dependent later changes. |
-| **F6-R8** | Where a change requires a running service to stop, what will be interrupted MUST be stated before it is. |
+| **F6-R8** | Where a change requires a running service to stop, what will be interrupted MUST be stated before it is, in the answer the operator agrees to and not only in what is said while it is worked out, or before it is stopped where only the act itself finds it: each service by name (`ARCH-R1016`), and at the command line each download still coming down in one of them. |
 | **F6-R9** | Updating a plugin MUST be rehearsed as one account and reversed as one unit, and MUST NOT leave the stack between two versions. |
 | **F6-R10** | A plugin MUST declare the capabilities it requires of lemonfiber, and an unmet requirement MUST be refused by naming the capability rather than a version. |
 | **F6-R11** | A removal that would leave a capability unfilled MUST state so before it happens. |
