@@ -11,7 +11,7 @@
       "status": "accepted",
       "maturity": "shipped",
       "shipped": "0.17.0",
-      "milestones": ["M9", "M14"],
+      "milestones": ["M9", "M14", "M11"],
       "milestone": "M9",
       "priority": null,
       "labels": ["updates"],
@@ -19,7 +19,8 @@
       "relates": ["A5", "C9", "E2", "E3", "E4"],
       "versions": [
         {"version": "0.14.0", "status": "released"},
-        {"version": "0.17.0", "status": "released"}
+        {"version": "0.17.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "e-maintenance/e1-stack-updates.md"
     },

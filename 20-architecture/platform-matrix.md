@@ -117,6 +117,10 @@ So the wizard asks **only on native Linux** (`A2-R6`). Asking elsewhere would be
 a question the operator cannot meaningfully answer, violating the rule that every
 question must earn its place.
 
+The services never run as root, so what lemonfiber makes for one while it runs as root is
+handed to the user that service runs as before it starts (`ARCH-R1019`). The directories
+above it stay lemonfiber's own, as `ARCH-R981` asks.
+
 ## Requirements
 
 | ID | Requirement |
@@ -130,6 +134,7 @@ question must earn its place.
 | **ARCH-R33** | PUID/PGID MUST be requested only on native Linux Docker. |
 | **ARCH-R34** | The Docker API transport MUST adapt to named pipes on Windows and Unix sockets elsewhere. |
 | **ARCH-R35** | Platform detection MUST be a single component; per-platform behaviour MUST NOT be scattered through call sites. |
+| **ARCH-R1019** | Where lemonfiber runs as root, each directory it makes beneath `config/` and `mounts/` to mount into a service, and what it writes in one, MUST belong to the user and group that service runs as (`ARCH-R233`; the operator's, where that writes it none), handed over before the service starts, and a start MUST hand over such a directory that is still root's with what lemonfiber made in it. It MUST hand over nothing a service wrote, MUST follow no link, and MUST refuse the start naming the path where a link stands at one. The data location MUST be handed over only where lemonfiber made it; the doctor MUST report one the services cannot write, with the command that cures it, whether or not `PUID` is set. A file only its owner may read MUST stay so. |
 
 **ARCH-R35** is the maintainability one: `cfg!` checks sprinkled across modules
 are how a codebase becomes untestable on any single machine. One component

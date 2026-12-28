@@ -125,6 +125,7 @@ jobs:
           coverage run --append scripts/test_registry.py
           coverage run --append scripts/test_upstream_pins.py
           coverage run --append scripts/test_upstream_bases.py
+          coverage run --append scripts/test_upstream_releases.py
           coverage run --append scripts/test_train_hold.py
           coverage run --append scripts/test_pin_bump.py
           coverage run --append scripts/test_image_inputs.py

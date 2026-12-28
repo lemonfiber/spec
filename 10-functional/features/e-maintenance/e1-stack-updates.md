@@ -55,6 +55,11 @@ Any update that will migrate a database says so, plainly, before proceeding:
 > Returning to 4.0.15 afterwards is not possible.
 > A backup will be taken first.
 
+That is a service the stack runs itself. An update of a plugin keeps the earlier version
+with its data, so it can be undone ([F6-R19](../f-extensibility/f6-plugin-lifecycle.md)):
+there the update says until when, and what is set aside. It always says which of the two
+holds (`E1-R3`).
+
 ### Backup is automatic and unconditional
 
 Before any update that touches service state, a backup is taken
@@ -149,12 +154,12 @@ the app offers neither, and never presents one as the other
 |----|-------------|
 | **E1-R1** | All service images MUST be pinned to an immutable digest, of the multi-architecture index rather than of one platform's image, in the manifest that declares the service, a bundled part's in its own plugin manifest, with the version tag recorded alongside it and shown wherever a version is shown. No service MAY resolve an image by tag when it runs. |
 | **E1-R2** | Available updates MUST be shown with current version, target version, and the significance of the jump before anything is applied. |
-| **E1-R3** | An update that will migrate service state MUST state that the change is irreversible before proceeding. |
+| **E1-R3** | An update that will migrate service state MUST state before proceeding whether it can be undone, until when, and what is then set aside; where it cannot, it MUST say why, that returning is not possible by itself, and whether restoring the backup taken first leads back. |
 | **E1-R4** | A backup MUST be taken automatically before any update touching service state. |
 | **E1-R5** | If the pre-update backup fails, the update MUST NOT proceed. |
 | **E1-R6** | Services MUST be updated one at a time with health verified between each. |
 | **E1-R7** | A failed update MUST halt the run and MUST report which services were and were not updated. |
-| **E1-R8** | Rollback MUST be offered only where it can actually succeed; where migration has occurred, restore MUST be indicated instead. |
+| **E1-R8** | Rollback MUST be offered only where it can actually succeed; where migration has occurred, restore MUST be indicated instead, save for an update of a plugin, which MUST name the undo where it can be undone (`F6-R19`) and otherwise say what `E1-R3` asks. |
 | **E1-R9** | Locally modified stack files MUST NOT be overwritten without a diff and confirmation. |
 | **E1-R10** | Major version transitions MUST be highlighted distinctly from minor and patch updates. |
 | **E1-R11** | Insufficient disk space MUST be detected before pulling. |

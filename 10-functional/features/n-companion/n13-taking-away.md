@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 priority: P3
 labels: [mobile, household, storage, ux]
 requires: [N1, A6]
@@ -229,6 +229,7 @@ apart.
 | **N13-R19** | Before a person is removed, the app MUST state what removing them does to their watch history and to their requests — that the requests are destroyed, not handed to anybody — as the stack states it (`D6-R9`), and MUST show every one of the removal's findings in the stack's words, before it is agreed to and after it runs. |
 | **N13-R20** | Before the tier that removes configuration is agreed to from the app, the app MUST say that it removes what admits this app to the stack, so that the app's session ends when it runs and the stack stops offering the surface the pairing reaches. After it has run, the app MUST say that reaching that machine again needs a stack set up and paired again, and why (`N1-R34`); it MUST NOT report the ended session as a refused credential (`N1-R46`), and MUST NOT discard the pairing unless the operator asks it to (`N1-R45`). |
 | **N13-R21** | The app MUST offer removing everything lemonfiber keeps on the machine as its own act, and before it is agreed to MUST show the stack's list of what would go, MUST say that the library, downloads and containers are not touched, and MUST say, as `N13-R20` does, that it removes what admits this app so the app's session ends when it runs. The yes MUST be sent only with that list shown. |
+| **N13-R22** | Before an uninstall is agreed to and in what it came to, the app MUST name the directory the backups stay in, how many archives it holds, their size and that they hold credentials, how one is restored on a new install and how they are removed for good (`G8-R8`). Before removing everything lemonfiber keeps is agreed to, the app MUST name each service with its own files that go and the backups that go with them, MUST say in the stack's words that no backup is made and how to keep one, and MUST say which services still run, or that the stack cannot tell (`G8-R19`). It MUST NOT offer that yes while the stack names a running service. |
 
 ## Notes
 
@@ -255,6 +256,7 @@ actions its HTTP route accepts: `remove` for a person, `uninstall` for a tier.
 | `N13-R18` | `manifest.outside`: `what`, `why`, `by_hand`, `found`; `removal.left`: `name`, `why`, `by_hand` | — |
 | `N13-R19` | `removal.findings`, `removal.requests` | **The effect on watch history.** `findings` carries what could not be done — a request service that would not answer, an account left behind — and nothing on the wire says that the watch history goes with the account |
 | `N13-R20` | `manifest.tier: configuration`, and the web interface's password among `items` | — |
+| `N13-R22` | `uninstall`'s `backups`: `at`, `archives`, `bytes`, `newest`, `newest_made`, `by_hand`; `stored`: `services`, `backup`, `only_backups`, `running`, absent where the engine did not say | the command that restores one: the surface says it |
 
 The three gaps in bold are the contract's to close, and until they are the rows
 stand as written: `N1-R17` and `N2-R14` apply, and the app substitutes nothing of

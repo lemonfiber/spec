@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 385 goals, seeded from the roadmap milestone this version serves;
+# 405 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -255,7 +255,7 @@
 # the fence's part is `lemonfiber-fence`'s. All moved here from 0.23.0 by the user's decisions of
 # 2026-12-28.
 # `OPS-R101` has the train refuse a release carrying a web app, a plugin or an image older
-# than its source, by the maintainer's decision of 2026-12-28.
+# than its source, by main's decision of 2026-12-28.
 # `ARCH-R942` also enters a secret an adapter runs without until it is given, by main's
 # decision of 2026-12-28.
 # `ARCH-R545` and `ARCH-R547` have an adapter answer metrics for the service it fronts, whose
@@ -273,10 +273,35 @@
 # decision of 2026-12-28.
 # `N25-R51` is the companion's side of both, and `G11-R53` and `N25-R51` say it of a switch of forms too.
 # `ARCH-R1018` puts a credential typed by hand in force at once, by main's decision of 2026-12-28.
+# `N23-R13` is the companion's side of `C5-R15`: what the drive guard stopped, could not stop,
+# and left writing.
+# `N2-R46` and `G11-R54` name what a backup does not hold in what it came to, and `N2-R47` and
+# `G11-R55` name what an update of the stack stops before it is agreed to, by main's decisions of
+# 2026-12-28.
 # `ARCH-R1015` has a guard join a network only by starting again with what runs inside it, by
 # main's decision of 2026-12-28.
 # `ARCH-R1017`, `D11-R24`, `C1-R19`, `A2-R21`, `A4-R14` and `N3-R10` have a stack that a browser can
 # play nothing from say so, by main's decision of 2026-12-28.
+# `N13-R22` and `G11-R56` have the companion and the console say what an uninstall leaves and what
+# forgetting takes, by main's decision of 2026-12-28.
+# `A4-R15` has a change of the user the services run as name what it leaves unreadable and the
+# commands that cure it, and `ARCH-R1019` gives what root makes for a service to the user it runs
+# as, by main's decisions of 2026-12-28.
+# `A6-R14` has removing the configuration and forgetting take lemonfiber's own jobs off the
+# machine, and keeps a stack stopped by any removal stopped, by main's decision of 2026-12-28.
+# `ARCH-R1020` has every key the core makes for a plugin's service listed, revocable, and dropped with
+# the plugin, by main's decision of 2026-12-28.
+# `ARCH-R431` and `ARCH-R443` were goals of 0.19.2 and also have an operation that stops services for
+# their files wait for a scheduled run, so they are locked again, by main's decision of 2026-12-28.
+# `E1-R3` was a goal of 0.14.0 and says more since, whether an update can be undone, so it is
+# locked again, by main's decision of 2026-12-28.
+# `C10-R40` keeps a revoked integration key revoked through a restore, and `ARCH-R1020` drops the
+# core's own keys then, by main's decision of 2026-12-28.
+# `E3-R24` has a restore name, before it is agreed to, what it brings back that was changed or
+# taken away since, by main's decision of 2026-12-28.
+# `N2-R48` and `G11-R57` have the companion and the console show what a restore brings back, and
+# `N2-R49` and `G11-R58` a scheduled run that goes on after a stop, by main's decision of
+# 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
 # promise more since, so they are locked again, as `E3-R10` is, by main's decision of 2026-12-28.
 # `B10-R17` to `B10-R19` have the doctor say that a job this machine keeps running has
@@ -662,8 +687,28 @@ goals   = [
     "ARCH-R1016",
     "G11-R53",
     "N25-R51",
+    "N23-R13",
+    "N2-R46",
+    "N2-R47",
+    "G11-R54",
+    "G11-R55",
+    "G11-R58",
+    "G11-R57",
+    "N2-R49",
+    "N2-R48",
+    "E3-R24",
+    "C10-R40",
+    "E1-R3",
+    "ARCH-R431",
+    "ARCH-R443",
+    "A6-R14",
+    "ARCH-R1019",
+    "A4-R15",
+    "G11-R56",
+    "N13-R22",
     "ARCH-R1015",
     "ARCH-R1018",
+    "ARCH-R1020",
     "ARCH-R1017",
     "D11-R24",
     "C1-R19",

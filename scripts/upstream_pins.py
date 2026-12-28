@@ -18,9 +18,19 @@ finds the newest tag its registry publishes that
     one here;
   - has a multi-architecture index publishing both `linux/amd64` and `linux/arm64`
     (`E1-R1`, `F2-R6`). The tags are read newest first, and each newer one whose index
-    lacks a platform is passed over and named as a warning;
+    lacks a platform is passed over and named as a warning.
 
-and resolves it to the digest of that index. A tag that stays where it is can
+Where `--releases owner/name` names the repository on GitHub whose releases decide, a tag
+is taken only where that repository lists a release of exactly that tag and marks it
+neither a draft nor a pre-release, because some upstreams spell a pre-release as they
+spell a release. A newer tag it lists as a pre-release or does not list is passed over and
+named as a warning, and so is a rebuild of a pinned tag that is no full release. The pinned
+tag itself may be gone from the list, as an upstream removes a pre-release a later one
+follows, and a newer full release is still taken. Where its releases cannot be read, or it
+lists not one tag of the pinned tag's spelling and major, nothing is taken and the image is
+named as a problem: what a tag is spelled like never decides in their place.
+
+The tag taken is resolved to the digest of that index. A tag that stays where it is can
 still move: publishers rebuild a release on a patched base under the same tag, and the
 digest follows that rebuild too.
 
@@ -41,6 +51,8 @@ armed to merge.
     upstream_pins.py message  --move move.json --log <url> [--root .]
     upstream_pins.py base     --manifest plugin.toml --service <s>  move its image's base; JSON: the move, or null
     upstream_pins.py base-message --move move.json --log <url>
+
+`plan`, `apply`, `admit` and `base` take `--releases <owner/name>` too; empty is not given.
 
 An image a plugin's repository builds on an upstream's under `images/<service>/`
 (REPO-R113) moves its base by the same rules (REPO-R114): `plan` names each such move
@@ -81,6 +93,7 @@ import paths
 import pin_bump
 import plugin_pin
 import registry
+import upstream_releases
 
 #: The platforms an index must publish to be taken.
 REQUIRED = {("linux", "amd64"), ("linux", "arm64")}
@@ -160,20 +173,25 @@ def ordered(tag: str) -> tuple[str, int, str, tuple[int, ...]] | None:
     return prefix, len(numbers), re.sub(r"\d+", "0", suffix), numbers + counted
 
 
+def alike(current: str, tags: list[str]) -> dict[str, tuple[int, ...]]:
+    """Each tag spelled like `current` and in its major, with the numbers it sorts by."""
+    mine = ordered(current)
+    if mine is None:
+        return {}
+    found = {}
+    for tag in tags:
+        theirs = ordered(tag)
+        if theirs is not None and theirs[:3] == mine[:3] and theirs[3][0] == mine[3][0]:
+            found[tag] = theirs[3]
+    return found
+
+
 def in_major(current: str, tags: list[str]) -> list[str]:
     """Each tag spelled like `current`, in its major and newer than it, newest first, then
     `current` itself."""
-    mine = ordered(current)
-    if mine is None:
-        return [current]
-    spelling, key = mine[:3], mine[3]
-    newer = []
-    for tag in tags:
-        theirs = ordered(tag)
-        if theirs is not None and theirs[:3] == spelling and theirs[3][0] == key[0] and theirs[3] > key:
-            newer.append((theirs[3], tag))
-    newer.sort(key=lambda found: found[0], reverse=True)
-    return [tag for _, tag in newer] + [current]
+    keys = alike(current, [*tags, current])
+    newer = [tag for tag in keys if keys[tag] > keys[current]]
+    return [*sorted(newer, key=keys.__getitem__, reverse=True), current]
 
 
 def newest_in_major(current: str, tags: list[str]) -> str:
@@ -204,12 +222,46 @@ def pins(manifest: dict) -> tuple[dict[str, dict], list[str]]:
     return found, apart
 
 
-def move_of(image: str, held: dict) -> tuple[dict | None, str, list[str]]:
+class Decided:
+    """The releases of the repository named to decide which tags are full releases, read once
+    and only where a pin asks; with none named, every tag is taken as it is spelled."""
+
+    def __init__(self, repository: str) -> None:
+        self.repository = repository
+        self.read: tuple[upstream_releases.Releases, str] | None = None
+
+    def releases(self) -> tuple[upstream_releases.Releases, str]:
+        """What the repository lists, or why it could not be read."""
+        if self.read is None:
+            self.read = upstream_releases.listed(self.repository)
+        return self.read
+
+    def refused(self, tags: list[str]) -> str:
+        """Why none of `tags`, every one in one spelling and major, may be taken, or nothing."""
+        if not self.repository:
+            return ""
+        releases, problem = self.releases()
+        if problem:
+            return problem
+        if any(tag in releases for tag in tags):
+            return ""
+        return f"{self.repository} lists no release of any tag in its spelling and major"
+
+    def early(self, tag: str) -> str:
+        """Why `tag` is no full release, or nothing."""
+        if not self.repository or self.releases()[0].get(tag):
+            return ""
+        if tag in self.releases()[0]:
+            return f"{self.repository} lists it as a pre-release"
+        return f"{self.repository} lists no release of it"
+
+
+def move_of(image: str, held: dict, decided: Decided) -> tuple[dict | None, str, list[str]]:
     """Where an image's pin would move, None where it stays, or why it cannot be read, and
-    each newer tag passed over for publishing too few platforms.
+    each newer tag passed over, for publishing too few platforms or for being no full release.
 
     The tags are read newest first, and the first whose index publishes every platform
-    in `REQUIRED` is taken (`REPO-R98`, `E1-R1`).
+    in `REQUIRED`, and that `decided` says is a full release, is taken (`REPO-R98`, `E1-R1`).
     """
     first = held["services"][0]
     if not SERVICE_ID.match(first):
@@ -217,8 +269,14 @@ def move_of(image: str, held: dict) -> tuple[dict | None, str, list[str]]:
     published, problem = registry.tags(image)
     if problem:
         return None, f"{image}: its tags could not be listed: {problem}", []
+    if refused := decided.refused([held["tag"], *alike(held["tag"], published)]):
+        return None, f"{image}: {refused}, so nothing is taken", []
     skipped: list[str] = []
     for tag in in_major(held["tag"], published):
+        early = decided.early(tag)
+        if early and tag != held["tag"]:
+            skipped.append(f"{image}: {registry.printable(tag)} is not taken: {early}")
+            continue
         digest, platforms, problem = registry.resolve(image, tag)
         if problem:
             return None, f"{image}: {tag} could not be resolved: {problem}", skipped
@@ -227,6 +285,9 @@ def move_of(image: str, held: dict) -> tuple[dict | None, str, list[str]]:
             skipped.append(f"{image}: {tag} does not publish {listed}, so it is not taken (F2-R6)")
             continue
         if (tag, digest) == (held["tag"], held["digest"]):
+            return None, "", skipped
+        if early:
+            skipped.append(f"{image}: the rebuild of {tag} is not taken: {early}")
             return None, "", skipped
         return (
             {
@@ -242,9 +303,11 @@ def move_of(image: str, held: dict) -> tuple[dict | None, str, list[str]]:
     return None, f"{image}: no tag from {held['tag']} on publishes every platform, so it stays", skipped
 
 
-def plan(manifest: dict, only: str = "") -> tuple[list[dict], list[str], list[str]]:
+def plan(manifest: dict, only: str = "", releases: str = "") -> tuple[list[dict], list[str], list[str]]:
     """Every upstream pin that would move, every image that could not be read, and every
-    newer tag passed over for publishing too few platforms."""
+    newer tag passed over, for publishing too few platforms or for being no full release
+    where the repository `releases` names decides."""
+    decided = Decided(releases)
     found, apart = pins(manifest)
     problems = [
         f"{image}: its services are pinned apart, so it is moved by hand"
@@ -256,7 +319,7 @@ def plan(manifest: dict, only: str = "") -> tuple[list[dict], list[str], list[st
     for image, held in found.items():
         if only and image != only:
             continue
-        move, problem, passed = move_of(image, held)
+        move, problem, passed = move_of(image, held, decided)
         skipped += passed
         if problem:
             problems.append(problem)
@@ -290,10 +353,13 @@ def bases(root: pathlib.Path) -> tuple[dict[str, dict], list[str]]:
     return found, problems
 
 
-def base_plan(root: pathlib.Path, only: str = "") -> tuple[list[dict], list[str], list[str]]:
+def base_plan(
+    root: pathlib.Path, only: str = "", releases: str = ""
+) -> tuple[list[dict], list[str], list[str]]:
     """Every base under `images/` that would move, every one that could not be read, and
-    every newer tag passed over for publishing too few platforms; only `only`'s where
-    it names a service."""
+    every newer tag passed over, as `plan` passes one over; only `only`'s where it names a
+    service."""
+    decided = Decided(releases)
     found, unread = bases(root)
     mine = f"{nested_images.IMAGES}/{only}/"
     problems = [problem for problem in unread if not only or problem.startswith(mine)]
@@ -302,7 +368,7 @@ def base_plan(root: pathlib.Path, only: str = "") -> tuple[list[dict], list[str]
     for service, held in found.items():
         if only and service != only:
             continue
-        move, problem, passed = move_of(held["image"], held)
+        move, problem, passed = move_of(held["image"], held, decided)
         skipped += passed
         if problem:
             problems.append(problem)
@@ -357,15 +423,17 @@ def artifact_of(main_text: str, image: str) -> str:
     return f"{ARTIFACT}{found[image]['services'][0]}"
 
 
-def admitted(main_text: str, image: str, bump: pathlib.Path) -> tuple[dict, dict[str, bytes]]:
+def admitted(
+    main_text: str, image: str, bump: pathlib.Path, releases: str = ""
+) -> tuple[dict, dict[str, bytes]]:
     """The move and the files a staged bump may commit, or `Refused` naming why.
 
     Nothing in `bump` is trusted: it was written by a job that ran the plugin's image and
     built lemonfiber. So the move is not read from it. It is worked out here, from main's
-    manifest and the registry alone, by the rules the plan used, and the files are then
-    held to it by `pin_bump.admitted_files`.
+    manifest, the registry and the releases of the repository `releases` names, by the rules
+    the plan used, and the files are then held to it by `pin_bump.admitted_files`.
     """
-    moves, problems, _ = plan(tomllib.loads(main_text), image)
+    moves, problems, _ = plan(tomllib.loads(main_text), image, releases)
     if not moves:
         raise Refused(
             f"the registry moves {image} nowhere now: {'; '.join(problems) or 'its pin is the newest'}"
@@ -408,14 +476,14 @@ def asked_artifact(args: argparse.Namespace) -> int:
 
 def asked_admit(args: argparse.Namespace) -> int:
     root, text = pin_bump.manifest_text(args.manifest)
-    move, files = admitted(text, args.image, paths.plain_directory(args.bump))
+    move, files = admitted(text, args.image, paths.plain_directory(args.bump), args.releases)
     pin_bump.admit_into(root, files, move, args.move_out)
     return 0
 
 
 def asked_base(args: argparse.Namespace) -> int:
     root, _ = pin_bump.manifest_text(args.manifest)
-    moves, problems, skipped = base_plan(root, args.service)
+    moves, problems, skipped = base_plan(root, args.service, args.releases)
     for problem in skipped + problems:
         print(f"::warning::{problem}", file=sys.stderr)
     if not moves:
@@ -438,9 +506,9 @@ def asked_base_message(args: argparse.Namespace) -> int:
 
 def asked_plan(args: argparse.Namespace) -> int:
     root, text = pin_bump.manifest_text(args.manifest)
-    moves, problems, skipped = plan(tomllib.loads(text), getattr(args, "image", ""))
+    moves, problems, skipped = plan(tomllib.loads(text), getattr(args, "image", ""), args.releases)
     if args.asked == "plan":
-        based, unread, passed = base_plan(root)
+        based, unread, passed = base_plan(root, releases=args.releases)
         problems, skipped = problems + unread, skipped + passed
     for problem in skipped + problems:
         print(f"::warning::{problem}", file=sys.stderr)
@@ -475,6 +543,8 @@ OPTIONS = {
     "admit": ("--image", "--bump", "--move-out"),
     "base": ("--service",),
 }
+#: The subcommands that work a move out, which the repository deciding on releases is named to.
+DECIDING = ("plan", "apply", "admit", "base")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -486,6 +556,8 @@ def main(argv: list[str] | None = None) -> int:
         one = asked.add_parser(name)
         for option in ("--manifest", *options):
             one.add_argument(option, required=True)
+        if name in DECIDING:
+            one.add_argument("--releases", default="")
     message = asked.add_parser("message")
     message.add_argument("--move", required=True)
     message.add_argument("--log", required=True)
