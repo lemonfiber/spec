@@ -95,7 +95,7 @@ code, and the two move independently.
 | [H3](h-glue/h3-quality-sync.md) | Quality-profile sync | H | operator | accepted | `0.20.0` |
 | [H4](h-glue/h4-subtitles.md) | Subtitles | H | both | accepted | `0.20.0` |
 | [H8](h-glue/h8-stats.md) | Playback statistics | H | both | accepted | `0.21.0` |
-| [K1](k-observability/k1-metrics.md) | Metrics & dashboards | K | operator | accepted | `0.23.0` |
+| [K1](k-observability/k1-metrics.md) | Metrics & dashboards | K | operator | accepted | `0.20.0`, `0.23.0` |
 | [N1](n-companion/n1-companion-app.md) | The companion app | N | both | accepted | `0.17.0`, `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |
 | [N2](n-companion/n2-operator-companion.md) | The operator's companion | N | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |
 | [N3](n-companion/n3-household-companion.md) | The household's companion | N | household | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |

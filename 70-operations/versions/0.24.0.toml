@@ -46,7 +46,7 @@ version = "0.24.0"
 milestone = "M15"   # Runs anywhere
 delivers  = "Runs without Docker — engine abstraction, Podman, native — and the dashboard a bare `lemonfiber` opens"
 status  = "planned"
-repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana"]
+repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana", "perses"]
 satisfied_in = ["lemonfiber", "jellyfin", "lemonfiber-native", "lemonfiber-web", "sdk-php", "sdk-ts", "sdk-python", "sdk-rust"]
 goals   = [
     "J1-R1",

@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 335 goals, seeded from the roadmap milestone this version serves;
+# 343 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -241,6 +241,12 @@
 # decisions of 2026-12-27.
 # `F6-R19` and `ARCH-R1008` to `ARCH-R1010` have the undoing of a plugin's update bring the
 # earlier version back with its data, by the user's decisions of 2026-12-28.
+# `ARCH-R409`, `ARCH-R545` to `ARCH-R548`, `K1-R1` and `K1-R4` are what Grafana needs to draw the
+# household's metrics as a plugin: the exporters the services declare, the core's store, the
+# dashboards it generates, the renderer provisioned from them and the listener it reads them at.
+# `ARCH-R990` lets it, held inside the stack, reach that listener where the operator allows it to;
+# the fence's part is `lemonfiber-fence`'s. All moved here from 0.23.0 by the user's decisions of
+# 2026-12-28.
 # `OPS-R101` has the train refuse a release carrying a web app, a plugin or an image older
 # than its source, by the maintainer's decision of 2026-12-28.
 #
@@ -248,8 +254,8 @@ version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
-repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana"]
-satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr", "prowlarr", "plex", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python"]
+repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana", "perses"]
+satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "cross-seed", "autobrr", "prowlarr", "plex", "grafana", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python"]
 goals   = [
     "H1-R1",
     "H1-R2",
@@ -585,6 +591,14 @@ goals   = [
     "N3-R48",
     "G10-R26",
     "N3-R49",
+    "ARCH-R409",
+    "ARCH-R545",
+    "ARCH-R546",
+    "ARCH-R547",
+    "ARCH-R548",
+    "ARCH-R990",
+    "K1-R1",
+    "K1-R4",
     "OPS-R101",
 ]
 
@@ -600,8 +614,9 @@ goals   = [
 # its own, end to end; moved here from 0.19.0 by the maintainer's
 # decision of 2026-11-29 (OPS-R31).
 # Trackarr ships as a part, so `indexer.source` has a bundled declarer for Jackett to stand
-# in for, and a capability no plugin declares in `provides`, `metrics.render` among them, is
-# exempt from `F14-R31` while none does, by the user's decision of 2026-12-22.
+# in for, and a capability no plugin declares in `provides` is exempt from `F14-R31` while none
+# does, by the user's decision of 2026-12-22. `metrics.render` is proved by Perses, by the user's
+# decision of 2026-12-28.
 
 # `D11-R20` has the core end, when a grant lapses or a member is removed, only the
 # sessions it signed in itself, by the device ids it keeps for each member. `B2-R23` has a
