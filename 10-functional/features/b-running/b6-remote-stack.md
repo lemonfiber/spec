@@ -5,7 +5,7 @@ kind: feature
 area: B
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 labels: [cli, network]
 relates: [B2, C6, G1]
 ---
@@ -144,6 +144,7 @@ on one host; this feature is about *reaching* it.
 | **B6-R12** | Client disconnection MUST NOT abort a server-side operation already in progress. |
 | **B6-R13** | An engine at an `ssh://` endpoint MUST be reached on every platform by running the system `ssh` client, in batch mode and with the operator's own configuration, with `docker system dial-stdio` as the remote command and the Engine API spoken over its standard input and output; the program and each argument MUST be passed apart and never through a shell, the destination's user, host and port MUST be passed as `-l`, `-p` and after `--`, and lemonfiber MUST NOT handle an SSH key or password or weaken host-key checking. |
 | **B6-R14** | An `ssh://` endpoint carrying a password, a path, a query or a fragment, a host or user that begins with `-` or holds whitespace, a control character or anything else an ssh destination does not allow, or a port that is not a number, MUST be refused naming the endpoint before anything runs; a machine with no `ssh` program MUST be refused naming it; a connection that fails MUST carry what `ssh` wrote on its standard error, withheld like any other output, and the `ssh` process MUST be ended and reaped on every path. |
+| **B6-R15** | A run that wires the services to each other MUST hold the stack while it changes anything, as a lifecycle operation does (`B6-R8`), and MUST read again what it is about to change whenever it held the stack anew. An operation waiting for the stack MUST say what it waits for, and MUST NOT be refused while the one that holds it still makes progress. |
 
 ## Related
 
