@@ -121,6 +121,10 @@ class Pulled(unittest.TestCase):
             ("40", 40),
             ("1h", imagetools.LONGEST_WAIT_S),
             ("soon", imagetools.FIRST_WAIT_S),
+            ("30fortnights", imagetools.FIRST_WAIT_S),
+            ("30s30", 60),
+            ("30s-ish", 30),
+            ("30s_30s", imagetools.FIRST_WAIT_S),
         ):
             with self.subTest(named=named):
                 said, asked, waits = self.pulled(self.put_off(named), self.HELD)

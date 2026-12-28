@@ -38,12 +38,10 @@ REFERENCE = re.compile(rf"\A{FIRST}{BENEATH}+{AT}\Z")
 #: The same, or an image docker's default registry holds under one name, as `caddy` is.
 PULLABLE = re.compile(rf"\A{FIRST}{BENEATH}*{AT}\Z")
 
-#: How long a registry says to wait, as docker prints it: `157.237µs`, `1m3s`, or seconds.
-RETRY_AFTER = re.compile(
-    r"retry-after:\s*((?:[0-9]+(?:\.[0-9]+)?(?:h|ms|m|s|[µμu]s|ns))+|[0-9]+(?:\.[0-9]+)?)(?![0-9A-Za-z])",
-    re.IGNORECASE,
-)
-PART = re.compile(r"([0-9]+(?:\.[0-9]+)?)([a-zµμ]*)", re.IGNORECASE)
+#: How long a registry says to wait, as docker prints it: `157.237µs`, `1m3s`, or seconds,
+#: and each count in it with its unit.
+RETRY_AFTER = re.compile(r"retry-after:\s*([\w.]+)")
+PART = re.compile(r"(\d+(?:\.\d+)?)([a-zµμ]*)", re.ASCII)
 SECONDS = {"h": 3600, "m": 60, "s": 1, "": 1, "ms": 1e-3, "µs": 1e-6, "μs": 1e-6, "us": 1e-6, "ns": 1e-9}
 
 #: What a registry says where it holds no such image, tag or digest.
@@ -95,10 +93,13 @@ def pulled(reference: str) -> str:
 
 def retry_after(said: str) -> float:
     """The seconds a registry's `retry-after` names in `said`, and 0 where it names none."""
-    named = RETRY_AFTER.search(said)
+    named = RETRY_AFTER.search(said.lower())
     if not named:
         return 0
-    return sum(float(count) * SECONDS[unit.lower()] for count, unit in PART.findall(named.group(1)))
+    parts = PART.findall(named[1])
+    if "".join(count + unit for count, unit in parts) != named[1] or any(unit not in SECONDS for _, unit in parts):
+        return 0
+    return sum(float(count) * SECONDS[unit] for count, unit in parts)
 
 
 def answered(reference: str, *command: str) -> str:
