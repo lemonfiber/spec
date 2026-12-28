@@ -97,16 +97,17 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.12.0",
-      "milestones": ["M8"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M8", "M11"],
       "milestone": "M8",
       "priority": null,
       "labels": ["storage"],
       "requires": ["B5"],
       "relates": ["C5", "C7", "D2"],
       "versions": [
-        {"version": "0.12.0", "status": "released"}
+        {"version": "0.12.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "d-content/d5-disk-space.md"
     },
