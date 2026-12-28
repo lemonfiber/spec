@@ -64,9 +64,10 @@ rather than guessed at — a misclassified error is worse than an unclassified o
 
 ### Export for sharing
 
-A filtered view can be exported for a forum post or issue, passing through
-[support bundle redaction](../c-trust/c4-support-bundle.md) so API keys and
-credentials never leave the machine.
+A filtered view can be exported to a file. Passwords and keys in it are replaced as in
+the logs of a [support bundle](../c-trust/c4-support-bundle.md). A password that nothing
+marks as one, titles, names of people and devices, and addresses can stay, so the file
+says on its first line to read all of it before sharing it.
 
 ### lemonfiber's own lines
 
@@ -126,7 +127,7 @@ password or a PIN.
 | **B4-R7** | Control sequences in log output MUST NOT alter terminal state. |
 | **B4-R8** | Buffer truncation MUST be stated explicitly. |
 | **B4-R9** | High-rate output MUST NOT block input; sampling MUST be stated when active. |
-| **B4-R10** | Exported logs MUST pass through the same redaction rules as the support bundle. |
+| **B4-R10** | Exported logs MUST pass through the same redaction rules as the support bundle, and an export MUST say on its first line what can stay in it (`C4-R2`). |
 | **B4-R11** | A service restarting mid-view MUST be noted in the stream without ending the view. |
 | **B4-R12** | An empty result MUST be stated, with the number of lines scanned. |
 | **B4-R13** | Historical logs MUST be read from the tail backwards, not by loading the whole file. |

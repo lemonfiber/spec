@@ -249,7 +249,7 @@ does not hold a second copy of them.
 | **N3-R7** | A refused request MUST carry the reason that was given. |
 | **N3-R8** | *Withdrawn.* The app plays media. What this row protected is stated by `N3-R14`, `N3-R15` and `N3-R16`. |
 | **N3-R9** | A member MUST NOT be shown lifecycle controls, logs, credentials, diagnostics, or another member's requests. |
-| **N3-R10** | Where a member's request failed because of a stack fault, the app MUST tell them it did not work and that the operator has been told, and MUST NOT show them the fault. |
+| **N3-R10** | Where a member's request failed because of a stack fault, the app MUST tell them it did not work and that the operator has been told, and MUST NOT show them the fault. Where a call succeeds and its answer tells the member of a fault of the stack, the operator MUST be told exactly as of a refusal, and that answer MUST NOT clear a fault told before. |
 | **N3-R11** | Parental limits MUST be rendered from the core's answer, and the app MUST NOT hold a second copy of them. |
 | **N3-R12** | While the stack is unreachable, asking for something new MUST be declined rather than queued. |
 | **N3-R13** | An identity removed from the household MUST result in a signed-out app at the next refused call, and MUST NOT continue to render what was already loaded. |

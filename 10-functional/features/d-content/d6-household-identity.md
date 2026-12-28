@@ -5,8 +5,7 @@ kind: feature
 area: D
 audience: both
 status: accepted
-maturity: shipped
-shipped: 0.19.2
+maturity: building
 labels: [household, security]
 relates: [C6, D1, D4, D7, D8, G6]
 ---
@@ -279,6 +278,7 @@ Per household member:
 | **D6-R22** | Every invitation that is not a rehearsal MUST carry a join link where the web surface has last been served encrypted on the network and its certificate and address can be read. The link MUST be `lemonfiber://join?` followed by these parameters, percent-encoded and no others: `address`, `fingerprint`, `stack`, `expires` and `name`, and `claim` exactly where the standing is `made`, `waiting` or `reset`. `address`, `fingerprint` and `stack` MUST be what pairing material carries at that moment (`N1-R18`, `N1-R48`, `N1-R62`), and the core MUST NOT build the address itself; `expires` MUST be the moment the offer lapses, or for `joined` the moment the invitation's hours from now run out, written as every instant is, in whole seconds since the Unix epoch ([ARCH-R274](../../../20-architecture/contracts/web-api.md)); `name` MUST be the account's name as the media server holds it; `claim` MUST be a token of at least 128 random bits minted for this offer. |
 | **D6-R23** | The core MUST keep a claim token only as a hash on the offer it was minted for. Offering the same person again, or reissuing, MUST mint a new token, and an older token MUST stop claiming anything. |
 | **D6-R24** | Where no join link can be made (`D6-R22`), the invitation MUST still be made, MUST carry no join link, and MUST say why in words every surface can show, naming no command (`N1-R76`). A rehearsal MUST carry no join link and no such sentence, because it mints no token. |
+| **D6-R27** | Where the media server the household watches from holds no invited members, since the service filling `media.serve` and the one filling `identity.source` are not of one media server, `lemonfiber invite` and the action `invite` MUST be refused before any account, link or address is made. The refusal MUST name the media server chosen, MUST say that people sign in there with an account made in that server itself, and MUST give the address it is reached at. `GET /api/capabilities` MUST answer the action `invite` as `unconfigured` meanwhile. No surface MAY offer an invitation that would be refused so: the end of setup, the console and the app MUST say in its place where people make their account. Members invited before MUST be left as they are. |
 | **D6-R25** | A claim MUST be refused unless the token's hash is on the offer standing for that account, the offer has not lapsed and has not been declined, and the account is unclaimed, not switched off and not an administrator. A claim that succeeds MUST set the password the person chose on their own account at the media server, acting as that account and never as the administrator; MUST spend the token; and MUST open a member session. The operator MUST NOT be able to read or set the chosen password (`D6-R2`). |
 | **D6-R26** | A chosen password shorter than the minimum the core enforces for its own credential MUST be refused, naming that minimum, briefly and without lecturing. |
 

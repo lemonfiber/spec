@@ -137,6 +137,12 @@ lemonfiber answers it with a fence rather than a check (`ARCH-R363`):
   either: a torrent client then stands still behind a guard that is up. The next start puts it
   back, and the doctor names it until then (`ARCH-R1013`).
 
+A guard that keeps a firewall reads the networks it is on when it starts. Gluetun is
+one: it lets nothing new in from a network it joins later, so the torrent client behind
+it would run and never answer the services that ask it on that network. Such a guard is
+started again to join a network, with what runs inside it, and never only connected
+(`ARCH-R1015`).
+
 A service may not be both `fenced` and `via`, since each is a namespace of its own. Its
 asks are settled and its networks joined as any service's are; the fence holds those
 networks in its place.
@@ -232,6 +238,14 @@ declare nothing else (`ARCH-R554`).
 with an `events` operation, or fills `metrics.render`, is refused at install unless the
 operator allows its plugin to reach the core (`ARCH-R990`), and no manifest can ask for that.
 This holds for `fenced`, for `internal` and for a confined service that publishes a port.
+
+## Requirements
+
+The contract's other rows are in [the manifest contract](plugin-manifest.md#requirements).
+
+| ID | Requirement |
+|----|-------------|
+| **ARCH-R1015** | A service that other services run inside the network of, and that is granted a capability to keep a firewall there, MUST NOT be connected to a network while it runs, since a firewall may let in only the networks it was on when it started. Where the project puts it on one, lemonfiber MUST take away what runs inside it, then the service itself, and MUST start it on every network the project gives it, and what runs inside it only once it reports healthy; nothing that runs inside it MAY have a network of its own meanwhile. One act MUST do this at most once: a start that installs several parts does it after the last of them and before anything is seeded. An install and an update MUST name, before either is agreed to, each service they start again for this ([`ARCH-R1016`](web-api.md)), and a start MUST say it as it does it. |
 
 ## Related
 

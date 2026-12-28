@@ -93,6 +93,13 @@ There is no separate "disable". A plugin is installed or it is not, because a th
 in which a plugin is present but inert is a state nothing else in this product has and one
 an operator would have to keep in their head.
 
+What a service wrote into its own directory is the operator's, so a removal leaves it,
+says where it is and to delete the directory if it need not be kept. Installing the
+plugin again finds it there. A directory another plugin has files in stays as well, and
+the removal says whose they are. Both are removals that worked. One that left something
+of lemonfiber's own, or a container still there, or a directory whose contents it cannot
+account for, ends as a failure and names it (`F6-R13`).
+
 ### Updating is removal and installation, judged as one
 
 A plugin update is the old one going back and the new one going in, rehearsed as a single
@@ -188,7 +195,7 @@ see why something is absent will try again.
 | A setting the plugin wrote was edited by hand since | Treat it as drift on removal: refuse rather than overwrite, and say what the file holds. |
 | A later change depends on something the plugin set | Refuse the removal until that change goes back, naming it. |
 | An update's new version fails its proofs | Put the whole update back — the old plugin returns. Never leave the stack between two versions. |
-| The power is cut during an update or an undo of one | The next act that starts or writes anything of the stack first puts back the version the record names, with its data, and says so (`ARCH-R1010`). |
+| The power is cut during an update or an undo of one | The next act that starts or writes anything of the stack first puts back the version the record names, with its data, and says so (`ARCH-R1010`). Where that fails, a start at boot starts the rest without that plugin and warns. |
 | No earlier version is kept, or it was kept longer ago than the setting says | Refuse the undo, change nothing, and name installing that version from its source or restoring a backup. |
 | An image of the earlier version is no longer on the machine | Fetch it by its digest before anything stops. Where fetching from the registry is switched off, or the registry no longer has it, refuse and change nothing. |
 | There is no room for the copy an update makes | Refuse the update and leave the installed version running ([E1-R5](../e-maintenance/e1-stack-updates.md)). |
@@ -208,12 +215,12 @@ see why something is absent will try again.
 | **F6-R5** | A failure of either MUST reverse the install through the journal. |
 | **F6-R6** | A reversal that cannot complete MUST report the exact resulting state — what went back, what did not, and what each leaves. |
 | **F6-R7** | Removing a plugin MUST reverse its journalled changes, and MUST inherit the rollback layer's refusals for drift and for dependent later changes. |
-| **F6-R8** | Where a change requires a running service to stop, what will be interrupted MUST be stated before it is. |
+| **F6-R8** | Where a change requires a running service to stop, what will be interrupted MUST be stated before it is, in the answer the operator agrees to and not only in what is said while it is worked out, or before it is stopped where only the act itself finds it: each service by name (`ARCH-R1016`), and at the command line each download still coming down in one of them. |
 | **F6-R9** | Updating a plugin MUST be rehearsed as one account and reversed as one unit, and MUST NOT leave the stack between two versions. |
 | **F6-R10** | A plugin MUST declare the capabilities it requires of lemonfiber, and an unmet requirement MUST be refused by naming the capability rather than a version. |
 | **F6-R11** | A removal that would leave a capability unfilled MUST state so before it happens. |
 | **F6-R12** | Reversing a change that re-points a data location MUST state that the data itself does not move back. |
-| **F6-R13** | Installing, rehearsing, updating and removing MUST each be reachable non-interactively with a meaningful exit status. |
+| **F6-R13** | Installing, rehearsing, updating and removing MUST each be reachable non-interactively with a meaningful exit status. A removal that put back everything lemonfiber wrote or changed MUST end as a success where it leaves a directory only because of files the plugin's own services wrote, or files of another part of the stack, in it. It MUST name each such directory: the first with the advice to delete it for whoever does not want to keep what is in it, the second with whose files are in it and without that advice. One that could not put back something lemonfiber wrote or changed, that left a container, or that could not tell whose files a directory holds MUST NOT end as a success. |
 | **F6-R14** | What is installed MUST be served as a read of the web API answering with the `plugins` envelope the command answers with (`ARCH-R47`), and a plugin record that cannot be read MUST be refused with the error envelope rather than answered as nothing installed. |
 | **F6-R15** | Installing, updating and removing a plugin MUST each be an action of the web API, taking the argument the command takes and answering with the `plugins` envelope the command answers with (`F6-R13`, `ARCH-R48`). |
 | **F6-R16** | Rehearsing an install, an update or a removal MUST be reachable over the web API, MUST write nothing, and MUST answer with the account the command's rehearsal gives (`F6-R1`, `F6-R9`, `F6-R11`). |

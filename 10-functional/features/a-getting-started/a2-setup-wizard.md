@@ -5,8 +5,7 @@ kind: feature
 area: A
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.18.0
+maturity: building
 labels: [ux, wiring]
 requires: []
 relates: [A1, A3, A4, G1, G4]
@@ -110,6 +109,12 @@ what it did with each connection, made, skipped or failed, before Finish prints
 anything (`A2-R17`). A stack that did not start is not wired, because there is
 nothing yet to answer the calls.
 
+A setup that leaves a connection to be made is not finished, and says so. It ends as
+`seed` would, and its last line names what is not connected yet and says to run
+`lemonfiber seed`. The walk through a first film or series is not offered then, since it
+would fail on what is missing. Until a `seed` leaves nothing, each `up` says in one line
+how many connections are still to be made.
+
 ### The house's zone and locale are the host's, confirmed
 
 The zone the stack runs in is the one its services keep their clocks in, which lemonfiber
@@ -209,10 +214,11 @@ resume, roll back, or start over.
 | **A2-R14** | When configuration already exists, lemonfiber MUST direct the operator to reconfiguration rather than re-running setup. |
 | **A2-R15** | Total elapsed time for an operator with prerequisites in hand SHOULD be under 15 minutes ([NFR](../../../00-overview/vision.md#what-success-looks-like)). |
 | **A2-R16** | The web API MUST serve what setup settled — the data root, the protocols and the service user — read from the configuration as it stands, together with whether this stack is set up, on a read that offers no setup and changes nothing (`N15-R1`, `N15-R2`). |
-| **A2-R17** | After the start step, setup MUST wire the stack as `seed` does ([D1](../d-content/d1-seed.md)), and report each connection made, skipped or failed before it finishes; a stack that did not start is not wired. |
+| **A2-R17** | After the start step, setup MUST wire the stack as `seed` does ([D1](../d-content/d1-seed.md)), waiting for a service still starting as `seed` waits, and report each connection made, skipped or failed before it finishes; a stack that did not start is not wired. Where a connection is still to be made after that, setup MUST NOT end as a success: it MUST end with the exit status `seed` gives, and its last line MUST name what is not connected yet and the command that finishes it. A later start MUST say, while connections are left to be made, that they are and the same command. |
 | **A2-R18** | Where a VPN carries the torrents, setup MUST ask for each setting of the filler of `network.egress-guard` that declares `one_of`, each after every setting its choices' `needs` name, offering only the values that are choices under the answers before it, and then for each setting and secret that declares `recorded_with` whose `needs` those answers meet, and MUST NOT ask for one whose `needs` they leave unmet (`ARCH-R348` to `ARCH-R351`). |
 | **A2-R19** | Setup MUST ask for the house's locale as a `language-REGION` tag, proposing the host's own from `LANG`, or `en-US` where the host names none, and MUST refuse any other shape, naming it; a non-interactive setup MUST take `--locale` or the proposal. lemonfiber MUST record the answer as `LEMONFIBER_LOCALE`, which the operator MUST be able to change with `lemonfiber settings set` and in the console's settings, and the core MUST publish it to manifests as the setting `locale` (`ARCH-R231`). |
 | **A2-R20** | Setup MUST ask for the zone the stack runs in, proposing the zone the host's clock keeps, or `Europe/Amsterdam` where the host names none the time zone database holds, and MUST refuse a name the database does not hold, naming the setting; a non-interactive setup MUST take the proposal. lemonfiber MUST record the answer as `TZ`, and the core MUST publish it to manifests as the setting `timezone` (`ARCH-R231`). |
+| **A2-R21** | Where setup ends with nothing a browser can play from, the last screen of the wizard MUST say so once, beside inviting the household, with how to set it up later, and MUST NOT hold setup open for it. |
 
 ## Related
 

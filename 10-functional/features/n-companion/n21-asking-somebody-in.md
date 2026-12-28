@@ -5,8 +5,7 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.19.2
+maturity: building
 priority: P2
 labels: [mobile, household, ux]
 requires: [N1, D6]
@@ -153,6 +152,7 @@ As everywhere (`N6-R1`). Here it decides whether somebody has an account.
 | **N21-R10** | Invitations the stack withdrew on the way past MUST be shown with the answer they arrived on, and MUST NOT be dropped. |
 | **N21-R11** | The text handed over MUST carry, after the invitation's own address, the join link (`D6-R22`) and the address that turns the invitation down, each as the stack gave it, where the stack gives them (`G5-R14`). Each MUST also be offered as a code another device can scan, labelled with what it opens, and the first code shown MUST be the join link where there is one, otherwise the invitation's own address. |
 | **N21-R12** | Where the stack says why an invitation carries no join link (`D6-R24`), the app MUST show that sentence with the invitation, and MUST NOT present the invitation as failed. |
+| **N21-R13** | Where the stack answers the action `invite` as `unconfigured` ([`D6-R27`](../d-content/d6-household-identity.md)), the app MUST offer no invitation, and MUST show in its place the stack's own words on where people make their account, with the address as text and as a code another device can scan. |
 
 ## Notes
 
