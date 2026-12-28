@@ -63,6 +63,12 @@ crashes — but a container in a crash loop must be surfaced
 Which form starts on boot is remembered: the last form the operator ran, unless
 they pin a specific one.
 
+### A restart counts as a start
+
+The engine attaches the data root again at a restart, from whatever lies at that
+path by then, and a service restarted over a mount point left behind writes onto
+the disk underneath.
+
 ### Post-boot verification
 
 After a restart, the first thing lemonfiber does is confirm the stack actually
@@ -135,6 +141,7 @@ the operator most needs to see and the one that looks most like success.
 | Machine wakes from sleep rather than booting | Containers generally survive; the VPN may not. Re-verify the tunnel and forwarded port. |
 | Laptop on battery | Do not auto-start on battery unless the operator opted in; a media stack will drain it. |
 | Data root on an external or network volume not yet mounted | Services must not start against a missing data root — that risks writing into an empty mount point. Wait, then report if it never appears. |
+| Drive not connected, its mount point left behind | The data root is there and is not the drive. Refused as a missing one is, after the same wait, where the last good start had it on that drive. |
 | VPN reconnects with a different forwarded port | Detect and re-push it to the download client. |
 | A service fails at boot | Start the rest, record the failure, report on next interaction. |
 | Stack was deliberately stopped before shutdown | Respect that. Don't resurrect something the operator intentionally stopped. |
@@ -163,6 +170,7 @@ the operator most needs to see and the one that looks most like success.
 | **B8-R14** | Boot before network availability MUST retry rather than fail permanently. |
 | **B8-R15** | A run at boot that reached the stack MUST keep, against the moment the machine started, when it finished, what it came to (`passed`, `failed` or `waiting-for-install`), each service that did not come back, whether the tunnel `held`, was `not-established` or was `not-checked`, the forwarded port found before the start, the one passed at it and whether every client took it, and the sentence it raised; a run that started nothing MUST keep why against that moment; a rehearsal MUST keep nothing. |
 | **B8-R16** | `lemonfiber boot --json`, served at `GET /api/boot`, MUST answer when this machine last started, the verification kept against that moment, the newest kept against any, why a run against that moment started nothing, and the `boot.start` condition's onset and the count of starts it has recurred for, every instant written as `ARCH-R274` writes one and each part absent where nothing is kept; it MUST NOT present a verification as against the latest start where the machine will not say when it started, and a record it cannot read MUST be refused naming it, never answered as no verification. |
+| **B8-R17** | Where the data root is mounted MUST be kept after a start that came up. Every act that starts or restarts a service that mounts the data root MUST be refused where the data root is not there (`B8-R9`), and where it is there but no longer on the mount it was kept on, since a drive that goes can leave its mount point behind as an ordinary directory. The refusal of the second MUST name where it was mounted and where it is now, and both ways out: connect the drive, or name the location again. A refusal MUST come before the act stops, writes or replaces anything. A stop and a teardown MUST NOT be refused for it. Where nothing was kept, or where it cannot be told where the data root is mounted, an act MUST NOT be refused over the mount. Setup, a change that names the data root and a restore MUST forget what was kept. |
 
 ## Related
 
