@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 444 goals, seeded from the roadmap milestone this version serves;
+# 447 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -324,6 +324,10 @@
 # so too, so it is locked again, by main's decision of 2026-12-28.
 # `F14-R11` was a goal of 0.18.0 and also says which media servers a chosen one replaces, so it is
 # locked again, by main's decision of 2026-12-28.
+# `ARCH-R1028` tells whether an account opens without a password by trying it, and `F14-R16` and
+# `F14-R17`, goals of 0.18.0, tell a call that came to no whole answer from one outside the contract and
+# name a capability a plugin lost where somebody runs into it, so they are locked again, by main's
+# decision of 2026-12-28.
 # `D11-R25` stops notices to somebody who was removed or switched off, wherever that happened, by
 # main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
@@ -666,6 +670,9 @@ goals   = [
     "ARCH-R1026",
     "ARCH-R1027",
     "ARCH-R1029",
+    "ARCH-R1028",
+    "F14-R16",
+    "F14-R17",
     "F14-R26",
     "F14-R11",
     "A2-R22",
