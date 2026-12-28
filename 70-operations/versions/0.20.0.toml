@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 357 goals, seeded from the roadmap milestone this version serves;
+# 358 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -256,6 +256,8 @@
 # `C5-R15` to `C5-R18` have the drive guard stop what it guards when the settings go with the
 # drive, `B8-R17` refuses a start over a mount point left behind, and `E3-R10` keeps the archive's
 # data root on a machine that has none, by main's decision of 2026-12-28.
+# `N23-R13` is the companion's side of `C5-R15`: what the drive guard stopped, could not stop,
+# and left writing.
 # `B10-R17` to `B10-R19` have the doctor say that a job this machine keeps running has
 # stopped doing its work, with no monitor installed, and an install start it again; `G11-R51`
 # and `N10-R14` are the console's and the companion's sides of them, by the user's decision
@@ -516,6 +518,7 @@ goals   = [
     "C5-R17",
     "C5-R18",
     "B8-R17",
+    "N23-R13",
     "E3-R10",
     "ARCH-R986",
     "ARCH-R987",

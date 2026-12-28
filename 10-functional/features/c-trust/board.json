@@ -95,9 +95,9 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.6.0",
-      "milestones": ["M3", "M5"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M3", "M5", "M11"],
       "milestone": "M3",
       "priority": null,
       "labels": ["storage", "verification"],
@@ -105,6 +105,7 @@
       "relates": ["A2", "A4", "C1", "D5"],
       "versions": [
         {"version": "0.2.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.6.0", "status": "released"}
       ],
       "path": "c-trust/c5-storage.md"
