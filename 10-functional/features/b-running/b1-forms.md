@@ -133,6 +133,12 @@ is still part of the form somebody asked for, and its failure is its state rathe
 than a reason to stop saying why it is there. A superseded form is not named, since
 its services are there because of the broader one.
 
+Three kinds of service do not count against their form: one that runs only at the
+times its schedule names, one the operator's choice of another filler stopped, and one
+waiting for a value only the operator gives. A form with nothing else in it is not
+active. A waiting service is still named with what it waits for, so a form that is up
+never hides that part of it is not.
+
 Beside the services, status reports what the active forms' closures filtered out:
 each service left out, the profile it belongs to, the provider it needed, and the
 forms that asked for it. A service that was filtered reads as the feature working
@@ -226,7 +232,7 @@ operator would notice is a form of their own the app does not believe exists.
 | **B1-R13** | `library` MUST be startable with no third-party accounts configured. |
 | **B1-R14** | No service MAY declare a `depends_on` crossing a profile boundary, except within a profile whose services are always co-activated; the one exception is `network.via` ([ARCH-R236](../../../20-architecture/contracts/plugin-manifest.md)), which starts the filler of the capability it names first, whatever its profile, and starts the service only once that filler is healthy. |
 | **B1-R15** | Which profiles require a configured provider MUST be declared by the bundle or the stack manifest declaring the profile; lemonfiber MUST NOT identify them by name. |
-| **B1-R16** | Status MUST name, for each service, every active form whose closure holds it, and MUST NOT name a superseded form. |
+| **B1-R16** | Status MUST name, for each service, every active form whose closure holds it, and MUST NOT name a superseded form. A form is active while every service it holds has been started and none has been stopped, not counting one that runs only on a schedule, one another filler was chosen over, or one waiting for a value only the operator gives; a form with no service left to count MUST NOT be active, and status MUST still name each waiting service with what it waits for. |
 | **B1-R17** | Status MUST report each service an active form's closure filtered out, with the provider it needs and the forms that asked for it. |
 | **B1-R18** | A service MAY declare the memory it expects to need; a form's introspection MUST report the sum over the services it would start as the stack's estimate, counting 1 MiB more for the fence of each that runs behind one, MUST name the services that declare none, and MUST NOT present it as a measurement. |
 | **B1-R19** | Where a form is active, the condition status reports for the whole stack MUST be worked out over the services the active forms hold and those present, and MUST NOT count a service that is neither. |
