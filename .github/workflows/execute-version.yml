@@ -155,6 +155,8 @@ jobs:
           fi
           git -C checkouts/lemonfiber checkout --quiet --detach "$CORE"
           echo "lemonfiber held at ${CORE:0:8}, the commit its plugins were proved with."
+      - name: The bundle follows every plugin it pins and the train tags (OPS-R86)
+        run: python3 scripts/check_followed.py --core checkouts/lemonfiber
       - name: Which step of the train this run is (OPS-R86)
         id: step
         env:

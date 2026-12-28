@@ -193,6 +193,14 @@ class TheWiring(unittest.TestCase):
             ]
         )
 
+    def test_a_release_refuses_a_plugin_the_bundle_does_not_follow_before_anything_is_tagged(self):
+        name = "The bundle follows every plugin it pins and the train tags (OPS-R86)"
+        asked = step("execute-version.yml", name)
+        self.assertEqual(asked["run"], "python3 scripts/check_followed.py --core checkouts/lemonfiber")
+        self.assertNotIn("if", asked)
+        self.assertNotIn("continue-on-error", asked)
+        self.assertLess(position("execute-version.yml", name), position("execute-version.yml", TAG_LOOP))
+
     def test_a_pre_release_is_one_run(self):
         """It tags no first-party plugin, so nothing it does waits on a step."""
         self.assertFalse(
