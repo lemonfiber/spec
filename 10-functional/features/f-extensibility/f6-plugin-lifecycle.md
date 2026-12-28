@@ -93,6 +93,13 @@ There is no separate "disable". A plugin is installed or it is not, because a th
 in which a plugin is present but inert is a state nothing else in this product has and one
 an operator would have to keep in their head.
 
+What a service wrote into its own directory is the operator's, so a removal leaves it,
+says where it is and to delete the directory if it need not be kept. Installing the
+plugin again finds it there. A directory another plugin has files in stays as well, and
+the removal says whose they are. Both are removals that worked. One that left something
+of lemonfiber's own, or a container still there, or a directory whose contents it cannot
+account for, ends as a failure and names it (`F6-R13`).
+
 ### Updating is removal and installation, judged as one
 
 A plugin update is the old one going back and the new one going in, rehearsed as a single
@@ -213,7 +220,7 @@ see why something is absent will try again.
 | **F6-R10** | A plugin MUST declare the capabilities it requires of lemonfiber, and an unmet requirement MUST be refused by naming the capability rather than a version. |
 | **F6-R11** | A removal that would leave a capability unfilled MUST state so before it happens. |
 | **F6-R12** | Reversing a change that re-points a data location MUST state that the data itself does not move back. |
-| **F6-R13** | Installing, rehearsing, updating and removing MUST each be reachable non-interactively with a meaningful exit status. |
+| **F6-R13** | Installing, rehearsing, updating and removing MUST each be reachable non-interactively with a meaningful exit status. A removal that put back everything lemonfiber wrote or changed MUST end as a success where it leaves a directory only because of files the plugin's own services wrote, or files of another part of the stack, in it. It MUST name each such directory: the first with the advice to delete it for whoever does not want to keep what is in it, the second with whose files are in it and without that advice. One that could not put back something lemonfiber wrote or changed, that left a container, or that could not tell whose files a directory holds MUST NOT end as a success. |
 | **F6-R14** | What is installed MUST be served as a read of the web API answering with the `plugins` envelope the command answers with (`ARCH-R47`), and a plugin record that cannot be read MUST be refused with the error envelope rather than answered as nothing installed. |
 | **F6-R15** | Installing, updating and removing a plugin MUST each be an action of the web API, taking the argument the command takes and answering with the `plugins` envelope the command answers with (`F6-R13`, `ARCH-R48`). |
 | **F6-R16** | Rehearsing an install, an update or a removal MUST be reachable over the web API, MUST write nothing, and MUST answer with the account the command's rehearsal gives (`F6-R1`, `F6-R9`, `F6-R11`). |
