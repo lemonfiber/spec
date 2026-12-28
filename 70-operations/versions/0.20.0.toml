@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 392 goals, seeded from the roadmap milestone this version serves;
+# 394 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -284,6 +284,9 @@
 # play nothing from say so, by main's decision of 2026-12-28.
 # `N13-R22` and `G11-R56` have the companion and the console say what an uninstall leaves and what
 # forgetting takes, by main's decision of 2026-12-28.
+# `A4-R15` has a change of the user the services run as name what it leaves unreadable and the
+# commands that cure it, and `ARCH-R1019` gives what root makes for a service to the user it runs
+# as, by main's decisions of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
 # promise more since, so they are locked again, as `E3-R10` is, by main's decision of 2026-12-28.
 # `B10-R17` to `B10-R19` have the doctor say that a job this machine keeps running has
@@ -674,6 +677,8 @@ goals   = [
     "N2-R47",
     "G11-R54",
     "G11-R55",
+    "ARCH-R1019",
+    "A4-R15",
     "G11-R56",
     "N13-R22",
     "ARCH-R1015",
