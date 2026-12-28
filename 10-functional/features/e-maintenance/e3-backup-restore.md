@@ -187,6 +187,7 @@ stated before that decision is agreed to rather than mentioned after it.
 | One part of the whole stack, or one directory of a setup being adopted, holds no file | Take the backup and name each such part in the answer (`E3-R21`). |
 | The container engine does not answer | Refuse the backup or the restore and change nothing; say to start the engine first (`E3-R23`). |
 | An earlier restore was cut off | Put its old copy back where nothing took its place; otherwise keep that copy under a name of its own, say so with its size, and go on with this restore (`E3-R20`, `ARCH-R1012`). |
+| An update of a plugin was cut off before a restore | A restore of the whole stack goes ahead: it replaces what the update left half-way, moves what was kept for it out of the way and says where it is. A restore of one service waits until the update is put back (`ARCH-R1010`). |
 | A service's files belong to another user than the operator | They are copied and put back with their owners, and nothing runs as that user (`E3-R22`, `ARCH-R1011`). |
 | A service keeps state in its mount tree | A backup of that service holds it beside the configuration directory, and a restore puts both back (`E3-R22`). |
 | Operator wants media backed up | Out of scope. State it and point at general-purpose backup tools — pretending to solve it badly is worse. |

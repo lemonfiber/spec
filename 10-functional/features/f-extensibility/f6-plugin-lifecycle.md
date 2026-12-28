@@ -131,8 +131,8 @@ undone in turn (`F6-R19`). Three things follow, and each is said before anything
 
 One version is kept for each plugin, so an undo goes one update back. How long it is kept is
 the operator's setting, `LEMONFIBER_PLUGIN_UNDO_DAYS`: as long as the history holds the
-update, or a number of days. The copy holds what the service's own files hold, passwords
-among them, so only its owner can read it, and removing the plugin takes it away.
+update, or a number of days within that. The copy holds what the service's own files hold,
+passwords among them, so only its owner can read it, and removing the plugin takes it away.
 
 `lemonfiber update stack` updates each plugin on its own, so each of those updates is undone
 on its own. The stack's own services move back only by a restore
@@ -195,7 +195,7 @@ see why something is absent will try again.
 | A setting the plugin wrote was edited by hand since | Treat it as drift on removal: refuse rather than overwrite, and say what the file holds. |
 | A later change depends on something the plugin set | Refuse the removal until that change goes back, naming it. |
 | An update's new version fails its proofs | Put the whole update back — the old plugin returns. Never leave the stack between two versions. |
-| The power is cut during an update or an undo of one | The next act that starts or writes anything of the stack first puts back the version the record names, with its data, and says so (`ARCH-R1010`). Where that fails, a start at boot starts the rest without that plugin and warns. |
+| The power is cut during an update or an undo of one | The next act that starts or writes anything of the stack first puts back the version the record names, with its data, and says so (`ARCH-R1010`). Where that fails, a start at boot starts the rest without that plugin and warns. A restore of the whole stack goes ahead over it, and moves what was kept out of the way. |
 | No earlier version is kept, or it was kept longer ago than the setting says | Refuse the undo, change nothing, and name installing that version from its source or restoring a backup. |
 | An image of the earlier version is no longer on the machine | Fetch it by its digest before anything stops. Where fetching from the registry is switched off, or the registry no longer has it, refuse and change nothing. |
 | There is no room for the copy an update makes | Refuse the update and leave the installed version running ([E1-R5](../e-maintenance/e1-stack-updates.md)). |
