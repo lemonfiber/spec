@@ -160,6 +160,10 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: python3 scripts/train_step.py --version "$VERSION" --tag "v${VERSION}"
+      - name: Nothing the release carries is behind its source (OPS-R101)
+        env:
+          STEP: ${{ steps.step.outputs.step }}
+        run: python3 scripts/check_carried.py --core checkouts/lemonfiber --step "$STEP"
       - name: Gate — every goal satisfied (OPS-R34)
         env:
           VERSION: ${{ inputs.version }}

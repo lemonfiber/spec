@@ -166,6 +166,20 @@ class TheWiring(unittest.TestCase):
         self.assertLess(position("execute-version.yml", STEP), position("execute-version.yml", BUNDLE))
         self.assertLess(position("execute-version.yml", BUNDLE), position("execute-version.yml", TAG_LOOP))
 
+    def test_both_lanes_refuse_what_is_behind_its_source_before_anything_is_tagged(self):
+        """OPS-R101, in the step a release is on; a pre-release is always the step that tags the core."""
+        for lane, settled, carried in (
+            ("execute-version.yml", STEP, "Nothing the release carries"),
+            ("prerelease-version.yml", PRE_STEP, "Nothing the pre-release carries"),
+        ):
+            with self.subTest(lane):
+                asked = step(lane, carried)
+                self.assertIn("python3 scripts/check_carried.py --core checkouts/lemonfiber --step", asked["run"])
+                self.assertNotIn("if", asked)
+                self.assertNotIn("continue-on-error", asked)
+                self.assertLess(position(lane, settled), position(lane, carried))
+                self.assertLess(position(lane, carried), position(lane, TAG_LOOP))
+
     def test_a_pre_release_reads_no_bundle_or_image_pin(self):
         """A pre-release is what the plugins are built against, so its bundle may pin them by
         revision alone (OPS-R86), and nothing here asks otherwise."""

@@ -203,6 +203,11 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
         run: python3 scripts/train_step.py --version "$VERSION" --tag "$TAG"
 
+      # A pre-release tags no image and no plugin first, so it is always the step that
+      # tags the core.
+      - name: Nothing the pre-release carries is behind its source (OPS-R101)
+        run: python3 scripts/check_carried.py --core checkouts/lemonfiber --step streams
+
       - name: Gate — every goal satisfied (OPS-R34, OPS-R66)
         env:
           VERSION: ${{ inputs.version }}

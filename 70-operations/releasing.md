@@ -280,6 +280,7 @@ Both are documented as manual steps ([Q-R60](../40-quality/tooling.md)), like `S
 | **OPS-R98** | `lemonfiber-egress` MUST publish its image and move the bundle's `[egress]` table to it as `OPS-R94` requires of `lemonfiber-fence` and `[fence]`, on a rolling pull request of its own, and the train MUST tag it as `OPS-R94` tags `lemonfiber-fence`. The bundle's validation MUST take as `[egress].tag` what it takes as `[fence].tag`, and the train MUST refuse to tag the core's release, naming the tag, while the embedded bundle's `[egress].tag` names a commit or any other release. |
 | **OPS-R99** | Publishing a `lemonfiber` release that is not a pre-release MUST open one pull request on the core keeping its record in `reference/changelog/` (`OPS-R100`), written by `just changelog` from the tags' history against the spec's `main`, together with the contract examples `just contract` writes from it, committed by the release App onto one rolling branch. The run writing them MUST hold a read-only token and pass on only the files it changed; the commit MUST be made with a token that may write contents alone, from files held to the record's and the contract's paths, and the pull request opened with one that may write pull requests alone. A published release whose record `main` already keeps MUST open nothing. |
 | **OPS-R100** | A release's record MUST be kept in the core's `reference/changelog/` as `<version>.json`, holding the release, its notices (`E5-R14`) and its entries, beside the index of the requirements those entries cite: `<version>.requirements.json`, or, where that would exceed the line cap (`Q-R81`), `<version>.requirements.<n>.json` numbered from 1, each holding whole features in the order the release cites them. A release file that would exceed the cap MUST be refused rather than written. A reader MUST refuse a directory holding any other file, a release without its index, an index held inside its release file, an index of no release, or an index in parts not numbered from 1 without a gap. |
+| **OPS-R101** | What the core's release carries from another repository MUST be what that repository's `main` holds when the train tags, but for commits that change nothing the release carries. Before either of its two steps tags anything, and before a pre-release is tagged, the train MUST read, from the core commit it is cutting, the commit the web app it embeds was built from and the revision of every first-party plugin its bundle pins that the train does not tag; for each of those plugins, and for each one the step tags, whose image is built in a repository of its own (`OPS-R93`), the commit that image was built from; and, in the step that tags the core, the catalogue commit the core embeds. It MUST refuse where that repository's `main` differs from what is carried in a path `30-repos/repos.toml` lists for it as `carried`, or builds another image, naming the repository, both commits and the paths, and MUST refuse where any of them cannot be read. The web app MUST name, as `contract` in the `app.json` at its root, the digest of the web API contract its client was generated from: `sha256:` and the SHA-256 of one line per file under the core's `contract/web-api/` but for `examples/`, in the order of their paths, each the file's SHA-256, two spaces and its path. The step that tags the core MUST refuse an app naming none, or another than the core commit it tags publishes. |
 
 A plugin is still **gated** by the train even though it is not cut by it: every
 run that would tag proves each registered plugin riding the version with the
@@ -341,6 +342,15 @@ the bundle is cut from the same `main`: before the core is tagged, the train rea
 being tagged does not hold, so everything the plugin was proved against is inside that
 release (`OPS-R89`). Once the release is published, the plugin names it instead of the
 commit.
+
+**What reaches a release through a pin a person moves is held to its source**
+(`OPS-R101`). The goal gate reads every repository at its `main`, so it sees work the
+release does not carry yet: the web app is embedded as it was built at one of its tags,
+and a plugin that builds no image is pinned by a revision no train moves. Before it tags,
+the train compares each of them with its repository's `main` over the paths that reach the
+release, and refuses where one is behind. A web app that is behind is tagged again in its
+own repository, and the core's submodule moved to what that tag built; a plugin's pin is
+moved by a pull request to the catalogue.
 
 **Each image a first-party plugin builds is published from every commit on its `main`
 as well as from a train tag** (`OPS-R90`), `lemonfiber-decline`'s and
