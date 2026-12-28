@@ -47,6 +47,7 @@ A wrong sentence on one of them is fixed in the repository it is read from
 ```
 website-docs.lemonfiber.app/
 ├── src/content/docs/   every page, one folder per section
+├── scripts/            the generator of the lists on the pages, and its check
 └── .github/            the shared checks and the workflow that tags a version
 ```
 
@@ -65,7 +66,7 @@ address, is set in the site.
 
 ## Maintenance
 
-The pages, and nothing else. CI is the shared `gates` workflow — markdownlint,
+The pages, and the lists on them that come from lemonfiber's published files: the error codes, the services, the payload kinds. A generator writes those into the pages as plain Markdown from lemonfiber's newest release (`REPO-R123`), because the site shows no component of this repository. A pull request opened here by the release App moves them to each new release. CI is the shared `gates` workflow — markdownlint,
 typos, the link check over what leaves the documentation, actionlint, the citation
 gate — with `codeql`, `sonar` and `scorecard` as every repository runs them
 (`Q-R56`). Its issues are among the tasks the contributor pages list.
@@ -74,7 +75,7 @@ gate — with `codeql`, `sonar` and `scorecard` as every repository runs them
 
 | ID | Requirement |
 |----|-------------|
-| **REPO-R45** | Every documentation page MUST be rendered from the repository that owns its source; this repository MUST NOT hold a second copy of it. |
+| **REPO-R45** | Every documentation page MUST be rendered from the repository that owns its source; this repository MUST NOT hold a second copy of it, except as `REPO-R123` says. |
 | **REPO-R46** | *Withdrawn: no page here is a pinned copy of another repository's file; the site reads each from the repository that owns it. The number is not reused.* |
 | **REPO-R47** | *Withdrawn: nothing here builds. The number is not reused.* |
 | **REPO-R48** | *Withdrawn: no mirrored content is held here. The number is not reused.* |
@@ -94,6 +95,7 @@ gate — with `codeql`, `sonar` and `scorecard` as every repository runs them
 | **REPO-R109** | This repository MUST hold the documentation's own pages under `src/content/docs/`, and MUST NOT hold anything that builds, deploys or serves a site. |
 | **REPO-R110** | A page MUST link another page of the documentation by a relative address: the other page's file where it is held here, or its address where it is read from another repository. |
 | **REPO-R111** | The documentation of every released minor version from 0.16 on MUST be kept under the tag `docs-v<major>.<minor>`, cut from `main` once the day the version was released is over in UTC, and such a tag MUST NOT be moved or deleted. |
+| **REPO-R123** | A list a page here takes from lemonfiber's published files MUST be written into the page as plain Markdown by a generator in this repository, from lemonfiber's newest release at the commit one file here names, and never by hand. A check on every pull request MUST refuse a page using a component the site's reader does not show, a list differing from what the generator writes, an empty list, and a family of error codes without a page. |
 
 ## Related
 
