@@ -506,6 +506,10 @@ api_key = {{secret:upstream-key}}
   the line still holds the new one, or a hash of it the service made again under its own
   salt, and is refused by name where the line is gone, stands twice or holds anything else
   (`ARCH-R318`).
+- **Refused where what runs is unknown.** Where the container engine does not answer, nobody
+  can say which service runs on the value, so a replacement and its undo are refused and
+  nothing changes. A service whose file is written and that is not known to have started on
+  it is named with what starts it, never as holding the new value (`ARCH-R318`).
 - **Refused before it is published.** `lemonfiber plugin check`, `plugin conform` and
   `plugin record` refuse of a plugin's starting files what an install refuses, so its
   author reads it before an operator does (`ARCH-R997`).
