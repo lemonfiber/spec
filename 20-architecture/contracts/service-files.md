@@ -17,6 +17,10 @@ that was created and never started, and unpacks one into it.
 **One way, for every service.** Files the operator owns take the same road, so a restore does
 not depend on who happened to write a file.
 
+**An adoption is not a service's copy.** The backup before an adoption copies the directories
+of somebody else's setup, which are no service of the stack's. It reads them as the operator,
+and what the operator cannot read is refused as `BACKUP-9` (`E3-R21`).
+
 **Nothing is fetched.** The container is made from an image with nothing in it, which the
 engine makes from an empty archive. A restore therefore works where the service's own image
 is gone and no registry answers.
