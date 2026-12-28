@@ -188,7 +188,7 @@ see why something is absent will try again.
 | A setting the plugin wrote was edited by hand since | Treat it as drift on removal: refuse rather than overwrite, and say what the file holds. |
 | A later change depends on something the plugin set | Refuse the removal until that change goes back, naming it. |
 | An update's new version fails its proofs | Put the whole update back — the old plugin returns. Never leave the stack between two versions. |
-| The power is cut during an update or an undo of one | The next act that starts or writes anything of the stack first puts back the version the record names, with its data, and says so (`ARCH-R1010`). |
+| The power is cut during an update or an undo of one | The next act that starts or writes anything of the stack first puts back the version the record names, with its data, and says so (`ARCH-R1010`). Where that fails, a start at boot starts the rest without that plugin and warns. |
 | No earlier version is kept, or it was kept longer ago than the setting says | Refuse the undo, change nothing, and name installing that version from its source or restoring a backup. |
 | An image of the earlier version is no longer on the machine | Fetch it by its digest before anything stops. Where fetching from the registry is switched off, or the registry no longer has it, refuse and change nothing. |
 | There is no room for the copy an update makes | Refuse the update and leave the installed version running ([E1-R5](../e-maintenance/e1-stack-updates.md)). |
