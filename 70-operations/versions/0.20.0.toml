@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 418 goals, seeded from the roadmap milestone this version serves;
+# 419 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -309,7 +309,8 @@
 # has a restore open no account that is shut now, by main's decision of that day.
 # `D6-R21` was a goal of 0.18.0 and also has an account no invitation names left as it is, so it is
 # locked again, by main's decision of 2026-12-28. `B6-R15` has a seed hold the stack while
-# it changes anything, by main's decision of that day.
+# it changes anything, by main's decision of that day. `N21-R14` has the companion show what
+# the stack remarks about the household, likewise.
 # `N2-R48` and `G11-R57` have the companion and the console show what a restore brings back, and
 # `N2-R49` and `G11-R58` a scheduled run that goes on after a stop, by main's decision of
 # 2026-12-28.
@@ -700,6 +701,7 @@ goals   = [
     "D6-R21",
     "D6-R27",
     "N21-R13",
+    "N21-R14",
     "ARCH-R1016",
     "G11-R53",
     "N25-R51",
