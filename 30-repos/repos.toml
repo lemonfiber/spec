@@ -697,7 +697,7 @@ org = "lemonfiber-plugins"
 group = "impl"
 spec = ["first-party-plugins.md"]
 lang = "Rust"
-note = "Perses as the metrics renderer in Grafana's stead, the substitute that proves metrics.render, which the bundle neither ships nor offers: the adapter speaking metrics.render beside the upstream's image, held inside the stack, so the train tags it"
+note = "Perses as the metrics renderer in Grafana's stead, the substitute that proves metrics.render, which the bundle neither ships nor offers: the adapter speaking metrics.render beside the upstream's image, held inside the stack, provisioned from the dashboards the core generates and saving nothing, so the train tags it"
 plugin = "perses"
 image = true
 
