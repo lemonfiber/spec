@@ -41,6 +41,11 @@
 #         publishes from every commit on its `main` and moves that plugin's pin with a
 #         rolling pull request there; the train never cuts it, and the plugin's release
 #         pins the image its `main` holds (OPS-R93). Absent everywhere else.
+# carried: the paths of the repository that reach the core's release through a pin a
+#         person moves, as git reads a path. The train refuses to tag where the
+#         repository's `main` differs from that pin in one of them (OPS-R101).
+#         On the web app, the catalogue and every plugin with `image = false`.
+#         Absent everywhere else.
 
 [[repo]]
 name = "spec"
@@ -68,6 +73,7 @@ label = "lemonfiber-web<br/>the web surface"
 spec = ["lemonfiber-web.md"]
 lang = "TypeScript"
 note = "Two surfaces, one component library; draws the API, implements nothing"
+carried = ["src", "messages", "project.inlang", "scripts", "index.html", "package.json", "package-lock.json", "svelte.config.js", "tsconfig.json", "vite.config.ts", ":(exclude,glob)**/*.test.ts", ":(exclude,glob)**/*.testing.ts", ":(exclude,glob)**/*.stories.ts"]
 
 [[repo]]
 name = "lemonfiber-native"
@@ -260,6 +266,7 @@ label = "lemonfiber-plugins<br/>the reviewed catalogue"
 spec = ["lemonfiber-plugins.md"]
 lang = "TOML"
 note = "Reviewed and signed, and never a runtime dependency"
+carried = ["bundle"]
 
 [[repo]]
 name = "jellyfin"
@@ -460,6 +467,7 @@ lang = "TOML"
 note = "The bundle's part for the guarded door: the manifest running lemonfiber-door's image, which it pins; builds no image, so the bundle pins its revision"
 plugin = "door"
 image = false
+carried = ["plugin.toml", "config"]
 
 [[repo]]
 name = "caddy"
@@ -540,6 +548,7 @@ lang = "TOML"
 note = "The stack's own push server, ntfy, which the bundle offers and does not ship; its image is the upstream's, pinned by revision"
 plugin = "ntfy"
 image = false
+carried = ["plugin.toml", "config"]
 
 [[repo]]
 name = "dashy"
