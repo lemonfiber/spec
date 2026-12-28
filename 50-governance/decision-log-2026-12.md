@@ -389,6 +389,7 @@ now lives in this specification. How a decision is recorded is in the
 | Decision | Where it lives |
 |---|---|
 | The dashboard's page, and not the adapter in front of it, joins the network of each ask of `dashboard.show`, alone with the one service it shows the status of. The page's own server makes that check and found no service on the adapter's networks, so every check failed, and on Homepage the waiting checks could keep the pictures from drawing. The page then reaches each service it shows, 14 in the default stack and 15 with torrents, and each of them the page, on any port they listen on; no service gains a path to another. The user chose this over the page and the adapter both joining, and over a page that checks only what it already reached. Decided by the user, 2026-12-28 | [Plugin manifest](../20-architecture/contracts/plugin-manifest.md) (`ARCH-R242`) |
+| Copying a volume the engine keeps, through a container the core creates of one image, counts as a one-off run the core makes, though that container is never started: it is asked for again where the engine could not fetch the image, and a start stopped by it carries the rate limit as its cause where that was why. Decided by main, 2026-12-28 | [B2-R22, B2-R24](../10-functional/features/b-running/b2-lifecycle.md), [ARCH-R228](../20-architecture/contracts/plugin-manifest.md) |
 
 ## Related
 
