@@ -60,7 +60,7 @@ stops is caught by its silence, not only by a downstream symptom appearing days
 later. The jobs are the commands the machine's service manager hosts that act on a beat:
 the guard checks in each minute while it holds, the clock that closes requests and the
 upkeep that learns the line and looks for an update at each hourly wake, and the playback
-recorder at each wake every 30 seconds ([ADR-0062](../../../00-overview/decisions/0062-a-job-checks-in-to-the-outside-watcher-over-its-contract.md)).
+recorder at each wake every 30 seconds, each at a wake it completed ([ADR-0062](../../../00-overview/decisions/0062-a-job-checks-in-to-the-outside-watcher-over-its-contract.md)).
 
 ### It is honest about how it can be configured
 
@@ -133,7 +133,7 @@ monitor at all, and from a phone there is no way to tell which one is on screen.
 | A service intentionally down | Treat an intentionally stopped service as expected-down and suppress the alarm; a deliberate stop is not an outage. |
 | Alert routing overlaps B5 notifications | Reconcile routing with the stack's notifications ([B5](../b-running/b5-notifications.md)) so one event does not produce two alerts, and the authoritative channel is clear. |
 | Monitor lacks a stable configuration API | Provision through a supported mechanism and state the limitation, rather than presenting configuration as declarative when it is not. |
-| Heartbeat job legitimately skipped | Distinguish a job that ran and reported nothing to do from a job that never checked in; only genuine silence is an alarm. |
+| Heartbeat job legitimately skipped | Distinguish a job that ran and reported nothing to do from a job that never checked in; only genuine silence is an alarm, and a wake that failed is silence. |
 | Entry point reachable internally but not from the household path | Monitor the path a member actually uses; internal reachability MUST NOT be reported as household reachability. |
 | Monitor and metrics stack disagree | Report both honestly rather than hiding the disagreement; an independent second opinion is worthless if silently overridden. |
 | Flapping target | Report the flap as flapping rather than as a stream of separate up/down events, so the operator sees instability, not noise. |
@@ -146,7 +146,7 @@ monitor at all, and from a phone there is no way to tell which one is on screen.
 | **K2-R1** | Uptime monitoring MUST use an open-source, self-hostable monitor, and MUST NOT depend on a hosted uptime service. |
 | **K2-R2** | The monitor MUST be independent of lemonfiber's own health path, so a failure in the tool's reporting does not blind or falsify uptime coverage. |
 | **K2-R3** | Every critical service MUST have a live monitor, and every household-facing entry point MUST have one. |
-| **K2-R4** | Jobs expected to run on a schedule MUST be watched by heartbeat checks, and a missed check-in MUST itself raise an alarm. |
+| **K2-R4** | Jobs expected to run on a schedule MUST be watched by heartbeat checks, and a missed check-in MUST itself raise an alarm. A job MUST check in only at a wake it completed (`B10-R17`), so one whose every wake comes to nothing alarms as one that stopped does. |
 | **K2-R5** | The tool MUST assert that each critical service and entry point has a monitor that is actively checking, not merely defined. |
 | **K2-R6** | The tool MUST assert that a deliberately induced failure is detected by the monitor and surfaced. |
 | **K2-R7** | Where the monitor lacks a stable configuration API, the tool MUST provision it through a supported mechanism and MUST state the limitation rather than implying an API exists. |

@@ -304,6 +304,7 @@ member signed in to the same surface is shown none of it
 | **G11-R48** | Wherever the console shows a service held back waiting for a secret, it MUST offer entering that secret there, in a field that never shows what is typed, sent as `settings-secret` (`ARCH-R942`), and MUST never show the value again, in what it answers, a refusal or anywhere else. |
 | **G11-R49** | Wherever the console shows a grant, asked in an install or update, given, declined, waiting or ended, it MUST show whose credential it carries as the stack's `owner` says: a service's by that service, as now, and the operator's own as theirs, by the name the credentials read gives its setting, never as a service's. The operator MUST approve or decline an operator's credential on a switch of its own in the reading, as every grant (`G11-R42`), and one waiting MUST be offered for granting with why its plugin's service is not handed it (`G11-R43`, `ARCH-R945`, `ARCH-R946`). |
 | **G11-R50** | The console's setup MUST put every step the wizard offers (`WizardStep`), each question with a sentence saying what it is for, and MUST ask which protocol the operator's indexer serves where the wizard offers that step (`ARCH-R938`), offering `usenet` and `torrent` and answering with the one chosen. |
+| **G11-R51** | The console's hosted-commands screen MUST show, for each command that carries `wakes`, when it last completed a wake or that it never did, and where its state is `late` MUST say so with why its last wake came to nothing where that is kept. `unknown`, and a state the console has no word for, MUST be shown as not known and MUST NOT be shown as on time. The console MUST take the state from the stack and MUST NOT work it out from a clock (`B10-R17`). |
 
 ## Notes
 
@@ -358,6 +359,7 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 | `G11-R46` | `metrics.dashboards[]` gain `address`; `metrics` gains `unaddressed` | — |
 | `G11-R47` | `settings[]` and `settings[].choices[]` gain `description` | — |
 | `G11-R49` | every grant gains `owner`, `service` or `operator`: `install.would.granted[]` and the same under `update.install`, `installed[].granted[]` and `installed[].declined[]`, `grants[]`, the `grant` of `granted` and of `revoked`, and every ended grant; `of` is carried where `owner` is `service` and absent where it is `operator` | — |
+| `G11-R51` | `hosting.commands[]` gain `wakes`: `every_s`, `grace_s`, `state` (`on-time`, `late`, `unknown`), `started`, `last_completed`, `missed` with `at` and `why`; and `forms`; `changed` gains `forms` and `forms_before` | — |
 
 ## Related
 

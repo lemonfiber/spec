@@ -47,6 +47,10 @@ checking in at every beat it acts on:
 - the metrics scraper, which wakes every 30 seconds to scrape each exporter the stack declares,
   checks in at each wake under `lemonfiber:job:metrics`.
 
+A wake that failed, or was left out because its settings could not be read, is not one a job
+checks in at (`B10-R17`): the heartbeat alarms for a job that runs and does nothing as it does
+for one that stopped. Added on 2026-12-28, by main.
+
 A job's heartbeat is provisioned only where the service manager hosts its command, since a
 command nobody hosts is not expected to run.
 
