@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 340 goals, seeded from the roadmap milestone this version serves;
+# 341 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -244,6 +244,8 @@
 # `ARCH-R990` lets it, held inside the stack, reach that listener where the operator allows it to;
 # the fence's part is `lemonfiber-fence`'s. All moved here from 0.23.0 by the user's decisions of
 # 2026-12-28.
+# `OPS-R101` has the train refuse a release carrying a web app, a plugin or an image older
+# than its source, by the maintainer's decision of 2026-12-28.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -592,6 +594,7 @@ goals   = [
     "ARCH-R990",
     "K1-R1",
     "K1-R4",
+    "OPS-R101",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.2 touches and no version locked.
