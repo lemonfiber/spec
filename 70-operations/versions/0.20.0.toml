@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 398 goals, seeded from the roadmap milestone this version serves;
+# 399 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -289,6 +289,8 @@
 # as, by main's decisions of 2026-12-28.
 # `A6-R14` has removing the configuration and forgetting take lemonfiber's own jobs off the
 # machine, and keeps a stack stopped by any removal stopped, by main's decision of 2026-12-28.
+# `ARCH-R1020` has every key the core makes for a plugin's service listed, revocable, and dropped with
+# the plugin, by main's decision of 2026-12-28.
 # `ARCH-R431` and `ARCH-R443` were goals of 0.19.2 and also have an operation that stops services for
 # their files wait for a scheduled run, so they are locked again, by main's decision of 2026-12-28.
 # `E1-R3` was a goal of 0.14.0 and says more since, whether an update can be undone, so it is
@@ -693,6 +695,7 @@ goals   = [
     "N13-R22",
     "ARCH-R1015",
     "ARCH-R1018",
+    "ARCH-R1020",
     "ARCH-R1017",
     "D11-R24",
     "C1-R19",
