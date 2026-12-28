@@ -113,7 +113,7 @@ class Decided(unittest.TestCase):
         """The plan over a registry publishing each tag at its digest, and `listed` read."""
         self.asked = mock.Mock(return_value=listed)
         with (
-            mock.patch.object(upstream_pins.registry, "tags", lambda image: (list(published), "")),
+            mock.patch.object(upstream_pins.registry, "tags", return_value=(list(published), "")),
             mock.patch.object(upstream_pins.registry, "resolve", lambda _, tag: (published[tag], BOTH, "")),
             mock.patch.object(upstream_pins.upstream_releases, "listed", self.asked),
         ):
@@ -188,8 +188,8 @@ class Decided(unittest.TestCase):
     def test_the_job_that_commits_works_the_move_out_by_the_same_releases(self):
         text = f'[[service]]\nid = "emby"\nimage = "{IMAGE}"\ndigest = "{OLD}"\ntag = "{BETA}"\n'
         with (
-            mock.patch.object(upstream_pins.registry, "tags", lambda image: ([NEXT_BETA], "")),
-            mock.patch.object(upstream_pins.registry, "resolve", lambda _, tag: (OLD, BOTH, "")),
+            mock.patch.object(upstream_pins.registry, "tags", return_value=([NEXT_BETA], "")),
+            mock.patch.object(upstream_pins.registry, "resolve", return_value=(OLD, BOTH, "")),
             mock.patch.object(
                 upstream_pins.upstream_releases,
                 "listed",
