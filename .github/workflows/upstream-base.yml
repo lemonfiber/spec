@@ -25,6 +25,11 @@ on:
         type: string
         required: false
         default: "."
+      releases:
+        description: "The repository on GitHub whose releases decide which tags are full ones, as owner/name; empty where a tag's spelling does."
+        type: string
+        required: false
+        default: ""
     secrets:
       RELEASE_APP_KEY:
         description: "The release App's private key, which writes the commit and the pull request."
@@ -74,11 +79,13 @@ jobs:
         env:
           SERVICE: ${{ inputs.service }}
           DIRECTORY: ${{ inputs.directory }}
+          RELEASES: ${{ inputs.releases }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir "$SCRATCH"
           python3 .spec-tooling/scripts/upstream_pins.py base --manifest "$PLUGIN/$DIRECTORY/plugin.toml" \
-            --service "$SERVICE" > "$SCRATCH/move.json"
+            --service "$SERVICE" --releases "$RELEASES" > "$SCRATCH/move.json"
           git -C "$PLUGIN" status --short
           python3 -I - "$SCRATCH/move.json" <<'PY'
           import json, os, sys

@@ -940,7 +940,11 @@ class Workflows(unittest.TestCase):
     def test_the_plan_hands_on_each_image_and_counts_what_it_could_not_read(self):
         plan = self.root / "plan.json"
         base = {**MOVE, "branch": "upstream-base/sonarr", "dockerfile": "images/sonarr/Dockerfile"}
-        plan.write_text(json.dumps({"moves": [{**MOVE}], "bases": [base], "problems": ["x: unread"]}))
+        plan.write_text(
+            json.dumps(
+                {"moves": [{**MOVE}], "bases": [base], "skipped": ["y: early"], "problems": ["x: unread"]}
+            )
+        )
         subprocess.run(
             [
                 "python3",
@@ -956,6 +960,7 @@ class Workflows(unittest.TestCase):
             self.output.read_text(), 'images=["lscr.io/linuxserver/sonarr"]\nbases=["sonarr"]\nproblems=1\n'
         )
         self.assertIn("not read: x: unread", self.summary.read_text())
+        self.assertIn("not taken: y: early", self.summary.read_text())
         self.assertIn("`images/sonarr/Dockerfile` on `lscr.io/linuxserver/sonarr`", self.summary.read_text())
 
     def test_a_clean_bump_no_train_holds_is_armed_and_any_other_disarmed(self):
