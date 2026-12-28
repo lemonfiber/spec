@@ -265,6 +265,8 @@
 # data root on a machine that has none, by main's decision of 2026-12-28.
 # `N2-R45` has the companion show every remedy of a refusal, as `B8-R17`'s needs.
 # `G11-R52` has the console show every remedy of a refusal, as `N2-R45` has the companion.
+# `G5-R17` has the doctor and `status` ask the media server through the guard, as the household
+# does, by main's decision of 2026-12-28.
 # `B10-R17` to `B10-R19` have the doctor say that a job this machine keeps running has
 # stopped doing its work, with no monitor installed, and an install start it again; `G11-R51`
 # and `N10-R14` are the console's and the companion's sides of them, by the user's decision
@@ -641,6 +643,7 @@ goals   = [
     "K1-R1",
     "K1-R4",
     "OPS-R101",
+    "G5-R17",
 ]
 
 # `N2-R1` to `N2-R27` are the rest of N2, which 0.19.2 touches and no version locked.
