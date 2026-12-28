@@ -115,9 +115,9 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.19.2",
-      "milestones": ["M14", "M16"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M14", "M16", "M11"],
       "milestone": "M14",
       "priority": "P1",
       "labels": ["extensibility", "verification", "updates"],
@@ -126,7 +126,8 @@
       "versions": [
         {"version": "0.16.0", "status": "released"},
         {"version": "0.18.0", "status": "released"},
-        {"version": "0.19.2", "status": "released"}
+        {"version": "0.19.2", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "f-extensibility/f6-plugin-lifecycle.md"
     },

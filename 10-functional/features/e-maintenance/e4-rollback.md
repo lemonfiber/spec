@@ -52,6 +52,7 @@ made afterwards.
 | Quality preset | Yes |
 | Service version, **no migration** | Yes — repin and restart |
 | Service version, **migration occurred** | **No** — requires restore from backup |
+| Plugin update | Yes, one update back — the earlier version returns with its data as it was at the update ([F6-R19](../f-extensibility/f6-plugin-lifecycle.md)) |
 | Applied remediation | Yes, where it recorded prior state |
 | Data root move | Partially — path re-pointed; moved data is not moved back automatically |
 | Seed operations | Yes — prior values restored |

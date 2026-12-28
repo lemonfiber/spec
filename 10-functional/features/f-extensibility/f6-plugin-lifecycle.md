@@ -5,8 +5,7 @@ kind: feature
 area: F
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.19.2
+maturity: building
 priority: P1
 labels: [extensibility, verification, updates]
 requires: [F3, F4, E4]
@@ -100,6 +99,38 @@ A plugin update is the old one going back and the new one going in, rehearsed as
 account and reversed as a single unit if either half fails. An update that left a stack
 between two versions of a plugin would be the worst of both.
 
+Each update keeps the version it replaces: its record, everything it shipped, and a copy of
+the data of each service the update moves to another image
+([ARCH-R1008](../../../20-architecture/contracts/plugin-earlier-version.md)). The data matters
+as much as the version. A service converts its database for a new release the first time it
+starts, and the older release can no longer read it. So an update that does not hold puts
+that data back along with the version, and so does an undo.
+
+### An update can be undone
+
+Undoing an update is an update in the other direction, whose source is the kept version. It
+takes the same steps, asks the same proofs, and keeps the version it takes off, so it can be
+undone in turn (`F6-R19`). Three things follow, and each is said before anything stops
+(`ARCH-R1009`):
+
+- **The data goes back to the moment of the update**, for each service that ran another
+  image before it. What the service stored since is set aside, and undoing the undo brings it
+  back. A service on the same image keeps its data as it is.
+- **Passwords do not go back.** Each secret keeps the value it has today, and is written into
+  the older files. Where a password lives only inside the data that goes back, and was
+  replaced since, the undo is refused, because nothing could tell the older data the new one.
+- **Nobody comes back uninvited.** A household member removed since the update is removed
+  again before the household can reach the service.
+
+One version is kept for each plugin, so an undo goes one update back. How long it is kept is
+the operator's setting, `LEMONFIBER_PLUGIN_UNDO_DAYS`: as long as the history holds the
+update, or a number of days. The copy holds what the service's own files hold, passwords
+among them, so only its owner can read it, and removing the plugin takes it away.
+
+`lemonfiber update stack` updates each plugin on its own, so each of those updates is undone
+on its own. The stack's own services move back only by a restore
+([E4](../e-maintenance/e4-rollback.md)).
+
 ### Capability negotiation, not version pinning
 
 A plugin says what it needs of lemonfiber. If something is missing, the refusal names the
@@ -157,6 +188,10 @@ see why something is absent will try again.
 | A setting the plugin wrote was edited by hand since | Treat it as drift on removal: refuse rather than overwrite, and say what the file holds. |
 | A later change depends on something the plugin set | Refuse the removal until that change goes back, naming it. |
 | An update's new version fails its proofs | Put the whole update back — the old plugin returns. Never leave the stack between two versions. |
+| The power is cut during an update or an undo of one | The next act that starts or writes anything of the stack first puts back the version the record names, with its data, and says so (`ARCH-R1010`). |
+| No earlier version is kept, or it was kept longer ago than the setting says | Refuse the undo, change nothing, and name installing that version from its source or restoring a backup. |
+| An image of the earlier version is no longer on the machine | Fetch it by its digest before anything stops. Where fetching from the registry is switched off, or the registry no longer has it, refuse and change nothing. |
+| There is no room for the copy an update makes | Refuse the update and leave the installed version running ([E1-R5](../e-maintenance/e1-stack-updates.md)). |
 | A plugin needs a capability this lemonfiber lacks | Refuse, naming the capability rather than a version. |
 | Removing a plugin would leave a capability unfilled | Say so in the rehearsal for the removal, before it happens. |
 | The operator removes a plugin whose service holds data | Re-point what re-points, and say plainly that data is not moved back. |
@@ -184,6 +219,7 @@ see why something is absent will try again.
 | **F6-R16** | Rehearsing an install, an update or a removal MUST be reachable over the web API, MUST write nothing, and MUST answer with the account the command's rehearsal gives (`F6-R1`, `F6-R9`, `F6-R11`). |
 | **F6-R17** | Rehearsing an install, an update or a removal MUST answer with an offer naming what it read; the act MUST take that offer as its yes, alike at the command line and over the web API (`ARCH-R48`), MUST build it again from what is there when it runs, and MUST be refused, naming what moved, where the two differ ([ADR-0031](../../../00-overview/decisions/0031-a-plugin-and-a-choice-are-web-writes-a-credential-is-not.md)). |
 | **F6-R18** | Putting an install back MUST also remove, with everything inside it, each configuration directory and mount tree of the install's own services that the journal records as made by that same run, where it still holds something; it MUST NOT remove a directory the run did not record making, one another installed plugin's service is or shares the configuration of, one the stack's own services declare other than the one the install replaces, or one whose service the engine still holds a container for; it MUST NOT follow a link, and where a step from the stack's directory to the directory, or anything inside it, cannot be read or is a link leading out, it MUST leave the directory and everything in it and say which directory and why; the account of the reversal MUST name each directory it removed. |
+| **F6-R19** | An update of a plugin MUST be undoable as one unit. Undoing it MUST put the version it replaced back on, running where it would run, with its record, its files and its grants, and MUST hold it to that version's proofs and to the stack's own verification as an update is held (`F6-R3`, `F6-R4`); where either does not hold, the version taken off MUST be put back on with its data, and the report MUST say why. No recipe MUST run again for it. The undo MUST itself be undoable the same way. It MUST be refused before anything stops, naming why, where a later update of that plugin stands, where no earlier version is kept for that update (`ARCH-R1008`), where what is kept is not what was installed or is a copy withdrawn since (`ARCH-R1001`), where the container engine does not answer, where the project was edited by hand, where the earlier version could not be installed beside what is installed now, or where one of its images is neither on the machine nor to be fetched by its digest. |
 
 ## Related
 
