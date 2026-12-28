@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 383 goals, seeded from the roadmap milestone this version serves;
+# 384 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -272,6 +272,8 @@
 # parts, name in what the operator agrees to each service of others they start again, by main's
 # decision of 2026-12-28.
 # `N25-R51` is the companion's side of both.
+# `ARCH-R1015` has a guard join a network only by starting again with what runs inside it, by
+# main's decision of 2026-12-28.
 # `ARCH-R1017`, `D11-R24`, `C1-R19`, `A2-R21`, `A4-R14` and `N3-R10` have a stack that a browser can
 # play nothing from say so, by main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
@@ -659,6 +661,7 @@ goals   = [
     "ARCH-R1016",
     "G11-R53",
     "N25-R51",
+    "ARCH-R1015",
     "ARCH-R1017",
     "D11-R24",
     "C1-R19",
