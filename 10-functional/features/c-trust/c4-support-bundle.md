@@ -39,16 +39,23 @@ Diagnostics results, service versions, platform details, sanitised
 configuration, recent logs, and remediation history — collected, redacted, and
 written to a single archive.
 
-### Redaction is allow-list, not deny-list
+### Settings go through an allow-list, free text through a search
 
-The critical design decision. A deny-list redacts patterns known to be secret and
-leaks anything unanticipated. An **allow-list** emits only fields known to be
-safe and redacts everything else by default.
+A deny-list redacts patterns known to be secret and leaks anything unanticipated. An
+**allow-list** emits only what is known to be safe and redacts everything else by
+default. Settings have names, so they go through one: a setting that did not exist when
+the list was written is redacted the day it appears, and the cost of being wrong is a
+missing diagnostic field rather than a published credential.
 
-New secrets appear constantly — a service adds a field, an indexer uses an
-unusual parameter name. Under a deny-list every one of those leaks until someone
-notices. Under an allow-list they're redacted automatically, and the cost of
-being wrong is a missing diagnostic field rather than a published credential.
+A log line or a finding is a sentence and has no names for a list to work from. There,
+what reads as a credential is found and replaced: a value named as one, the query of an
+address, anything shaped like a key. The scan before writing ("Redaction is verified")
+reads all of it once more.
+
+What neither catches is a credential that nothing marks as one, and everything that is
+not a credential. A log can say who watched what, on which device and from which
+address, and those stay. So the bundle says it, before it is made and on its first page,
+and the operator reads it before anybody else does.
 
 ### Redaction is consistent, not destructive
 
@@ -75,7 +82,7 @@ listable and readable. Nothing leaves the machine unless the operator sends it.
 Before writing, the bundle is scanned for anything resembling a known credential.
 Any hit is a hard failure, not a warning: the bundle isn't written.
 
-This is a belt-and-braces check on the allow-list — the one place where a bug
+This is a belt-and-braces check on both — the one place where a bug
 costs the operator a published secret.
 
 ### A finding is named by its code
@@ -95,7 +102,7 @@ size is stated before writing.
 | State | Meaning |
 |-------|---------|
 | `collecting` | Gathering |
-| `redacting` | Applying the allow-list |
+| `redacting` | Applying the allow-list, and the search of the free text |
 | `verifying` | Scanning for residual secrets |
 | `ready` | Written locally; contents listable |
 | `blocked` | Verification found a residual secret; nothing written |
@@ -116,14 +123,14 @@ size is stated before writing.
 | Operator shares an old bundle | Bundles are timestamped and carry the lemonfiber and stack versions. |
 | Insufficient disk to write | Report before collecting rather than failing partway. |
 | A plugin is installed | The bundle records which plugins, from where, at what version, and whether each was reviewed. That is the most useful thing it can say about a stack that no longer matches the bundled one. |
-| A plugin holds configuration that would help | Withheld, and said to be withheld, naming the plugin. Redaction is an allow-list (`C4-R2`), the allow-list is first-party, and an allow-list extended on the strength of an untrusted manifest is a deny-list wearing a hat. |
+| A plugin holds configuration that would help | Withheld, and said to be withheld, naming the plugin. Settings go through an allow-list (`C4-R2`), the allow-list is first-party, and an allow-list extended on the strength of an untrusted manifest is a deny-list wearing a hat. |
 
 ## Acceptance criteria
 
 | ID | Requirement |
 |----|-------------|
 | **C4-R1** | A support bundle MUST be produced by a single command into a single local file. |
-| **C4-R2** | Redaction MUST use an allow-list; any field not explicitly allowed MUST be redacted. |
+| **C4-R2** | Every setting a bundle holds MUST be redacted through an allow-list: one not explicitly allowed MUST be replaced. In all other text it holds, log lines and findings among them, a value named as a credential, the query of an address and whatever has the shape of a key MUST be replaced. The bundle MUST say, before it is written and on its first page, that what stays can hold a password nothing marks as one, titles, names of people and devices, and addresses, and MUST NOT claim to replace more than it does. |
 | **C4-R3** | Redacted values MUST be replaced by a stable placeholder derived from the value, so identical secrets are identifiable as identical. |
 | **C4-R4** | The bundle MUST be scanned for residual credentials before writing. |
 | **C4-R5** | If verification finds a residual credential, the bundle MUST NOT be written, and the source MUST be named. |
