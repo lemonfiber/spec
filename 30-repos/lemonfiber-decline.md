@@ -19,7 +19,7 @@ builds](README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own).
 The source of `ghcr.io/lemonfiber/decline`, which the stack runs as the service
 `decline`. It answers its own origin with the page an invitation is answered on, a
 chosen password, the refusal, and its health. Once a minute it takes back every
-invitation whose window has closed. It makes five fixed calls to the media server with
+invitation whose window has closed. It makes six fixed calls to the media server with
 the one key minted for it alone: it switches an account off, removes one under the
 guards ADR-0029 §2a states as ADR-0072 amends them, ends a one-time code after its first
 use, and lets an account in again 15 minutes after the media server locked it. A chosen

@@ -53,14 +53,15 @@ where the person chooses their password or declines.**
    works at the media server's own sign-in, a television included. The service ends it
    within 15 seconds of its first use and leaves that session signed in.
 6. **A reset ends every session at once.** It sets a new interim password in place of
-   taking the password off. On Jellyfin it first puts the account's own sign-in provider
-   back where a code or a lock had set it aside: `InvalidAuthProvider` answers a change
-   of password `204` and changes nothing.
-7. **What the service does with its key grows by a few fields.** ADR-0029 §2b's calls
-   stay the same five. The policy it writes back may differ in `IsDisabled`, and also in
-   the sign-in provider, the number of wrong passwords allowed and the number counted on
-   Jellyfin, or the lockout date on Emby. Signing in, setting the password and signing
-   out are done with the person's own interim password.
+   taking the password off. On Jellyfin `InvalidAuthProvider` answers a change of
+   password `204` and changes nothing, so an account under it is switched off and moved
+   to the server's own password provider in one write, and switched on once the server
+   took the password.
+7. **What the service does with its key grows by a few fields.** It makes no call that
+   ADR-0029 §2b does not name. The policy it writes back may differ in `IsDisabled`, and
+   also in the sign-in provider, the number of wrong passwords allowed and the number
+   counted on Jellyfin, or the lockout date on Emby. Signing in, setting the password
+   and signing out are done with the person's own interim password.
 
 ## Alternatives considered
 

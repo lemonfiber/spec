@@ -124,7 +124,11 @@ operator acts.**
    has been claimed. A claim it recorded itself, finished or begun, is a claim
    ([ADR-0072](0072-the-personal-link-opens-an-invited-account.md), `ARCH-R1031`), and
    so is a `UserPasswordChanged` entry for the account in
-   `GET /System/ActivityLog/Entries`, later than the issue time in the table.
+   `GET /System/ActivityLog/Entries`, later than the issue time in the table. The
+   service reads that log whole: the server gives a hundred entries where no number is
+   named, newest first, and says nothing of the rest. Where the log no longer reaches
+   back to the issue time, no entry in it means nothing, and the refusal is not carried
+   out.
 3. Write the policy back in full with `IsDisabled=true` (`POST /Users/{id}/Policy`).
    From that answer on, the account cannot be signed in to (`D6-R16`).
 4. Record the refusal in the service's own state directory: the invitation, the
@@ -155,15 +159,21 @@ back in this order:
    |-------|-----------|
    | The id is one the core's table names | The table |
    | It is not an administrator | `Policy.IsAdministrator` |
-   | Nobody chose a password on it | The service's record holds no claim of the invitation, finished or begun, and no `UserPasswordChanged` entry for the account is later than the issue time. Whether the server says it has a password tells nothing: every invited account has one ([ADR-0072](0072-the-personal-link-opens-an-invited-account.md)). |
+   | Nobody chose a password on it | The service's record holds no claim of the invitation, finished or begun, and no `UserPasswordChanged` entry for the account is later than the issue time. Whether the server says it has a password tells nothing: every invited account has one ([ADR-0072](0072-the-personal-link-opens-an-invited-account.md)). The log must reach back to before the issue time: it still holds an entry older than that. The server cuts it at its old end alone, and the operator can set how many days it keeps. |
    | Nobody has ever been seen in it | Neither `LastLoginDate` nor `LastActivityDate` is set |
    | The issue time and the account id still match the table's row | The second read of the table, and the `Id` the account answers with |
 
-4. Otherwise, where the account is unclaimed and switched on, switch it off: write
-   its policy back in full with `IsDisabled=true`. That is a reset nobody took up,
-   or an account a guard left in doubt. **Nothing is removed on doubt**: a guard
-   that fails, or a read that does not answer, switches the account off or leaves
-   it as it is, and a read that does not answer is tried again a minute later.
+4. Otherwise, where the account is unclaimed and switched on, switch it off: write its
+   policy back in full with `IsDisabled=true`. That is a reset nobody took up, or an
+   account a guard left in doubt. **Nothing is removed on doubt**: a guard that fails,
+   or a read that does not answer, switches the account off or leaves it as it is, and a
+   read that does not answer is tried again a minute later. Where the server does not
+   answer whether an account somebody was in was claimed, the service waits for an hour
+   after the lapse at most, and then switches the account off and keeps it: its
+   invitation has ended, and one made or reset before the update to 0.20.0 opens to
+   anybody who knows its name (`D6-R36`). Where the server answers and does not say, it
+   switches the account off at once. A member who did choose a password then gets a new
+   way in with `lemonfiber reissue <name>`.
 5. Record the outcome in the service's own state directory, beside the refusals:
    the invitation, the account, its name, the issue time, the time, and whether it
    was removed, switched off, or left as it was and why. A recorded invitation is
@@ -174,12 +184,12 @@ A declined invitation is never taken back: §3 keeps it for the operator.
 
 ### 2b. What the service may do, and nothing else
 
-The service makes five calls to Jellyfin and no others: `GET /Users/{id}`,
-`GET /System/ActivityLog/Entries`, `POST /Users/{id}/Policy`, `DELETE /Users/{id}`, and
-`GET /System/Info` for the one proof after a key change. It acts only on account ids the
-core's table names, and on an account the server itself locked (§2c). Its whole effect
-on the server is one of these changes to such an account, and the ones ADR-0072 adds for
-a one-time code:
+The service makes six calls to Jellyfin and no others: `GET /Users/{id}`, `GET /Users`
+once for each record of holds it starts (§2c), `GET /System/ActivityLog/Entries`,
+`POST /Users/{id}/Policy`, `DELETE /Users/{id}`, and `GET /System/Info` for the one
+proof after a key change. It acts only on account ids the core's table names, and on an
+account the server itself locked (§2c). Its whole effect on the server is one of these
+changes to such an account, and the ones ADR-0072 adds for a one-time code:
 
 - **`IsDisabled` from `false` to `true`**, on a refusal, or at a lapse.
 - **A lock lifted**, as §2c says: `IsDisabled` from `true` to `false`, with the sign-in
@@ -200,10 +210,14 @@ anybody who knows its name: an open session and a key go on, and a sign-in of
 lemonfiber's own waits (`D6-R38`).
 
 **When it looks.** Every ten seconds the service asks the server for `UserLockedOut`
-entries alone, from the date of the last one it saw. One question is out at a time.
-Where the server does not answer, it asks less often, at most a minute apart, until it
-answers again, and says since when it could not look. How somebody signs in, and through
-which address, makes no difference to it.
+entries alone, from a moment it moves on by itself: once that is more than two hours
+back, it becomes one hour back. So an entry dated up to an hour before others it has met
+is met too, as where the machine's clock was set back by an hour, and a busy house's log
+is not read whole every ten seconds. It keeps the number of each entry it has met, and
+meets none twice. One question is out at a time. Where the server does not answer, it
+asks less often, at most a minute apart, until it answers again, and says since when it
+could not look. How somebody signs in, and through which address, makes no difference to
+it.
 
 **How the two are told apart.** Jellyfin writes a `UserLockedOut` entry for the account
 in `GET /System/ActivityLog/Entries` only where it switched off, itself, an account that
@@ -229,6 +243,11 @@ of wrong passwords at none again, because those offered in the meantime are coun
 and the next wrong one would lock the account at once. This second write, which lifts
 the hold, never switches an account on.
 
+**Locked again during a hold.** An account has one hold at a time. Where somebody opens
+it by hand and the server locks it again, the same hold goes on until fifteen minutes
+after the newer lock. What it puts back is what signed the account in before, never the
+provider that takes no password.
+
 **From then on, off means the operator.** The server's own lock and an operator's
 switch-off use the same field, so while the account is off nobody could say which it is.
 Because the service moves its waiting to another field within seconds, an account that
@@ -253,13 +272,33 @@ anybody at home could keep the operator out with five wrong passwords.
 
 **A service that stops half-way.** Because the record is written first, the service
 finishes every lock in it when it starts, before it does anything else, an
-administrator's first. Where the service does not come back, the doctor names every
-account whose provider refuses every password and whose time has passed or that no
-record explains, an administrator's first, and `lemonfiber doctor --fix` puts the
-account's own provider back through the media server's adapter, without the service. The
-adapter signs in as the administrator lemonfiber made for itself. Its password is drawn
-at random and no number of wrong passwords locks it, so nobody can close the way the
-repair takes.
+administrator's first. Where the service answers and an account in its record stays
+closed past its time, the doctor names it, an administrator's first, and
+`lemonfiber doctor --fix` puts back what the record says was set aside, through the
+media server's adapter. Where the service does not answer, nothing says what that was,
+so nothing is put back: `lemonfiber doctor --fix` starts the service again, which
+finishes every lock itself. Where it does not come back, the doctor says that somebody
+who was locked out may stay so, and that `lemonfiber reissue <name>` gives a new way in.
+The same command is the way in for an account no password opens and no record explains.
+The adapter signs in as the administrator lemonfiber made for itself. Its password is
+drawn at random and no number of wrong passwords locks it, so nobody can close the way
+the repair takes.
+
+**One account holds up nobody else.** Where the server answers and refuses to let one
+account be read or written, the service notes since when, tries it again at every pass,
+and carries every other account on. The same goes for an entry of the server's log it
+cannot read: it notes the entry's number and counts the ones around it. Only what holds
+for every account ends a pass: a server that does not answer or answers 502, 503 or 504,
+as one that is starting does, and one that answers 401 because it does not know the
+service's key.
+
+**Where the record of holds is lost,** a held account would stay shut for good: no
+password opens it, and nothing says what signed it in before. So with every new record
+the service asks the server once for its accounts, and notes each one that takes no
+password and that no hold accounts for. It opens none of them. What signed the account
+in before is not known, and an account another provider signed in may have no password
+at the server: put back on the server's own provider, its name alone could open it.
+`lemonfiber reissue <name>` gives the person a new way in.
 
 **What is left.** An operator who switches an account off through lemonfiber, or a
 restore that does, also puts its count of wrong passwords at none, so the service leaves
@@ -420,7 +459,7 @@ decline container can reach. None of it makes the key weaker.
 | No data-root mount, no engine socket, no mount except its configuration directory: key (read-only), invitation table (read-only), the records of §5 (read-write) | Reading the library or controlling the stack directly |
 | A memory limit, and a rate limit on `POST` | Using it to exhaust the host, or to guess tokens quickly |
 | 128-bit random tokens, held only as hashes | Recovering a live token from the service's files |
-| Five fixed server-side calls (§2b), on account ids from the core's table and accounts the server locked itself (§2c) only, and no route that forwards. `DELETE /Users/{id}` is the one call type a lapse adds, and it is made only under the five guards of §2a. | Using it as a general path into Jellyfin, which is `C6-R12`'s concern |
+| Six fixed server-side calls (§2b), all but the list of accounts (§2c) on account ids from the core's table and accounts the server locked itself (§2c) only, and no route that forwards. `DELETE /Users/{id}` is the one call type a lapse adds, and it is made only under the five guards of §2a. | Using it as a general path into Jellyfin, which is `C6-R12`'s concern |
 | Removal only of an account nobody was seen in or chose a password on, that has no administrator's rights, named by the core's table under the issue time it still holds | Using the service to remove somebody's account, or what they watched with it |
 
 **Egress.** Compose cannot stop a container on a bridge network from reaching the
