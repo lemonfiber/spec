@@ -75,6 +75,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | A `command` health holds `run`, held as `args` is, and no `path`, and no other kind holds `run` | `service <id>.health` named (`ARCH-R952`) |
 | `with` names another service of the same plugin, not the service itself, and no chain of `with` comes back to where it started | `service <id>.with` named (`ARCH-R978`) |
 | `accounts_in` is declared only on a service a speaker of `owner.claim@1` claims, and names other services of the same plugin, not the service itself, each declaring a `mount` | `service <id>.accounts_in` named, as `PLUGIN-3` (`ARCH-R987`) |
+| `accounts_at` is declared only on a service that speaks `identity.source@1`, is a DNS name, and is named in that service's `reaches` | `service <id>.accounts_at` named, as `PLUGIN-3` (`ARCH-R1021`) |
 | `network.via` names a capability in its closed set, one the service does not provide | Service and capability named, with the set |
 | `network` declares `via` or `fenced`, never both | Service named |
 | `network.internal` is `true` or a table of `setting`, `description`, `on` and `off` and nothing else: a setting in the manifest's own namespace that no variable and no other service of the manifest reads, and three texts a description may hold (`ARCH-R940`) | `service <id>.network` named, with the key and what it breaks (`ARCH-R995`) |

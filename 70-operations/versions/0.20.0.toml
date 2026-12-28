@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 412 goals, seeded from the roadmap milestone this version serves;
+# 413 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -291,6 +291,8 @@
 # machine, and keeps a stack stopped by any removal stopped, by main's decision of 2026-12-28.
 # `A6-R15` has the configuration removed without a backup while Docker does not answer, on a yes of
 # its own only, by the user's decision of 2026-12-28.
+# `ARCH-R1021` has a service whose accounts are held outside the stack name the host that holds them,
+# so an undo and a restore keep nobody out there, by main's decision of 2026-12-28.
 # `ARCH-R1020` has every key the core makes for a plugin's service listed, revocable, and dropped with
 # the plugin, by main's decision of 2026-12-28.
 # `ARCH-R431` and `ARCH-R443` were goals of 0.19.2 and also have an operation that stops services for
@@ -631,6 +633,7 @@ goals   = [
     "F6-R19",
     "ARCH-R1008",
     "ARCH-R1009",
+    "ARCH-R1021",
     "ARCH-R1010",
     "G10-R22",
     "G10-R23",
