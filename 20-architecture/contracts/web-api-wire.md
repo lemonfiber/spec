@@ -169,7 +169,7 @@ parses either way:
 
 | Standing | Status | Body |
 |---|---|---|
-| Still in flight | `202` | the identical envelope the accepting reply carried |
+| Still in flight | `202` | the identical envelope the accepting reply carried, with `waiting`, a sentence, only while the work waits for another operation that holds the stack (`ARCH-R1025`) |
 | Finished | `200` | the equivalent command's machine-readable output |
 | Stopped on a failure | the status the failure warrants — `404` for something named that the stack does not have, `400` for a request asked wrongly, `409` for work that found other work holding the stack, `500` otherwise | the error envelope the failure renders |
 | Ended before it finished | `200` | the `ended` envelope: the name, the action, and `ended`, which is `released`, `let-go` or `quiet` |
