@@ -6,6 +6,9 @@ Every decision the maintainer made in December 2026, in the order it was made, a
 now lives in this specification. How a decision is recorded is in the
 [decision log](decision-log.md).
 
+"The user" is the project's maintainer. "Main" is the coordination of the work on the
+maintainer's behalf, within what the maintainer has decided.
+
 ---
 
 ## 2026-12-01
