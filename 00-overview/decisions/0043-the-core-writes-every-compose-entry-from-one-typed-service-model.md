@@ -37,6 +37,8 @@
 
 **Superseded in part** by [ADR-0046](0046-the-stores-are-filled-once-at-the-cutover-and-a-secret-never-enters-the-journal.md): the last sentence of §7. The stack's environment file is read once, at the first run of the release that stops reading the static Compose files, rather than at each part's move in place.
 
+**Amended** 2026-12-29 by [ARCH-R246](../../20-architecture/contracts/stack-manifest.md): `grants` and `capabilities` are unknown fields like any other. `depends_on` is still read and refused naming `network.via`, as somebody describing their own stack from a Compose file writes it. The user's rule of 2026-12-28: before 1.0 nothing is kept for an earlier release.
+
 **Amends**:
 
 - [the submodule](../../30-repos/lemonfiber.md#the-submodule): what is materialised is the manifests, and the

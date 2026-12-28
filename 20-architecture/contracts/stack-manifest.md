@@ -202,15 +202,8 @@ and the two start-order edges the format writes are
 and [`network.fenced`](plugin-manifest-service-network.md#fenced-from-every-private-address--networkfenced)'s,
 a fenced service on the fence lemonfiber writes beside it (`ARCH-R363`).
 
-Both spellings of the old field, `grants` and the `capabilities` it was called until
-`0.16.0`, are still read, and then refused, naming for each grant the shape that replaces
-it (`NET_ADMIN` is `egress-guard`'s). This contract once said the `capabilities` spelling
-was accepted and always would be, because a rename was no reason to refuse somebody's
-own stack description. [ADR-0043](../../00-overview/decisions/0043-the-core-writes-every-compose-entry-from-one-typed-service-model.md)
-supersedes that sentence: a kernel capability named in a manifest is now reach the model
-refuses, not a spelling, and reading the field is what lets the refusal say what to write
-instead. `depends_on` is read and refused the same way, naming `network.via`
-(`ARCH-R246`).
+`depends_on` is Compose's word, so somebody describing their own stack from a Compose file
+may write it. It is read, and then refused naming `network.via` (`ARCH-R246`).
 
 ### The media types, and why the set is written down here
 
@@ -506,7 +499,7 @@ Validation reports **every** violation in one pass, each naming its location
 | Every `service.profile` references a declared profile | Both named |
 | Every `form.profiles` entry references a declared profile | Both named |
 | Exactly one profile per service | Service named |
-| No `grants`, `capabilities` or `depends_on` | Service and field named, with the shape or field that replaces it (`ARCH-R246`) |
+| No `depends_on` | Service and field named, with `network.via` in its place (`ARCH-R246`) |
 | Every container field is held to the plugin manifest's [validation](plugin-manifest-validation.md#validation) | As that table names (`ARCH-R225`) |
 | `digest` present and well-formed | Service named (`E1-R1`) |
 | `tag` is not `latest` or otherwise floating | Service named (`E1-R1`) |
@@ -755,7 +748,7 @@ See [versioning](versioning.md).
 |----|-------------|
 | **ARCH-R171** | *Superseded by [ARCH-R263](bundle.md) and [ARCH-R264](stack-manifest.md): the stack lemonfiber ships is assembled from the bundle and carries no `include` list or service file, and the `include` layout is a `--stack-dir` stack's. The number is not reused.* |
 | **ARCH-R172** | lemonfiber MUST publish, with each release, a JSON schema of the bundle (`contract/bundle.schema.json`) and, for as long as it reads a `--stack-dir` stack, JSON schemas of the root manifest (`contract/stack-manifest.schema.json`) and of a service's file (`contract/stack-service.schema.json`), each generated from the types it reads them into; the service schema's definition of a claim MUST be the plugin manifest's own. |
-| **ARCH-R246** | A stack service MUST be declared in the plugin manifest's service model, a bundled part's in the manifest of the first-party plugin the bundle pins and a `--stack-dir` stack's in its service file, with the fields only a stack carries beside it, and a stack MUST carry no Compose file lemonfiber reads; lemonfiber MUST still read `grants`, `capabilities` and `depends_on` and MUST refuse each, naming for every grant the shape that replaces it and for `depends_on` `network.via`. |
+| **ARCH-R246** | A stack service MUST be declared in the plugin manifest's service model, a bundled part's in the manifest of the first-party plugin the bundle pins and a `--stack-dir` stack's in its service file, with the fields only a stack carries beside it, and a stack MUST carry no Compose file lemonfiber reads; lemonfiber MUST read `depends_on` and MUST refuse it, naming `network.via`. |
 | **ARCH-R264** | A stack manifest read from a directory named with `--stack-dir` MUST declare each service in a file of its own, `services/<id>.toml`, named by the root manifest's `include` list, which alone decides membership. lemonfiber MUST refuse, naming it, an entry that is not of that form, names no file, or appears twice; a file in `services/` no entry names; a service file holding anything but one `[[service]]` whose `id` matches its name; and a `[[service]]` in the root manifest. |
 | **ARCH-R952** | A service MAY declare `health = { kind = "command", run = [...] }`: one to sixteen strings, held as `args` is (`ARCH-R407`), the first the program inside the service's image and each after it one argument, each a literal. lemonfiber MUST write it as the container's own health check in exec form, starting no shell and expanding nothing, run by the engine inside the running container as the container's user with the container's environment and nothing added, every 2 seconds, each run given 5 seconds, passing on exit 0, with `timeout_s` (default 60) as its start period and 3 failed runs in a row after it unhealthy. Wherever lemonfiber waits on such a service's health, at a start, at install and update, in every live proof and in `lemonfiber plugin record`, it MUST wait on the engine's word of that check, and where it does not pass within `timeout_s` say so with the output of its last run, scrubbed as the container's log is (`ARCH-R297`). A service declaring `joins` MUST be started only once each joined sibling it names that declares a `command` health is healthy, in the stack and in `lemonfiber plugin record` alike. `run` on any other kind, and a `command` kind without `run` or with `path`, MUST each be refused naming `service <id>.health`. |
 

@@ -89,11 +89,6 @@ anything. The core names that image, so it counts as the one the engine could no
 where the engine names none. Once every try for it has failed, a later question of the same
 start is asked once and waits for nothing (`B2-R24`).
 
-Before a start, a volume the engine still keeps for a service may have to be copied into
-the service's own directory, through a container the core creates of that service's image
-and never starts. Where the engine could not fetch that image, the copy is asked for again
-as such a run is (`B2-R24`).
-
 ### Every operation states what it will affect before doing it
 
 Stopping `hunt` while `tv` is also running stops eight services, every one of
