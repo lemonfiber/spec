@@ -170,10 +170,9 @@ back in this order:
    read that does not answer is tried again a minute later. Where the server does not
    answer whether an account somebody was in was claimed, the service waits for an hour
    after the lapse at most, and then switches the account off and keeps it: its
-   invitation has ended, and one made or reset before the update to 0.20.0 opens to
-   anybody who knows its name (`D6-R36`). Where the server answers and does not say, it
-   switches the account off at once. A member who did choose a password then gets a new
-   way in with `lemonfiber reissue <name>`.
+   invitation has ended. Where the server answers and does not say, it switches the
+   account off at once. A member who did choose a password then gets a new way in with
+   `lemonfiber reissue <name>`.
 5. Record the outcome in the service's own state directory, beside the refusals:
    the invitation, the account, its name, the issue time, the time, and whether it
    was removed, switched off, or left as it was and why. A recorded invitation is
