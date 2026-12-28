@@ -1,0 +1,69 @@
+# Contract: copying a service's files
+
+**Status:** Accepted
+
+How lemonfiber takes a service's files out and puts them back, for a backup, a restore, and
+the version an update keeps. [E3](../../10-functional/features/e-maintenance/e3-backup-restore.md)
+says what the operator is promised; this page says what makes it hold. Its requirements are
+listed under [Requirements](#requirements) below.
+
+## Why the engine does it
+
+A service may write its files as a user of its own. The operator then cannot always read
+them, cannot give them back to that user, and cannot delete them. The container engine can do
+all three, and it does so without running anything: it hands out an archive of a container
+that was created and never started, and unpacks one into it.
+
+**One way, for every service.** Files the operator owns take the same road, so a restore does
+not depend on who happened to write a file.
+
+**Nothing is fetched.** The container is made from an image with nothing in it, which the
+engine makes from an empty archive. A restore therefore works where the service's own image
+is gone and no registry answers.
+
+## How a copy goes back
+
+| Step | What stands on disk | Cut off here, the next act |
+|------|---------------------|----------------------------|
+| Stage | The new copy in `<directory>.restoring`, beside the old | takes the staged copy away; the old one was never touched |
+| Compare | The same | the same |
+| Switch | The old one renamed to `<directory>.replaced`, the new one in its place | puts the old one back where its place is empty; otherwise keeps it as `<directory>.kept-<time>` |
+| Settle | The old one renamed to `<directory>.discarded-<time>`, then deleted | deletes it |
+
+The names tell a restore that finished from one that was cut off: `.discarded-` is only ever
+written after every directory was switched.
+
+**The comparison is what makes an unfamiliar engine safe.** An engine that maps users
+differently may hand back another owner than it was given. That is seen while the old files
+are still in place.
+
+**Deleting needs no other user.** The operator can empty a directory they own, whoever owns
+the files in it. So the engine unpacks the directories alone, as the operator's, over the
+copy that is about to go, and lemonfiber deletes it.
+
+**What does not come along.** Extended attributes and access lists are lost on this road. A
+file may have more than one name; the engine writes its content once and names it again, and
+lemonfiber stores the content under each name, since an archive it restores holds no links. A
+file's set-user and set-group bits are left behind: with its owner put back, a file from an
+archive could otherwise run as root for anybody on the machine. A restore names each file that had one.
+
+An access list has a bound of its own on what the group may do, and without the list that
+bound becomes the group's right. The archive does not say that a file had one, so lemonfiber
+looks at the files themselves, and says so where another user's directory keeps it from
+looking.
+
+**A directory that is a mount point cannot be renamed.** Its contents are switched one by one
+instead, from a list written before the first is moved.
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| **ARCH-R1011** | lemonfiber MUST read and write the files of a service through the container engine's archive of a container it creates and never starts, one for each service, whoever owns the files, and MUST NOT read or write them another way for a backup, a restore or the version an update keeps (`ARCH-R1008`). That container MUST mount the directories of that service being copied and nothing else, read-only where they are read, and only copies not yet in use where they are written; MUST have no network, no published port and no capability; and MUST be made from an image that holds nothing, made on this machine from an empty archive, so no registry is asked. It MUST carry a name and a label of its own, MUST be removed when the copy ends however it ends, and one an interrupted act left MUST be removed before the next backup, restore, update or start of the stack. An archive's entries MUST pass every check a restore makes (`E3-R20`) before any is handed to the engine. |
+| **ARCH-R1012** | A copy put back MUST stand complete beside what it replaces before anything of the service is moved. It MUST be read back and compared with the archive by name, size, owner, group and mode, where a file's set-user and set-group bits are expected to be gone and nothing else is, and where any differs nothing MUST be replaced and the refusal MUST name the first that differs with both values. A file lemonfiber then writes into it, such as a starting file with the value a secret holds today, MUST keep its owner, group and mode and MUST NOT be reached through a link. Every directory the act covers MUST then be switched, by renames within its own parent directory, or none: where one cannot be, those already switched MUST be put back, and where that fails too the refusal MUST name what lies where. Where a directory is a mount point its contents MUST be switched one by one, from a record of them written before the first is moved. What was replaced MUST be renamed to `<directory>.discarded-<time>` once every directory is switched, and then deleted, no process running as another user; where it cannot be deleted the act MUST still count as done, MUST name it, and MUST try again at the next. An act that finds one before it was cut off MUST take away what was only staged; MUST put back what was replaced where its place is empty; MUST finish or put back a switch a record describes; and otherwise MUST keep what was replaced as `<directory>.kept-<time>`, name it with its size, and go on. lemonfiber MUST NOT delete a copy so kept, and MUST count it in what the stack takes on disk. |
+
+## Related
+
+- [E3 Backup and restore](../../10-functional/features/e-maintenance/e3-backup-restore.md): what a backup holds and what a restore puts back
+- [The earlier version of a plugin](plugin-earlier-version.md): the copy an update keeps
+- [Plugin manifest](plugin-manifest.md): where a service's state lives (`ARCH-R228`)
