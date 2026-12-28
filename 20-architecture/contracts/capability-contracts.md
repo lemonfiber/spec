@@ -510,11 +510,11 @@ is said in Plex's own terms (`ARCH-R378`):
   while the core replaces it. The filler reaches the media server only at that port and
   accepts no other certificate (`ARCH-R345`). `held` answers the key's SHA-256, never
   its value, the API, the address, and the SHA-256 of each certificate it holds.
-  `apply the invitations it may act on` gives it every open invitation, each as its
-  secret's hash, its account, the name the account was made under (which the page
-  names), when it was issued, when it lapses, its interim password encrypted
-  (`ARCH-R1032`) and whether that is a one-time code, with the least length a chosen
-  password may have. Whether an account was claimed it reads from its own record
+  `apply the invitations it may act on` gives it every invitation it may act on, open or
+  just lapsed, each as its secret's hash, its account, the name the account was made
+  under (which the page names), when it was issued, when it lapses, its interim password
+  encrypted (`ARCH-R1032`) and whether that is a one-time code, with the least length a
+  chosen password may have. Whether an account was claimed it reads from its own record
   (`ARCH-R1031`). It answers no other invitation; an account the media server locked it
   lets in again without one (`ARCH-R1037`). The page a personal link opens is the
   filler's own (`D6-R29`, `ARCH-R307`). The decline service's plugin declares its table

@@ -100,29 +100,31 @@ operator acts.**
   pipeline. The stack manifest pins it by digest (`E1-R1`) like any service.
 - **Where it runs.** `bind = "lan"`, in the front door's profile, restarted by the
   stack's policy.
-- **What it serves.** Its own origin answers exactly three routes:
+- **What it serves.** Its own origin answers exactly four routes:
 
 | Route | Answer |
 |-------|--------|
-| `GET /decline/{token}` | A page naming what would be declined, or saying the invitation is no longer open (`D6-R15`). |
-| `POST /decline/{token}` | The refusal |
+| `GET /invitation/{secret}` | The page the personal link opens: who is invited, where a password is chosen or the invitation declined, or that it was used, declined or is no longer open (`D6-R15`, `D6-R29`). It changes nothing. |
+| `POST /invitation/{secret}/password` | The chosen password |
+| `POST /invitation/{secret}/decline` | The refusal |
 | `GET /health` | Whether it is running. The key is proved once after each change to the key file, not on every poll. |
 
-- **What it does unasked.** Once a minute it reads the invitation table for
-  invitations whose window has closed, and takes each back (§2a). No route starts
-  it, and nothing a browser sends reaches it.
+- **What it does unasked.** Once a minute it reads the invitation table for invitations
+  whose window has closed, and takes each back (§2a). Every ten seconds it looks for
+  accounts the server locked for wrong passwords (§2c), and for a one-time code somebody
+  signed in with ([ADR-0072](0072-the-personal-link-opens-an-invited-account.md)). No
+  route starts it, and nothing a browser sends reaches it.
 
 ### 2. What a refusal does, in order
 
-1. Hash the token and look it up in the invitation table the core wrote. If it
-   is unknown or has lapsed, say the invitation is no longer open and change
-   nothing.
-2. Read the account with `GET /Users/{id}`. Refuse if it is an administrator, or
-   if it has been claimed. It decides that with the `own-writes` strategy
-   ([ADR-0028](0028-a-supported-major-is-data-proved-by-its-own-recordings.md)) on
-   every line: a `UserPasswordChanged` entry for the account in
-   `GET /System/ActivityLog/Entries`, later than the issue time in the table, is a
-   claim. The strategy has yet to be proved against a recording.
+1. Hash the secret the address carries and look it up in the invitation table the core
+   wrote. If it is unknown or has lapsed, say the invitation is no longer open and
+   change nothing.
+2. Read the account with `GET /Users/{id}`. Refuse if it is an administrator, or if it
+   has been claimed. A claim it recorded itself, finished or begun, is a claim
+   ([ADR-0072](0072-the-personal-link-opens-an-invited-account.md), `ARCH-R1031`), and
+   so is a `UserPasswordChanged` entry for the account in
+   `GET /System/ActivityLog/Entries`, later than the issue time in the table.
 3. Write the policy back in full with `IsDisabled=true` (`POST /Users/{id}/Policy`).
    From that answer on, the account cannot be signed in to (`D6-R16`).
 4. Record the refusal in the service's own state directory: the invitation, the
@@ -137,10 +139,12 @@ Once a minute the service reads the table. An invitation whose lapse time has
 passed, that nobody declined, and that the service has not yet taken back is taken
 back in this order:
 
-1. Read the account with `GET /Users/{id}`, and whether it was claimed since the
-   issue time, with the `own-writes` strategy as a refusal reads it. A claimed
-   account, an administrator, an account already disabled, and one the server no
-   longer holds are left as they are.
+1. Read the account with `GET /Users/{id}`, and whether it was claimed since the issue
+   time, read as a refusal reads it. A claimed account, one opened with a one-time code
+   (`D6-R32`), one that signs in through another provider than the server's own, an
+   administrator, an account already disabled, and one the server no longer holds are
+   left as they are. A provider the service set itself, to end a one-time code or to
+   hold a lock, is not another provider.
 2. Read the table again, just before the call. The row must still name the same
    account under the same issue time; where it does not, the core has offered the
    account again, and the account is left as it is.
@@ -151,7 +155,7 @@ back in this order:
    |-------|-----------|
    | The id is one the core's table names | The table |
    | It is not an administrator | `Policy.IsAdministrator` |
-   | It has no password | `HasPassword` is `false`, and no `UserPasswordChanged` entry for it is later than the issue time. On a line whose `claimed` strategy is `own-writes` (12.x, which reports `HasPassword` as `true` for every account), the entry alone decides. The core writes the line's strategy into the table. |
+   | Nobody chose a password on it | The service's record holds no claim of the invitation, finished or begun, and no `UserPasswordChanged` entry for the account is later than the issue time. Whether the server says it has a password tells nothing: every invited account has one ([ADR-0072](0072-the-personal-link-opens-an-invited-account.md)). |
    | Nobody has ever been seen in it | Neither `LastLoginDate` nor `LastActivityDate` is set |
    | The issue time and the account id still match the table's row | The second read of the table, and the `Id` the account answers with |
 
@@ -288,9 +292,8 @@ lapse record:
 | Any | Removed, for that offer | Gone | `expired`, until the core records its next offer. Never reported as an account that went missing. |
 | Any | No removal for that offer | Gone | Nothing: the core does not report it |
 
-- **The operator decides what happens next.** They remove it (`D6-R8`), or
-  re-issue it (`D6-R13`). Re-issuing re-enables the account and resets it, with a
-  new decline token.
+- **The operator decides what happens next.** They remove it (`D6-R8`), or re-issue it
+  (`D6-R13`). Re-issuing re-enables the account and resets it, with a new secret.
 
 ### 4. The credential is a dedicated API key, not the administrator's password
 
@@ -372,11 +375,11 @@ machine at the media server's own port, does not pass the guard. The doctor says
 directory, owner-only (`A7-R8`), mounted read-only. It is not passed as an environment
 variable, because `docker compose config` and `docker inspect` print the environment,
 which `A7-R3` refuses. The core writes a second read-only file at each invitation: the
-invitation table, holding each token only as a hash, with its account id, issue time and
-lapse time, and the line's `claimed` strategy. The records of refusals, lapses, claims
-and locks are the only things the service writes. The key joins the credential
-inventory: *Jellyfin decline key — used by the decline service — generated by
-lemonfiber* (`A7-R1`).
+invitation table, holding each invitation's secret only as a hash, with its account id,
+issue time and lapse time, and its interim password encrypted under that secret. The
+records of refusals, lapses, claims and locks are the only things the service writes.
+The key joins the credential inventory: *Jellyfin decline key — used by the decline
+service — generated by lemonfiber* (`A7-R1`).
 
 **Rotation** follows `A7-R4` to `A7-R6`:
 
@@ -411,11 +414,11 @@ decline container can reach. None of it makes the key weaker.
 |---------|-----------------|
 | One network shared only with Jellyfin, plus the network its published port needs. It is not on the network the administrative services share. | Reaching the \*arrs, the download clients or any other service |
 | Read-only root filesystem, non-root user, every kernel capability dropped, `no-new-privileges` | Persisting or escalating inside the container |
-| No data-root mount, no engine socket, no mount except its configuration directory: key (read-only), invitation table (read-only), refusals and lapses (read-write) | Reading the library or controlling the stack directly |
+| No data-root mount, no engine socket, no mount except its configuration directory: key (read-only), invitation table (read-only), the records of §5 (read-write) | Reading the library or controlling the stack directly |
 | A memory limit, and a rate limit on `POST` | Using it to exhaust the host, or to guess tokens quickly |
 | 128-bit random tokens, held only as hashes | Recovering a live token from the service's files |
-| Five fixed server-side calls (§2b), on account ids from the core's table only, and no route that forwards. `DELETE /Users/{id}` is the one call type a lapse adds, and it is made only under the five guards of §2a. | Using it as a general path into Jellyfin, which is `C6-R12`'s concern |
-| Removal only of an account nobody was seen in, that has no password and no administrator's rights, named by the core's table under the issue time it still holds | Using the service to remove somebody's account, or what they watched with it |
+| Five fixed server-side calls (§2b), on account ids from the core's table and accounts the server locked itself (§2c) only, and no route that forwards. `DELETE /Users/{id}` is the one call type a lapse adds, and it is made only under the five guards of §2a. | Using it as a general path into Jellyfin, which is `C6-R12`'s concern |
+| Removal only of an account nobody was seen in or chose a password on, that has no administrator's rights, named by the core's table under the issue time it still holds | Using the service to remove somebody's account, or what they watched with it |
 
 **Egress.** Compose cannot stop a container on a bridge network from reaching the
 internet. The service needs no egress, and where the engine can refuse it, it is
@@ -470,14 +473,11 @@ already does.
 ### 9. Across majors (ADR-0028)
 
 The calls a refusal makes, and the header scheme, answered identically on 10.10.3,
-10.11.11 and 12.1. Because the core's table gives it each invitation's issue time,
-it reads a claim with the `own-writes` strategy on every line. The one thing it
-takes from a line's profile is its `claimed` strategy, which the core writes into
-the table, so that a removal on a line that does not report `HasPassword` rests on
-`own-writes` alone. `DELETE /Users/{id}`, like `own-writes`, has yet to be proved
-against a recording. It still reads which line is running, and refuses to act on a
-line outside the window. Its recordings join the matrix, and CI runs its calls against
-every supported line.
+10.11.11 and 12.1. Because the core's table gives it each invitation's issue time, it
+reads a claim the same way on every line, and takes nothing for it from a line's
+profile. `DELETE /Users/{id}` has yet to be proved against a recording. It still reads
+which line is running, and refuses to act on a line outside the window. Its recordings
+join the matrix, and CI runs its calls against every supported line.
 
 ## Alternatives considered
 
@@ -555,5 +555,5 @@ every supported line.
 - [A7 Credential management](../../10-functional/features/a-getting-started/a7-credential-management.md):
   the inventory and rotation
 - [G1 Interface tiers](../../10-functional/features/g-ux/g1-interface-tiers.md): `G1-R5`
-- [ADR-0028](0028-a-supported-major-is-data-proved-by-its-own-recordings.md): lines,
-  profiles and the `claimed` strategy
+- [ADR-0028](0028-a-supported-major-is-data-proved-by-its-own-recordings.md): lines and
+  profiles
