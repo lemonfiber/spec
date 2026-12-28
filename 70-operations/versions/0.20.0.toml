@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 344 goals, seeded from the roadmap milestone this version serves;
+# 345 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -352,6 +352,7 @@ goals   = [
     "N2-R27",
     "N2-R43",
     "N2-R44",
+    "N11-R11",
     "ARCH-R459",
     "ARCH-R514",
     "ARCH-R515",
@@ -611,7 +612,8 @@ goals   = [
 # update would take is shown and approved apart from the offer, by the maintainer's
 # decision of 2026-12-05 (OPS-R31).
 # `N2-R44` is the companion's side of `ARCH-R1005` and `ARCH-R1006`, and of what an update
-# leaves stopped, by main's decision of 2026-12-28.
+# leaves stopped, by main's decision of 2026-12-28. `N11-R11` is its side of `F6-R19` and
+# `ARCH-R1009`, by the same decision.
 
 # `F14-R31` proves every capability `F14-R14` and `F14-R32` do not name by a substitute of
 # its own, end to end; moved here from 0.19.0 by the maintainer's
