@@ -137,7 +137,7 @@ what that does to its session and its pairing.
 | Services still running | Stop them first as part of removal; report anything that won't stop. |
 | Downloads in flight | Report them and offer to wait, or to abandon and lose progress. Never silently discard. |
 | Media directory contains files lemonfiber didn't create | Detect it. Refuse blanket deletion and require per-directory confirmation — the operator may have put things there. |
-| Docker daemon unreachable | Remove what's removable on the filesystem; list container/image removal as manual steps. |
+| Docker daemon unreachable | Remove the configuration only on a yes of its own, since no backup can be made first (`A6-R15`). Otherwise remove what's removable on the filesystem; list container/image removal as manual steps. |
 | Configuration is corrupt or unreadable | Fall back to well-known default paths and report reduced confidence in the manifest. |
 | Media on a NAS or external volume | Report that removal affects a network or removable volume, and require an additional confirmation. |
 | A natively-installed Jellyfin is present | List it as out of scope, with platform-specific removal instructions. |
