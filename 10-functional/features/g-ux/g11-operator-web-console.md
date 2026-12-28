@@ -362,7 +362,7 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 | `G11-R46` | `metrics.dashboards[]` gain `address`; `metrics` gains `unaddressed` | — |
 | `G11-R47` | `settings[]` and `settings[].choices[]` gain `description` | — |
 | `G11-R49` | every grant gains `owner`, `service` or `operator`: `install.would.granted[]` and the same under `update.install`, `installed[].granted[]` and `installed[].declined[]`, `grants[]`, the `grant` of `granted` and of `revoked`, and every ended grant; `of` is carried where `owner` is `service` and absent where it is `operator` | — |
-| `G11-R51` | `hosting.commands[]` gain `wakes`: `every_s`, `grace_s`, `state` (`on-time`, `late`, `unknown`), `started`, `last_completed`, `missed` with `at` and `why`; and `forms`; `changed` gains `forms` and `forms_before` | — |
+| `G11-R51` | `hosting.commands[]` gain `wakes`: `every_s`, `grace_s`, `state` (`on-time`, `late`, `unknown`), `started`, `last_completed`, `missed` with `at` and `why`; `forms`; and `takes_forms`; `changed` gains `forms` and `forms_before` | — |
 
 ## Related
 
