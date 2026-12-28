@@ -135,7 +135,7 @@ the app offers neither, and never presents one as the other
 | Backup fails | **Do not update.** The safety net is a precondition. |
 | Registry unreachable | Report that update checking failed; leave the stack untouched. |
 | Image pulled but service won't start | Report with logs; offer rollback if no migration occurred. |
-| Downloads active during update | Report and offer to wait. Restarting a download client mid-transfer is usually recoverable but not always. |
+| Downloads active during update | Name each and offer to wait or to interrupt them. Told neither, refuse the update. Restarting a download client mid-transfer is usually recoverable but not always. |
 | Update changes a default the operator relied on | Where detectable from release notes, call it out. Otherwise surface via [drift](../c-trust/c9-drift.md) afterwards. |
 | Two services must move together | Where a dependency exists, update as a unit and say so. |
 | Disk too full to pull | Detect before pulling; a failed pull from a full disk is confusing. |
@@ -158,7 +158,7 @@ the app offers neither, and never presents one as the other
 | **E1-R9** | Locally modified stack files MUST NOT be overwritten without a diff and confirmation. |
 | **E1-R10** | Major version transitions MUST be highlighted distinctly from minor and patch updates. |
 | **E1-R11** | Insufficient disk space MUST be detected before pulling. |
-| **E1-R12** | Active transfers MUST be reported before an update, with an option to wait. |
+| **E1-R12** | Active transfers MUST be reported before an update, each by name, with an option to wait and an option to interrupt them. An update that is told neither while something is still coming down MUST be refused and change nothing, and the refusal MUST name both options. An update told both MUST be refused. Where nobody can answer a question, none MUST be asked and the refusal stands. An update that interrupted transfers MUST name each in its report. |
 | **E1-R13** | Individual services MUST be updatable without updating others. |
 | **E1-R14** | lemonfiber MUST NOT repeatedly prompt an operator who has chosen to remain on current versions. |
 

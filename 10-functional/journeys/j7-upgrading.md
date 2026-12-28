@@ -94,7 +94,7 @@ lemonfiber offers only the path that can actually work.
 |-----------|-----------|
 | Registry unreachable | Update check fails; stack untouched |
 | Disk too full to pull | Detected before pulling — a failed pull from a full disk is confusing (`E1-R11`) |
-| Downloads active | Reported, with an option to wait (`E1-R12`) |
+| Downloads active | Reported, with an option to wait and one to interrupt them (`E1-R12`) |
 | Only one service needs updating | Update just that one (`E1-R13`) |
 | Operator wants to stay put indefinitely | Fully supported. **lemonfiber must not nag** (`E1-R14`) |
 | Locally edited stack files | Never silently overwritten; a diff is shown (`E1-R9`) |

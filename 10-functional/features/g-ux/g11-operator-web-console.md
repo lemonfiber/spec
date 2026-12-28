@@ -128,10 +128,12 @@ that act would stop: the forms or services it names, or the whole stack where it
 names none. It names each download the stack lists, with how far along it is and
 the kind of client holding it, above the yes.
 
-A stop, an update, an uninstall and a configuration change take `wait`, so the
-console offers letting the downloads finish first beside going ahead now, and going
-ahead says they will be interrupted. A restart and a switch take no `wait`: the
-console names what they would interrupt and offers no choice to let it finish.
+A stop, an update, an uninstall and a configuration change take `wait`, so the console
+offers letting the downloads finish first beside going ahead now, and going ahead says
+they will be interrupted. Going ahead with an update is sent as `interrupt`, since the
+stack refuses an update that is told neither (`E1-R12`). A restart and a switch take no
+`wait`: the console names what they would interrupt and offers no choice to let it
+finish.
 
 Where the stack names nothing, the console adds nothing. Where it cannot be asked,
 the console says it could not find out and still offers the act. The companion does
@@ -263,7 +265,7 @@ member signed in to the same surface is shown none of it
 | **G11-R7** | The panel MUST say in plain words whether the copy is working, slowed on purpose to the operator's limit, given per second, or stalled, with when it last wrote, telling the slowed and the stalled apart as the stack says them (`E3-R18`, `E3-R19`). Its live region MUST be polite and MUST be changed only by a change of state or of part, never by an update of the figures alone. |
 | **G11-R8** | After the stream resumes with a `replay` event saying `partial` (`ARCH-R281`), the overview's alerts panel MUST show a note that some alerts raised while the page was away may be missing, drawn calm, and MUST NOT add, remove or reorder an alert for it. The note MUST be shown on the overview open when the event arrives, or else the next time the operator opens it, and MUST be gone once the operator leaves the overview (`N4-R28`). A `replay` saying `whole` MUST add nothing. |
 | **G11-R9** | The running copy and the note MUST be shown to the operator alone and MUST NOT appear anywhere a member is shown (`G10-R9`). |
-| **G11-R10** | Before the operator agrees to a stop, an update, an uninstall or a configuration change, the console MUST read `GET /api/in-flight` for what that act would stop, the forms or services it names or the whole stack where it names none, and MUST name each download the stack lists, with how far along it is and the kind of client holding it (`ARCH-R447`). It MUST offer letting the downloads finish first, sent as `wait`, beside going ahead now, and going ahead MUST say that they will be interrupted (`A6-R11`). Where the stack names nothing, the console MUST add nothing. Where the read is refused or the stack cannot be asked, the console MUST say it could not find out and MUST still offer the act with both choices. |
+| **G11-R10** | Before the operator agrees to a stop, an update, an uninstall or a configuration change, the console MUST read `GET /api/in-flight` for what that act would stop, the forms or services it names or the whole stack where it names none, and MUST name each download the stack lists, with how far along it is and the kind of client holding it (`ARCH-R447`). It MUST offer letting the downloads finish first, sent as `wait`, beside going ahead now, and going ahead MUST say that they will be interrupted (`A6-R11`). Going ahead with an update MUST be sent as `interrupt`, without which the stack refuses it (`E1-R12`). Where the stack names nothing, the console MUST add nothing. Where the read is refused or the stack cannot be asked, the console MUST say it could not find out and MUST still offer the act with both choices. |
 | **G11-R11** | Before the operator agrees to a restart or a switch, the console MUST read `GET /api/in-flight` for the forms or services it would stop and MUST name each download the stack lists as `G11-R10` does, saying that they will be interrupted, and MUST NOT offer letting them finish first, which neither act takes. Where the stack names nothing, the console MUST add nothing. Where the stack cannot be asked, the console MUST say it could not find out and MUST still offer the act. |
 | **G11-R12** | The console's settings MUST show how the console itself is served, read from `GET /api/served` (`ARCH-R448`): its port, whether it is encrypted, whether it is offered to the network, the name a request has to carry where one is given, and the reason the stack gives where it could not record where the console is served. Where it is encrypted, they MUST show the certificate's fingerprint in full beside a sentence asking the operator to compare it with what the browser shows (`N1-R18`), who it is made out to and who signed it, whether it is self-signed, the names it covers with how many are left out, and when it is valid from and until. A subject, an issuer and a name MUST be drawn as plain text, and one cut MUST be marked as shortened. |
 | **G11-R13** | Where the console is served without encryption to the network, the panel MUST say so, and an alarm banner saying so MUST be shown on every visit to the console's settings until it is served encrypted. A console served without encryption to this machine alone MUST NOT raise the banner. |
@@ -325,7 +327,7 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 | `G11-R6` | `copying.running`: `what`, `written`, `whole`, `part`; the `copying` event | — |
 | `G11-R7` | `copying.running.state`: `working`, `paced` with `limit`, `stalled` with `wrote` | — |
 | `G11-R8` | the `replay` event: `alerts`, `whole` or `partial` | — |
-| `G11-R10` | `in-flight.downloads[]`: `name`, `progress`, `protocol`; `wait` on `down`, `update`, `uninstall` and `config-set` | — |
+| `G11-R10` | `in-flight.downloads[]`: `name`, `progress`, `protocol`; `wait` on `down`, `update`, `uninstall` and `config-set`; `interrupt` on `update` | — |
 | `G11-R11` | `in-flight` as for `G11-R10` | `wait` on `restart` and `switch` |
 | `G11-R12` | `served`: `port`, `encrypted`, `network`, `named`, `unrecorded`; `certificate`: `fingerprint`, `subject`, `subject_cut`, `issuer`, `issuer_cut`, `self_signed`, `names`, `names_more`, `valid_from`, `valid_until` | — |
 | `G11-R13` | `served.encrypted`, `served.network` | — |
