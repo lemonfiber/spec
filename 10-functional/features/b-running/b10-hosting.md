@@ -5,8 +5,7 @@ kind: feature
 area: B
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.15.0
+maturity: building
 labels: [cli, storage, household]
 requires: [C5, D7, G4]
 relates: [B2, B5, B8, G1]
@@ -92,6 +91,17 @@ command — not whether a file was written. Where the platform will not say,
 lemonfiber says it does not know rather than treating a written file as a
 running command.
 
+### Running is not doing its work
+
+A command the service manager says is running may hang, or fail at every wake, and nothing
+else on the machine would say so. So each command that wakes on a rhythm keeps when it
+started, when it last completed a wake, and why the last wake that came to nothing did. The
+doctor reads that, and warns where a command has stopped, whether or not anything watches the
+stack from outside ([K2](../k-observability/k2-uptime.md)).
+
+Only time the machine was awake for counts. A laptop shut overnight, a machine that was
+switched off and a clock set to another time are none of them a command that stopped.
+
 ### It ends where it means to, and stays ended
 
 Both hosted commands end for reasons the operator has to hear about. The guard
@@ -157,7 +167,9 @@ guarantee is being kept and it is not.
 |-----------|-----------|
 | Platform lemonfiber cannot configure | Report it, and instruct. Never report an install. |
 | The service manager refuses the definition | Report the manager's own words, and remove the definition that was written. A failed install leaves nothing behind either. |
-| The same command is installed twice | Replace what is there. Never two services closing the same requests. |
+| The same command is installed twice | Replace what is there: stop it, start the new one. Never two services closing the same requests. |
+| A hosted command hangs, or fails at every wake | The doctor warns with since when, why where it is known, and the command that starts it again. |
+| The machine slept, or was off, or its clock was set | None of it counts as time a command missed. |
 | Removing something that was never installed | Say so and succeed. Removal is asked for by somebody who wants it gone, and it is gone. |
 | Removing while it is running | Stop it first, and say that it was stopped. |
 | lemonfiber updated itself and moved | The service names a program that is no longer there. Report it as orphaned rather than leaving a service that fails at every login. |
@@ -188,6 +200,9 @@ guarantee is being kept and it is not.
 | **B10-R14** | A hosted command that ends MUST NOT be restarted automatically, and its ending MUST be readable. |
 | **B10-R15** | A hosted service whose program is no longer present MUST be reported, and MUST NOT be reported as hosting anything. |
 | **B10-R16** | Where a guarantee depends on a long-running command, what the operator and the household are told MUST say whether that command is hosted, and MUST NOT describe as continuous what nothing is running. |
+| **B10-R17** | Each hosted command that wakes on a rhythm MUST keep when it started, when it last completed a wake, to within five minutes, and why its last wake that came to nothing did, in words of lemonfiber's own that hold no secret, no address and no name of anybody in the household. A wake that failed or was left out is not completed, and MUST NOT check in to the outside watcher (`K2-R4`). For each installed command the doctor MUST warn once, naming it, since when, why where that is kept, and the command that starts it again, where it is not running (`HOST-10`), or where this machine has been awake for longer than its rhythm and grace since the later of its start and its last completed wake (`HOST-9`); the grace is ten minutes for a command that wakes every minute or sooner and an hour for one that wakes hourly. Where the machine does not say how long it was awake, or what the command keeps cannot be read, a command past that time by the plain clock MUST be answered as unverified. For the start at boot the doctor MUST warn where the stack did not come back after the latest restart and does not run now (`HOST-11`). A command that is not installed, one that ended because what it runs on was withdrawn, and a start at boot declined on purpose MUST NOT be warned about. |
+| **B10-R18** | `lemonfiber hosting --json`, served at `GET /api/hosting`, MUST carry, for each installed command that wakes on a rhythm, `wakes` with `every_s`, `grace_s`, `state` (`on-time`, `late` or `unknown`), `started`, `last_completed` and `missed` with `at` and `why`, and for the installed guard the `forms` it guards. It MUST carry `takes_forms` for every command, installed or not, true for the drive guard alone, so a client knows which command is installed with forms without knowing it by name. |
+| **B10-R19** | Installing a command that is already installed MUST stop the one that runs and start the new one, on every platform lemonfiber configures, and MUST say so where the new one did not start. The guard installed again with no form named MUST keep the forms it guards; installed a first time with none named it MUST be refused, naming the forms there are; and an install that names forms MUST answer which it guards now and which it guarded before. |
 
 ## Related
 

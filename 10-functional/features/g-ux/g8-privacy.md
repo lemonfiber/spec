@@ -5,8 +5,7 @@ kind: feature
 area: G
 audience: both
 status: accepted
-maturity: shipped
-shipped: 0.18.0
+maturity: building
 labels: [security]
 relates: [A6, A7, C2, C4, E2]
 ---
@@ -190,7 +189,7 @@ Connections that could not be read are told apart from there being none
 | **G8-R5** | All outbound requests MUST be individually disableable, and the consequence of disabling each MUST be stated. |
 | **G8-R6** | Support bundles, backups and logs MUST remain local and MUST NOT be transmitted automatically. |
 | **G8-R7** | lemonfiber MUST disclose what it stores locally, where, and why. |
-| **G8-R8** | Uninstall MUST remove all locally stored lemonfiber data. |
+| **G8-R8** | Uninstall MUST remove all locally stored lemonfiber data but the backups, which MUST stay, the one it makes among them. What it shows before it is confirmed and what it answers MUST both name the directory they lie in, how many archives it holds and their size, that they hold credentials, how one is restored on a new install, and how they are removed for good. |
 | **G8-R9** | An automated test MUST verify that no unexpected outbound connection occurs. |
 | **G8-R10** | Repeatedly failing update checks MUST stop being attempted and MUST NOT report noisily. |
 | **G8-R11** | Dependencies introducing telemetry MUST be rejected, and dependency review MUST check for it. |
@@ -201,6 +200,7 @@ Connections that could not be read are told apart from there being none
 | **G8-R16** | A plugin's declared reach MUST be refusable on its own, the consequence MUST be stated as what stops working, and a refused reach MUST be reported as nothing having been asked rather than as a failure of the destination. |
 | **G8-R17** | The test that verifies no unexpected outbound connection MUST measure against lemonfiber's documented set together with the declared reach of installed plugins, and MUST separately verify that with no plugin installed the set is exactly the documented one. |
 | **G8-R18** | lemonfiber MUST NOT transmit anything on a plugin's behalf that the operator has not approved, and approval MUST be of the specific value and destination rather than of the installation as a whole. |
+| **G8-R19** | `lemonfiber forget` MUST remove everything lemonfiber keeps on this machine, each service's own files and the backups included. Before it is confirmed it MUST name everything that goes, by service for the services' own files, and nothing else as going; MUST say that it makes no backup; and MUST tell the operator to make one and move it out of the directory the backups lie in, naming that directory. It MUST be refused as `KEPT-2` (`IN_USE`, HTTP 409), with nothing removed, while a service of the project runs, is paused or restarts, naming each. Where the container engine does not answer it MUST NOT be refused for that, and what it shows before it is confirmed MUST say that it cannot tell whether a service still runs. |
 
 ## Related
 

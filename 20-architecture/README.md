@@ -37,6 +37,7 @@ requirement is missing, or the decision is unnecessary. Both are worth finding.
 | [contracts/plugin-manifest-recipe.md](contracts/plugin-manifest-recipe.md) | **`plugin.toml` `[[recipe]]`** — the ordered calls a plugin may declare, bounded by reading |
 | [contracts/plugin-manifest-secret.md](contracts/plugin-manifest-secret.md) | **`plugin.toml` `[[secret]]` and `[[override]]`** — the secrets a plugin holds, minted ones included, and the bundled things it changes |
 | [contracts/plugin-earlier-version.md](contracts/plugin-earlier-version.md) | **The earlier version of a plugin** — what an update keeps of the version it replaces, for how long, and what undoing the update puts back |
+| [contracts/service-files.md](contracts/service-files.md) | **Copying a service's files** — how a backup, a restore and an update take a service's files out and put them back with their owners, and what a cut-off one leaves |
 | [contracts/plugin-manifest-wiring.md](contracts/plugin-manifest-wiring.md) | **`plugin.toml` `[[wiring]]`** — how the stack's own proxy and dashboard reach one of a plugin's services |
 | [contracts/capability-vocabulary.md](contracts/capability-vocabulary.md) | **`capability-vocabulary.json`** — what a service can do, what demonstrates it, and who may claim one |
 | [contracts/capability-contracts.md](contracts/capability-contracts.md) | **Capability contracts** — what the core asks of whatever fills a capability, and how an adapter answers |

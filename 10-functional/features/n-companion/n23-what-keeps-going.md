@@ -148,7 +148,7 @@ operator there ([N8](n8-what-comes-in.md)) rather than to a count.
 | Not hosted | Runs only while a terminal holds it. |
 | Unsupported | No service manager lemonfiber configures; an instruction is shown instead. |
 | Guarding | A guard this screen started is running, and lives while the screen asks. |
-| Guard ended | The guard saw the data location go, with which forms it stopped, whether that worked, and why. |
+| Guard ended | The guard saw the data location go, with which services it stopped, which it could not, which still write where the drive was, and why. |
 | Guard let go | The guard ended without seeing anything: released, or not asked about. Never shown as a loss. |
 | Guard unknown | The stack no longer knows the guard, because the stack restarted. Never shown as guarding. |
 | Stopped | Items in the queue have stopped, by category, worst first. |
@@ -170,6 +170,8 @@ operator there ([N8](n8-what-comes-in.md)) rather than to a count.
   enough. Coming back, the app shows the guard as let go, not as still guarding.
 - **A guard that saw the data location go and could not stop the services.**
   Shown as that, and never as a guard that protected the library.
+- **A service outside the guarded forms still writes there.** Named, with the command
+  that stops it. The guard left it running because the operator chose what is guarded.
 
 ## Requirements
 
@@ -187,7 +189,7 @@ operator there ([N8](n8-what-comes-in.md)) rather than to a count.
 | **N23-R10** | A stuck item MUST lead to its trace (`N8-R4`), and MUST NOT lead only to a count. |
 | **N23-R11** | The app MUST offer starting the data-root guard for forms the operator names, as an act of its own, and before it starts MUST say what it would guard and what it would do: the data location, how often it looks, and the command it would run when that location is lost (`C5-R7`, `C5-R8`). A refusal to start MUST be shown with the stack's reason. |
 | **N23-R12** | The app MUST say plainly, before the guard starts and for as long as it runs, that it lives only while this screen keeps asking about it and stops when the screen is left. While the screen is open the app MUST ask about it on the cadence it declares (`N1-R27`), and when the screen is left it MUST release it. A guard started this way MUST NOT be presented as hosted (`N23-R1`). |
-| **N23-R13** | A guard that saw the data location go MUST be shown with the forms it stopped, whether stopping them succeeded, and why it ended (`N8-R7`); one that did not succeed MUST NOT be shown as having stopped them. A guard ended without an outcome — released, or let go because nothing asked — and a guard the stack no longer knows MUST each be told apart from one that saw the data location go, and from one still guarding. |
+| **N23-R13** | A guard that saw the data location go MUST be shown with the forms it guarded, each service it stopped, whether stopping them succeeded, and why it ended (`N8-R7`); one that did not succeed MUST NOT be shown as having stopped them, and MUST name each service it could not stop with the stack's reason (`C5-R15`). Each service the stack names outside those forms that still has the lost location mounted MUST be shown, whether or not stopping the others succeeded, saying that it was left running and still writes where the drive was, with the command that stops it on one line; the app MUST NOT offer to stop it from there. Where the stack names none of these, the app MUST add nothing. A guard ended without an outcome — released, or let go because nothing asked — and a guard the stack no longer knows MUST each be told apart from one that saw the data location go, and from one still guarding. |
 
 ## Notes
 
@@ -207,7 +209,7 @@ operator there ([N8](n8-what-comes-in.md)) rather than to a count.
 | `N23-R10` | `stuck` names each item's `service`, `stage` and `title`, the term a `trace` searches by | — |
 | `N23-R11` | The `watch` action, which takes `forms` and answers with a job; `watch.would` — `root`, `every`, `command` — on a run that only says what a guard would do. A refusal to start is the error envelope: no data location configured, or one already gone | **What a guard would do, before it starts.** `would` is answered only by a rehearsal, and no action argument on the HTTP route asks for one, so the app cannot read the data location, the interval or the command from the stack before the guard runs |
 | `N23-R12` | The job: `GET /api/jobs/{job}` answers `job` at `202` while the guard runs, and asking is what renews its lease; `DELETE /api/jobs/{job}` releases it. The stack lets a guard go once it has gone unasked for between thirty minutes and an hour | — |
-| `N23-R13` | `watch.forms`, `watch.stopped`, `watch.reason` on a guard that saw the data location go; `job` at `200` for one ended without an outcome; `404` for a name the stack's current run never handed out | **Released or let go.** Both answer `job` at `200`, so the app can say it released a guard itself and cannot tell a guard another client released from one nobody asked about |
+| `N23-R13` | `watch.forms`, `watch.stopped`, `watch.reason`, and `watch.services`, `watch.unstopped`, `watch.outside`, each possibly empty, on a guard that saw the data location go; `job` at `200` for one ended without an outcome; `404` for a name the stack's current run never handed out | **Released or let go.** Both answer `job` at `200`, so the app can say it released a guard itself and cannot tell a guard another client released from one nobody asked about |
 
 The per-category list is on `dashboard`, which the stack publishes on its event
 stream; a screen holding that stream reads it on `N1-R67`'s terms.

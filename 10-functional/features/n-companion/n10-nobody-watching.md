@@ -5,7 +5,7 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 priority: P3
 labels: [mobile, network, notifications, ux]
 requires: [N1, G8]
@@ -99,6 +99,9 @@ guarantee and what is absent are carried. An operator away from the machine
 checking whether the thing that stops the stack writing to a vanished disk is
 actually running is asking a reasonable question, and it is answerable.
 
+Running and doing its work are two things. A command that hangs is still running, so the app
+says when each last did its work, and says first that one has stopped doing it.
+
 ## States
 
 | State | Meaning |
@@ -139,6 +142,7 @@ actually running is asking a reasonable question, and it is answerable.
 | **N10-R11** | The app MUST NOT raise alerts of its own here; what is configured is the core's (`N4-R11`). |
 | **N10-R12** | Connections, capacity or alerts that could not be read MUST be told apart from there being none. |
 | **N10-R13** | Requests lemonfiber makes on an installed plugin's behalf MUST be shown as a list of their own, apart from lemonfiber's own connections and the services', each with the plugin that declared it, its purpose and its destination (`G8-R15`), and MUST NOT be merged into either of the other two lists. |
+| **N10-R14** | Beside each long-running command that carries `wakes`, the app MUST show when it last completed a wake, as an age, or that it never did, and where its state is `late` MUST say so before anything else about that command, with why its last wake came to nothing where the stack keeps that. A command that is `late` MUST NOT be shown only as kept running (`N10-R10`). `unknown`, and a state the app has no word for, MUST be shown as not known and never as on time. The app MUST take the state from the stack and MUST NOT work it out from a clock (`B10-R17`). Where a command carries no `wakes`, the app MUST add nothing about its wakes. Beside a command that is `late`, or installed and not running, the app MUST offer starting it again (`hosting-install`), and MUST ask before it runs, naming the command and saying that it is stopped where it still runs and then started; for the drive guard it MUST also say that the drive is not guarded for that moment, and MUST show the forms it guards and leave them as they are. It MUST be shown to the operator alone. |
 
 ## Related
 

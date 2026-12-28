@@ -2,10 +2,10 @@
 
 **Status:** Accepted
 
-Part of the [web API contract](web-api.md): the values the operator sets for the services and
-for the core, the closed list of the core's own, the two writes that change them, and the one
-write that enters a secret a service waits for. The
-requirements it describes are listed with the rest of the contract's, under
+Part of the [web API contract](web-api.md): the values the operator sets for the
+services and for the core, the closed list of the core's own, the two writes that change
+them, and the one write that enters a secret only the operator holds. The requirements
+it describes are listed with the rest of the contract's, under
 [Requirements](web-api.md#requirements), apart from those of the descriptions, under
 [Requirements](#requirements) below.
 
@@ -115,21 +115,23 @@ and the journal keeps the default as it was at the act (`ARCH-R461`). The comman
 same beside each setting it moves (`ARCH-R462`).
 A value is written as exactly itself: nothing in it is substituted (`ARCH-R230`).
 
-**A secret is not written by either settings write.** Naming a secret to `settings-set` or
-`settings-clear` is refused, naming it (`ARCH-R256`). A secret only the operator holds, which a
-service's environment names and which nobody has entered, holds that service back until it is
-given (`ARCH-R351`). The operator gives it with `lemonfiber settings secret <secret>`, which
-reads the value from standard input alone, asked for without being shown at a terminal, and
-never from an argument, so it never reaches a shell's history. The secret is named as the
-settings read and a service held back name it. Only a secret an installed service's environment
-names, that only the operator holds, that holds no value and that a service is waiting for now is
-taken: a name nothing declares, a secret lemonfiber mints, one a recipe keeps, a credential
-granted from another service and one already held are each refused, naming the secret and why,
-so this enters what is missing and replaces nothing. The value is kept in the secret store and
-journalled by the fingerprints of what it replaces and of itself, as setup keeps the secrets it
-is given, and every running service that reads it is restarted. The answer names the secret,
-whose it is, that a value is now held and each service restarted; neither it nor any refusal,
-log line or journal entry carries the value (`ARCH-R942`).
+**A secret is not written by either settings write.** Naming a secret to `settings-set`
+or `settings-clear` is refused, naming it (`ARCH-R256`). A secret only the operator
+holds, which a service's environment names and which nobody has entered, holds that
+service back until it is given (`ARCH-R351`). The operator gives it with `lemonfiber
+settings secret <secret>`, which reads the value from standard input alone, asked for
+without being shown at a terminal, and never from an argument, so it never reaches a
+shell's history. The secret is named as the settings read and a service held back name
+it. Only a secret an installed service's environment or an adapter's `upstream` names,
+that only the operator holds, that holds no value and that a service is waiting for now,
+or an adapter runs without until it is given, is taken: a name nothing declares, a
+secret lemonfiber mints, one a recipe keeps, a credential granted from another service
+and one already held are each refused, naming the secret and why, so this enters what is
+missing and replaces nothing. The value is kept in the secret store and journalled by
+the fingerprints of what it replaces and of itself, as setup keeps the secrets it is
+given, and every running service that reads it is restarted. The answer names the
+secret, whose it is, that a value is now held and each service restarted; neither it nor
+any refusal, log line or journal entry carries the value (`ARCH-R942`).
 
 The same act is the web API's `settings-secret`, taking `secret` and `value` in the request's
 body alone: a value in a path or a query is refused before it is read, and a request carrying
@@ -152,7 +154,7 @@ tells nobody what the read refuses them (`ARCH-R257`).
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R941** | `GET /api/settings`, `lemonfiber settings --json` and the `settings` event MUST carry each setting's `description` and each choice's, where one is declared: a service's setting's from its manifest (`ARCH-R940`), and one of the core's own from the closed list of them, which MUST describe every core setting and every choice one offers under the same rules. The command line MUST show a setting's description beside it wherever it lists the setting or asks for it, `lemonfiber settings` and each service held back waiting for it among them, and a choice's beside that choice in `lemonfiber settings` and wherever setup asks for the setting; a service waiting for a setting, and each question setup asks of a setting, MUST carry the setting's description with it, and each choice a question offers its own. Every surface MUST show a description as text alone: it MUST NOT read markup in it, make a link of an address in it or fetch anything it names. |
-| **ARCH-R942** | `lemonfiber settings secret <secret>` and `POST /api/actions/settings-secret` MUST enter the value of a secret an installed service's environment names, that only the operator holds, that holds no value and that a service is waiting for, and MUST refuse, naming the secret and why, a name no installed service declares, a secret lemonfiber mints, one a recipe keeps, a credential granted from another service, and one that already holds a value; the command MUST read the value from standard input alone, without echoing it at a terminal, and the action from its request body alone, refusing one given in a path or a query; the action MUST admit the operator alone, by the per-run token or an operator session, behind the `Origin`, `Host` and forgery guards setup's answers pass, and MUST refuse a member, a key scoped to one, and a `read` or an `act` key; each MUST keep the value in the secret store, journal it by the fingerprints of what it replaces and of itself, and restart every running service that reads it; each answer MUST name the secret, whose it is, that a value is held and each service restarted, and no answer, refusal, log line or journal entry MUST carry the value. |
+| **ARCH-R942** | `lemonfiber settings secret <secret>` and `POST /api/actions/settings-secret` MUST enter the value of a secret an installed service's environment or an installed adapter's `upstream` names, that only the operator holds, that holds no value and that a service is waiting for or an adapter runs without until it is given (`ARCH-R317`), and MUST refuse, naming the secret and why, a name no installed service declares, one asked for only under settings that do not hold what it `needs`, a secret lemonfiber mints, one a recipe keeps, a credential granted from another service, and one that already holds a value; the command MUST read the value from standard input alone, without echoing it at a terminal, and the action from its request body alone, refusing one given in a path or a query; the action MUST admit the operator alone, by the per-run token or an operator session, behind the `Origin`, `Host` and forgery guards setup's answers pass, and MUST refuse a member, a key scoped to one, and a `read` or an `act` key; each MUST keep the value in the secret store, journal it by the fingerprints of what it replaces and of itself, and restart every running service that reads it; each answer MUST name the secret, whose it is, that a value is held and each service restarted, and no answer, refusal, log line or journal entry MUST carry the value. |
 
 ## Related
 

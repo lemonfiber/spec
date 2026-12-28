@@ -5,8 +5,7 @@ kind: feature
 area: C
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.6.0
+maturity: building
 labels: [storage, verification]
 relates: [A2, A4, C1, D5]
 ---
@@ -89,6 +88,14 @@ External drives get unplugged; network mounts drop. A data root that vanishes
 while services run is dangerous — the \*arrs may write into the now-empty mount
 point, creating a phantom library on the system disk. Detect it and stop.
 
+The settings may sit on the same drive. A stop that needs them is a stop that
+fails at the one moment it matters, so the guard keeps what it last read and can
+stop each container on its own.
+
+A drive that does not answer is another matter: what writes to it waits as well,
+and nothing reaches the disk underneath. Stopping the stack for it would take a
+household's evening away over a slow network share.
+
 ### Ownership and permissions are checked
 
 Files the operator can't read, or that services can't write, produce failures far
@@ -135,6 +142,8 @@ another room, and the phone is not.
 | Windows path outside WSL2 | Detect the boundary crossing; explain that the data root should live inside the WSL2 filesystem. |
 | Hardlinks worked, now don't | `degraded` and alert. Usually a remount with different options. |
 | Data root disappears while running | Stop services rather than let them write into an empty mount point. |
+| Settings disappear with the data root | Stop what was guarded by the settings last read; write nothing where the drive was. |
+| Data root does not answer | Not lost: go on looking, complete no wake. |
 | Data root reappears | Report; do not auto-start. The operator decides whether state is trustworthy. |
 | Free space adequate, projection exhausts it | Alert on the projection, not just the current figure. |
 | Space reclaimed by another process | Re-evaluate rather than staying alerted on stale data. |
@@ -162,6 +171,10 @@ another room, and the phone is not.
 | **C5-R12** | The data root path MUST be validated for service compatibility at selection time. |
 | **C5-R13** | A symlinked data root MUST be resolved before capability testing. |
 | **C5-R14** | Platform-specific hardlink limitations — exFAT, SMB on macOS, the WSL2 boundary — MUST be detected and named specifically. |
+| **C5-R15** | A guard that saw the data root go MUST name each service it stopped, each it could not stop with why, and each other running service of the project that still has the lost location mounted, with the command that stops it. It MUST stop only the services its forms come to, and MUST NOT touch a container of another project. One container that does not stop MUST NOT hold up the others. |
+| **C5-R16** | A guard MUST stop what it guards also where lemonfiber's own settings went with the data root or do not answer. It goes by the last settings it could read, stops each container by itself without writing a file, and MUST NOT take settings it has read before and no longer finds for those of a machine nobody has set up. Where what its forms come to could never be read, it MUST stop every running service of the project. What it stopped MUST be written to the journal where that can be written, and a record that cannot be written MUST NOT end the stop. |
+| **C5-R17** | A data root that does not answer MUST NOT count as lost. While it is silent the guard MUST NOT count a wake as completed (`B10-R17`). |
+| **C5-R18** | A guard whose data root is moved while it runs MUST guard the new location once it is there, and MUST go on guarding the one before for as long as a running container has it mounted. |
 
 ## Related
 

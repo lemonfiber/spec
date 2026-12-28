@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 346 goals, seeded from the roadmap milestone this version serves;
+# 364 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -201,6 +201,13 @@
 # `E3-R21` has a backup that finds no file refused, and `E3-R22` has a backup of one service
 # hold its mount tree beside its configuration directory, by main's decision of 2026-12-28:
 # a backup of one service held none of its files and was called a success.
+# `E3-R23` has a backup and a restore refused while the container engine does not answer, by
+# the user's decision of 2026-12-28, and `ARCH-R1011` and `ARCH-R1012` have a service's files
+# copied through that engine with their owners and put back whole or not at all: one restore
+# of a service writing as root made every later one refuse.
+# `ARCH-R1013` has a start put a service back into the network of the guard that was started
+# again under it, and `G8-R19` has `lemonfiber forget` say what goes for good and refuse while
+# a service runs, both by main's decisions of 2026-12-28.
 # `N25-R49` has the app show what the first start of a service came to, as the web console
 # does: each claim asked, each part it could not claim and whether it was stopped again, each
 # part left running whose holder could not be checked, a start's and an update's proofs and
@@ -249,6 +256,19 @@
 # 2026-12-28.
 # `OPS-R101` has the train refuse a release carrying a web app, a plugin or an image older
 # than its source, by the maintainer's decision of 2026-12-28.
+# `ARCH-R942` also enters a secret an adapter runs without until it is given, by main's
+# decision of 2026-12-28.
+# `ARCH-R545` and `ARCH-R547` have an adapter answer metrics for the service it fronts, whose
+# name the dashboard carries, by main's decision of 2026-12-28.
+# `C5-R15` to `C5-R18` have the drive guard stop what it guards when the settings go with the
+# drive, `B8-R17` refuses a start over a mount point left behind, and `E3-R10` keeps the archive's
+# data root on a machine that has none, by main's decision of 2026-12-28.
+# `N2-R45` has the companion show every remedy of a refusal, as `B8-R17`'s needs.
+# `G11-R52` has the console show every remedy of a refusal, as `N2-R45` has the companion.
+# `B10-R17` to `B10-R19` have the doctor say that a job this machine keeps running has
+# stopped doing its work, with no monitor installed, and an install start it again; `G11-R51`
+# and `N10-R14` are the console's and the companion's sides of them, by the user's decision
+# of 2026-12-28.
 #
 version = "0.20.0"
 milestone = "M11"   # Ecosystem glue
@@ -352,6 +372,7 @@ goals   = [
     "N2-R27",
     "N2-R43",
     "N2-R44",
+    "N2-R45",
     "N11-R11",
     "ARCH-R459",
     "ARCH-R514",
@@ -455,6 +476,11 @@ goals   = [
     "E3-R20",
     "E3-R21",
     "E3-R22",
+    "E3-R23",
+    "ARCH-R1011",
+    "ARCH-R1012",
+    "ARCH-R1013",
+    "G8-R19",
     "ARCH-R985",
     "ARCH-R476",
     "ARCH-R477",
@@ -496,6 +522,16 @@ goals   = [
     "N25-R48",
     "N25-R49",
     "N25-R50",
+    "N10-R14",
+    "B10-R17",
+    "B10-R18",
+    "B10-R19",
+    "C5-R15",
+    "C5-R16",
+    "C5-R17",
+    "C5-R18",
+    "B8-R17",
+    "E3-R10",
     "ARCH-R986",
     "ARCH-R987",
     "ARCH-R988",
@@ -560,6 +596,8 @@ goals   = [
     "G11-R39",
     "G11-R40",
     "G11-R41",
+    "G11-R51",
+    "G11-R52",
     "ARCH-R499",
     "ARCH-R500",
     "ARCH-R501",
