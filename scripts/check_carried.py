@@ -80,8 +80,6 @@ COMMIT = re.compile(r"\A[0-9a-f]{40}\Z")
 
 MANIFEST = "plugin.toml"
 IMAGE_INPUTS = pathlib.Path(__file__).resolve().parent / "image_inputs.py"
-#: How many changed paths a refusal names before it counts the rest.
-NAMED = 3
 
 
 class Unread(Exception):
@@ -139,9 +137,7 @@ class Sources:
         changed = [path for path in moved.split("\0") if path]
         if not changed:
             return []
-        more = f" and {len(changed) - NAMED} more" if len(changed) > NAMED else ""
-        named = f"{', '.join(changed[:NAMED])}{more}"
-        return [f"the release carries it at {commit[:12]}, and its main at {head[:12]} has changed {named}"]
+        return [f"the release carries it at {commit[:12]}, and its main at {head[:12]} has changed {', '.join(changed)}"]
 
 
 def pinned(core: pathlib.Path, name: str) -> str:
