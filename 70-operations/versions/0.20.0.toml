@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 439 goals, seeded from the roadmap milestone this version serves;
+# 441 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -317,6 +317,9 @@
 # `N2-R49` and `G11-R58` a scheduled run that goes on after a stop, by main's decision of
 # 2026-12-28.
 # `N2-R52` and `G11-R61` have them show what a restore leaves for the operator to do, likewise.
+# `F14-R26` was a goal of 0.18.0 and also keeps the password in force until the media server took
+# the new one, so it is locked again, and `ARCH-R1029` has an adapter answer a first run only from
+# what the server says or keeps, by main's decision of 2026-12-28.
 # `D11-R25` stops notices to somebody who was removed or switched off, wherever that happened, by
 # main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
@@ -658,6 +661,8 @@ goals   = [
     "ARCH-R1025",
     "ARCH-R1026",
     "ARCH-R1027",
+    "ARCH-R1029",
+    "F14-R26",
     "A2-R22",
     "C4-R17",
     "C4-R18",

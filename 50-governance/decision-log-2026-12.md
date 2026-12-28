@@ -495,6 +495,7 @@ now lives in this specification. How a decision is recorded is in the
 | What watches or measures the stack looks at what is in the stack here: what the forms last started hold, and whatever has a container lemonfiber did not stop. Counting only what has a container was the alternative; a service that waits for a value has none and has to show as down. A monitor that is taken away loses its history, so the act says so. Pausing monitors is written down for later. Decided by main, 2026-12-28 | [B1-R23](../10-functional/features/b-running/b1-forms.md), [K2-R15](../10-functional/features/k-observability/k2-uptime.md) |
 | A check of a plugin's recordings refuses an adapter that an install would refuse for the releases it lists. A recording taken anew does not, so an author can record again after an upstream moved. Decided by main, 2026-12-28 | [ARCH-R285](../20-architecture/contracts/plugin-manifest.md) |
 | A way in that answers slowly is not called unhealthy by `status`, only a definite failure is; a hanging one is named by the doctor. Decided by main, 2026-12-28 | [G5-R17](../10-functional/features/g-ux/g5-front-door.md) |
+| A first run never replaces the password in force before the media server took the new one. A start-up page read as "the first run is not done" can have lemonfiber record a password the server never gets, over the one that works. Decided by main, 2026-12-28 | [F14-R26](../10-functional/features/f-extensibility/f14-every-part-is-a-plugin.md), [ARCH-R1029](../20-architecture/contracts/capability-contracts.md) |
 
 ## Related
 
