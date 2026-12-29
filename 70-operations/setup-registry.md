@@ -93,7 +93,7 @@ repository here holds a step for them.
 
 ### The required-checks step, specifically
 
-Step 5's "required checks" can only be set **after the first PR runs**, because a
+Step 6's "required checks" can only be set **after the first PR runs**, because a
 reusable-workflow check reports its context name (e.g. `ci / spec-check`) only
 once it has run. The sequence:
 
@@ -104,6 +104,24 @@ once it has run. The sequence:
 Until this is done, a PR that *fails* `spec-check` can still be merged — the rule
 is documented but not binding. Doing it is what makes governance real
 ([GOV-R2](../50-governance/canonical-spec.md)).
+
+A new repository starts with no protection at all, whether it is made from
+`lemonfiber-plugins/template` or empty: GitHub copies files into it, never
+settings. Between making it and this step nothing in it says so. A pull request's
+own checks could, since anyone may read whether a branch is protected. But the checks
+a new repository is sure to run are the shared workflows, and a question added there
+is one every repository asks on every pull request for the sake of a new one's first
+day.
+
+What finds it is `required-checks`, in this repository. It reads every repository
+of both organisations from GitHub rather than from a list, every day and whenever
+`30-repos/repos.toml` changes on `main`, and refuses by name each one whose `main`
+is unprotected or requires no check, that has no `main`, or that it cannot read,
+while it judges the others. A repository is left out in two cases only, and the run
+names each: it is archived, or nothing was ever pushed to it and
+[`required-checks.toml`](required-checks.toml) says why under `[[empty]]`. That
+file also names every check that cannot be required, with the reason. Being named
+there never makes a red one mergeable.
 
 ## What is NOT manual
 
