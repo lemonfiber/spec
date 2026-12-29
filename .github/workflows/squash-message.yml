@@ -81,10 +81,12 @@ jobs:
       - name: Check the squash message
         id: check
         run: |
-          set -uo pipefail
+          set -euo pipefail
+          # Kept rather than allowed to end the step: what the check said is
+          # handed on below, and a refusal is when there is something to say.
+          code=0
           python3 -E -s .spec-tooling/scripts/squash_message.py \
-            --spec-dir .spec-canonical --pull pull.json --commits commits.jsonl > said.md
-          code=$?
+            --spec-dir .spec-canonical --pull pull.json --commits commits.jsonl > said.md || code=$?
           cat said.md
           cat said.md >> "$GITHUB_STEP_SUMMARY"
           delimiter="EOF_$(openssl rand -hex 16)"
