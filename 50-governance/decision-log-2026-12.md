@@ -537,6 +537,7 @@ maintainer's behalf, within what the maintainer has decided.
 | Whoever serves a capability keeps serving it when a plugin that can do it too is installed, until the operator chooses; the stack's choices are declared in the bundle, `quality.sync` among them; choosing a media server takes signing in along. A live run showed why: Traefik installed beside Caddy left the household without Seerr. Recording whoever serves as the choice, for two added plugins, is left for later. Decided by main, 2026-12-29 | [F4-R32, F4-R33, F4-R34, F4-R35, F4-R36](../10-functional/features/f-extensibility/f4-capabilities.md), [ARCH-R268](../20-architecture/contracts/bundle.md), [N25-R1](../10-functional/features/n-companion/n25-a-plugin-after-it-lands.md), [G11-R65](../10-functional/features/g-ux/g11-operator-web-console.md) |
 | Setup asks whether lemonfiber may keep watch in the background. Decided by the user, 2026-12-29 | [A2-R23](../10-functional/features/a-getting-started/a2-setup-wizard.md) |
 | Setup asks it apart from whether the stack comes back when the machine starts, and neither is on beforehand. Decided by main, 2026-12-29 | [A2-R23](../10-functional/features/a-getting-started/a2-setup-wizard.md) |
+| The doctor names every account the media server never locks after wrong passwords, and `lemonfiber doctor --fix` sets five after a yes that names them. Follows from the user's choice of Jellyfin 12, 2026-12-28. Decided by main, 2026-12-29 | [D6-R41](../10-functional/features/d-content/d6-household-identity.md) |
 
 ## Related
 
