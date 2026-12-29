@@ -512,7 +512,7 @@ Validation reports **every** violation in one pass, each naming its location
 | `memory_mib` above zero where it is declared | Service named (`B1-R18`) |
 | `protocol` is a permitted value | Profile and value named |
 | At most one profile per `protocol` | Both profiles named |
-| Every `wiring.by`, `wiring.to` and `wiring.filled_by` references a declared service | Wiring and the unknown id named (`F4-R1`) |
+| Every `wiring.by`, `wiring.to` and `wiring.filled_by` references a declared service, `by = "lemonfiber"` apart | Wiring and the unknown id named (`F4-R1`) |
 | Exactly one of `asks` and `to` on a wiring | Wiring named, and which of the two it has |
 | `why` present and not blank where `to` or `filled_by` is | Wiring named (`F4-R12`) |
 | `each` and `filled_by` only where `asks` is, and never together | Wiring and the field named |
