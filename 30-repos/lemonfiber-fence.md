@@ -63,12 +63,13 @@ stands ahead of the program of a service that runs inside another's network. It 
 until the guard answers on that port, `-` naming none, and until the kernel refuses one
 byte sent out of each Ethernet interface of the network, over IPv4 and IPv6, to a
 documentation address; only rules in that network make the kernel refuse it, and only
-the guard may set any. An interface with an address, one the kernel is still trying out
-included, has to be refused. Told to stop while it waits, it ends at once. Then it
-becomes the program, with the same process id, user, environment and capabilities. Where
-that does not come within 60 seconds it starts nothing, says why on standard error and
-exits with 1. The image also holds the program alone at `/lemonfiber/fence`, which fills
-the volume lemonfiber mounts in those services (`ARCH-R236`, `ARCH-R363`).
+the guard may set any. Over IPv6, an interface with no route out counts as refused; one
+whose address the kernel is still trying out has to be refused as any other. Told to
+stop while it waits, it ends at once. Then it becomes the program, with the same process
+id, user, environment and capabilities. Where that does not come within 60 seconds it
+starts nothing, says why on standard error and exits with 1. The image also holds the
+program alone at `/lemonfiber/fence`, which fills the volume lemonfiber mounts in those
+services (`ARCH-R236`, `ARCH-R363`).
 
 `fence wait` takes a second word after the port: `no-resolver` where the guard ends by
 refusing the engine's own resolver, which is then waited for too, and `-` where it does

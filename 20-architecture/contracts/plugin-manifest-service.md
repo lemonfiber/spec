@@ -386,8 +386,9 @@ mount widens nothing a reader has to judge: it is a place lemonfiber gave the se
 landing where the image reads it.
 
 A service that runs inside another's network also gets `/lemonfiber`, read-only: a
-volume holding the one program that waits until that network is shut (`ARCH-R236`). No
-`to` may lie in it.
+volume holding the one program that waits until that network is shut (`ARCH-R236`). A
+path a service mounts anything at MUST NOT be `/lemonfiber` or lie beneath it, and MUST
+be written in plain steps, with no empty step, `.` or `..`.
 
 The tree is apart from the configuration directory because a container writes its
 configuration directory. A source inside it would be a path the container could replace
