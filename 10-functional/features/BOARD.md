@@ -5,7 +5,7 @@
 Generated from feature frontmatter and the version manifests by
 `scripts/gen_board.py` — do not edit by hand; `just board` regenerates it.
 
-**116 features** in areas A–N, **2183 requirements**.
+**116 features** in areas A–N, **2186 requirements**.
 Counted here rather than restated: prose that quotes a number goes stale
 silently, and this file is regenerated from the features themselves.
 
@@ -79,6 +79,7 @@ code, and the two move independently.
 | [N7](n-companion/n7-moving-in.md) | Moving in beside what is already there | N | operator | accepted | — |
 | [N8](n-companion/n8-what-comes-in.md) | What comes in, and where it got to | N | operator | accepted | `0.20.0` |
 | [N9](n-companion/n9-who-gets-in.md) | Who gets in, and what the stack holds for them | N | operator | accepted | `0.18.0`, `0.24.0` |
+| [N10](n-companion/n10-nobody-watching.md) | What the stack does when nobody is watching | N | operator | accepted | `0.20.0` |
 | [N12](n-companion/n12-making-room.md) | Running out of room | N | operator | accepted | — |
 | [N14](n-companion/n14-what-version.md) | What is running, and what is newer | N | operator | accepted | — |
 | [N15](n-companion/n15-the-words.md) | The words, and watching it happen | N | operator | accepted | — |
@@ -86,7 +87,6 @@ code, and the two move independently.
 | [N17](n-companion/n17-where-a-message-goes.md) | Where a message goes | N | operator | accepted | — |
 | [N18](n-companion/n18-running-part-of-it.md) | Running part of it on purpose | N | operator | accepted | — |
 | [N22](n-companion/n22-asking-for-help.md) | Asking for help | N | operator | accepted | — |
-| [N23](n-companion/n23-what-keeps-going.md) | What keeps going, and what stopped moving | N | operator | accepted | `0.20.0` |
 | [N24](n-companion/n24-choosing-and-trying.md) | Choosing how good, and trying one | N | operator | accepted | `0.20.0` |
 | [N26](n-companion/n26-what-the-glue-is-doing.md) | What the glue is doing | N | both | accepted | — |
 | [N28](n-companion/n28-finding-your-way.md) | Finding your way | N | operator | accepted | — |
@@ -129,10 +129,10 @@ code, and the two move independently.
 | [K2](k-observability/k2-uptime.md) | Uptime monitoring | K | operator | accepted | `0.19.2`, `0.20.0`, `0.23.0` |
 | [N2](n-companion/n2-operator-companion.md) | The operator's companion | N | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |
 | [N3](n-companion/n3-household-companion.md) | The household's companion | N | household | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |
-| [N10](n-companion/n10-nobody-watching.md) | What the stack does when nobody is watching | N | operator | accepted | `0.20.0` |
 | [N11](n-companion/n11-the-record.md) | What was done, and where it came from | N | operator | accepted | `0.20.0` |
 | [N13](n-companion/n13-taking-away.md) | Taking something away | N | operator | accepted | `0.20.0` |
 | [N21](n-companion/n21-asking-somebody-in.md) | Asking somebody in | N | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0` |
+| [N23](n-companion/n23-what-keeps-going.md) | What keeps going, and what stopped moving | N | operator | accepted | `0.20.0` |
 | [N25](n-companion/n25-a-plugin-after-it-lands.md) | A plugin after it lands | N | operator | accepted | `0.18.0`, `0.20.0`, `0.24.0` |
 
 ## Planned — specified, not yet built

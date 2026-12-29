@@ -142,6 +142,7 @@ another room, and the phone is not.
 | Windows path outside WSL2 | Detect the boundary crossing; explain that the data root should live inside the WSL2 filesystem. |
 | Hardlinks worked, now don't | `degraded` and alert. Usually a remount with different options. |
 | Data root disappears while running | Stop services rather than let them write into an empty mount point. |
+| Data root is missing after a restart, and the engine started the containers first | Look for as long as a start does, then stop what has it mounted and say so; do not start it again. |
 | Settings disappear with the data root | Stop what was guarded by the settings last read; write nothing where the drive was. |
 | Data root does not answer | Not lost: go on looking, complete no wake. |
 | Data root reappears | Report; do not auto-start. The operator decides whether state is trustworthy. |
@@ -175,6 +176,7 @@ another room, and the phone is not.
 | **C5-R16** | A guard MUST stop what it guards also where lemonfiber's own settings went with the data root or do not answer. It goes by the last settings it could read, stops each container by itself without writing a file, and MUST NOT take settings it has read before and no longer finds for those of a machine nobody has set up. Where what its forms come to could never be read, it MUST stop every running service of the project. What it stopped MUST be written to the journal where that can be written, and a record that cannot be written MUST NOT end the stop. |
 | **C5-R17** | A data root that does not answer MUST NOT count as lost. While it is silent the guard MUST NOT count a wake as completed (`B10-R17`). |
 | **C5-R18** | A guard whose data root is moved while it runs MUST guard the new location once it is there, and MUST go on guarding the one before for as long as a running container has it mounted. |
+| **C5-R19** | After a restart the engine brings the containers back before anything of lemonfiber's runs. A guard as it begins, and the start at boot before anything else it does and whatever it then starts, MUST look whether the data root is there and still on the mount it was kept on (`B8-R17`). Where it is not, they MUST look again for as long as a start does. Where it is still not there then, they MUST stop each running service their forms come to that has the location mounted, by its own stop, stopping and naming as `C5-R15` and `C5-R16` have it, and MUST say that the data drive is missing, what was stopped, and the command that starts it once the drive is back. Where it turned up meanwhile, they MUST restart each of those services that ran before it did, by the service's own stop, and MUST say which and why, since a running container keeps what lay at that path when it started. A data root that does not answer MUST stop and restart nothing (`C5-R17`). Nothing MUST start what was stopped again when the drive returns by itself, and what was written where the drive was missing MUST be left as it is. |
 
 ## Related
 

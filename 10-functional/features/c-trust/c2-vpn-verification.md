@@ -187,7 +187,7 @@ bought a product without that feature.
 | **C2-R2** | A mismatch between the download client's egress and the tunnel MUST be reported as `leaking` at critical severity. |
 | **C2-R3** | Inability to reach an IP-echo source MUST report `unverified`, never `pass`. |
 | **C2-R4** | Forwarded-port assignment, client configuration, reachability and post-reconnect match MUST each be checked separately. |
-| **C2-R5** | A forwarded port that changed MUST be re-pushed to the download client automatically and the change recorded. |
+| **C2-R5** | A forwarded port that changed MUST be re-pushed to the download client automatically at the moments `ARCH-R251` names, and the change recorded. |
 | **C2-R6** | When the tunnel is up but no port was granted on a port-forwarding-capable provider, that provider's known trap MUST be named as the first candidate cause. |
 | **C2-R15** | Providers MUST be modelled by capability, not by name; support MUST NOT be limited to an enumerated provider list. |
 | **C2-R16** | Where the provider does not support port forwarding, port checks MUST report `not-applicable` and MUST NOT report as failed or degraded. |

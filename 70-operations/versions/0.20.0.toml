@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 543 goals, seeded from the roadmap milestone this version serves;
+# 554 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -364,6 +364,9 @@
 # `N2-R53` and `G11-R66` say before an update whether it can be undone, by main's decision of 2026-12-29.
 # `ARCH-R1056` and `D1-R20` with its new words hand the administrator's password over only where it is needed,
 # by main's decision of 2026-12-29.
+# `A2-R23` and `C5-R19`, and the rows that change with them, have setup ask whether lemonfiber may work in the
+# background, by the user's and main's decisions of 2026-12-29.
+# `D6-R41` names accounts the media server never locks after wrong passwords, by main's decision of 2026-12-29.
 # `D11-R25` stops notices to somebody who was removed or switched off, wherever that happened, by
 # main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
@@ -706,6 +709,17 @@ goals   = [
     "ARCH-R1026",
     "ARCH-R1027",
     "ARCH-R1029",
+    "D6-R41",
+    "A2-R23",
+    "C5-R19",
+    "B8-R1",
+    "B8-R6",
+    "B8-R7",
+    "B8-R9",
+    "B10-R6",
+    "B10-R16",
+    "C2-R5",
+    "ARCH-R251",
     "ARCH-R1056",
     "N2-R53",
     "G11-R66",
