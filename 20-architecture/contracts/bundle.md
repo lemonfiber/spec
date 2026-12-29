@@ -69,9 +69,8 @@ schema = 2
 [egress]     # the image a service declaring egress is carried out by
 ```
 
-`schema` names the format generation. `schema = 1` is the bundle of plugins alone,
-each copy one manifest at `bundle/plugins/<id>.toml` and each pin naming a release.
-lemonfiber reads `1` and `2`, and refuses any other, naming both (`ARCH-R265`).
+`schema` names the format generation. lemonfiber reads `2`, and refuses any other, naming
+both (`ARCH-R265`).
 
 ## `[[profile]]`
 
@@ -498,7 +497,7 @@ Validation reports **every** violation in one pass, each naming its location (`F
 
 | Rule | Failure |
 |------|---------|
-| `schema` is `1` or `2` | Both values named |
+| `schema` is `2` | Both values named |
 | Every `id` unique within its table | Duplicate named |
 | Every `form.profiles` entry references a declared profile | Form and profile named (`B1-R12`) |
 | No `form.profiles` entry names a profile declaring `beside` | Form and profile named (`ARCH-R410`) |
