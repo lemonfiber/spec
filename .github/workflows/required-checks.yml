@@ -18,10 +18,20 @@
 # the finding goes to the maintainers on the run that raises it — a check that
 # has been red for days and reaches nobody is indistinguishable from one that is
 # broken.
+#
+# It is also the net under a new repository. One made without branch protection is
+# a finding by name, and so is one with no `main`, or one that cannot be read;
+# none of them keeps the others from being judged. A pull request in such a
+# repository does not say so itself (70-operations/setup-registry.md), so this runs
+# as well whenever `main`'s list of repositories changes, which is what naming a
+# new one does.
 name: required-checks
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [30-repos/repos.toml]
   schedule:
     # Daily, early. Protection is changed by hand and rarely, and the cost of
     # hearing about it a day late is a day of merges that could not be refused.
@@ -97,12 +107,12 @@ jobs:
     with:
       kind: notice
       id: "required-checks/${{ github.run_id }}/${{ github.run_attempt }}"
-      title: "🛡️ a check runs and cannot refuse a merge"
+      title: "🛡️ the required checks have a gap"
       body: >-
-        Something in the organisation runs on a pull request, is not a required
-        context, and is not in `70-operations/required-checks.toml`. Until it is
-        one or the other it goes red and the merge happens anyway. The run page
-        names the repository and the check.
+        A check runs on a pull request and is neither a required context nor in
+        `70-operations/required-checks.toml`, a repository's `main` is unprotected
+        or cannot be read, or an entry of that file is no longer true. The run page
+        names each one and what to do about it.
       attributes: '{"workflow": "required-checks"}'
       links: '{"run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
     secrets:

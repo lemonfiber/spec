@@ -11,17 +11,25 @@
 # per-repository list would let a repository quietly exempt its own gate, which
 # is the shape of the defect rather than a fix for it.
 #
-# Every entry carries a reason, and an entry that matches nothing anywhere is
-# refused. An exemption is a claim about a check that exists; when it stops
-# being true it is a mute rather than a register, and nothing would say so.
+# Being named here says that a check cannot be required, and nothing else. It never
+# says that its red may be ignored: no pull request merges with a red check, required
+# or not. The release train holds to that by itself (OPS-R96), and whoever merges by
+# hand holds to it too. A check that reports on every pull request, a
+# skipped job among them, and has a verdict to give is required, not named here.
+#
+# Every entry carries a reason, and an entry that matches nothing is refused. An
+# exemption is a claim about a check that exists; when it stops being true it is a
+# mute rather than a register, and nothing would say so.
+#
+# `in` names where an entry holds: one organisation, or one repository as
+# `owner/name`. It is absent where the entry holds in both organisations, and must
+# then match a check in each. `sometimes = true` marks a check that reports on some
+# pull requests only, so that the ones read may hold none: such an entry is not
+# refused for matching nothing, and the run names it instead.
 
 # Jobs that report rather than judge. They post a comment, move a label or send
 # a notification; requiring one would block a merge on whether somebody was
 # told, and none of them has a verdict to give.
-[[exempt]]
-name = "awaiting / notify"
-why = "tells the maintainers a pull request is ready; the readiness is decided elsewhere"
-
 [[exempt]]
 name = "awaiting / toggle"
 why = "moves the awaiting-maintainer label, and judges nothing"
@@ -32,10 +40,12 @@ why = "labels, classifies and posts and removes the comments for the shared chec
 
 [[exempt]]
 name = "citation / explain"
+in = "lemonfiber/spec"
 why = "explains a citation refusal in a comment; the refusal is spec-check's"
 
 [[exempt]]
 name = "explain / explain"
+in = "lemonfiber/spec"
 why = "explains a squash-message refusal in a comment, in spec's own runs; the refusal is squash-message's"
 
 [[exempt]]
@@ -44,34 +54,49 @@ why = "the relay's job, which runs on every pull request event so the verdict fo
 
 [[exempt]]
 name = "alerts"
+in = "lemonfiber"
+sometimes = true
 why = "the CodeQL alerts caller's own name, reported skipped where its run was cancelled before the job started; `alerts / alerts` is the verdict"
 
 [[exempt]]
 name = "dco / explain"
+in = "lemonfiber/spec"
 why = "explains a sign-off refusal in a comment; the refusal is dco's"
 
 [[exempt]]
 name = "mirror / explain"
+in = "lemonfiber/spec"
 why = "tells a first-time contributor where a mirrored page is edited, in a comment"
 
 [[exempt]]
 name = "status / explain"
+in = "lemonfiber/spec"
 why = "shows the tracker state of the goals a pull request cites, in a comment"
 
 [[exempt]]
+name = "tell-merged"
+in = "lemonfiber/spec"
+why = "tells the maintainers of a merged pull request that changed the goals; on an open one it reports skipped"
+
+[[exempt]]
 name = "summary"
+in = "lemonfiber/spec"
 why = "reads which goals a merged pull request moved, for the maintainer channel; it runs after the merge and judges nothing"
 
 [[exempt]]
 name = "told"
+in = "lemonfiber/spec"
 why = "posts an outcome to Discord; the outcome is decided by the job it follows"
 
 [[exempt]]
 name = "cancel"
+in = "lemonfiber/spec"
+sometimes = true
 why = "cancels a pull request's runs on the heads a push replaced, and judges nothing"
 
 [[exempt]]
 name = "record the proven tree"
+in = "lemonfiber/lemonfiber-native"
 why = "records that the gates passed on a tree so a later run can skip them; the gates are the verdict"
 
 # Scope jobs. Each reads which files a pull request changed and tells the jobs
@@ -90,6 +115,7 @@ why = "always reported skipped on a pull request, where it judges nothing"
 
 [[exempt]]
 name = "sonar-gate / not-a-pull-request"
+in = "lemonfiber/lemonfiber-web"
 why = "always reported skipped on a pull request, where it judges nothing"
 
 # Per-shard legs whose aggregate is already required. Naming a leg would also
@@ -97,10 +123,12 @@ why = "always reported skipped on a pull request, where it judges nothing"
 # renamed shard silently drops the gate.
 [[exempt]]
 prefix = "mutation ("
+in = "lemonfiber"
 why = "per-module legs of a run-time matrix; the aggregate `mutation testing` is required"
 
 [[exempt]]
 name = "mutation"
+in = "lemonfiber/lemonfiber-native"
 why = "a mutation job reported bare where it did not run: the run-time matrix with no shards, whose aggregate `mutation testing` is required, or the caller of nightworksio/php-mutation-gate's workflow skipped behind failed tests, which `tests and coverage` already refuses"
 
 # The jobs of nightworksio/php-mutation-gate's reusable workflow beside its
@@ -110,40 +138,49 @@ why = "a mutation job reported bare where it did not run: the run-time matrix wi
 # or publish, and each one's failure reaches the verdict.
 [[exempt]]
 name = "mutation / fetch"
+in = "lemonfiber/sdk-php"
 why = "reads the default branch's proof ledger, which only saves work; it is skipped where no store is named, and the verdict judges with or without it"
 
 [[exempt]]
 name = "mutation / plan"
+in = "lemonfiber/sdk-php"
 why = "plans the shards; a plan that fails makes `mutation / verdict` cannot-judge, which fails"
 
 [[exempt]]
 prefix = "mutation / shard "
+in = "lemonfiber/sdk-php"
 why = "per-shard legs of a run-time matrix; `mutation / verdict` judges every shard and fails on one that left no result"
 
 [[exempt]]
 name = "mutation / survivors"
+in = "lemonfiber/sdk-php"
 why = "re-runs the last run's survivors beside the shards; `mutation / verdict` judges its result"
 
 [[exempt]]
 name = "mutation / deliver plan"
+in = "lemonfiber/sdk-php"
 why = "posts the pull request comment's planned state, and judges nothing"
 
 [[exempt]]
 name = "mutation / deliver survivors"
+in = "lemonfiber/sdk-php"
 why = "posts the comment's survivors re-checked state, and judges nothing"
 
 [[exempt]]
 name = "mutation / deliver"
+in = "lemonfiber/sdk-php"
 why = "posts the verdict's comment and, on the default branch, writes the ledger; the verdict is `mutation / verdict`'s"
 
 [[exempt]]
 name = "mutation / publish"
+in = "lemonfiber/sdk-php"
 why = "writes the badge and the trend on the default branch, and is skipped on a pull request"
 
 # Jobs that run on a schedule or by hand, and report skipped on every pull
 # request. Required, one would pass every pull request without judging any.
 [[exempt]]
 name = "fuzz"
+in = "lemonfiber/lemonfiber"
 why = "the long run, on the schedule and by hand only; on a pull request it reports skipped, and `smoke` is the pull request's fuzzing verdict"
 
 # The Dependabot app's own check run. It posts on some pull requests and not
@@ -151,38 +188,29 @@ why = "the long run, on the schedule and by hand only; on a pull request it repo
 # would hold a branch on a check that may never report.
 [[exempt]]
 name = ".github/dependabot.yml"
+sometimes = true
 why = "the Dependabot app's own check run, which posts on some pull requests only and can stay queued, so it cannot be required"
-
-# Freshness of a vendored client. Each asks whether what a repository pins is
-# still the newest thing its upstream has, and reads the upstream's head rather
-# than anything the pull request changed, so as a requirement it would gate every
-# change on a fact none of them can affect. The bump bots open the pull request
-# that takes the new upstream, and that pull request answers the question by
-# passing every other required check on the new pin.
-[[exempt]]
-name = "sdk-drift"
-why = "reads the upstream SDK's head, not the change; the bump pull request answers it"
 
 # Push- and release-triggered jobs. They are not pull-request gates: they run
 # after a merge or on a tag, so on a pull request there is nothing to require.
 [[exempt]]
-name = "deploy"
-why = "publishes the built site after a merge to main"
-
-[[exempt]]
 name = "announce"
+in = "lemonfiber/lemonfiber"
 why = "posts a release after a tag"
 
 [[exempt]]
 name = "host"
+in = "lemonfiber/lemonfiber"
 why = "publishes to the hosting target after a merge"
 
 [[exempt]]
 name = "build-global-artifacts"
+in = "lemonfiber/lemonfiber"
 why = "builds release artifacts on a tag"
 
 [[exempt]]
 prefix = "build-local-artifacts ("
+in = "lemonfiber/lemonfiber"
 why = "release artifact legs, named from an unexpanded matrix expression"
 
 # The advanced-security app's own results check, which concludes `neutral`
@@ -197,22 +225,22 @@ why = "the results check concludes neutral, not success, so requiring it deadloc
 # the bare job name rather than `<caller> / <job>`.
 [[exempt]]
 name = "comment"
+in = "lemonfiber/spec"
 why = "posts the spec references a pull request touches; spec-references' reporting half"
 
 [[exempt]]
 name = "detect"
+in = "lemonfiber/spec"
 why = "decides whether a surprising check needs explaining, and posts the explanation"
 
 [[exempt]]
 name = "label"
+in = "lemonfiber/spec"
 why = "applies labels from a path map; it decides nothing about the change"
 
 [[exempt]]
-name = "notify"
-why = "posts a run's outcome to Discord; the outcome is decided elsewhere"
-
-[[exempt]]
 name = "toggle"
+in = "lemonfiber/spec"
 why = "moves the awaiting-maintainer label, and judges nothing"
 
 # SonarCloud's own app status, which is not the gate. The blocking job is the
@@ -224,3 +252,32 @@ why = "moves the awaiting-maintainer label, and judges nothing"
 [[exempt]]
 name = "SonarCloud Code Analysis"
 why = "the analysis app's own status, which does not post on every pull request; the gate is `gate / gate`"
+
+# The same app's findings, which it uploads to code scanning and which GitHub reports
+# as a check of its own. Like the status above, it is not reported on every pull request.
+[[exempt]]
+name = "SonarCloud"
+in = "lemonfiber-plugins"
+why = "the analysis app's findings in code scanning, which are not reported on every pull request; the gate is `gate / gate`"
+
+# Jobs of workflows that `on.pull_request.paths` starts. On a pull request changing
+# none of those paths they report nothing at all, and a required check that never
+# reports holds the branch for ever.
+[[exempt]]
+prefix = "images / "
+in = "lemonfiber-plugins"
+sometimes = true
+why = "`nested-image` builds, and on main publishes, the images under `images/`, and starts only where a pull request changes them"
+
+[[exempt]]
+name = "check"
+in = "lemonfiber/.github"
+sometimes = true
+why = "`herald-check` tries herald's configuration, and starts only where a pull request changes herald/ or its workflows"
+
+# Repositories nothing was ever pushed to. One holds no `main`, so there is nothing to
+# protect and no pull request can be opened on it. The entry is refused from the first
+# branch on, when protection is owed.
+[[empty]]
+repository = "lemonfiber-plugins/recorded-trash-guides"
+why = "set aside for one TRaSH-Guides snapshot shared by the plugins' recordings, and holds no commit"

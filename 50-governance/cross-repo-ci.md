@@ -640,24 +640,20 @@ form that admission takes in a repository that has to defer it, and a deferral
 recorded under it names the work it waits on — which is now landed, so those are
 the deferrals to review rather than to renew.
 
-### Freshness of a vendored client reports, and the bump pull request judges
+### Freshness of a vendored client is required too
 
 A repository can hold more than one check of this shape: *is what we pin still
-what they have?* `workflow-pins` asks it of the shared workflows and is required
-where it runs. `sdk-drift` and `contract-drift` ask it of a vendored client, and
-run on every pull request without being required (`70-operations/required-checks.toml`).
+what they have?* `workflow-pins` asks it of the shared workflows. `sdk-drift` and
+`contract-drift` ask it of a vendored client, through `upstream-drift`, and are
+required on the default branch of every repository that runs them (**Q-R68**).
 
-The difference is what moves. The shared workflows change when this repository
-releases them, and their pin wave is one pull request per repository. A vendored
-client's upstream moves on every merge there, and the check reads the upstream's
-head rather than anything the pull request changed. Required, it would gate every
-change downstream on a fact none of them can affect.
-
-So the question is answered where it belongs. When an upstream moves, its bump
-bot opens the pull request that takes the new pin, and that pull request passes
-or fails on every other required check run against the new client. A red drift
-check on any other pull request says the pin is behind; it does not stop the
-change.
+A vendored client's upstream moves on every merge there, and the check reads the
+upstream's head rather than anything the pull request changed. What keeps it from
+gating every change downstream on somebody else's merge is the window: a commit
+not taken is a warning for its first 24 hours on the upstream's `main`, and a
+refusal after. Within it, the bump bot opens the pull request that takes the new
+pin, and that pull request passes or fails on every required check run against
+the new client.
 
 ## Related
 
