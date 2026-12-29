@@ -262,7 +262,7 @@ Per connection:
 | Two \*arrs claiming the same root folder | Refuse and explain — this causes import conflicts later. |
 | Service upgraded with a changed API | Detect the version and report unsupported rather than writing something malformed. |
 | Seed interrupted partway | Safe. Each connection is independent; re-running completes the rest. |
-| Native-mode Jellyfin | Wire via its host address; verify reachability first and report clearly if unreachable. |
+| A media server lemonfiber does not run | Wire it once the operator connected it ([somebody's own media server](../../../20-architecture/somebodys-own-media-server.md)). |
 
 ## Acceptance criteria
 

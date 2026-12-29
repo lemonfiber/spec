@@ -162,8 +162,6 @@ EXEMPT_FROM_A_VERSION = {
     "ARCH-R22": "restates D9-R5",
     "ARCH-R24": "principle",
     "ARCH-R26": "restates D1-R4, D1-R5, C9-R3",
-    "ARCH-R29": "restates A2-R7",
-    "ARCH-R31": "restates A2-R7",
     "ARCH-R32": "restates B8-R2, B8-R3",
     "ARCH-R33": "restates A2-R6",
     "ARCH-R37": "principle",

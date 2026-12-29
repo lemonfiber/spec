@@ -124,10 +124,10 @@ lemonfiber answers it with a fence rather than a check (`ARCH-R363`):
   container until the kernel refuses what the fence refuses (`ARCH-R363`). A fence that
   restarts alone leaves the service in a network that went away, where nothing passes in
   or out.
-- **Where no fence can be written, the service does not start.** A service lemonfiber does
-  not write a Compose entry for, such as a `host_managed` one, or an engine whose
-  containers cannot hold nftables rules, is refused at start. The refusal names the service
-  and says why. Starting it unfenced is never the fallback.
+- **Where no fence can be written, the service does not start.** A service lemonfiber
+  does not write a Compose entry for, or an engine whose containers cannot hold nftables
+  rules, is refused at start. The refusal names the service and says why. Starting it
+  unfenced is never the fallback.
 - **The engine is asked before anything changes.** An `up`, a `switch` or a start at boot
   that would run a fenced service asks first whether the engine's containers hold the
   rules. Where they do not, a start that would install a part, or that would leave out a

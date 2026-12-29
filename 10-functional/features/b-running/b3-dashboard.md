@@ -118,7 +118,7 @@ question.
 | No downloads active | Say "no active transfers", not an empty box. Absence of data is information. |
 | Very large queue | Show the top *n* by relevance with a total count. Never attempt to render thousands of rows. |
 | VPN not configured | Omit the VPN panel entirely rather than showing a permanently red one. |
-| Native-mode Jellyfin | Show it, marked host-managed, with health if reachable. |
+| A media server lemonfiber does not run | Show it as the operator's own, with its address and whether it answers (`B2-R15`). |
 | Data unchanged between refreshes | Don't redraw unnecessarily; avoid flicker. |
 | Very long service or release names | Truncate with an unambiguous marker; full value available on focus. |
 | Running over SSH on a slow link | Reduce refresh rate rather than saturating the connection. |

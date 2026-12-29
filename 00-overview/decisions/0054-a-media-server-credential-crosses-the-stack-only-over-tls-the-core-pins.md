@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-10-27
+**Amended by:** [ADR-0073](0073-somebodys-own-media-server-is-connected-never-run.md): on a server lemonfiber does not run, the line that stands in its place serves the internal port; its own stretch to that server has a rule of its own (`ARCH-R1065`).
 **Decided:** 2026-10-27, by the maintainer, Wessel Verheij:
 
 - the filler of `identity.source` serves an internal TLS port with a certificate the core

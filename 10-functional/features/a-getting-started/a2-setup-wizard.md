@@ -44,8 +44,7 @@ A question is asked only if all three hold:
 3. The operator can plausibly answer it.
 
 This is why timezone and the house's locale are *detected and confirmed* rather than asked, why
-PUID/PGID is asked **only on native Linux** (elsewhere it's meaningless), and
-why native-mode Jellyfin is offered only on platforms where it buys something.
+PUID/PGID is asked **only on native Linux** (elsewhere it's meaningless).
 A question the operator can't answer is not thoroughness; it's abdication.
 
 ### Steps
@@ -60,7 +59,7 @@ A question the operator can't answer is not thoroughness; it's abdication.
 | 6 | Data location | Proposes a default; **empirically tests hardlinks** ([C5](../c-trust/c5-storage.md)) |
 | 7 | Credentials | [A3](a3-credential-validation.md) — validated as entered |
 | 8 | Quality preference | [D2](../d-content/d2-quality-presets.md) — plain language, not custom formats |
-| 9 | Library serving | Whether to run Jellyfin; if so, [mode](../../../00-overview/decisions/0007-dual-mode-jellyfin.md) |
+| 9 | Library serving | Whether to run Jellyfin |
 | 10 | Household | Whether others will use it; drives [D6](../d-content/d6-household-identity.md) |
 | 11 | In the background | Whether to bring the stack back after a restart ([B8](../b-running/b8-autostart.md)), and whether to keep watch ([B10](../b-running/b10-hosting.md)); both no beforehand |
 | 12 | Review | Complete summary. **Nothing has touched disk yet.** |
@@ -204,7 +203,7 @@ resume, roll back, or start over.
 | **A2-R4** | Progress MUST survive quitting, and the wizard MUST resume at the step reached. |
 | **A2-R5** | lemonfiber MUST NOT ask any question whose answer it can reliably detect. |
 | **A2-R6** | PUID/PGID MUST be requested only where file ownership is user-visible (native Linux Docker). |
-| **A2-R7** | Native Jellyfin mode MUST be offered only on platforms where it enables hardware transcoding. |
+| **A2-R7** | *Withdrawn: a media server the operator runs may be connected on every platform ([ADR-0073](../../../00-overview/decisions/0073-somebodys-own-media-server-is-connected-never-run.md)). The number is not reused.* |
 | **A2-R8** | Hardlink capability MUST be tested empirically, never inferred from filesystem name. |
 | **A2-R9** | "Docker absent" and "Docker present but unreachable" MUST produce distinct messages and remedies. |
 | **A2-R10** | An interrupted apply MUST be detected on next run and MUST offer resume, roll back, or start over. |

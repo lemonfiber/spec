@@ -66,9 +66,7 @@ household member watching on a device that can't direct-play 4K HDR will hit
 CPU-bound transcoding — which on Docker for macOS or Windows means it will not
 work well.
 
-lemonfiber knows the platform and the Jellyfin mode
-([ADR-0007](../../../00-overview/decisions/0007-dual-mode-jellyfin.md)), so it can
-say this *before* the choice rather than after the complaints.
+lemonfiber knows the platform, so it can say this *before* the choice rather than after the complaints.
 
 ### Per-type overrides, without leaving plain language
 
@@ -163,5 +161,4 @@ choices that could not be read is told apart from there being none (`N8-R9`).
 - [D1 Service auto-wiring](d1-seed.md) — Recyclarr wiring
 - [C9 Drift detection](../c-trust/c9-drift.md) — protecting hand-tuned profiles
 - [D5 Disk space](d5-disk-space.md) — the storage consequence
-- [ADR-0007 Dual-mode Jellyfin](../../../00-overview/decisions/0007-dual-mode-jellyfin.md)
 - [G2 Plain-language layer](../g-ux/g2-plain-language.md)

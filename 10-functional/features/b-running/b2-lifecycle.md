@@ -219,7 +219,7 @@ Per form: `inactive`, `partial` (some services healthy), `active` (all healthy),
 | The start command itself fails | Read every addressed service and its dependencies once, and report each one's state; never report that no service fell short. |
 | Stopping a shared service | Refuse if another active form requires it; name that form. |
 | Gluetun stopped while qBittorrent runs | Stop qBittorrent first. Ordering within the `torrent` profile is enforced. |
-| Restart requested for a native-mode Jellyfin | Report that it's host-managed and print the platform-specific command; do not attempt to control the OS service manager. |
+| Restart requested for a media server lemonfiber does not run | Say that it is the operator's own, and leave it as it is (`B2-R15`). |
 | Operation issued while another is in progress | Serialise. Report that an operation is running rather than racing. |
 | Asked how long a disturbance will last, with no bound to give | Say it is open-ended and what it is waiting on. Do not produce a figure nothing measured. |
 | Disk full at start | Detect and report as a disk problem, not a container failure — the remedies are entirely different. |
@@ -242,7 +242,7 @@ Per form: `inactive`, `partial` (some services healthy), `active` (all healthy),
 | **B2-R12** | Missing images MUST be pulled with visible progress rather than producing an error. |
 | **B2-R13** | Stopping with active downloads MUST report them and offer to wait. |
 | **B2-R14** | Concurrent lifecycle operations MUST be serialised, not raced. |
-| **B2-R15** | Native-mode Jellyfin MUST report as host-managed and MUST NOT be started or stopped by lemonfiber. |
+| **B2-R15** | A media server lemonfiber does not run MUST report as the operator's own, with its address and whether it answers, and MUST NOT be started, stopped, restarted or updated by lemonfiber. |
 | **B2-R16** | Every operation MUST state, before it acts, whether the disturbance it causes is bounded — naming that bound — or open-ended, and MUST NOT leave a surface to estimate it. |
 | **B2-R17** | The status reading's `disturbs` MUST carry an entry for fetching a form's images, stating that fetch as open-ended and naming what it waits on as the images coming down the line, so that a surface can say before a fetch that it may take long and use a lot of the line without estimating either (`B2-R16`, `N2-R24`). |
 | **B2-R18** | The lines the container engine writes while pulling images MUST reach the web API's event stream as `pull` events, for a fetch and for a start that pulls, as they reach a terminal (`B2-R12`, `N2-R24`). |

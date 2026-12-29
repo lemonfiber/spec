@@ -23,7 +23,7 @@ that revisiting the decision later starts from evidence rather than from scratch
 | [0002](0002-profiles-and-forms.md) | Profiles are facts; forms are intent | Accepted |
 | [0003](0003-rust-ratatui-for-cli.md) | Rust + Ratatui for the CLI/TUI | Accepted |
 | [0006](0006-single-data-mount.md) | One `/data` mount, subdirectories beneath | Accepted |
-| [0007](0007-dual-mode-jellyfin.md) | Jellyfin supports both Docker and native | Accepted |
+| [0007](0007-dual-mode-jellyfin.md) | Jellyfin supports both Docker and native | Superseded by [0073](0073-somebodys-own-media-server-is-connected-never-run.md) |
 | [0008](0008-hybrid-docker-access.md) | Compose CLI for writes, Docker API for reads | Accepted |
 | [0009](0009-action-pinning.md) | Pin every action to a SHA, including our own reusables | Accepted |
 | [0010](0010-engine-abstraction-for-v2.md) | A container engine is a v2 detail, not a v1 assumption | Proposed |
@@ -85,6 +85,7 @@ that revisiting the decision later starts from evidence rather than from scratch
 | [0070](0070-code-that-is-not-about-a-media-stack-comes-from-lunarlight.md) | Code that is not about a media stack comes from Lunarlight | Accepted |
 | [0071](0071-one-generator-reads-openapi-for-every-sdk.md) | One generator reads OpenAPI for every SDK | Accepted |
 | [0072](0072-the-personal-link-opens-an-invited-account.md) | The personal link opens an invited account, and its name alone opens nothing | Accepted |
+| [0073](0073-somebodys-own-media-server-is-connected-never-run.md) | Somebody's own media server is connected, never run | Accepted |
 
 > **Not here:** licensing. It's a project-governance choice, not an
 > architectural one — no component's design depends on it. See
