@@ -138,6 +138,14 @@ class TheGate(History):
         self.words(OLD, page="10-functional/b2.md")
         self.assertEqual(self.gate()[0], 0)
 
+    def test_a_row_that_is_not_done_is_unmet_and_not_called_stale(self):
+        self.tracker(state="partial")
+        self.words(NEW)
+        code, said = self.gate()
+        self.assertEqual(code, 1)
+        self.assertIn("1 goal(s) unmet: B1-R4", said)
+        self.assertNotIn("before its words changed", said)
+
     def test_a_shallow_specification_is_refused(self):
         self.tracker()
         self.words(NEW)

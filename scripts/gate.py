@@ -353,6 +353,24 @@ def judge(
     return manifest, list(repos), results, faults, stale, refused
 
 
+def say_what_refuses(unmet: list[str], faults: list[str], stale: list[str], refused: bool) -> None:
+    """Each fault and each done older than its words, then what keeps the version from
+    being released."""
+    for fault in faults:
+        print(f"::error::{fault}")
+    for one in stale:
+        print(f"::error::{one}" if refused else f"stale: {one}")
+    if unmet:
+        print(f"\n::error::not releasable — {len(unmet)} goal(s) unmet: {', '.join(unmet)}")
+    if faults:
+        print(
+            f"\n::error::not releasable — {len(faults)} tracker row(s) name a commit "
+            "no searched history holds"
+        )
+    if stale and refused:
+        print(f"\n::error::not releasable — {len(stale)} done row(s) older than their words")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", required=True)
@@ -389,19 +407,7 @@ def main() -> int:
         return 0 if releasable else 1
 
     render_human(manifest.name, searched, results)
-    for fault in faults:
-        print(f"::error::{fault}")
-    for one in stale:
-        print(f"::error::{one}" if refused else f"stale: {one}")
-    if unmet:
-        print(f"\n::error::not releasable — {len(unmet)} goal(s) unmet: {', '.join(unmet)}")
-    if faults:
-        print(
-            f"\n::error::not releasable — {len(faults)} tracker row(s) name a commit "
-            "no searched history holds"
-        )
-    if stale and refused:
-        print(f"\n::error::not releasable — {len(stale)} done row(s) older than their words")
+    say_what_refuses(unmet, faults, stale, refused)
     if not releasable:
         return 1
     print("\ngate: releasable — every goal satisfied.")
