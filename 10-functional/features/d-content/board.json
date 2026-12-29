@@ -54,9 +54,9 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.18.0",
-      "milestones": ["M4", "M14"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M4", "M14", "M11"],
       "milestone": "M4",
       "priority": null,
       "labels": ["ux"],
@@ -64,6 +64,7 @@
       "relates": ["A2", "C7", "D6", "D9", "G6"],
       "versions": [
         {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.4.0", "status": "released"}
       ],
       "path": "d-content/d3-first-content.md"
@@ -75,7 +76,7 @@
       "audience": "household",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
+      "maturity": "building",
       "shipped": null,
       "milestones": ["M8", "M16", "M11"],
       "milestone": "M8",

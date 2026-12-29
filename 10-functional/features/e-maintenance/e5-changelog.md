@@ -132,7 +132,7 @@ nothing at all and reads as *no news*.
 | **E5-R11** | When the generated changelog and the release tags disagree, the changelog MUST be flagged stale and MUST NOT be presented as current. |
 | **E5-R12** | A requirement withdrawn after it shipped MUST retain its historical entry; the withdrawal MUST be recorded, not erased. |
 | **E5-R13** | Generating and showing the changelog MUST each be reachable non-interactively. |
-| **E5-R14** | A commit MAY carry `Notice:` trailers, each one paragraph for somebody who has to do or avoid something because of the release. The release's record MUST hold every one in the order the commits were made, apart from the entries. The release page MUST show them above every entry, and so MUST each flow that shows what a release changed (`E5-R6`). A release whose commits carry none MUST read as it does without this rule. |
+| **E5-R14** | A commit MAY carry `Notice:` trailers, each one paragraph for somebody who has to do or avoid something because of the release. The release's record MUST hold every one in the order the commits were made, apart from the entries, save one that no longer holds by the time of the release, which the core's own list of those leaves out, with why. The release page MUST show them above every entry, and so MUST each flow that shows what a release changed (`E5-R6`). A release whose commits carry none MUST read as it does without this rule. |
 
 ## Related
 

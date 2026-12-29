@@ -5,8 +5,7 @@ kind: feature
 area: C
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.19.2
+maturity: building
 labels: [vpn, network, verification]
 requires: [B5]
 relates: [A3, B8, C1]
@@ -113,6 +112,13 @@ failure:
 Where the tunnel is up but no port was granted on a port-forwarding provider,
 that provider's trap is named as the first candidate cause.
 
+### Nothing goes past the tunnel, whoever starts it
+
+Finding a leak is too late: by then the address is out. So a program behind the VPN has
+no way out but the tunnel from the first moment its container runs. That does not depend
+on lemonfiber starting things in the right order, because after a power cut or an update
+the container engine starts them itself, all at once (`C2-R22`).
+
 ### Killswitch verification is opt-in and honestly reported
 
 The only way to prove a killswitch works is to break the tunnel and confirm
@@ -171,6 +177,7 @@ bought a product without that feature.
 | Multiple IP-echo sources disagree | Prefer agreement of two; report inconsistency rather than picking one. |
 | Gluetun healthy but qBittorrent not sharing its namespace | This is the misconfiguration the check exists to catch. Report as `leaking` with the network mode named. |
 | The guard was started again under the download client | The client has no network until it is started again. Nothing leaks. The next start does it, and the doctor names it until then (`ARCH-R1013`). |
+| The machine or the container engine restarts and the VPN is slow to come up | The download client runs without a connection until the tunnel is up. Nothing leaves from the household's own address (`C2-R22`). |
 
 ## Acceptance criteria
 
@@ -197,6 +204,7 @@ bought a product without that feature.
 | **C2-R13** | Where the VPN is unconfigured by acknowledged choice, lemonfiber MUST NOT repeat the warning on every run. |
 | **C2-R14** | Disagreement between IP-echo sources MUST be reported rather than resolved arbitrarily. |
 | **C2-R21** | Where the operator chose torrents without a VPN, the torrent download client MUST run on its own network, no VPN service MUST be installed or started for it, and the tunnel, egress, killswitch and port-forwarding checks MUST NOT apply: the VPN reports `not-configured`. |
+| **C2-R22** | A service that runs in the VPN's network MUST NOT reach anything outside the household's network other than through the tunnel, at any moment: before the tunnel is up, while it is up, after it dropped and while it comes back. This MUST hold whoever started its container: lemonfiber, the container engine after a restart of its own or a crash of a container, or the machine as it boots; and MUST hold without a lemonfiber process running. It MUST hold for every program in that network, over IPv4 and IPv6 and for the names it looks up, the VPN's own traffic to its provider and what the VPN needs to look up to reach it excepted. A connection that began outside the tunnel MUST NOT carry anything once the tunnel is refused to it or comes up. Where this cannot be held on a machine, the service MUST NOT run there, and lemonfiber MUST say which service and why. |
 
 ## Related
 

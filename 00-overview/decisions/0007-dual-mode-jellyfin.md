@@ -3,6 +3,8 @@
 **Status:** Accepted
 **Date:** 2026-07-24
 
+**Amended** 2026-12-29 by [ARCH-R342](../../20-architecture/contracts/plugin-manifest.md): a value under `JELLYFIN_MODE` is neither moved nor read. The user's rule of 2026-12-28: before 1.0 nothing is kept for an earlier release.
+
 ## Context
 
 Jellyfin transcodes when a client can't direct-play a file. Hardware

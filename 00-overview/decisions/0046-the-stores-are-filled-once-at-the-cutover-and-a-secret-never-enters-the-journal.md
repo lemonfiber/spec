@@ -28,6 +28,8 @@
 
 **Amended** by `ARCH-R342`: the credential names an assembled part keeps are named for the capability each reaches, not the service's id.
 
+**Amended** 2026-12-29 by [ARCH-R249](../../20-architecture/contracts/plugin-manifest.md) and `ARCH-R276`: no run files the environment file's values into the stores, and a journal an earlier release wrote is not rewritten. The user's rule of 2026-12-28: before 1.0 nothing is kept for an earlier release.
+
 **Supersedes in part** [ADR-0043](0043-the-core-writes-every-compose-entry-from-one-typed-service-model.md):
 the last sentence of §7, when the stack's environment file is read: once, at the first run
 of the release that stops reading the static Compose files, rather than at each part's move

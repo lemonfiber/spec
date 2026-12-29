@@ -5,7 +5,7 @@ kind: feature
 area: D
 audience: household
 status: accepted
-maturity: built
+maturity: building
 labels: [household]
 relates: [D1, D6, D7, D8, D11, G6]
 ---
@@ -161,6 +161,7 @@ Per request:
 | **D4-R10** | A request for something already requested MUST NOT create a second request, and the person asking MUST be told it is already on its way. |
 | **D4-R11** | Partial series requests MUST be supported without re-acquiring existing content. |
 | **D4-R12** | A library scan MUST complete before a request is reported available. |
+| **D4-R29** | A request service lemonfiber sets up MUST learn by itself of what the media server holds, what was there before anybody asked for anything included. A member MUST NOT be told that something has arrived which was there before anybody asked for it; and whoever asked for something MUST be told once it is there. The seed MUST call `follow_arrivals` (`ARCH-R1051`) once the request service reaches its media server, again once the household has moved to another, and on every later seed, naming as lemonfiber's own only the targets that stand at the request gate's route for their medium: the core registers none anywhere else. Where the answer names anything else it switched on, the seed MUST take that into its own answer and MUST call once more with those names as `heard`, and a second call that fails MUST NOT fail the seed. That gate stands in every form of the stack that has a request service, whichever media server the household watches from; where the operator took it away, the core registers no target, and the seed says that nothing the household asks for is sent on. What was left as it was MUST be said, naming it and why. |
 | **D4-R13** | Content a requester lacks permission for MUST NOT be offered. |
 | **D4-R14** | Repeated fulfilment failure MUST stop retrying silently and MUST notify both requester and operator. |
 | **D4-R15** | A member's search, and every list of titles offered to a member to ask for, MUST be answered by the core under that member's limits, and MUST NOT offer a title the member may not watch or ask for (`D8-R8`, `D8-R9`). Each title MUST say whether it is here, already asked for, or may be asked for (`D4-R5`, `D4-R10`). |

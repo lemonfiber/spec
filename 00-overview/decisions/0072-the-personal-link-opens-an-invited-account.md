@@ -72,6 +72,7 @@ where the person chooses their password or declines.**
 | **The code works on the page only** | It would be no use on a television before a phone was used, which is what it is for. |
 | **Serve the page with a certificate of the stack's own** | The browser warns that the site is not safe, and the person learns to click past it (`C6-R7`). The password it protects crosses the same network readable at the next sign-in at the media server. |
 | **Encrypt the password in the page with script** | It stops a listener and not somebody who can change the page, and the next sign-in shows the password all the same. |
+| **An administrator's reset through the personal link** | The page would let whoever holds the link become an administrator, and the service that serves it touches no administrator's account except to lift a lock. |
 
 ## Consequences
 
@@ -94,6 +95,9 @@ where the person chooses their password or declines.**
   the operator sees when.
 - On Emby an account stands open between the call that makes it and the one that gives
   it its password. Somebody signed in in between is signed out by the second.
+- An administrator's new password is shown to the operator, who passes it on. On
+  Jellyfin the account is no administrator while it is reset; a reset cut off half-way
+  leaves it so until the same command runs again, which gives the right back.
 
 ### Neutral
 

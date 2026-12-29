@@ -23,7 +23,7 @@ DATABASE_URL          = { secret = "db-password", within = "postgres://trackarr:
 | Value | Written as |
 |-------|------------|
 | A string, an integer or a boolean | A constant: the value exactly as declared |
-| `{ setting = "<name>", default = <constant> }`, with `reached_at` where it holds the addresses the service answers at, `recorded_with` where only the operator holds it, `was` where an earlier release kept it in the stack's environment file, `one_of` where the service accepts only some values and `needs` where it is read only beside other settings' values | The operator's value for that setting, or the default where none is recorded; nothing where its `needs` are not met |
+| `{ setting = "<name>", default = <constant> }`, with `reached_at` where it holds the addresses the service answers at, `recorded_with` where only the operator holds it, `one_of` where the service accepts only some values and `needs` where it is read only beside other settings' values | The operator's value for that setting, or the default where none is recorded; nothing where its `needs` are not met |
 | `{ url_of = "<capability>" }`, with `files` and `native` where needed | `http://<service>:<port>`: the service the ask reaches, at the port it `listens` on |
 | `{ secret = "<name>" }`, with `within` where the service reads it inside a URL | The value of the `[[secret]]` the manifest declares by that name, or the URL `within` names with that value in place of `{secret}`, in a file of the service's own and never in the project |
 
@@ -202,56 +202,44 @@ provider move at once; `settings clear` takes several the same way (`ARCH-R350`)
 **A service waits for what it needs, and says so.** A reference that declares
 `recorded_with` names a value only the operator holds and the service needs to start
 (`ARCH-R336`). Where its `needs` are met and no operator value is recorded, or where a
-setting the service reads holds a value outside its choices, such as one filed from an
-earlier release's environment file, lemonfiber writes the rest of the project and does
-not start that service, any service that runs through it, or any declared `with` it
-(`ARCH-R979`). Status, the doctor and each
-rehearsal of an install, an update or a settings change name the service and each
-setting or secret it waits for, never by value, with the choices where it has them; the
-act that gives the last of them starts it where a form holding it is running, and the next
-start of such a form starts it otherwise (`ARCH-R351`, `ARCH-R980`). A settings change never
-starts a part the bundle installs that this machine has not installed: the install an `up`
-offers is its only way in (`ARCH-R298`). So a guard with no provider
-waits, named, rather than restarting in a loop. While it waits it fills nothing: no
-service asking for a capability it provides is offered it, nothing asks it over a
-contract, and no connection names it as unfilled or unreached; the act that starts it
-offers it as any other filler (`ARCH-R926`). So Trackarr waits for its announce URL, named,
-and its adapter, declared `with` it, waits beside it: Trackarr is a source for nobody until the
-URL is given.
-An install or an update starts only what is not held back and asks only its proofs; the
-plugin is recorded with the held-back service's proofs owed, and whatever first starts it, the
-act that gives what it waits for or the next start of a form that holds it, asks them. One
-that does not hold is reported by that start, and the service is stopped again
-(`ARCH-R958`, `ARCH-R982`). So a guard installed before its provider is chosen is installed, waiting,
-rather than put back for a proof it could not answer.
-What that act came to outlasts its answer: status marks a service it stopped again with
-the proofs that did not hold, and one it could not stop with why; one left running that is
-then stopped is marked as stopped again, and a mark stays until those proofs hold, an
-update starts the service and every proof its new version states holds, or the service is
+setting the service reads holds a value outside its choices, lemonfiber writes the rest
+of the project and does not start that service, any service that runs through it, or any
+declared `with` it (`ARCH-R979`). Status, the doctor and each rehearsal of an install,
+an update or a settings change name the service and each setting or secret it waits for,
+never by value, with the choices where it has them; the act that gives the last of them
+starts it where a form holding it is running, and the next start of such a form starts
+it otherwise (`ARCH-R351`, `ARCH-R980`). A settings change never starts a part the
+bundle installs that this machine has not installed: the install an `up` offers is its
+only way in (`ARCH-R298`). So a guard with no provider waits, named, rather than
+restarting in a loop. While it waits it fills nothing: no service asking for a
+capability it provides is offered it, nothing asks it over a contract, and no connection
+names it as unfilled or unreached; the act that starts it offers it as any other filler
+(`ARCH-R926`). So Trackarr waits for its announce URL, named, and its adapter, declared
+`with` it, waits beside it: Trackarr is a source for nobody until the URL is given. An
+install or an update starts only what is not held back and asks only its proofs; the
+plugin is recorded with the held-back service's proofs owed, and whatever first starts
+it, the act that gives what it waits for or the next start of a form that holds it, asks
+them. One that does not hold is reported by that start, and the service is stopped again
+(`ARCH-R958`, `ARCH-R982`). So a guard installed before its provider is chosen is
+installed, waiting, rather than put back for a proof it could not answer. What that act
+came to outlasts its answer: status marks a service it stopped again with the proofs
+that did not hold, and one it could not stop with why; one left running that is then
+stopped is marked as stopped again, and a mark stays until those proofs hold, an update
+starts the service and every proof its new version states holds, or the service is
 removed (`ARCH-R976`). The proofs and the reason are the operator's alone: any other
-credential is told the service is marked and how it stands. A household member is told which of their own acts, such
-as playing or asking for something, is not working right now, and never which service
-(`ARCH-R977`).
+credential is told the service is marked and how it stands. A household member is told
+which of their own acts, such as playing or asking for something, is not working right
+now, and never which service (`ARCH-R977`).
 
 Settings live in the core's settings store, and the operator reads and changes them from
 the command line, the web surface and the companion's operator screens alike, through
 `lemonfiber settings` and [`GET /api/settings`](web-api.md#settings). Each change
 is journalled and regenerates the entries that read it. A secret lives in the secret
 store, never in the settings store (`ARCH-R248`). Neither is the stack's environment
-file: the first run of the release that stops reading the stack's static Compose files
-reads that file once, files every value the assembled parts and the published settings
-read from it under their setting or secret, journals each, and lemonfiber does not read
-the file for them again. A part's later move in place keeps those names (`ARCH-R273`),
-so it migrates nothing. The file stays the one `lemonfiber config` reads and writes, for
-lemonfiber's own keys such as `DATA_ROOT` and `PUID` (`ARCH-R249`).
-
-**A setting names the key it was.** That filing reads each value from the key the
-manifest names in its `was`, never from a list the core keeps: `{ setting =
-"gluetun:countries", default = "Netherlands", was = "VPN_COUNTRIES" }` is filed from
-`VPN_COUNTRIES`, and a [`[[secret]]`](plugin-manifest-secret.md#secret-and-override--declared-before-they-are-held)
-declares its `was` the same way. `was` is a variable's name, held to the rules a
-variable's name is, and two settings or secrets naming one key, across the stack and
-every installed plugin, are refused naming both (`ARCH-R337`).
+file: lemonfiber reads no value for an assembled part or a published setting from it. The
+file stays the one `lemonfiber config` reads and writes, for lemonfiber's own keys such as
+`DATA_ROOT` and `PUID` (`ARCH-R249`). A part's move in place keeps the names of its
+settings and secrets (`ARCH-R273`).
 
 **A URL is an ask.** `url_of` names a core capability, as an `[[ask]]` does, and is
 settled, shown and counted as one (`F14-R22` to `F14-R25`): the reading says what it

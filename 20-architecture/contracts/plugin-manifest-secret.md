@@ -114,11 +114,6 @@ A secret whose service writes no credential of its own, as one lemonfiber minted
 handed it, declares none and is carried as the credential lemonfiber recorded. `plugin record` and a proof mint a throwaway one for
 their own container, as they take a throwaway copy of its starting files.
 
-**`was` names the key an earlier release kept it under.** A secret the stack's environment
-file held before the stores did, as the egress guard's key was held under
-`WIREGUARD_PRIVATE_KEY`, declares that key, and the one filing that moves values into the
-stores reads it from there, never from a list the core keeps (`ARCH-R249`, [`ARCH-R337`](plugin-manifest-service-environment.md#environment--four-kinds-of-value)).
-
 **A credential that crosses is read where it is held.** One `F14-R18` or `F14-R20` lets
 cross is not copied into the secret store. lemonfiber reads it from the store that holds
 it each time it writes an entry naming it, so replacing it regenerates every entry that
@@ -146,12 +141,6 @@ password is `IDENTITY_SOURCE_ADMIN_PASSWORD` and an audiobook server's is
 `MEDIA_SERVE_AUDIOBOOKS_PASSWORD`. A plugin's own setting and secret names keep its id as
 their namespace (`gluetun:wireguard-key`), and so does what a third-party plugin's own
 services hold: the plugin chose that id, and it is the plugin's to keep.
-
-A stack an earlier release set up holds each under the service's id, `SONARR_API_KEY`.
-The first run of the release that names them by capability moves each to its name once,
-with a rotation's pending replacement beside it, journalled by both names and never by
-value, and reads the earlier name until it has; a grant recorded under an earlier name is
-rewritten with it (`ARCH-R342`).
 
 **A third-party plugin is granted what crosses to it.** A `[[secret]]` whose `of` names
 another service declares `for`, the capability one of the plugin's own services provides
@@ -204,9 +193,9 @@ credential it is; the seed reports its connection `not-granted`; and
 approve it, rehearsed and taking an offer as a revoke does. An update names, of what its
 asks would carry, only what no grant it holds covers, and is refused while any of it is
 neither approved nor declined; a grant for an ask the updated plugin no longer makes ends
-with the update. A grant an earlier release recorded holds no service: it is read as
-holding the one its secret's `of` names and written back so in the run that reads it, and
-where that service is gone it has ended (`ARCH-R923`).
+with the update. A grant recorded without the service whose credential it is counts as
+none: nothing crosses on it, and what it would have carried waits like any other
+(`ARCH-R923`).
 
 **What an ended grant leaves.** A grant ends when its plugin is removed, when the service
 whose credential it carries is removed or passed over, when it is revoked, and when the
@@ -263,18 +252,15 @@ it crosses: the plugin, the capability it is for and when it was approved, with 
 the operator enters, an administrator's password lemonfiber mints and a rotation's pending
 replacement are held in the secret store, under `INDEXER_APIKEY`, `USENET_PASS`, the name
 `ARCH-R342` gives the password, and that name followed by `_PENDING`, and never in the
-stack's environment file. The first run of the release that files the environment file
-files each it holds there into the store once (`ARCH-R276`).
+stack's environment file. One somebody writes into that file is moved into the store
+(`ARCH-R276`).
 
 **The journal holds a secret's keyed fingerprint, never its value.** A secret's change
 is journalled with the keyed fingerprint of the value before and after it, an
 HMAC-SHA256 under a random key only the secret store holds, made with the store and
 never journalled, shown or exported, so a journal that travels without the store says
 nothing about any value; never with the value, sealed or otherwise, and never with a
-fingerprint anybody without that key can compute. A journal an earlier release wrote
-has each credential's value or unkeyed fingerprint replaced by its keyed fingerprint the
-first time it is written again, where the value or the store's value it fingerprints is
-at hand, and otherwise by a mark no value matches. The secret store
+fingerprint anybody without that key can compute. The secret store
 keeps each secret's one previous value. Undoing the change restores it only while the
 values held still match the fingerprints the entry recorded; otherwise the undo says the
 secret must be replaced at the terminal, naming it (`ARCH-R276`).

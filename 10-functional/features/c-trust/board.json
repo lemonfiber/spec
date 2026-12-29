@@ -33,9 +33,9 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.19.2",
-      "milestones": ["M5", "M16"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M5", "M16", "M11"],
       "milestone": "M5",
       "priority": null,
       "labels": ["vpn", "network", "verification"],
@@ -43,6 +43,7 @@
       "relates": ["A3", "B8", "C1"],
       "versions": [
         {"version": "0.19.2", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.6.0", "status": "released"}
       ],
       "path": "c-trust/c2-vpn-verification.md"

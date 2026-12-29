@@ -132,6 +132,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `memory_mib` | integer | | The memory it expects to need, in MiB. An estimate, summed into a form's footprint (`B1-R18`) and never written as a limit. |
 | `mem_limit_mib` | integer | | The most memory the container may hold, in MiB, written as its limit. |
 | `needs_free_mib` | integer | | How much must be free, in MiB, on each disk its configuration directory and its `volume` mounts lie on, for it to start at all (`D5-R15`). |
+| `data` | table | | What it asks of data that is already there: `from` (✔), the oldest version whose data it takes, and `asked`, where one that runs says its version — see [`data`](#older-data--data) (`ARCH-R1047`). |
 | `network` | table | | `{ via = "<capability>" }`: it runs inside the network of the service that fills that capability, and has none of its own — see [`network.via`](plugin-manifest-service-network.md#inside-another-services-network--networkvia). `{ fenced = true }`: its own requests go to addresses others hand it, so it runs inside a fence that refuses every private address — see [`network.fenced`](plugin-manifest-service-network.md#fenced-from-every-private-address--networkfenced). `{ internal = true }`: it reaches the stack's own services and nothing else, so it runs inside a fence that refuses everything outside its own networks; `{ internal = { setting, description, on, off } }`: it does so while the operator holds that setting `on` (`ARCH-R995`) — see [`network.internal`](plugin-manifest-service-network.md#held-inside-the-stack--networkinternal). `{ fronted = true }`: only on an adapter speaking `network.egress-guard` that `fronts` the service holding the tunnel, which it then runs inside, with no network of its own — see [`network.fronted`](plugin-manifest-service-network.md#inside-the-guard-it-fronts--networkfronted). One of `via`, `fenced`, `internal` and `fronted`, never two. |
 | `joins` | array | | Other services of the same plugin, by id, that share one network with it which nothing else joins, with no route off the host: a database or a cache only its own plugin's services reach. A service it names is a joined sibling, which speaks, provides, asks and publishes nothing and has no network of its own — see [`joins`](#siblings-on-one-network--joins). |
 | `with` | string | | Another service of the same plugin, by id, that this one runs only beside: it starts only where that one starts, stops with it, and waits wherever that one waits, as a tracker that reads tables only its application creates runs with that application — see [`with`](#running-beside-another--with). |
@@ -154,6 +155,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `certificate` | table | | A self-signed certificate lemonfiber makes for the service and writes beneath its configuration directory before it first starts: `key` (✔) and `certificate` (✔), relative paths, and `names` (✔), the host names it is made out to — see [`certificate`](#certificate--one-lemonfiber-makes-for-it) (`ARCH-R356`). Not on a service that provides `stream.guard`, which the core makes one for already. |
 | `replaces` | string | | An id the [bundle reserves](bundle.md#the-reserved-register), or the plugin's own id where the bundle [offers the plugin](bundle.md#offered--a-first-party-plugin-the-stack-does-not-ship), of the service this service moves in place of: the same container name, configuration directory and data, so an install moves the bundled service rather than running beside it (`ARCH-R299`). It names the service's own id, and only that service may take the reserved id, port and hostname (`ARCH-R222`). Only a first-party plugin's install honours it (`F14-R29`), and the service keeps the stack's setting, secret and credential names for that id, so the move migrates none (`ARCH-R273`). |
 | `shape` | enum | | `egress-guard` \| `render`. The one privileged shape lemonfiber writes for this service, from a closed set; each names who may declare it, and the operator approves it apart from the offer — see [shapes](#shapes--the-only-route-to-a-device-or-a-privilege) (`F14-R12`, `F14-R21`, `ARCH-R237`, `ARCH-R238`). |
+| `last_rules` | string | | Only on a service whose shape is `egress-guard`: the absolute path of the file its image runs firewall commands from after its own rules. lemonfiber writes the file and mounts it read-only, so the guard's network stays closed until its last rule stands (`ARCH-R236`, `ARCH-R1050`). |
 | `metrics` | table | | `{ port, path, series }`: the exporter it is scraped through, on `port` and `path` inside the stack, and the series it is expected to emit. `port` is published on `127.0.0.1` at a port the engine chooses, on the entry of the service whose network it shares where it runs inside another's, and the core scrapes it there. A service settled without it is `unmonitored` ([metrics](capability-contracts-metrics.md), `ARCH-R545`). |
 
 ### The image is named by digest
@@ -359,6 +361,19 @@ names       = ["gateway"]
 A service that provides `stream.guard` declares none: the core makes the guarded door's
 certificate itself, and a phone pins it by what the core states.
 
+### Older data — `data`
+
+```toml
+[service.data]
+from  = "12"
+asked = { path = "/System/Info/Public", field = "Version" }
+```
+
+A service whose new version converts what an older one wrote says the oldest version whose
+data it takes. Older data is refused before anything is stopped, written or started, with
+what to do instead (`ARCH-R1048`), and the version is known or the act is refused
+(`ARCH-R1049`).
+
 ### Mounts — from its own tree, and nowhere else
 
 A second path beside the first — Jellyfin's `/cache`, Audiobookshelf's `/metadata` —
@@ -383,6 +398,11 @@ the service's sources. `to` is an absolute path and not `/`; on a service that t
 it lies outside `/data`; and no two of the service's mounts share a target. So a further
 mount widens nothing a reader has to judge: it is a place lemonfiber gave the service,
 landing where the image reads it.
+
+A service that runs inside another's network also gets `/lemonfiber`, read-only: a
+volume holding the one program that waits until that network is shut (`ARCH-R236`). A
+path a service mounts anything at MUST NOT be `/lemonfiber` or lie beneath it, and MUST
+be written in plain steps, with no empty step, `.` or `..`.
 
 The tree is apart from the configuration directory because a container writes its
 configuration directory. A source inside it would be a path the container could replace
@@ -839,7 +859,7 @@ name (`ARCH-R84`), rather than having it ignored:
 | `host_managed` | Native-mode lifecycle is the operating system's (`B2-R15`). A plugin cannot install a system service. |
 | `profile` | Assigned, not declared: by the [bundle](bundle.md#profiles-and-forms-for-a-part) for a first-party plugin, and `plugin-<id>` for any other ([what lemonfiber writes](plugin-manifest.md#what-lemonfiber-writes)). |
 | `environment` | Free-form variables. A free-form pair is how a manifest would configure its way past what the format says it does, and a value carrying `${…}` would read the stack's environment file, credentials included. A service's environment is [`env`](#environment--four-kinds-of-value) instead, where every value is one of four typed kinds and nothing is interpolated. |
-| `ports`, `volumes`, `networks`, `network_mode`, `devices`, `cap_add`, `user`, `privileged`, `entrypoint`, `command` | Compose's own keys. Each is what lemonfiber writes from the typed fields above or never writes at all, `command` from `args` alone and `entrypoint` never, and a manifest naming one is naming the output rather than declaring the service. |
+| `ports`, `volumes`, `networks`, `network_mode`, `devices`, `cap_add`, `user`, `privileged`, `entrypoint`, `command` | Compose's own keys. Each is what lemonfiber writes from the typed fields above or never writes at all, `command` from `args` and `entrypoint` never, save on a service that runs inside another's network, where lemonfiber writes its own waiting program ahead of the image's own start (`ARCH-R236`), and a manifest naming one is naming the output rather than declaring the service. |
 | `last_release` | An abandonment signal maintained by the people reviewing the bundled pins, in the bundle beside each pin (`F2-R14`). Self-reported by a plugin it would signal nothing. |
 
 ## Requirements
@@ -849,6 +869,9 @@ The contract's other rows are in [the manifest contract](plugin-manifest.md#requ
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R1021** | A service that speaks `identity.source@1` MAY declare `accounts_at`, the DNS name of the host outside the stack that holds the accounts it answers for; one that declares none holds them in its plugin's own data. lemonfiber MUST refuse to install a manifest, as `PLUGIN-3` (`REFUSED`), naming `service <id>.accounts_at`, where the service does not speak that contract, where the value is no DNS name or is not named in what the service `reaches`; and MUST refuse one whose recordings of `whoever` and `claim` do not both answer `unsupported`, as [ARCH-R377](capability-contracts.md#requirements) asks of such a source, as the failed conformance cases they are. |
+| **ARCH-R1047** | A service MAY declare `data`, with `from`, the oldest version whose data it takes, read against versions as image tags are compared, and optionally `asked`, a `path` on the service's own port and the `field` of its answer in which one that runs says its version without anybody signing in. A manifest whose `from` is above the service's own `tag` MUST be refused, naming `service <id>.data.from`. Absent, lemonfiber MUST ask nothing of data that is already there. The core MUST name no service and no version here: what it says comes from the service's name and this table. |
+| **ARCH-R1048** | Before anything is stopped, written or started, every act that starts a service declaring `data.from` (`ARCH-R1047`) on data that is already there MUST know the version that wrote it (`ARCH-R1049`) and MUST refuse where that is older: adopting a setup, an update of a plugin or of the stack, a restore of one service, and an installation over a directory a removed plugin left. The refusal MUST name the service, the version found and the oldest it takes, and MUST say that nothing was changed and what ran goes on running; that to keep the data it is updated where it is now to at least that version, after a copy of its data, and this is then run again; and that starting afresh instead loses the accounts and what was watched in it, and does not touch the household's own files. A restore of a whole stack and the undoing of an update MUST NOT be refused by this, since each brings back the versions that wrote the data together with it. Adopting a setup that is refused MUST also say that it can be left running as it is, or updated to at least that version first. An update of the stack that holds such a service MUST be refused whole, before anything is stopped or backed up, and MUST name every service that stands in the way in one answer, each with how to go on without its data: remove its plugin, which leaves the data, move the directory it names out of the way, then update. |
+| **ARCH-R1049** | The version that wrote a service's data MUST be taken, in this order, from the server that runs on the very directory the act is about, at `data.asked`; from what lemonfiber wrote down of the version it last started on that directory; and from the tag of the container that stands there, where that names a version. A server that runs on any other directory says nothing here. lemonfiber MUST write that version down before the container starts, MUST put the earlier one back where an update is turned back or undone, MUST keep it when a plugin is removed, and MUST note it in each backup, for each service in it. For a restore of one service only the version its backup notes counts; a backup that notes none is refused, or takes a version the operator gives. Where the server does not run and what is written down and the tag name different versions, the act MUST be refused naming both; where none of the three says it, the act MUST be refused. Either refusal changes nothing and MUST say how to go on: start the server and run this again, or give the version it has. A version the operator gives is taken as theirs; the copy the act makes of the data MUST be made all the same, and the question before the yes MUST name the version given and say that, if it is wrong, the data is converted at the first start, the older version cannot read it afterwards, and that copy is the way back. lemonfiber MUST NOT guess a version, and there MUST be no way to go on without one. |
 
 ## Related
 

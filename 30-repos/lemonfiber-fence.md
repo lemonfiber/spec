@@ -6,7 +6,7 @@ The image of the fence: a small container that holds a fenced service's network 
 and refuses every connection that service opens to a private address. One Dockerfile and
 the program that installs the rules.
 
-**Implements:** `ARCH-R363`, `ARCH-R435`, `ARCH-R949`, and the reading of the render group `ARCH-R237` asks for. Its place in the organisation is
+**Implements:** `ARCH-R236`, `ARCH-R363`, `ARCH-R435`, `ARCH-R949`, `ARCH-R1050`, and the reading of the render group `ARCH-R237` asks for. Its place in the organisation is
 [an image lemonfiber builds](README.md#an-image-lemonfiber-builds-has-a-repository-of-its-own).
 
 ---
@@ -57,6 +57,27 @@ follows no redirect, reads at most 64 KiB of the answer and prints its status, i
 throwaway container joined to the network namespace of a service that publishes no port,
 with every capability dropped and a read-only root, to ask that service's request proofs
 (`ARCH-R430`).
+
+Run as `fence wait <port> <resolver> <program> <argument>...`, it holds no rules: it
+stands ahead of the program of a service that runs inside another's network. It waits
+until the guard answers on that port, `-` naming none, and until the kernel refuses one
+byte sent out of each Ethernet interface of the network, over IPv4 and IPv6, to a
+documentation address; only rules in that network make the kernel refuse it, and only
+the guard may set any. Over IPv6, an interface with no route out counts as refused; one
+whose address the kernel is still trying out has to be refused as any other. Told to
+stop while it waits, it ends at once. Then it becomes the program, with the same process
+id, user, environment and capabilities. Where that does not come within 60 seconds it
+starts nothing, says why on standard error and exits with 1. The image also holds the
+program alone at `/lemonfiber/fence`, which fills the volume lemonfiber mounts in those
+services (`ARCH-R236`, `ARCH-R363`).
+
+`fence wait` takes a second word after the port: `no-resolver` where the guard ends by
+refusing the engine's own resolver, which is then waited for too, and `-` where it does
+not. Run as `fence resolver`, it sends one byte to the engine's resolver at `127.0.0.11`
+and prints `refused` where the kernel refuses it and `open` and why where it does not,
+and installs nothing. lemonfiber runs it that way in a throwaway container joined to a
+VPN guard's network, with every capability dropped, to learn whether the guard ran the
+last rules it was handed (`ARCH-R1050`).
 
 ## What it holds, and what it does not
 
