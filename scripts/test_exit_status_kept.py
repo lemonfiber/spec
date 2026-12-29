@@ -7,6 +7,10 @@ squash-message check hands its refusal to the explainer (GOV-R33) after that lin
 its step is run here as GitHub runs it, in the workflow and in the gates that carry it.
 Every other step is read for the same shape.
 
+curl prints the status it was asked for even where it fails, `000` where it reached
+nothing and what the host answered where the body broke off. So a status is set to `000`
+over what curl printed, never after it.
+
 Run:  python3 scripts/test_exit_status_kept.py
 """
 
@@ -39,6 +43,16 @@ CHECKS = (
 #: or inside a trap.
 KEPT = re.compile(r"\|\|\s*\w+=\$\?|^\s*trap ")
 READ = re.compile(r"\$\?|\bPIPESTATUS\b")
+
+
+#: A status asked of curl, to the end of the command that asks.
+ASKED = re.compile(r"(\w+)=\$\(curl(?:.*\\\n)*?.*http_code(?:.*\\\n)*.*")
+
+
+def appended(script: str) -> list[str]:
+    """The variables a step asks a status of curl into, and does not set to 000 where
+    curl fails."""
+    return [m[1] for m in ASKED.finditer(script) if not m[0].endswith(f") || {m[1]}=000")]
 
 
 def lost(script: str) -> list[str]:
@@ -98,11 +112,52 @@ class TheSquashMessageStep(Scratch):
                     self.assertTrue(output.endswith(f"needed={needed}\n"), output)
 
 
+class WhetherSonarCloudWasAnswering(Scratch):
+    def said(self, prints: str, code: int) -> str:
+        """What the step says where curl prints `prints` and exits `code`."""
+        curl = self.root / "curl"
+        curl.write_text(f"#!/bin/sh\nprintf {prints}\nexit {code}\n", encoding="utf-8")
+        curl.chmod(0o755)
+        script = step(WORKFLOWS / "rust-coverage.yml", "sonar", "Whether SonarCloud was answering")
+        path = f"{self.root}{os.pathsep}{os.environ['PATH']}"
+        done = subprocess.run(
+            ["bash", "-e", "-c", script],
+            env={**os.environ, "PATH": path, "GITHUB_STEP_SUMMARY": str(self.root / "summary")},
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return done.stdout
+
+    def test_a_host_nobody_reached_is_said_to_be_unavailable(self):
+        for prints, code in (("000", 7), ("200", 28)):
+            with self.subTest(prints=prints):
+                said = self.said(prints, code)
+                self.assertIn("answered 000 to", said)
+                self.assertIn("the host was unavailable", said)
+
+    def test_an_answer_is_said_as_it_came(self):
+        self.assertIn(
+            "answered 503 to a plain status request, so the host was unavailable", self.said("503", 0)
+        )
+        self.assertIn(
+            "answered 200 to a plain status request, so the host was reachable", self.said("200", 0)
+        )
+
+
 class EveryOtherStep(unittest.TestCase):
     def test_no_step_reads_a_status_it_never_sees(self):
         read = list(scripts())
         self.assertGreater(len(read), 100)
         self.assertEqual({where: found for where, script in read if (found := lost(script))}, {})
+
+    def test_every_status_asked_of_curl_is_000_where_curl_fails(self):
+        read = [(where, script) for where, script in scripts() if "http_code" in script]
+        asked = sum(len(ASKED.findall(script)) for _, script in read)
+        self.assertEqual(asked, sum(script.count("http_code") for _, script in read))
+        self.assertGreater(asked, 0)
+        self.assertEqual({where: found for where, script in read if (found := appended(script))}, {})
+        self.assertEqual(appended('a=$(curl -w "%{http_code}" \\\n  x || echo "000")\nb=1'), ["a"])
 
     def test_a_status_after_the_command_or_its_pipe_is_lost(self):
         for script in ("a\ncode=$?", "set -uo pipefail\na | b\ncode=$?", "a | b\ncode=${PIPESTATUS[0]}"):

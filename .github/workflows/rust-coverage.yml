@@ -226,7 +226,7 @@ jobs:
         run: |
           set -uo pipefail
           code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 \
-            https://sonarcloud.io/api/system/status 2>/dev/null || echo "000")
+            https://sonarcloud.io/api/system/status 2>/dev/null) || code=000
 
           # 000 is curl reaching nothing at all, which is the same news as a 5xx.
           case "$code" in

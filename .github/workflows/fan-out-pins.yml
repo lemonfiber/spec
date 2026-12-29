@@ -291,6 +291,15 @@ jobs:
 
           work=$(mktemp -d)
 
+          # A repository whose bump is made and something it replaces is not cleared
+          # away, one per line. A file, because the loop over the replaced ones runs
+          # in a pipe, whose variables end with it.
+          : >"${work}/uncleared"
+          uncleared() {
+            echo "::warning::$1: $2"
+            echo "$1" >>"${work}/uncleared"
+          }
+
           # Written to files rather than from here-documents: the step is indented
           # inside YAML, and a here-document keeps that indentation. The commit and
           # the body sign off with one line, the same in both and within the 72
@@ -387,8 +396,8 @@ jobs:
               if [ -n "$rolling" ]; then
                 gh pr close "$rolling" --repo "${OWNER}/${repo}" --delete-branch \
                   --comment "\`main\` already holds every pin this proposed, so there is nothing left to take." \
-                  >/dev/null || echo "::warning::${repo}#${rolling} could not be closed"
-                cancel_runs "$repo" "$branch"
+                  >/dev/null || uncleared "$repo" "#${rolling} could not be closed"
+                cancel_runs "$repo" "$branch" || uncleared "$repo" "the runs of ${branch} could not be read"
                 rolling=""
               fi
               current="${current} ${repo}"
@@ -433,17 +442,21 @@ jobs:
                   else
                     said="\`main\` already holds every pin this proposed; the fan-out keeps one pull request per repository now (OPS-R85)."
                   fi
-                  gh pr close "$number" --repo "${OWNER}/${repo}" --delete-branch \
-                    --comment "$said" >/dev/null \
-                    && echo "closed ${repo}#${number}" \
-                    || echo "::warning::${repo}#${number} could not be closed"
-                  cancel_runs "$repo" "$old"
+                  if gh pr close "$number" --repo "${OWNER}/${repo}" --delete-branch \
+                    --comment "$said" >/dev/null; then
+                    echo "closed ${repo}#${number}"
+                  else
+                    uncleared "$repo" "#${number} could not be closed"
+                  fi
+                  cancel_runs "$repo" "$old" || uncleared "$repo" "the runs of ${old} could not be read"
                 done
 
             echo "${END_GROUP}"
           done
 
           opened=${opened# }; moved=${moved# }; current=${current# }; refused=${refused# }
+          uncleared=$(sort -u "${work}/uncleared" | paste -sd ' ' -)
+          failed=$({ printf '%s\n' "$refused" | tr ' ' '\n'; cat "${work}/uncleared"; } | sed '/^$/d' | sort -u | paste -sd ' ' -)
 
           {
             echo "### ${TAG} — the bump, fanned out in ${OWNER}"
@@ -452,6 +465,7 @@ jobs:
             echo "- moved:   ${moved:-none}"
             echo "- current: ${current:-none}"
             echo "- refused: ${refused:-none}"
+            echo "- not cleared away: ${uncleared:-none}"
           } >>"$GITHUB_STEP_SUMMARY"
 
           # A repository nobody could ask about is not a repository that is
@@ -460,6 +474,9 @@ jobs:
             echo "::error::no bump was opened in: ${refused}. Those repositories go"\
               "on pinning what they have, and their pull requests stay red, with"\
               "nothing else about to say so."
+          fi
+          if [ -n "$failed" ]; then
+            echo "::error::something failed in: ${failed}. The warnings above say what."
             exit 1
           fi
 
@@ -475,9 +492,10 @@ jobs:
       id: "fan-out-pins/${{ github.run_id }}/${{ github.run_attempt }}"
       title: "🌱 fan-out-pins failed"
       body: >-
-        A number was cut and the bump was not opened everywhere. Until it is,
-        those repositories go on pinning what they have and every pull request
-        opened in them is red for it — the run page says which.
+        A number was cut, and in some repositories the bump was not opened or what
+        it replaces is still open. Without the bump a repository goes on pinning
+        what it has and every pull request opened in it is red for it. The run page
+        says which repositories, and what failed.
       attributes: '{"workflow": "fan-out-pins"}'
       links: '{"run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
     secrets:

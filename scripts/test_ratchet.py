@@ -59,7 +59,7 @@ jobs:
 CURL_STUB = """#!/bin/sh
 # Stand in for curl. CURL_STATUS is the status it reports, CURL_BODY the file it
 # copies to wherever curl was told to write the body, CURL_FAILS makes the
-# process itself fail the way an unreachable host does.
+# process itself fail the way an unreachable host does, printing 000 as curl does.
 #
 # The step asks two different hosts — GitHub for the base branch's declaration,
 # SonarCloud for what stands against that branch — so the stub answers by which
@@ -75,6 +75,7 @@ case "$*" in
   ;;
 esac
 if [ "${CURL_FAILS:-}" = "1" ]; then
+  printf 000
   exit 7
 fi
 out=""
