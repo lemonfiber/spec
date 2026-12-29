@@ -176,7 +176,7 @@ jobs:
           # The binary's Markdown tracker, only while it still keeps one.
           legacy=checkouts/lemonfiber/IMPLEMENTATION-STATUS.md
           if [ -f "$legacy" ]; then args+=(--status "$legacy"); fi
-          python3 scripts/gate.py --manifest "70-operations/versions/${VERSION}.toml" "${args[@]}" \
+          python3 scripts/gate.py --manifest "70-operations/versions/${VERSION}.toml" "${args[@]}" --words . \
             | tee gate.log
           # A tag is cut only where the gate prints no error and no warning (OPS-R70).
           # The whole log is read from the file, not from a pipe, so nothing upstream

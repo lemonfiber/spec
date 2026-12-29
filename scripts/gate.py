@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release readiness gate — OPS-R34, OPS-R74.
+"""Release readiness gate — OPS-R34, OPS-R74, OPS-R102.
 
 A version is releasable only when every locked goal is satisfied, and a goal is
 satisfied only when BOTH hold:
@@ -11,6 +11,11 @@ satisfied only when BOTH hold:
      (`status_check.py` has the format), and no searched repository's tracker
      records it in another state. A `partial` or `open` row in any of them holds
      the goal open, and the verdict names the repository holding it.
+
+With `--words` it asks a third thing: that no such row is older than the words of
+the requirement it records (`stale_done.py`). A version in flight is refused for one,
+since its goals are frozen by then; one still being built has them named, so nobody
+meets them first on the day of the tag.
 
 Citation without a tick is work in flight; a tick without a citation is an
 unauditable claim. Requiring both is the defence in depth OPS-R34 specifies.
@@ -24,10 +29,10 @@ requirement; a done row there names its requirements in a column or a range like
 Usage:
   gate.py --manifest <versions/X.toml> \\
           --repo <name>=<path> [--repo <name>=<path> ...] \\
-          [--status <path to IMPLEMENTATION-STATUS.md>]
+          [--status <path to IMPLEMENTATION-STATUS.md>] [--words <spec checkout, whole history>]
 
-Exit 0 = every goal satisfied (releasable); 1 = goals unmet, or a tracker row
-naming a commit no searched history holds (each named); 2 = usage, or a tracker
+Exit 0 = every goal satisfied (releasable); 1 = goals unmet, a tracker row naming a
+commit no searched history holds, or a done older than its words (each named); 2 = usage, or a tracker
 that cannot be read.
 
 **It warns of nothing.** A tag is cut only where the gate prints no error and no
@@ -46,11 +51,12 @@ import subprocess
 import sys
 import tomllib
 
+import stale_done
 import status_check
 import tracker
 from manifest_repos import unjudgeable
 from paths import within_cwd
-from patterns import CITE, LANDED, RANGE
+from patterns import CITE, IN_FLIGHT, LANDED, RANGE
 from patterns import SPEC_TRAILER as TRAILER
 
 
@@ -63,6 +69,12 @@ def git(path: pathlib.Path, *args: str) -> str:
     ).stdout
 
 
+def refuse_shallow(name: str, path: pathlib.Path, lost: str) -> None:
+    if git(path, "rev-parse", "--is-shallow-repository").strip() != "false":
+        print(f"::error::{name} is a shallow clone — {lost}")
+        raise SystemExit(2)
+
+
 def cited_ids(repo_paths: dict[str, pathlib.Path]) -> set[str]:
     """Every requirement ID cited in a `Spec:` trailer on any target repo."""
     found: set[str] = set()
@@ -70,9 +82,7 @@ def cited_ids(repo_paths: dict[str, pathlib.Path]) -> set[str]:
         # A truncated history can only lose citations, and it loses the oldest
         # first — so the verdict would drift as commits land, and a goal proven
         # once would come undone by unrelated work.
-        if git(path, "rev-parse", "--is-shallow-repository").strip() != "false":
-            print(f"::error::{name} is a shallow clone — its oldest citations are missing")
-            raise SystemExit(2)
+        refuse_shallow(name, path, "its oldest citations are missing")
         for trailer in TRAILER.findall(git(path, "log", "--format=%B")):
             found.update(CITE.findall(trailer))
     return found
@@ -306,9 +316,26 @@ def render_human(name: str, repos: list[str], results: list[dict]) -> None:
         )
 
 
-def judge(a: argparse.Namespace) -> tuple[pathlib.Path, list[str], list[dict], list[str]]:
-    """The manifest, the repositories searched, each goal's two arms, and every
-    tracker row naming a commit no searched history holds."""
+def older_than_words(
+    a: argparse.Namespace, manifest: pathlib.Path, rows: list, repos: dict[str, pathlib.Path]
+) -> tuple[list[str], bool]:
+    """Each done row older than its requirement's words, each entry that cannot settle
+    one, and whether the version is far enough along to be refused for them."""
+    if not a.words:
+        return [], False
+    spec = within_cwd(a.words)
+    refuse_shallow("the specification", spec, "when its words last changed cannot be told")
+    found, faults = stale_done.stale(spec, load_goals(manifest), rows, repos)
+    status = tomllib.loads(manifest.read_text(encoding="utf-8")).get("status")
+    return [str(one) for one in found] + faults, status in IN_FLIGHT
+
+
+def judge(
+    a: argparse.Namespace,
+) -> tuple[pathlib.Path, list[str], list[dict], list[str], list[str], bool]:
+    """The manifest, the repositories searched, each goal's two arms, every tracker row
+    naming a commit no searched history holds, and every done older than its words with
+    whether that refuses the version."""
     manifest = within_cwd(a.manifest)
     repos = parse_repos(a.repo)
     rows = trackers(repos)
@@ -322,38 +349,17 @@ def judge(a: argparse.Namespace) -> tuple[pathlib.Path, list[str], list[dict], l
         faults += wrong
     done = tracked_done(rows, legacy)
     results = evaluate(load_goals(manifest), cited_ids(repos), done, landed, holders(rows))
-    return manifest, list(repos), results, faults
+    stale, refused = older_than_words(a, manifest, rows, repos)
+    return manifest, list(repos), results, faults, stale, refused
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--manifest", required=True)
-    ap.add_argument("--repo", action="append", default=[], metavar="name=path")
-    ap.add_argument("--status")
-    ap.add_argument("--format", choices=("human", "json"), default="human")
-    a = ap.parse_args()
-
-    # In JSON, standard output is the verdict a reader parses and nothing else, so
-    # what the reading says on the way goes to standard error.
-    said = sys.stderr if a.format == "json" else sys.stdout
-    with contextlib.redirect_stdout(said):
-        manifest, searched, results, faults = judge(a)
-    unmet = [r["id"] for r in results if not (r["cited"] and r["done"])]
-    releasable = not (unmet or faults)
-
-    if a.format == "json":
-        for fault in faults:
-            print(f"::error::{fault}", file=sys.stderr)
-        print(
-            json.dumps(
-                {"version": manifest.stem, "releasable": releasable, "goals": results, "faults": faults}
-            )
-        )
-        return 0 if releasable else 1
-
-    render_human(manifest.name, searched, results)
+def say_what_refuses(unmet: list[str], faults: list[str], stale: list[str], refused: bool) -> None:
+    """Each fault and each done older than its words, then what keeps the version from
+    being released."""
     for fault in faults:
         print(f"::error::{fault}")
+    for one in stale:
+        print(f"::error::{one}" if refused else f"stale: {one}")
     if unmet:
         print(f"\n::error::not releasable — {len(unmet)} goal(s) unmet: {', '.join(unmet)}")
     if faults:
@@ -361,6 +367,47 @@ def main() -> int:
             f"\n::error::not releasable — {len(faults)} tracker row(s) name a commit "
             "no searched history holds"
         )
+    if stale and refused:
+        print(f"\n::error::not releasable — {len(stale)} done row(s) older than their words")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--manifest", required=True)
+    ap.add_argument("--repo", action="append", default=[], metavar="name=path")
+    ap.add_argument("--status")
+    ap.add_argument("--words")
+    ap.add_argument("--format", choices=("human", "json"), default="human")
+    a = ap.parse_args()
+
+    # In JSON, standard output is the verdict a reader parses and nothing else, so
+    # what the reading says on the way goes to standard error.
+    said = sys.stderr if a.format == "json" else sys.stdout
+    with contextlib.redirect_stdout(said):
+        manifest, searched, results, faults, stale, refused = judge(a)
+    unmet = [r["id"] for r in results if not (r["cited"] and r["done"])]
+    releasable = not (unmet or faults or (stale and refused))
+
+    if a.format == "json":
+        for fault in faults:
+            print(f"::error::{fault}", file=sys.stderr)
+        for one in stale:
+            print(f"stale: {one}", file=sys.stderr)
+        print(
+            json.dumps(
+                {
+                    "version": manifest.stem,
+                    "releasable": releasable,
+                    "goals": results,
+                    "faults": faults,
+                    "stale": stale,
+                }
+            )
+        )
+        return 0 if releasable else 1
+
+    render_human(manifest.name, searched, results)
+    say_what_refuses(unmet, faults, stale, refused)
     if not releasable:
         return 1
     print("\ngate: releasable — every goal satisfied.")

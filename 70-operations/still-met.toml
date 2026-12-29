@@ -1,0 +1,14 @@
+# Requirements whose words changed after a repository recorded them `done`, and whose
+# evidence there was read again and found to hold the new words too (OPS-R102).
+#
+# A row that gets new evidence needs no entry: changing it is what settles it. An entry
+# is for the row that stays as it is, and says what was read to know that:
+#
+#   [[met]]
+#   id    = "B1-R4"
+#   repo  = "lemonfiber"
+#   words = "3f2a90c41b7de885"   # as the release gate names them; other words, no entry
+#   read  = "crates/lemonfiber/src/start.rs::a_start_names_what_waits"
+#   why   = "the test already waited for the second service the words now name"
+#
+# `read` names the test or the code somebody read, and the gate looks whether it is there.

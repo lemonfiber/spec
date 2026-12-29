@@ -69,6 +69,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Clone every repository a version is satisfied in
         run: |
@@ -114,6 +115,11 @@ jobs:
             --markdown STATE.md --json state.json
           python3 scripts/board.py "${args[@]}" --ref HEAD --prs prs.json --issues issues.json \
             --tools tool-lfdev --json board.json --hash board.sha256
+          # Read here every night, so nobody meets it first when the version's goals are
+          # frozen and the gate refuses for it (OPS-R102).
+          repos=()
+          while read -r r; do [ -n "$r" ] && repos+=(--repo "${r}=checkouts/${r}"); done < cloned.txt
+          python3 scripts/stale_done.py "${repos[@]}" >> STATE.md
           cat STATE.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish it as the board release
@@ -158,7 +164,7 @@ jobs:
           if [ -f "$legacy" ]; then args+=(--status "$legacy"); fi
           set +e
           python3 scripts/gate.py --manifest "70-operations/versions/${VERSION}.toml" "${args[@]}" \
-            --format json > result.json
+            --words . --format json > result.json
           judged=$?
           set -e
           if [ "$judged" -gt 1 ]; then
