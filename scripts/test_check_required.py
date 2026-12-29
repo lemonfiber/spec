@@ -55,8 +55,9 @@ class TheRegisterOnDisk(unittest.TestCase):
 
 class TheRegister(unittest.TestCase):
     def refused(self, text: str) -> str:
+        where = wrote(text)
         with self.assertRaises(check_required.Unanswerable) as why:
-            check_required.register(wrote(text))
+            check_required.register(where)
         return str(why.exception)
 
     def test_a_register_that_is_not_there_refuses(self):
