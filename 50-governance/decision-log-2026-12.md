@@ -533,6 +533,7 @@ maintainer's behalf, within what the maintainer has decided.
 | `depends_on` is still refused by name, with `network.via` in its place: it is Compose's word, so somebody describing their own stack today may write it. `grants` and `capabilities` were this project's own and are unknown fields now. Decided by main, 2026-12-29 | [ARCH-R246](../20-architecture/contracts/stack-manifest.md), [ADR-0043](../00-overview/decisions/0043-the-core-writes-every-compose-entry-from-one-typed-service-model.md) |
 | A grant recorded without the service whose credential it is counts as no grant. Reading it as one for the service its secret names was the alternative, and kept a reader for an earlier release. Decided by main, 2026-12-29 | [ARCH-R923](../20-architecture/contracts/plugin-manifest.md) |
 | The copies of a plugin that count as lemonfiber's own go back to the oldest release the build names, and no further. Decided by main, 2026-12-29 | [ARCH-R1001](../20-architecture/contracts/bundle.md) |
+| Data of a version older than a service takes is refused on every road. The alternative was converting it, on a copy that takes the place of the original once the new version has answered: safe for the data, and a lot to build and to prove for a move each house makes once. Decided by main, 2026-12-29 | [ARCH-R1047, ARCH-R1048, ARCH-R1049](../20-architecture/contracts/plugin-manifest-service.md), [E3-R29](../10-functional/features/e-maintenance/e3-backup-restore.md) |
 
 ## Related
 
