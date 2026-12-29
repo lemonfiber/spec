@@ -88,9 +88,11 @@ def squashed(body: str, message: str) -> str:
 #:                 unless GH_EDIT_FAILS is set; POST of a pull request records it
 #:                 and answers #7, unless the repository is named in
 #:                 GH_CREATE_FAILS.
-#: `pr close`    — records the call.
+#: `pr close`    — records the call, and refuses it where the repository is named
+#:                 in GH_CLOSE_FAILS.
 #: `api …/actions/runs?branch=…` — GH_RUNS, a JSON page of runs, through the
-#:                 caller's own `--jq`, as gh applies it.
+#:                 caller's own `--jq`, as gh applies it, unless the repository
+#:                 is named in GH_RUNS_FAIL.
 #: `run cancel`  — records the call.
 #: `api graphql` — the commit: records the request on GH_COMMITS and prints a
 #:                 new commit, unless GH_COMMIT_FAILS is set.
@@ -160,6 +162,8 @@ esac
 
 case "${2:-}" in
 */actions/runs\\?branch=*)
+  short=${2#repos/*/}
+  case " ${GH_RUNS_FAIL:-} " in *" ${short%%/*} "*) exit 1 ;; esac
   printf '%s' "${GH_RUNS:-}" | jq -r "$4"
   exit 0
   ;;
@@ -178,6 +182,10 @@ case "$1 $2" in
   git -C "$at" config user.name T
   git -C "$at" add -A
   git -C "$at" commit -qm "as it stands"
+  exit 0
+  ;;
+"pr close")
+  case " ${GH_CLOSE_FAILS:-} " in *" ${5#*/} "*) exit 1 ;; esac
   exit 0
   ;;
 "pr list")
@@ -373,7 +381,7 @@ class TheLoop(unittest.TestCase):
             **extra,
         }
 
-        return subprocess.run(["bash", "-c", the_step()], capture_output=True, text=True, env=env)
+        return subprocess.run(["bash", "-e", "-c", the_step()], capture_output=True, text=True, env=env)
 
     # --- what it does -----------------------------------------------------
 
@@ -652,7 +660,7 @@ class TheLoop(unittest.TestCase):
 
     def test_one_repository_failing_does_not_cost_the_others_their_bump(self):
         # The step says so in its own comment, and this is the only thing that
-        # holds it to it. A `set -e`, or a `break` added while tidying, would
+        # holds it to it. A command that ends the step, or a `break`, would
         # leave the rest of the organisation red for a reason of somebody
         # else's — which is the state the fan-out exists to end.
         self.pinning(a_pin("dco.yml", self.first))
@@ -668,6 +676,49 @@ class TheLoop(unittest.TestCase):
         said = self.summary.read_text(encoding="utf-8")
         self.assertIn("opened:  beta gamma", said)
         self.assertIn("refused: alpha", said)
+        self.assertIn("not cleared away: none", said)
+
+    def test_what_is_not_cleared_away_costs_no_bump_and_fails_the_run(self):
+        # Closing a replaced pull request, and reading the runs to cancel, each of
+        # them where a bump is opened and where `main` holds every pin already.
+        old = "3 ci/take-the-shared-workflows-at-v1.0.8\\n"
+        for pin, open_now, done in (
+            (a_pin("dco.yml", self.first), old, "opened"),
+            (a_pin("hygiene.yml", self.settled), "5 ci/take-the-shared-workflows\\n", "current"),
+        ):
+            for fails, why in (
+                ("GH_RUNS_FAIL", "the runs of ci/"),
+                ("GH_CLOSE_FAILS", "could not be closed"),
+            ):
+                with self.subTest(done=done, fails=fails):
+                    self.pinning(pin)
+                    self.summary.write_text("", encoding="utf-8")
+                    ran = self.run_step(named="alpha\nbeta\ngamma", GH_OPEN=open_now, **{fails: "alpha beta"})
+
+                    self.assertEqual(ran.returncode, 1, ran.stdout + ran.stderr)
+                    said = self.summary.read_text(encoding="utf-8")
+                    self.assertRegex(said, rf"- {done}: +alpha beta gamma\n")
+                    self.assertIn("- refused: none", said)
+                    self.assertIn("- not cleared away: alpha beta\n", said)
+                    self.assertIn(why, ran.stdout)
+                    self.assertIn("::error::something failed in: alpha beta.", ran.stdout)
+                    self.assertNotIn("no bump was opened in", ran.stdout)
+
+    def test_every_repository_something_failed_in_is_named_once_at_the_end(self):
+        self.pinning(a_pin("dco.yml", self.first))
+
+        ran = self.run_step(
+            named="alpha\nbeta\ngamma\ndelta",
+            GH_OPEN="3 ci/take-the-shared-workflows-at-v1.0.8\\n",
+            GH_CLONE_FAILS="gamma",
+            GH_CREATE_FAILS="alpha",
+            GH_RUNS_FAIL="alpha beta",
+        )
+
+        self.assertEqual(ran.returncode, 1)
+        self.assertIn("::error::no bump was opened in: alpha gamma.", ran.stdout)
+        self.assertIn("::error::something failed in: alpha beta gamma.", ran.stdout)
+        self.assertIn("created delta", self.created.read_text(encoding="utf-8"))
 
 
 class WhoItCanReach(unittest.TestCase):
@@ -718,7 +769,7 @@ class WhoItCanReach(unittest.TestCase):
         }
 
         return subprocess.run(
-            ["bash", "-c", the_step(REACH)],
+            ["bash", "-e", "-c", the_step(REACH)],
             capture_output=True,
             text=True,
             env=env,
@@ -853,7 +904,7 @@ class TheWait(unittest.TestCase):
             "TAG": tag,
             **extra,
         }
-        return subprocess.run(["bash", "-c", step["run"]], capture_output=True, text=True, env=env)
+        return subprocess.run(["bash", "-e", "-c", step["run"]], capture_output=True, text=True, env=env)
 
     def test_the_newest_number_goes_on(self):
         ran = self.settle("v1.0.10", GH_TAGS="refs/tags/v1.0.9\nrefs/tags/v1.0.10\nrefs/tags/v1.0.1\n")
@@ -890,7 +941,9 @@ class TheWait(unittest.TestCase):
         job = self.described["jobs"][JOB]
         self.assertEqual(job["strategy"]["matrix"]["org"], ["lemonfiber", "lemonfiber-plugins"])
         self.assertIs(job["strategy"]["fail-fast"], False)
-        minted = [one for one in job["steps"] if one.get("uses", "").startswith("actions/create-github-app-token@")]
+        minted = [
+            one for one in job["steps"] if one.get("uses", "").startswith("actions/create-github-app-token@")
+        ]
         self.assertEqual([one["with"]["owner"] for one in minted], ["${{ matrix.org }}"] * len(minted))
         self.assertEqual(a_step(REACH)["env"]["ORG"], "${{ matrix.org }}")
         self.assertIn('--org "$ORG"', a_step(REACH)["run"])

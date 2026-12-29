@@ -151,8 +151,7 @@ jobs:
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github.raw" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            "${API}/repos/${REPO}/contents/${caller}?ref=${BASE_REF}" \
-            || echo "000")
+            "${API}/repos/${REPO}/contents/${caller}?ref=${BASE_REF}") || status=000
 
           # Empty only where the file could not be read, which is not what a
           # file declaring nothing looks like: a caller that declares nothing
@@ -198,8 +197,7 @@ jobs:
               auth=$(printf '%s:' "$SONAR_TOKEN" | base64 | tr -d '\n')
               got=$(curl -sS --max-time 30 -o standing.json -w '%{http_code}' \
                 -H "Authorization: Basic ${auth}" \
-                "https://sonarcloud.io/api/issues/search?projects=${project}&branch=${BASE_REF}&resolved=false&ps=1" \
-                || echo "000")
+                "https://sonarcloud.io/api/issues/search?projects=${project}&branch=${BASE_REF}&resolved=false&ps=1") || got=000
               if [ "$got" = "200" ]; then
                 standing=$(jq -r '.total // empty' standing.json 2>/dev/null || true)
               fi
@@ -331,8 +329,7 @@ jobs:
           # project exists, 404 where it does not.
           found=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' \
             -H "Authorization: Basic ${auth}" \
-            "https://sonarcloud.io/api/components/show?component=${project}" \
-            || echo "000")
+            "https://sonarcloud.io/api/components/show?component=${project}") || found=000
 
           if [ "$found" = "200" ]; then
             # `projects`, not the deprecated `componentKeys`. Probed against the live
@@ -340,8 +337,7 @@ jobs:
             # other candidate — is refused with 400.
             status=$(curl -sS --max-time 30 -o answer.json -w '%{http_code}' \
               -H "Authorization: Basic ${auth}" \
-              "https://sonarcloud.io/api/issues/search?projects=${project}&resolved=false&ps=1" \
-              || echo "000")
+              "https://sonarcloud.io/api/issues/search?projects=${project}&resolved=false&ps=1") || status=000
             if [ "$status" = "200" ]; then
               open=$(jq -r '.total // empty' answer.json 2>/dev/null || true)
             fi
@@ -441,8 +437,7 @@ jobs:
           if [ "$found" = "200" ] && [ -n "$fresh" ]; then
             asked=$(curl -sS --max-time 30 -o new.json -w '%{http_code}' \
               -H "Authorization: Basic ${auth}" \
-              "https://sonarcloud.io/api/issues/search?projects=${project}&pullRequest=${PR}&resolved=false&ps=1" \
-              || echo "000")
+              "https://sonarcloud.io/api/issues/search?projects=${project}&pullRequest=${PR}&resolved=false&ps=1") || asked=000
             if [ "$asked" = "200" ]; then
               count=$(jq -r '.total // empty' new.json 2>/dev/null || true)
             else
@@ -542,16 +537,14 @@ jobs:
           # that does not exist answers every search with 200 and zero.
           found=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' \
             -H "Authorization: Basic ${auth}" \
-            "https://sonarcloud.io/api/components/show?component=${project}" \
-            || echo "000")
+            "https://sonarcloud.io/api/components/show?component=${project}") || found=000
           if [ "$found" != "200" ]; then
             refuse "No SonarCloud project called ${project} could be read (HTTP ${found}), so no count here would mean anything."
           fi
 
           status=$(curl -sS --max-time 30 -o open.json -w '%{http_code}' \
             -H "Authorization: Basic ${auth}" \
-            "https://sonarcloud.io/api/issues/search?projects=${project}&resolved=false&ps=1" \
-            || echo "000")
+            "https://sonarcloud.io/api/issues/search?projects=${project}&resolved=false&ps=1") || status=000
           open=""
           if [ "$status" = "200" ]; then
             open=$(jq -r '.total // empty' open.json 2>/dev/null || true)
@@ -595,8 +588,7 @@ jobs:
           for pr in $prs; do
             asked=$(curl -sS --max-time 30 -o new.json -w '%{http_code}' \
               -H "Authorization: Basic ${auth}" \
-              "https://sonarcloud.io/api/issues/search?projects=${project}&pullRequest=${pr}&resolved=false&ps=1" \
-              || echo "000")
+              "https://sonarcloud.io/api/issues/search?projects=${project}&pullRequest=${pr}&resolved=false&ps=1") || asked=000
             count=""
             if [ "$asked" = "200" ]; then
               count=$(jq -r '.total // empty' new.json 2>/dev/null || true)

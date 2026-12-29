@@ -76,7 +76,7 @@ jobs:
             -H "Authorization: Basic ${auth}" \
             --data-urlencode "issue=${ISSUE}" \
             --data-urlencode "text=${BECAUSE}" \
-            "https://sonarcloud.io/api/issues/add_comment" || echo "000")
+            "https://sonarcloud.io/api/issues/add_comment") || status=000
 
           if [ "${status}" != "200" ]; then
             echo "::error::Could not comment on ${ISSUE} (HTTP ${status}); nothing was answered."
@@ -90,7 +90,7 @@ jobs:
             -H "Authorization: Basic ${auth}" \
             --data-urlencode "issue=${ISSUE}" \
             --data-urlencode "transition=${RESOLUTION}" \
-            "https://sonarcloud.io/api/issues/do_transition" || echo "000")
+            "https://sonarcloud.io/api/issues/do_transition") || status=000
 
           if [ "${status}" != "200" ]; then
             echo "::error::Commented on ${ISSUE} but could not answer it (HTTP ${status})."
