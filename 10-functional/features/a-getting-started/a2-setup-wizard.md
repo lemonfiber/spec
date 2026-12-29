@@ -62,7 +62,7 @@ A question the operator can't answer is not thoroughness; it's abdication.
 | 8 | Quality preference | [D2](../d-content/d2-quality-presets.md) — plain language, not custom formats |
 | 9 | Library serving | Whether to run Jellyfin; if so, [mode](../../../00-overview/decisions/0007-dual-mode-jellyfin.md) |
 | 10 | Household | Whether others will use it; drives [D6](../d-content/d6-household-identity.md) |
-| 11 | Autostart | Whether to start on boot ([B8](../b-running/b8-autostart.md)) |
+| 11 | In the background | Whether to bring the stack back after a restart ([B8](../b-running/b8-autostart.md)), and whether to keep watch ([B10](../b-running/b10-hosting.md)); both no beforehand |
 | 12 | Review | Complete summary. **Nothing has touched disk yet.** |
 | 13 | Apply | Writes config, creates directories, materialises stack files |
 | 14 | Start | Pulls images with progress, starts the chosen form, waits for health |
@@ -220,6 +220,7 @@ resume, roll back, or start over.
 | **A2-R20** | Setup MUST ask for the zone the stack runs in, proposing the zone the host's clock keeps, or `Europe/Amsterdam` where the host names none the time zone database holds, and MUST refuse a name the database does not hold, naming the setting; a non-interactive setup MUST take the proposal. lemonfiber MUST record the answer as `TZ`, and the core MUST publish it to manifests as the setting `timezone` (`ARCH-R231`). |
 | **A2-R21** | Where setup ends with nothing a browser can play from, the last screen of the wizard MUST say so once, beside inviting the household, with how to set it up later, and MUST NOT hold setup open for it. |
 | **A2-R22** | Setup and `config set` MUST refuse 0 as the user or the group the services run as, saying that 0 is root and that each service would have root's rights over everything it is given, and MUST name what to give instead: the user and group of whoever runs it, or 1000 where that is root. The doctor MUST name a 0 that was put in the settings by hand. |
+| **A2-R23** | Setup MUST ask two questions, each answered no beforehand on every surface: whether lemonfiber brings the stack back when this machine starts (`B8-R1`), and whether lemonfiber keeps watch in the background. Beside each it MUST say what does not happen after a no. Beside the second it MUST say that Docker starts first after a restart, so that something can be written in the first minutes. Once the answers are written, a yes to the first MUST install the start at boot and a yes to the second the guard, each as `lemonfiber hosting install` installs it (`B10-R7`, `B10-R8`), and nothing else MUST be installed. The outcome MUST say of each whether it is installed and runs, or why it could not be installed, or, after a no, what does not happen and the command that installs it. A job that could not be installed MUST NOT fail setup. A non-interactive setup MUST take the answers from `--autostart` and `--watch`, and MUST read one not given as a no and say so in its outcome, never refuse for it. Where setup is answered again before it has finished, or runs where a job of this installation still stands, a no MUST take that job off and a yes MUST install it anew. |
 
 ## Related
 

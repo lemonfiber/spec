@@ -153,15 +153,15 @@ the operator most needs to see and the one that looks most like success.
 
 | ID | Requirement |
 |----|-------------|
-| **B8-R1** | Setup MUST ask whether the stack should start automatically, and MUST state the consequence of declining. |
+| **B8-R1** | Setup MUST ask whether lemonfiber brings the stack back when this machine starts, and MUST state what a no leaves out, never saying that the stack stays away where Docker starts by itself and brings it back. A yes MUST install the start at boot (`A2-R23`). |
 | **B8-R2** | lemonfiber MUST detect the platform and configure or instruct the correct autostart mechanism for it. |
 | **B8-R3** | Where a prerequisite belongs to Docker Desktop, lemonfiber MUST verify its state and MUST NOT assume it. |
 | **B8-R4** | An unverifiable prerequisite MUST produce `enabled-unverified`, and MUST NOT be reported as working autostart. |
 | **B8-R5** | The form started at boot MUST be the last-run form unless a specific form is pinned. A form started by a `switch` is a last-run form as one started by an `up` is. |
-| **B8-R6** | After a boot, lemonfiber MUST verify the stack came back, including VPN tunnel and forwarded port. |
-| **B8-R7** | A forwarded port that changed across a reconnect MUST be re-pushed to the download client. |
+| **B8-R6** | After a boot, the start at boot MUST verify the stack came back, including VPN tunnel and forwarded port. Where it is not installed nothing verifies it, and the doctor MUST say so where the operator asked for the stack to come back (`B10-R16`). |
+| **B8-R7** | A forwarded port that changed across a reconnect MUST be re-pushed to the download client at the moments `ARCH-R251` names. |
 | **B8-R8** | A failed boot start MUST be reported at the operator's next interaction, with the reason. |
-| **B8-R9** | Services MUST NOT start when the data root is not present, and MUST report rather than write into an empty mount point. |
+| **B8-R9** | Services MUST NOT start when the data root is not present, save where the engine started them itself, which the guard and the start at boot end (`C5-R19`), and MUST report rather than write into an empty mount point. |
 | **B8-R10** | A deliberately stopped stack MUST NOT be auto-started at the next boot. |
 | **B8-R11** | Disabling autostart MUST remove everything it configured, leaving no orphaned login items or services. |
 | **B8-R12** | On battery power, autostart MUST NOT occur unless explicitly opted in. |
