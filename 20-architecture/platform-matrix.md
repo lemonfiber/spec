@@ -40,7 +40,6 @@ the daemon for a Desktop context, so every Linux machine is read as Linux native
 |---------|-------|--------------|---------------|----------------|
 | **Hardlinks** | ✅ APFS/HFS+ | ✅ ext4/btrfs/xfs | ✅ | ⚠️ **only inside WSL2** |
 | **Jellyfin HW transcode in Docker** | ❌ | ✅ `/dev/dri` or NVIDIA | ✅ | ❌ |
-| **Native Jellyfin worth offering** | ✅ VideoToolbox | ❌ pointless | ❌ pointless | ✅ QSV/NVENC |
 | **`host.docker.internal`** | ✅ built in | ❌ **needs `host-gateway`** | ✅ | ✅ |
 | **PUID/PGID** | cosmetic | **real** | cosmetic | cosmetic |
 | **Docker autostart at login** | ❌ **manual** | ✅ systemd | ❌ manual | ❌ **manual** |
@@ -70,10 +69,8 @@ where `/dev/dri` passthrough or the NVIDIA runtime works fully.
 
 It's true on macOS and Windows, where the VM cannot reach the encoder.
 
-Consequence: native-mode Jellyfin
-([ADR-0007](../00-overview/decisions/0007-dual-mode-jellyfin.md)) is offered only
-where it buys something (`A2-R7`). Offering it on Linux would add a deployment
-model for no gain; withholding it on macOS would leave 4K users stuck.
+Somebody whose media server encodes in hardware outside Docker connects it as their own
+([somebody's own media server](somebodys-own-media-server.md)).
 
 ### 3. `host.docker.internal` doesn't exist on native Linux
 
@@ -85,11 +82,8 @@ extra_hosts:
   - "host.docker.internal:host-gateway"
 ```
 
-Without it, native-mode Jellyfin would be unreachable from Seerr — the container
-cannot resolve the name, and the symptom is "Seerr can't see my library" with
-nothing in any log explaining why. Native mode is never accepted on native Linux,
-because Docker there can hardware-transcode (section 2): the wizard refuses the
-choice, so no stack reaches this failure and none carries the entry.
+Without it a container cannot resolve the name, and nothing in any log explains why.
+lemonfiber builds no address on it: it proves the one the operator gives (`ARCH-R1061`).
 
 ### 4. Autostart differs three ways
 
@@ -131,9 +125,9 @@ above it stay lemonfiber's own, as `ARCH-R981` asks.
 |----|-------------|
 | **ARCH-R27** | lemonfiber MUST distinguish four environments, including Linux-native from Linux-Desktop. |
 | **ARCH-R28** | On Windows, a data root outside the WSL2 filesystem MUST be detected and its consequence explained. |
-| **ARCH-R29** | Native Jellyfin mode MUST be offered only where Docker cannot hardware-transcode. |
+| **ARCH-R29** | *Withdrawn: a media server the operator runs may be connected on every platform ([ADR-0073](../00-overview/decisions/0073-somebodys-own-media-server-is-connected-never-run.md)). The number is not reused.* |
 | **ARCH-R30** | On Linux, `/dev/dri` presence MUST be detected and passthrough enabled where available. |
-| **ARCH-R31** | Native Jellyfin mode MUST NOT be accepted on native Linux Docker, the one environment where `host.docker.internal` does not resolve without a `host-gateway` entry. |
+| **ARCH-R31** | *Withdrawn: a media server the operator runs may be connected on every platform ([ADR-0073](../00-overview/decisions/0073-somebodys-own-media-server-is-connected-never-run.md)). The number is not reused.* |
 | **ARCH-R32** | Autostart MUST be configured per environment, and the prerequisite verified rather than assumed. |
 | **ARCH-R33** | PUID/PGID MUST be requested only on native Linux Docker. |
 | **ARCH-R34** | The Docker API transport MUST adapt to named pipes on Windows and Unix sockets elsewhere. |
@@ -149,6 +143,6 @@ environments are exercisable from one laptop.
 
 ## Related
 
-- [ADR-0006](../00-overview/decisions/0006-single-data-mount.md) · [ADR-0007](../00-overview/decisions/0007-dual-mode-jellyfin.md)
+- [ADR-0006](../00-overview/decisions/0006-single-data-mount.md) · [ADR-0073](../00-overview/decisions/0073-somebodys-own-media-server-is-connected-never-run.md)
 - [C5 Storage](../10-functional/features/c-trust/c5-storage.md) · [B8 Autostart](../10-functional/features/b-running/b8-autostart.md)
 - [component-model.md](component-model.md) — where `platform` lives

@@ -45,8 +45,8 @@ recorded, never a guessable fallback.
 
 If Jellyfin's setup is **already complete** when seed runs — the household set it
 up themselves — lemonfiber holds no credential for it and does not have one to
-mint. It does not guess or reset one; the Seerr wiring is skipped for that run
-with a note that Jellyfin was set up outside lemonfiber.
+mint. It does not guess or reset one. Such a server is connected instead
+([somebody's own media server](../somebodys-own-media-server.md)).
 
 ## Driving Jellyfin's first-run setup
 

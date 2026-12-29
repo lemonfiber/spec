@@ -538,6 +538,12 @@ maintainer's behalf, within what the maintainer has decided.
 | Setup asks whether lemonfiber may keep watch in the background. Decided by the user, 2026-12-29 | [A2-R23](../10-functional/features/a-getting-started/a2-setup-wizard.md) |
 | Setup asks it apart from whether the stack comes back when the machine starts, and neither is on beforehand. Decided by main, 2026-12-29 | [A2-R23](../10-functional/features/a-getting-started/a2-setup-wizard.md) |
 | The doctor names every account the media server never locks after wrong passwords, and `lemonfiber doctor --fix` sets five after a yes that names them. Follows from the user's choice of Jellyfin 12, 2026-12-28. Decided by main, 2026-12-29 | [D6-R41](../10-functional/features/d-content/d6-household-identity.md) |
+| Connecting somebody's own media server is in 0.20.0, and a Jellyfin 10 may be connected, with a warning. Decided by the user, 2026-12-29 | [ADR-0073](../00-overview/decisions/0073-somebodys-own-media-server-is-connected-never-run.md) |
+| The household can watch in lemonfiber's own app too with such a server. Decided by the user, 2026-12-29 | [D11-R26](../10-functional/features/d-content/d11-watching-what-the-house-holds.md) |
+| Such a server on another machine is never connected unencrypted, and lemonfiber does the encrypting. Decided by the user, 2026-12-29 | [somebody's own media server](../20-architecture/somebodys-own-media-server.md) |
+| A Jellyfin older than 10.11 is refused, since its age limits work differently. Decided by the user, 2026-12-29 | [somebody's own media server](../20-architecture/somebodys-own-media-server.md) |
+| People lemonfiber invited stay on such a server when it is disconnected, unless the operator says otherwise. Decided by main, 2026-12-29 | [somebody's own media server](../20-architecture/somebodys-own-media-server.md) |
+| An act on such a server is refused unless it is on the list of acts allowed there. Decided by main, 2026-12-29 | [somebody's own media server](../20-architecture/somebodys-own-media-server.md) |
 
 ## Related
 

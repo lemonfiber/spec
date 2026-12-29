@@ -68,11 +68,10 @@ One of `local`, `external`, `nas` — describes where the data root lives and
 which capabilities can be assumed. Drives whether hardlinks are available and
 therefore whether the *arrs are configured to hardlink or copy.
 
-### Jellyfin mode
+### Somebody's own media server
 
-`docker` or `native`. Determines whether Jellyfin runs as a container or as a
-host-installed application (for hardware transcoding on macOS/Windows).
-See [ADR-0007](decisions/0007-dual-mode-jellyfin.md).
+A media server the operator runs, connected to the stack and never started, stopped or
+updated by lemonfiber. See [ADR-0073](decisions/0073-somebodys-own-media-server-is-connected-never-run.md).
 
 ---
 
@@ -171,7 +170,6 @@ This project uses bind mounts throughout so users own their files.
 A DNS name resolving to the host machine from inside a container. Provided
 automatically by Docker **Desktop** (macOS/Windows). On native Linux Docker it
 does not exist and must be added via `extra_hosts: ["host.docker.internal:host-gateway"]`.
-Load-bearing for native Jellyfin mode.
 
 ### WSL2 / drvfs / 9p
 

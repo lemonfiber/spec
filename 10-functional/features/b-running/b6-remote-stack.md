@@ -123,7 +123,7 @@ on one host; this feature is about *reaching* it.
 | Two operators using the web UI at once | Serialise lifecycle operations; show that another operation is in progress. |
 | Session over an unencrypted LAN connection | State plainly that traffic is unencrypted HTTP on the local network, and that credentials traverse it. Do not imply TLS where there is none. |
 | Laptop sleeps mid-operation | The operation continues server-side; on reconnect the UI shows the outcome. |
-| Native-mode Jellyfin on the remote host | Reported as host-managed; lemonfiber does not control the remote OS service manager. |
+| A media server lemonfiber does not run | Shown as the operator's own; lemonfiber does not start or stop it (`B2-R15`). |
 | Auth configured then removed while LAN-bound | Immediately revert to loopback and state why. |
 
 ## Acceptance criteria

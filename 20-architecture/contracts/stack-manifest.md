@@ -50,7 +50,7 @@ another.
 Assembled, a service takes its `profile` and `last_release` from its `[[plugin]]` in the
 bundle; `describes`, `without_it`, `license` and `upstream` from its plugin's
 `description`, `without_it`, `license` and `upstream`; and every other field from its
-plugin's one service. `host_managed` is this format's alone.
+plugin's one service.
 
 Assembled, a service also keeps every
 [`[[secret]]`](plugin-manifest-secret.md#secret-and-override--declared-before-they-are-held) its
@@ -191,7 +191,6 @@ media_types = ["tv"]
 | `media_types` | array | | Which media types it handles; drives root-folder seeding. One or more of `tv`, `movies`, `music`, `books`, `comics`, `audiobooks`, `podcasts`. |
 | `provides` | array | | The capabilities this service provides, in the published [capability vocabulary](capability-vocabulary.md). A name the vocabulary does not carry fails validation, named (`ARCH-R110`). |
 | `claim` | array of tables | ✔ if `provides` | One per capability in `provides`: the probes that demonstrate it, each bound to a request on this service and a recorded response. See [`[[service.claim]]`](#serviceclaim--the-evidence-for-what-it-provides) (`ARCH-R136`). |
-| `host_managed` | bool | | `true` for native-mode Jellyfin — lifecycle is the OS's (`B2-R15`), and lemonfiber writes it no Compose entry |
 | `memory_mib` | integer | | The memory it expects to need, in MiB. An estimate the stack declares, summed into a form's footprint and never shown as a measurement (`B1-R18`). |
 | `publish`, `takes_data`, `config_path`, `config_ro`, `mount`, `tmpfs`, `env`, `user_mode`, `posture`, `mem_limit_mib`, `network`, `shape`, `container_hostname`, `args`, `schedule`, `metrics` | | | The rest of its container, each as the [plugin manifest](plugin-manifest.md#service--what-runs) declares it (`ARCH-R225`). |
 

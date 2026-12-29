@@ -4,6 +4,8 @@
 **Date:** 2026-09-25
 **Decided:** 2026-09-25, by the maintainer, Wessel Verheij: a line is one major, and each line's pin follows the newest release of that major.
 
+**Amended** 2026-12-29: major 10 is supported for a server the operator runs ([ADR-0073](0073-somebodys-own-media-server-is-connected-never-run.md)); lemonfiber's own stack runs the default line alone.
+
 ## Context
 
 The stack runs one version of the media server, and the core is written against
