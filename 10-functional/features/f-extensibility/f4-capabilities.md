@@ -5,7 +5,7 @@ kind: feature
 area: F
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 priority: P1
 labels: [extensibility, wiring, verification]
 requires: [F2, F3]
@@ -92,6 +92,11 @@ choosing, and their choice is recorded.
 
 This is the same posture the product takes everywhere else it meets ambiguity: say what
 was found and let the person decide, rather than guess and be right most of the time.
+
+The stack this project ships has chosen already, in its bundle, wherever two of the
+parts it carries can do one thing. Whoever serves goes on serving when another is
+installed beside it. A refusal is left for what nobody has chosen between: two parts the
+operator added.
 
 ### Where a plugin may extend lemonfiber is a vocabulary too
 
@@ -274,6 +279,11 @@ change rather than reported after it.
 | **F4-R29** | Choosing which service fills a capability MUST take an optional reason, alike at the command line and as the web API action (`ARCH-R48`); a reason given MUST be recorded with the choice and read back as the choice's `why` wherever the choice is read, and a choice given none MUST be read back with none. |
 | **F4-R30** | Rehearsing a choice of which service fills a capability MUST answer with an offer naming what it read; the choice MUST take that offer as its yes, alike at the command line and over the web API (`ARCH-R48`), MUST build it again from the wiring as it stands when it runs, and MUST be refused, naming what moved, where the two differ ([ADR-0031](../../../00-overview/decisions/0031-a-plugin-and-a-choice-are-web-writes-a-credential-is-not.md)). |
 | **F4-R31** | A capability the core asks over its contract for its own use MUST be choosable as a substitution where nothing in the stack and no installed plugin asks for it, and the choice MUST be recorded, journalled and undone as any other (`F4-R10`, `F4-R27`). |
+| **F4-R32** | Where a service of a plugin the bundle installs and one of another plugin the bundle installs or offers provide one capability, and a part of the bundle or lemonfiber itself asks one filler of it, the bundle MUST declare the stack's choice for that capability (`F9-R4`), and its gate MUST refuse a bundle that does not, naming the capability and every service providing it. A recorded choice naming a service that no longer provides the capability here MUST count as no choice, and the ask MUST then be settled by the stack's own. |
+| **F4-R33** | Installing a plugin MUST NOT take a capability from what fills it by the operator's choice or the stack's: that filler MUST go on filling it until the operator chooses another. |
+| **F4-R34** | The reading of an install or an update MUST name, for each capability a service of the plugin provides, that something here asks one filler of and that another service fills by a choice, both sides of it: the service that goes on filling it, and that the plugin's own does nothing for that capability until it is chosen; and where the one chosen does not run now, that nothing answers for it until one is started or another chosen. It MUST be said before the yes, beside what else the install does; a change in who fills it MUST void the offer, and whether that service runs MUST NOT. A capability the plugin's service could not be chosen for MUST NOT be named. |
+| **F4-R35** | Where an install or an update would leave a capability contested (`F4-R8`), its reading MUST name the service that fills it now, where one does, that this service stops being asked, and each service that then reaches nothing, before the yes. |
+| **F4-R36** | Choosing what fills `media.serve` MUST take `identity.source` along where the service chosen provides it too and `identity.source` is filled by the media server the choice takes over from, whoever chose that, or stands contested: one act, one offer, one change in the journal and one undo, the rehearsal naming the second choice before the yes and reading what stops and what is left unfilled over both. Where another service fills `identity.source`, that MUST stay as it is. Wherever a choice of either would leave the household watching through one media server and signing in through another, the rehearsal MUST say so, naming both. A media server passed over for `identity.source` MUST go on running where a choice of `media.serve` would leave it running. |
 
 ## Related
 

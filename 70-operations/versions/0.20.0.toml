@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 530 goals, seeded from the roadmap milestone this version serves;
+# 543 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -357,6 +357,13 @@
 # decision of 2026-12-29.
 # `ARCH-R1047` to `ARCH-R1049` refuse data of a version older than a service takes, by main's decision of
 # 2026-12-29.
+# `E3-R13` and `E3-R14` with their new words join by main's decision of 2026-12-29: a restore is wired up again
+# and its credentials are checked at the first start after it.
+# `F4-R32` to `F4-R36`, `G11-R65`, and `ARCH-R268` and `N25-R1` with their new words, keep whoever serves
+# serving until somebody chooses, by main's decision of 2026-12-29.
+# `N2-R53` and `G11-R66` say before an update whether it can be undone, by main's decision of 2026-12-29.
+# `ARCH-R1056` and `D1-R20` with its new words hand the administrator's password over only where it is needed,
+# by main's decision of 2026-12-29.
 # `D11-R25` stops notices to somebody who was removed or switched off, wherever that happened, by
 # main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
@@ -699,6 +706,19 @@ goals   = [
     "ARCH-R1026",
     "ARCH-R1027",
     "ARCH-R1029",
+    "ARCH-R1056",
+    "N2-R53",
+    "G11-R66",
+    "F4-R32",
+    "F4-R33",
+    "F4-R34",
+    "F4-R35",
+    "F4-R36",
+    "G11-R65",
+    "ARCH-R268",
+    "N25-R1",
+    "E3-R13",
+    "E3-R14",
     "ARCH-R1047",
     "ARCH-R1048",
     "ARCH-R1049",

@@ -354,7 +354,7 @@ every appearance.
 
 | ID | Requirement |
 |----|-------------|
-| **N25-R1** | The app MUST offer rehearsing a plugin install, and the rehearsal MUST show every change in order with its full path, every proof, every bundled setting the plugin declares it will change, and every capability it would leave contested (`F6-R1`). |
+| **N25-R1** | The app MUST offer rehearsing a plugin install, and the rehearsal MUST show every change in order with its full path, every proof, every bundled setting the plugin declares it will change, every capability it would leave contested, and every capability the plugin provides that another service goes on filling (`F4-R34`, `F4-R35`), each leading to the choice on the app's own screen for it (`F6-R1`). |
 | **N25-R2** | A proof that was not asked MUST NOT be shown as passed, and a check the stack could conclude nothing about MUST NOT be shown as failed. |
 | **N25-R3** | An install MUST NOT be shown as installed until its proofs held and the stack's own checks found nothing it made worse (`F6-R3`, `F6-R4`, `N5-R11`). |
 | **N25-R4** | Where an install was put back, the app MUST show what went back and what did not, with the reason each is still standing, and MUST NOT present a partial reversal as complete (`F6-R5`, `F6-R6`, `N6-R6`). |
