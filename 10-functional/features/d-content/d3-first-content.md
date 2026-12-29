@@ -5,8 +5,7 @@ kind: feature
 area: D
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.18.0
+maturity: building
 labels: [ux]
 relates: [A2, C7, D6, D9, G6]
 ---
@@ -134,7 +133,7 @@ the operator was in another room.
 | Content already present | Detect and offer something else rather than re-acquiring. |
 | VPN not connected, torrents selected | Halt before grabbing. Never fetch a torrent outside the tunnel to complete a tutorial. |
 | Jellyfin not in the active form | Complete through import and explain that playback needs the library serving. |
-| Content acquired but Jellyfin hasn't scanned | Trigger a scan rather than leaving the operator wondering. |
+| Content acquired but the media server hasn't scanned | Trigger a scan, say that it is being waited for, and look again for up to two minutes. |
 
 ## Acceptance criteria
 
@@ -155,6 +154,7 @@ the operator was in another room.
 | **D3-R13** | The walkthrough MUST be runnable at any time, not only at end of setup. |
 | **D3-R14** | A `step` event on the web API's event stream said by a walk a job names MUST carry that job's name, as the walk's accepting reply carried it, so that a surface can tie each step to the walk it started (`D3-R3`, `N15-R5`). |
 | **D3-R15** | A library-only configuration's walkthrough MUST ask the service filling `media.serve` whether its library holds what was named only for each kind of title that service declares in its `media_types`, and MUST NOT ask it for a kind it does not declare (`ARCH-R466`). |
+| **D3-R16** | After asking for a library scan the walkthrough MUST say that it is waiting for the media server and MUST look for the title every few seconds, for up to two minutes, before it says the title is not in the library. It MUST go on as soon as the title is there, and the operator MUST be able to leave it meanwhile with nothing undone. |
 
 ## Related
 
