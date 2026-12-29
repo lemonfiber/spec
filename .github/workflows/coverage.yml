@@ -54,6 +54,7 @@ jobs:
         run: |
           coverage run scripts/test_release_train.py
           coverage run --append scripts/test_release_trackers.py
+          coverage run --append scripts/test_stale_done.py
           coverage run --append scripts/test_release_images.py
           coverage run --append scripts/test_manifest_repos.py
           coverage run --append scripts/test_train_step.py
