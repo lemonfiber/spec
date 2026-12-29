@@ -529,5 +529,35 @@ class Pinned(unittest.TestCase):
         )
 
 
+class ThePublishedImage(workflow_steps.Scratch):
+    """The image posture runs is the published one, pulled at the digest the publish job
+    made, and asked for again where the registry puts it off."""
+
+    def test_it_is_pulled_at_its_digest_and_tagged_for_the_run(self):
+        (self.root / "bin").mkdir()
+        docker = self.root / "bin" / "docker"
+        docker.write_text('#!/bin/sh\necho "$*" >> "$(dirname "$0")/asked"\n')
+        docker.chmod(0o755)
+        env = {
+            "PATH": f"{self.root / 'bin'}:{os.environ['PATH']}",
+            "TOOLING": str(TOOLING),
+            "MODE": "publish",
+            "IMAGE": IMAGE,
+            "DIGEST": DIGEST,
+            "DIRECTORY": ".",
+        }
+        subprocess.run(
+            ["bash", "-c", step("posture", "The image to run, built here or as published")],
+            cwd=self.root,
+            env=env,
+            check=True,
+            capture_output=True,
+        )
+        self.assertEqual(
+            (self.root / "bin" / "asked").read_text().splitlines(),
+            [f"pull --quiet {IMAGE}@{DIGEST}", f"tag {IMAGE}@{DIGEST} first-party-image:candidate"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

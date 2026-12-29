@@ -231,6 +231,8 @@ jobs:
             scripts/orgs.py
             scripts/spoken.py
             scripts/ports.py
+            scripts/imagetools.py
+            scripts/pull_images.py
             30-repos/repos.toml
           sparse-checkout-cone-mode: false
           persist-credentials: false
@@ -283,14 +285,16 @@ jobs:
           PULL_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          trap 'rm -rf "${TOOLING}"' EXIT
+          trap '[ "$?" = 0 ] || rm -rf "${TOOLING}"' EXIT
           python3 -I "${TOOLING}/scripts/spoken.py" --repository "${REPOSITORY}" ${BUILT:+--built} \
             --base "${BASE}" --pull-head "${PULL_HEAD}"
       - name: Every image the recordings are taken from
         env:
           STANDS_IN: ${{ steps.built.outputs.as }}
+          TOOLING: ${{ github.workspace }}/.spec-tooling
         run: |
           set -euo pipefail
+          trap 'rm -rf "${TOOLING}"' EXIT
           python3 -I -c 'import os, tomllib
           manifest = tomllib.load(open("plugin.toml", "rb"))
           stands_in = os.environ["STANDS_IN"]
@@ -300,7 +304,7 @@ jobs:
                   continue
               if stands_in == "built" and one["id"] == plugin:
                   continue
-              print(one["image"] + "@" + one["digest"])' | xargs -r -n1 docker pull -q
+              print(one["image"] + "@" + one["digest"])' | python3 -I "${TOOLING}/scripts/pull_images.py" -
       - name: Every recording, taken again from them
         env:
           LEMONFIBER: ${{ steps.lemonfiber.outputs.binary }}
