@@ -49,6 +49,12 @@ in = "lemonfiber/spec"
 why = "explains a squash-message refusal in a comment, in spec's own runs; the refusal is squash-message's"
 
 [[exempt]]
+name = "explain"
+in = "lemonfiber/spec"
+sometimes = true
+why = "the squash-message explainer's caller, reported skipped under its own name where it does not run: on a fork's pull request, whose token cannot comment, and where the check hands it no outcome; the refusal is squash-message's"
+
+[[exempt]]
 name = "pin-only"
 why = "the relay's job, which runs on every pull request event so the verdict follows it and judges nothing; `pin-only / pin-only`, posted on the head by the verdict, is the check (Q-R83, Q-R84)"
 
