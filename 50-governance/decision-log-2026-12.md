@@ -6,6 +6,9 @@ Every decision the maintainer made in December 2026, in the order it was made, a
 now lives in this specification. How a decision is recorded is in the
 [decision log](decision-log.md).
 
+"The user" is the project's maintainer. "Main" is the coordination of the work on the
+maintainer's behalf, within what the maintainer has decided.
+
 ---
 
 ## 2026-12-01
@@ -513,6 +516,7 @@ now lives in this specification. How a decision is recorded is in the
 | The media server administrator's password may be sent to a request service that is already set up for one act: signing its owner in through another media server. It is the act of the first setup again, one sign-in to a service inside the stack, and there is no other way to keep the owner's account. The password is a new one, taken by the media server just before, and is replaced again right after, whatever the sign-in came to, since a sign-in that failed has sent it all the same. Decided by main, 2026-12-28 | [D1-R20](../10-functional/features/d-content/d1-seed.md), [D1-R32](../10-functional/features/d-content/d1-seed.md) |
 | A media server the household left keeps no key that opens it for the request service or the request gate. Nothing took them away there before. Decided by main, 2026-12-28 | [ARCH-R1042](../20-architecture/contracts/capability-contracts.md) |
 | A request service declares in its manifest which media servers it signs a household in through, so the rehearsal of a choice that parts the two says it first, and the yes to that offer is a yes to it. Refusing the choice was the alternative, and would leave a household whose two services each know only the other's rival unable to change either, since a choice changes one at a time. Asking its adapter only after the choice would tell the household too late; the `native` of an ask says the same names but opens a way to the media server around the request gate. Decided by main, 2026-12-28 | [ARCH-R1043](../20-architecture/contracts/capability-contracts.md), [D1-R33](../10-functional/features/d-content/d1-seed.md) |
+| How much room a service needs to start is declared by its plugin, and an act that would stop it with less free is refused. The alternative was one limit in lemonfiber for every service: it would refuse for services that need nothing, and be wrong for the next one that needs more. Decided by main, 2026-12-28 | [D5-R15](../10-functional/features/d-content/d5-disk-space.md) |
 
 ## Related
 

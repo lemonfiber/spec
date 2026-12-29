@@ -5,8 +5,7 @@ kind: feature
 area: D
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.12.0
+maturity: building
 labels: [storage]
 requires: [B5]
 relates: [C5, C7, D2]
@@ -159,13 +158,14 @@ good news look the same.
 | **D5-R5** | lemonfiber MUST NOT delete media automatically under any threshold. |
 | **D5-R6** | Cleanup affecting seeding torrents MUST state the ratio consequence and require confirmation. |
 | **D5-R7** | Thresholds MUST escalate, and exhaustion MUST halt new acquisitions to protect service databases. |
-| **D5-R8** | Both the data root and the service config volume MUST be monitored. |
+| **D5-R8** | Both the data root and the service config volume MUST be monitored. Where the services' configuration and databases are on another disk than the films, the doctor and `status` MUST judge it as they judge the films' disk, at the same limits; where both are one disk, it MUST be said once. The warning MUST name the disk, and what stops first as it fills: the installed service with the highest `needs_free_mib`, with that figure; where none declares one, that the services cannot write their databases. Where less is free than a service declares, the doctor MUST fail rather than warn, and say that the service runs on until it is restarted and does not come back then. |
 | **D5-R9** | Stale readings from network volumes MUST be reported with their reading time. |
 | **D5-R10** | Space freed externally MUST clear the condition promptly. |
 | **D5-R11** | Filesystem quotas MUST be reported in preference to underlying device capacity. |
 | **D5-R12** | Unusually large individual items MUST be highlighted. |
 | **D5-R13** | A disk filling mid-import MUST halt, report the partial state, and offer cleanup before retry. |
 | **D5-R14** | Files marked intentionally unmanaged MUST NOT be reported as orphaned waste. |
+| **D5-R15** | A service MAY declare in its plugin's manifest, as `needs_free_mib`, how much must be free for it to start; a manifest that declares zero MUST be refused. Before an act stops or restarts a service that declares `needs_free_mib`, lemonfiber MUST read what is free on each disk that service writes on, and MUST refuse with nothing stopped where it is less, naming the service, the disk, how much is needed and how much is free. What the act itself writes to that disk counts as used, at the moment it holds the most there before the service starts again: an undo or a restore that sets data aside and puts other data back holds both at once, and is judged by that and not by what is left when it is done. An act that asks for a yes MAY be carried out where that yes is given to this as well; none is added for it. `stop` MUST NOT be refused, and MUST say that the service does not start again until there is room. Where what is free on a disk cannot be read, the act MUST NOT be refused for it, and MUST say before it stops anything which disk could not be read and how much the service needs there. |
 
 ## Related
 

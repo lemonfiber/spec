@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 509 goals, seeded from the roadmap milestone this version serves;
+# 513 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -344,6 +344,9 @@
 # change with it, so they are locked again.
 # `ARCH-R1042` leaves no key at a media server the household left, and `ARCH-R1043` has a request service
 # declare which media servers it signs a household in through, by main's decision of 2026-12-28.
+# `D5-R15`, `B2-R26` and `C1-R20` stop no service that would not come back for want of room, and name one that
+# keeps restarting, by main's decision of 2026-12-28. `D5-R8`, a goal of 0.12.0, changes with them, so it is
+# locked again.
 # `D11-R25` stops notices to somebody who was removed or switched off, wherever that happened, by
 # main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
@@ -686,6 +689,10 @@ goals   = [
     "ARCH-R1026",
     "ARCH-R1027",
     "ARCH-R1029",
+    "D5-R15",
+    "B2-R26",
+    "C1-R20",
+    "D5-R8",
     "ARCH-R1042",
     "ARCH-R1043",
     "D1-R32",
