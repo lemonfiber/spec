@@ -126,7 +126,7 @@ code, and the two move independently.
 | [H6](h-glue/h6-library-cleanup.md) | Library cleanup | H | both | accepted | `0.21.0` |
 | [H8](h-glue/h8-stats.md) | Playback statistics | H | both | accepted | `0.20.0`, `0.21.0` |
 | [K2](k-observability/k2-uptime.md) | Uptime monitoring | K | operator | accepted | `0.19.2`, `0.20.0`, `0.23.0` |
-| [N2](n-companion/n2-operator-companion.md) | The operator's companion | N | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |
+| [N2](n-companion/n2-operator-companion.md) | The operator's companion | N | operator | accepted | `0.18.0`, `0.19.2`, `0.20.0` |
 | [N3](n-companion/n3-household-companion.md) | The household's companion | N | household | accepted | `0.18.0`, `0.19.2`, `0.20.0`, `0.24.0` |
 | [N11](n-companion/n11-the-record.md) | What was done, and where it came from | N | operator | accepted | `0.20.0` |
 | [N13](n-companion/n13-taking-away.md) | Taking something away | N | operator | accepted | `0.20.0` |

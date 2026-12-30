@@ -240,7 +240,7 @@ Per form: `inactive`, `partial` (some services healthy), `active` (all healthy),
 | **B2-R10** | Status MUST distinguish at minimum: absent, stopped, starting, healthy, unhealthy, crash-looping, failed. |
 | **B2-R11** | `--dry-run` MUST print the exact underlying command without executing it. |
 | **B2-R12** | Missing images MUST be pulled with visible progress rather than producing an error. |
-| **B2-R13** | Stopping with active downloads MUST report them and offer to wait. |
+| **B2-R13** | Stopping with active downloads MUST report them and offer to wait. A download client that would be stopped and does not say what it is downloading MUST be named, saying that it cannot be told whether anything there is interrupted, before the act goes on. An act told to wait MUST say which client it waits for, and MUST wait until that client says that nothing is coming down or no longer runs. Where it has said nothing for five minutes in a row, the act MUST be refused, name that client and the options to wait again and to go ahead, and change nothing. |
 | **B2-R14** | Concurrent lifecycle operations MUST be serialised, not raced. |
 | **B2-R15** | A media server lemonfiber does not run MUST report as the operator's own, with its address and whether it answers, and MUST NOT be started, stopped, restarted or updated by lemonfiber. |
 | **B2-R16** | Every operation MUST state, before it acts, whether the disturbance it causes is bounded — naming that bound — or open-ended, and MUST NOT leave a surface to estimate it. |

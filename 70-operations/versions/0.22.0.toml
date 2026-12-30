@@ -1,7 +1,6 @@
-# The household, remotely — remote access and single sign-on.
-#
 # 29 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
+# Why it holds what it holds is on 0.22.0-why.md, and never here (OPS-R79).
 version = "0.22.0"
 milestone = "M12"   # Safely reachable
 delivers  = "Safely reachable — remote access and one account"

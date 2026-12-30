@@ -35,7 +35,7 @@
       "status": "accepted",
       "maturity": "building",
       "shipped": null,
-      "milestones": ["M14", "M16", "M11", "M15"],
+      "milestones": ["M14", "M16", "M11"],
       "milestone": "M14",
       "priority": "P1",
       "labels": ["mobile", "ux", "verification"],
@@ -44,8 +44,7 @@
       "versions": [
         {"version": "0.18.0", "status": "released"},
         {"version": "0.19.2", "status": "released"},
-        {"version": "0.20.0", "status": "planned"},
-        {"version": "0.24.0", "status": "planned"}
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "n-companion/n2-operator-companion.md"
     },

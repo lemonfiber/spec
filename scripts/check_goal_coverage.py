@@ -88,10 +88,10 @@ AWAITING_A_VERSION = {
         "N12 requires N1, whose app side 1.0.0 completes, and D5, locked by 0.12.0, released",
         [f"N12-R{n}" for n in range(1, 11)],
     ),
-    # N13-R8 is withdrawn, and a withdrawn row is never a goal.
+    # N13-R8 is withdrawn, and a withdrawn row is never a goal. N13-R14 is a goal of 0.20.0.
     "N13": (
         "N13 requires N1, whose app side 1.0.0 completes, and A6, locked by 0.13.0, released",
-        [f"N13-R{n}" for n in range(1, 22) if n != 8],
+        [f"N13-R{n}" for n in range(1, 22) if n not in (8, 14)],
     ),
     "N14": (
         "N14 requires N1, whose app side 1.0.0 completes, and E2, locked by 0.14.0, released",

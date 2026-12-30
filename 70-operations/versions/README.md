@@ -90,9 +90,14 @@ warning ([OPS-R70](../staging.md)), so the answer is to lock it in a version.
 - And what it shipped *as*: read `released_as` where there is one, `version`
   otherwise. A patch records the line it closed rather than a manifest of its
   own, so the train stays serial and the record still names the tag.
-- A comment says **why** a goal is in the version — what it needs, what needs
-  it, why it ships now — and never how far it has got. Where a goal stands is
-  its repository's `status.toml`, which the gate reads; a comment saying it too is
+- **Why** a goal is in the version — what it needs, what needs it, why it ships
+  now — stands on a page of its own beside the manifest, `<version>-why.md`, so
+  the manifest holds what programs read. Until the version is released its
+  manifest carries three comments and no reason: how many goals it locks, where
+  the page is, and what writes `[pins]`. The manifests released before the page
+  existed keep their reasons as comments.
+- A reason never says how far a goal has got. Where a goal stands is
+  its repository's `status.toml`, which the gate reads; a reason saying it too is
   a second record nothing compares with the work. `check_manifest_comments.py`
   refuses a sentence that names a requirement and says it is built, met, done or
   partial, or where it landed ([OPS-R79](../staging.md)). The words are narrow

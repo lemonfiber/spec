@@ -21,11 +21,11 @@
     {"version": "0.17.0", "status": "released", "milestone": "M14", "goals": 76},
     {"version": "0.18.0", "status": "released", "milestone": "M14", "goals": 690},
     {"version": "0.19.2", "status": "released", "milestone": "M16", "goals": 291},
-    {"version": "0.20.0", "status": "planned", "milestone": "M11", "goals": 624},
+    {"version": "0.20.0", "status": "planned", "milestone": "M11", "goals": 633},
     {"version": "0.21.0", "status": "planned", "milestone": "M11", "goals": 67},
     {"version": "0.22.0", "status": "planned", "milestone": "M12", "goals": 29},
     {"version": "0.23.0", "status": "planned", "milestone": "M13", "goals": 56},
-    {"version": "0.24.0", "status": "planned", "milestone": "M15", "goals": 106},
+    {"version": "0.24.0", "status": "planned", "milestone": "M15", "goals": 102},
     {"version": "0.25.0", "status": "planned", "milestone": "M17", "goals": 12},
     {"version": "1.0.0", "status": "planned", "milestone": null, "goals": 0}
   ],
