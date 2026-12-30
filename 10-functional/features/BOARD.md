@@ -5,11 +5,11 @@
 Generated from feature frontmatter and the version manifests by
 `scripts/gen_board.py` — do not edit by hand; `just board` regenerates it.
 
-**116 features** in areas A–N, **2205 requirements**.
+**116 features** in areas A–N, **2210 requirements**.
 Counted here rather than restated: prose that quotes a number goes stale
 silently, and this file is regenerated from the features themselves.
 
-Grouped by **maturity**, which says how far the implementation has got — 35 shipped, 30 built, 42 building, 8 planned, 1 withdrawn.
+Grouped by **maturity**, which says how far the implementation has got — 34 shipped, 30 built, 43 building, 8 planned, 1 withdrawn.
 **Status** is the other question, about the specification rather than the
 code, and the two move independently.
 
@@ -51,7 +51,6 @@ code, and the two move independently.
 | [N19](n-companion/n19-getting-underneath-it.md) | Getting underneath it | N | operator | accepted | `0.19.2` |
 | [N20](n-companion/n20-what-a-plugin-may-send.md) | What a plugin may send, and what it may never run | N | operator | accepted | `0.18.0` |
 | [N27](n-companion/n27-what-the-phone-keeps.md) | What the phone keeps | N | operator | accepted | `0.19.2` |
-| [N29](n-companion/n29-a-key-for-an-app.md) | A key for an app | N | operator | accepted | `0.18.0` |
 
 ## Built — every requirement met, waiting for its version to be released
 
@@ -134,6 +133,7 @@ code, and the two move independently.
 | [N23](n-companion/n23-what-keeps-going.md) | What keeps going, and what stopped moving | N | operator | accepted | `0.20.0` |
 | [N25](n-companion/n25-a-plugin-after-it-lands.md) | A plugin after it lands | N | operator | accepted | `0.18.0`, `0.20.0`, `0.24.0` |
 | [N26](n-companion/n26-what-the-glue-is-doing.md) | What the glue is doing | N | both | accepted | — |
+| [N29](n-companion/n29-a-key-for-an-app.md) | A key for an app | N | operator | accepted | `0.18.0`, `0.20.0` |
 
 ## Planned — specified, not yet built
 

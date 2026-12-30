@@ -562,16 +562,17 @@
       "audience": "operator",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "shipped",
-      "shipped": "0.18.0",
-      "milestones": ["M14"],
+      "maturity": "building",
+      "shipped": null,
+      "milestones": ["M14", "M11"],
       "milestone": "M14",
       "priority": "P2",
       "labels": ["mobile", "security"],
       "requires": ["N1", "C10"],
       "relates": ["N2", "N4", "N28", "F12", "F13", "C6"],
       "versions": [
-        {"version": "0.18.0", "status": "released"}
+        {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "n-companion/n29-a-key-for-an-app.md"
     },
