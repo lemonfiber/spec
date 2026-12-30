@@ -78,7 +78,8 @@ bytes are served on a pass the core issues instead.
 ## Live TV
 
 From minor `4`, a filler of `media.serve` answers three operations for live TV, so a
-server recorded before them passes their cases as `unsupported` (`ARCH-R421`):
+server recorded before them passes their cases as `not-known` (`ARCH-R375`,
+`ARCH-R421`):
 
 - `channels` answers the live TV channels one member may watch, each with its id, its
   name, its number where it has one, and the programme on it now with its title, its

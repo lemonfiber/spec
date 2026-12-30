@@ -5,7 +5,7 @@ kind: feature
 area: H
 audience: operator
 status: accepted
-maturity: built
+maturity: building
 priority: P1
 labels: [wiring, queue, verification, notifications]
 relates: [D1, C7]
@@ -40,7 +40,7 @@ same thing.
 
 ### It matches releases against operator filters
 
-Each announced release is tested against filters the operator authors — resolution,
+Each announced release is tested against filters the operator makes in lemonfiber — resolution,
 codec, group, size bounds, category, tracker. A match is pushed onward; a non-match
 is dropped. The operator can see, for any recent announce, which filter caught it
 or why none did.
@@ -52,12 +52,33 @@ the relevant \*arr app so the release is imported and tracked like any other gra
 Which destination a filter uses is part of the filter. Nothing is grabbed that no
 filter selected.
 
+### A filter is made in lemonfiber, and stays as it was made there
+
+The operator makes, changes, switches and removes a filter in lemonfiber, which keeps it and
+hands it to the watcher. A change made to it in the watcher's own screen is put back, and
+every place that shows or edits the filter says so. Because lemonfiber keeps it, a filter is
+in the stack's backup, and a change to it can be undone.
+
+A filter somebody made in the watcher's own screen is theirs: lemonfiber shows it and never
+changes it. The operator can make it lemonfiber's own by saving it there with a limit.
+Trackers are added in the watcher's own screen, and so is what lemonfiber has no field for.
+
 ### It respects tracker limits
 
 Filters carry limits so an eager rule cannot breach a tracker's snatch cap or grab
 a burst it will be penalised for: a filter can cap grabs per window, and when a cap
 is reached further matches are held rather than pushed. The operator is told a cap
 was hit, not left to discover it from the tracker.
+
+No filter is saved in lemonfiber without a limit: at most so many grabs in any hour, day or
+week. The operator types the number, because lemonfiber knows no tracker's rules. The limit
+holds exactly, however many matches arrive at the same moment: before each grab the watcher
+asks lemonfiber's adapter, which counts, and without its yes nothing is grabbed. So while the
+adapter is not running those filters grab nothing, and lemonfiber says so.
+
+A filter made in the watcher's own screen has only the watcher's own limit, which a burst of
+matches can pass, and lemonfiber says that beside it. One with no limit at all keeps running
+and is marked as having none.
 
 ### It proves the wiring before trusting it
 
@@ -96,7 +117,10 @@ running the wiring proof are each reachable non-interactively.
 | Situation | Behaviour |
 |-----------|-----------|
 | Filter matches far more than expected (over-grabbing) | Enforce the filter's per-window cap and hold the surplus; report the cap hit rather than breaching the tracker. |
-| Many announces arrive at once, exceeding a filter's limit | Apply the limit deterministically and hold or drop the overflow per the filter; never silently exceed it. |
+| Many announces arrive at once, exceeding a filter's limit | Apply the limit deterministically and hold or drop the overflow per the filter; never silently exceed it. A filter lemonfiber did not make has the watcher's own count alone, and is shown as one a burst can pass. |
+| What counts a filter's grabs is not running | Grab nothing through the filters lemonfiber made, and say why. |
+| A filter lemonfiber keeps is changed or removed in the watcher's own screen | Put it back as lemonfiber keeps it, and say what was put back. |
+| A filter made in the watcher's own screen has no limit | Leave it running, mark it as having no limit, and neither save it nor switch it on until it has one. |
 | Filter authored to match nothing (typo, impossible bound) | Surface that the filter has matched nothing over a window so a dead rule is visible, not assumed working. |
 | Filter authored to match everything | Treat as a likely mistake worth flagging; still honour caps so an over-broad rule cannot flood a tracker. |
 | Announce channel disconnected or kicked | Surface the channel as disconnected with its idle time; attempt reconnect and never present it as watching. |
@@ -116,7 +140,7 @@ running the wiring proof are each reachable non-interactively.
 | **H2-R4** | A matched release MUST be delivered to the destination its filter specifies — a download client or the relevant \*arr app. |
 | **H2-R5** | The tool MUST prove the wiring empirically: service health, an accepted-credential check for each download-client connection, and re-processing of a known real announce line through a test filter asserting the expected match decision. |
 | **H2-R6** | A configuration whose test announce line does not produce the expected match decision MUST be reported as unproven, never as ready. |
-| **H2-R7** | A filter MUST be able to cap grabs per time window, and reaching a cap MUST hold further matches rather than breach a tracker's snatch limit. |
+| **H2-R7** | Every filter saved or switched on in lemonfiber MUST carry a cap on grabs per time window, its number given by the operator and never filled in by lemonfiber. Reaching a cap MUST hold further matches rather than breach a tracker's snatch limit, and the cap of a filter lemonfiber made MUST hold exactly, matches announced at the same moment included; while what counts them is not running, such a filter MUST grab nothing and lemonfiber MUST say so. The cap of a filter lemonfiber did not make MUST be shown as one a burst can pass. |
 | **H2-R8** | A tracker's own rejection of a grab MUST be honoured; the tool MUST NOT retry into a penalty. |
 | **H2-R9** | Each announce channel's connection state and idle time MUST be surfaced so a disconnected watcher is visible immediately. |
 | **H2-R10** | A malformed or unrecognised announce line MUST be recorded as unparsed and skipped, never grabbed on a bad parse. |
@@ -124,6 +148,8 @@ running the wiring proof are each reachable non-interactively.
 | **H2-R12** | When two filters match one release, the tool MUST resolve to a single grab and MUST NOT fetch the release twice. |
 | **H2-R13** | A download client that is unreachable when a match fires MUST cause the match to be held and reported, never silently dropped. |
 | **H2-R14** | Reloading filters, replaying an announce line through the filter engine, and running the wiring proof MUST each be reachable non-interactively. |
+| **H2-R15** | The operator MUST be able to make, change, switch on and off and remove a filter in lemonfiber, from the command line, the web console and the companion app alike (`G11-R69`, `N26-R28`). lemonfiber MUST keep it, MUST put it back where it was changed or removed in the watcher's own screen, saying what it put back, and MUST say wherever it is shown or edited that a change made there is overwritten. A filter MUST be held by a backup of the stack, and a change to one MUST be undoable (`E4-R2`). |
+| **H2-R16** | A filter lemonfiber did not make MUST be shown and MUST NOT be changed, switched, removed or put back by lemonfiber until the operator saves it there as their own act. One without a cap MUST keep running, MUST be marked as having no limit wherever filters are shown, and MUST NOT be saved or switched on in lemonfiber until it has one. |
 
 ## Related
 

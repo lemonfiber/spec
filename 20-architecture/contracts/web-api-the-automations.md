@@ -6,7 +6,8 @@ Part of the [web API contract](web-api.md): the automations a stack runs beside 
 (cross-seeding, announce-driven grabbing, quality-profile sync, library cleanup, playback
 statistics and the metrics pipeline), the one answer each gives to whether it works, and what a
 member is answered of their own viewing. The requirements it describes are listed with the rest
-of the contract's, under [Requirements](web-api.md#requirements).
+of the contract's, under [Requirements](web-api.md#requirements), but for those
+[below](#requirements).
 
 ## One answer to whether it works
 
@@ -59,21 +60,28 @@ refused (`ARCH-R459`).
 GET /api/cross-seed     POST /api/actions/cross-seed-search     POST /api/actions/cross-seed-prove
 GET /api/announce       POST /api/actions/announce-reload       POST /api/actions/announce-replay
                         POST /api/actions/announce-prove
+                        POST /api/actions/announce-filter-save
+                        POST /api/actions/announce-filter-switch
+                        POST /api/actions/announce-filter-remove
 ```
 
-Each automation has its own read beside `/api/quality`, and `/api/automations` stays the one line
-each. `/api/cross-seed` answers the state, the proof, the last pass with each indexer it asked,
-what it matched for each local item, and whether the torrent client's credential is taken or
-additions are halted (`ARCH-R514`). A search starts a pass and answers at once, so a pass hours
-long is read rather than waited on; a dry run adds nothing and reads `would-add` (`ARCH-R515`).
-`/api/announce` answers the state, the proof, each channel with how long it has been quiet, each
-filter with its cap and whether it is `capped` or `silent`, each match held, and the lines left
-unparsed, none of them folded into healthy or failed (`ARCH-R516`). A replay answers the decision
-and never grabs (`ARCH-R517`). Both are the operator's, and both are refused with
-`AUTOMATION.NOT_RUN` where the stack does not run the automation: what a stack does not run is
-not listed, and asking for it is not asking for a read that does not exist (`ARCH-R518`). What
-the core asks of the tools behind them is on [the cross-seeding page](capability-contracts-cross-seed.md)
-and [the announce page](capability-contracts-announce.md).
+Each automation has its own read beside `/api/quality`, and `/api/automations` stays the
+one line each. `/api/cross-seed` answers the state, the proof, the last pass with each
+indexer it asked, what it matched for each local item, and whether the torrent client's
+credential is taken or additions are halted (`ARCH-R514`). A search starts a pass and
+answers at once, so a pass hours long is read rather than waited on; a dry run adds
+nothing and reads `would-add` (`ARCH-R515`). `/api/announce` answers the state, the
+proof, each channel with how long it has been quiet, each filter with its cap and
+whether it is `capped` or `silent`, each match held, and the lines left unparsed, none
+of them folded into healthy or failed (`ARCH-R516`). A replay answers the decision and
+never grabs (`ARCH-R517`). The three filter actions make, switch and remove the filters
+lemonfiber keeps, each saved only with a limit, and are the operator's session alone
+(`ARCH-R1089`). Both reads, and the actions beside them, are the operator's, and each is
+refused with `AUTOMATION.NOT_RUN` where the stack does not run the automation: what a
+stack does not run is not listed, and asking for it is not asking for a read that does
+not exist (`ARCH-R518`). What the core asks of the tools behind them is on [the
+cross-seeding page](capability-contracts-cross-seed.md) and [the announce
+page](capability-contracts-announce.md).
 
 ## Playback statistics
 
@@ -142,6 +150,12 @@ it is off and lists nothing, what was kept before included (`H8-R16`).
 `watched-hide` takes `hidden`, `true` or `false`, and is taken from a member session alone. While
 a member's history is hidden, `/api/watched` answers them that it is hidden and lists nothing,
 until they show it again (`H8-R17`, `ARCH-R460`).
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| **ARCH-R1089** | `POST /api/actions/announce-filter-save` MUST take a filter whole and the id of the one it replaces, or none for a new one, with the revision `GET /api/announce` gave that one; `announce-filter-switch` an id, that revision and whether it is on; and `announce-filter-remove` an id, that revision and a `confirm` without which it answers `unconfirmed` and removes nothing. Each MUST take `dry_run`, answer the warning of `ARCH-R1087` as a field of its own, on a rehearsal too, refuse as `ARCH-R1087` and `ARCH-R1088` say, a filter that is gone with `ANNOUNCE.NO_SUCH_FILTER`, and answer the `announce` envelope with the filter as the watcher then holds it, or with why it is kept and not yet handed over. `lemonfiber announce filter show`, `add`, `edit`, `on`, `off` and `remove` MUST do the same. All three MUST be taken from an operator session alone, and refused to a member session and to every key. |
 
 ## Related
 
