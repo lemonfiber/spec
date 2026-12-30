@@ -67,7 +67,7 @@ GET /api/history
 GET /api/update?…
 GET /api/news
 GET /api/plugins       GET /api/wiring       GET /api/settings
-GET /api/plugins/catalogue
+GET /api/plugins/catalogue                     GET /api/media-server
 GET /api/playing       GET /api/watching?…    GET /api/channels?…
 GET /api/guide?…       GET /api/watched?…
 GET /api/boot          GET /api/watcher      GET /api/queue
@@ -986,7 +986,7 @@ SDK are on [their own page](web-api-artefact.md).
 ## Related
 
 - [web-api-artefact](web-api-artefact.md) — the generated artefact, and how it reaches an SDK
-- [web-api-getting-in](web-api-getting-in.md) — how a caller is admitted
+- [web-api-getting-in](web-api-getting-in.md) — how a caller is admitted; [web-api-own-media-server](web-api-own-media-server.md) — a media server the operator runs
 - [web-api-the-catalogue](web-api-the-catalogue.md) — what can be installed from the plugin catalogue, as the operator browses it
 - [web-api-the-machine](web-api-the-machine.md) — what a stop would interrupt, how the surface is served, and what setup decided
 - [web-api-settings](web-api-settings.md) — what the operator sets, and the closed list of the core's own settings
