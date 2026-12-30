@@ -80,6 +80,7 @@ and [the announce page](capability-contracts-announce.md).
 ```
 GET /api/playback-stats     POST /api/actions/playback-stats-backfill
                             POST /api/actions/playback-stats-prove
+                            POST /api/actions/playback-stats-forget
 ```
 
 `/api/playback-stats` answers the operator whether the record of viewing works and nothing of
@@ -87,8 +88,10 @@ what anybody watched: the state (`unconfigured`, `verifying`, `ingesting`, `back
 `forward-only` or `degraded`), the proof, whether the recorder is hosted, when a session was last heard, the backfill's horizon
 and how far it has come, how many days are kept, and each day's totals of plays and hours, which
 name nobody (`H8-R14`, `H8-R15`, `ARCH-R537`). A backfill is asked of the recorder, answered at
-once and read, never waited on; the proof queries the most recent play back from the core's own store. All three are
-the operator's, as `lemonfiber playback-stats show`, `backfill` and `prove` are (`ARCH-R538`).
+once and read, never waited on; the proof queries the most recent play back from the core's own store.
+Forgetting deletes the viewing history kept per member and keeps the totals: without `confirm` it
+deletes nothing and answers how many plays would go (`H8-R18`). All four are the operator's, as
+`lemonfiber playback-stats show`, `backfill`, `prove` and `forget` are (`ARCH-R538`).
 
 ## Library cleanup
 

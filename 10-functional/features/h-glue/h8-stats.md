@@ -5,7 +5,7 @@ kind: feature
 area: H
 audience: both
 status: accepted
-maturity: built
+maturity: building
 priority: P3
 labels: [stats, verification, wiring]
 relates: [D6, G8]
@@ -67,14 +67,16 @@ somebody watched, so what the operator is answered is whether the statistics wor
 ingestion, backfill and the query-back proof — and no title anybody watched. Where
 cleanup gives the household's watching of a title as its evidence, it names nobody.
 
-Two people can turn it off. The operator can turn members' history off for the whole
+Two people can keep it from being shown. The operator can turn members' history off for the whole
 household, a setting that is on until they do. While it is off, nothing is kept per
 member: each play is counted only into totals that name nobody, and cleanup and the
 statistics work from those. Each member is told it is off, and no member is answered
 a history. What was kept per member before it was turned off is answered to nobody,
-and goes when the statistics' records of its age go. A member can hide their own;
-hidden, it is answered to nobody, them included, until they show it again, so a phone
-or a screen in a shared room shows none of it.
+and goes when the statistics' records of its age go; turning it off deletes none of it.
+Deleting it is an act of its own, with a yes of its own, and it cannot be undone.
+
+A member can hide their own; hidden, it is answered to nobody, them included, until they
+show it again, so a phone or a screen in a shared room shows none of it.
 
 ### It presents figures the media server does not
 
@@ -154,8 +156,9 @@ wrong figure this feature is able to produce.
 | **H8-R13** | Statistics for a member with no recorded playback MUST be stated explicitly, not rendered as an empty chart implying zero activity. |
 | **H8-R14** | Ingestion status, backfill and the query-back proof MUST each be reachable non-interactively, and so MUST a member's own history, to that member (`H8-R15`). |
 | **H8-R15** | A member MUST be answered their own viewing history alone — each title, when they watched it and how far through, in the household's words — and MUST NOT be answered another's. The operator MUST be answered whether the statistics work, ingestion, backfill and the query-back proof among it, and MUST NOT be answered what any member watched; the household's watching of a title, where cleanup gives it as evidence (`H6-R2`), MUST name no member. |
-| **H8-R16** | The operator MUST be able to turn members' viewing history off, as a core setting that is on where none is recorded. While it is off, nothing MUST be kept per member: a play MUST be counted only into totals that name no member, and cleanup and the statistics MUST work from those; no member MUST be answered a history, and each MUST be told it is off. What was kept per member before MUST be answered to nobody, and MUST go when the statistics' records of its age go. |
+| **H8-R16** | The operator MUST be able to turn members' viewing history off, as a core setting that is on where none is recorded. While it is off, nothing MUST be kept per member: a play MUST be counted only into totals that name no member, and cleanup and the statistics MUST work from those; no member MUST be answered a history, and each MUST be told it is off. What was kept per member before MUST be answered to nobody, MUST NOT be deleted by turning it off, MUST be answered to its member again once it is turned on again, and MUST go when the statistics' records of its age go. |
 | **H8-R17** | A member MUST be able to hide their own viewing history and show it again; while it is hidden, it MUST be answered to nobody, that member included. |
+| **H8-R18** | The operator MUST be able to delete the viewing history kept per member, whether it is on or off, as an act of its own that asks a yes of its own, saying before it how many plays go and that it cannot be undone. Deleting it MUST keep the totals that name no member, MUST NOT turn the history on or off, and MUST NOT say what any member watched. |
 
 ## Related
 
