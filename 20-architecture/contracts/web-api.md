@@ -870,6 +870,7 @@ SDK are on [their own page](web-api-artefact.md).
 - [web-api-the-machine](web-api-the-machine.md) — what a stop would interrupt, how the surface is served, and what setup decided
 - [web-api-settings](web-api-settings.md) — what the operator sets, and the closed list of the core's own settings
 - [web-api-the-automations](web-api-the-automations.md) — the automations, the one answer each gives to whether it works, and what a member watched
+- [web-api-undo](web-api-undo.md) — undoing a change, and the yes where that deletes files
 - [web-api-wire](web-api-wire.md) — the particulars two clients must agree on, instants included
 - [sdk-ts](../../30-repos/sdk-ts.md) — the TypeScript client implementing this contract
 - [versioning.md](versioning.md) — `api_version` and the envelope it belongs to
