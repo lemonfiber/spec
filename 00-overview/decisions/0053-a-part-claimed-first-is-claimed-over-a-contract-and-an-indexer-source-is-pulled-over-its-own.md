@@ -1,6 +1,7 @@
 # ADR-0053: A part claimed first is claimed over a contract, and an indexer source is pulled over its own
 
 **Status:** Accepted
+**Amended** by [ADR-0074](0074-a-plugin-states-which-operations-it-offers.md): point 6. A plugin states beforehand which operations it offers, and the core reads that.
 **Date:** 2026-10-25
 **Decided:** 2026-10-25, by the maintainer, Wessel Verheij:
 
