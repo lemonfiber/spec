@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 622 goals, seeded from the roadmap milestone this version serves;
+# 623 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -403,6 +403,7 @@
 # `H2-R15`, `H2-R16`, `ARCH-R1084` to `ARCH-R1090` and `G11-R69` make announce filters in lemonfiber,
 # each with a limit that holds exactly, by the user's decisions of 2026-12-29. The app's screen is
 # held by `H2-R15`: `N26-R28` words it, and N26 requires H6, which ships in 0.21.0.
+# `ARCH-R1091` refuses what an installed plugin does not do yet in one way, by main's decision of 2026-12-30.
 # `D11-R25` stops notices to somebody who was removed or switched off, wherever that happened, by
 # main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
@@ -745,6 +746,7 @@ goals   = [
     "ARCH-R1026",
     "ARCH-R1027",
     "ARCH-R1029",
+    "ARCH-R1091",
     "H2-R15",
     "H2-R16",
     "ARCH-R1084",
