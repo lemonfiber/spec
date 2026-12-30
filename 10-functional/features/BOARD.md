@@ -96,7 +96,7 @@ code, and the two move independently.
 | ID | Feature | Area | Audience | Status | Ships in |
 |----|---------|------|----------|--------|----------|
 | [A2](a-getting-started/a2-setup-wizard.md) | Setup wizard | A | operator | accepted | `0.18.0`, `0.2.0`, `0.20.0` |
-| [A3](a-getting-started/a3-credential-validation.md) | Credential validation | A | operator | accepted | `0.13.0`, `0.2.0` |
+| [A3](a-getting-started/a3-credential-validation.md) | Credential validation | A | operator | accepted | `0.13.0`, `0.2.0`, `0.20.0` |
 | [A4](a-getting-started/a4-reconfiguration.md) | Reconfiguration | A | operator | accepted | `0.13.0`, `0.18.0`, `0.20.0` |
 | [A6](a-getting-started/a6-uninstall.md) | Clean uninstall | A | operator | accepted | `0.13.0`, `0.20.0` |
 | [B1](b-running/b1-forms.md) | Forms & partial stacks | B | operator | accepted | `0.1.0`, `0.17.0`, `0.18.0`, `0.19.2`, `0.20.0`, `0.8.0` |

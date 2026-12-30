@@ -22,7 +22,7 @@
 # which the request gate's plex.tv read moves to, by the maintainer's decision of
 # 2026-12-06.
 #
-# 585 goals, seeded from the roadmap milestone this version serves;
+# 597 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # `ARCH-R153` is browsing the catalogue over the web API, answered from the verified
 # index, so the companion lists what can be installed rather than taking a typed name;
@@ -383,6 +383,14 @@
 # `ARCH-R1008` and `G8-R19` follow what the user had chosen earlier, by main's decision of 2026-12-29.
 # `ARCH-R211`, a goal of 0.18.0, is locked again, with `ARCH-R1075`: two operations leave a contract without a new
 # major, by the user's decision of 2026-12-29.
+# `A2-R2`, `A3-R4` and `A3-R8`, goals of 0.2.0, are locked again with their new words, and so are `A3-R1` and `A3-R2`,
+# of 0.2.0, and `A3-R13`, of 0.13.0, with the words they had: a credential is tried before it is kept, and not every
+# one is yet, by main's decision of 2026-12-29.
+# `ARCH-R350` and `ARCH-R255`, goals of 0.18.0, are locked again, and `ARCH-R942` has new words: a held VPN login is
+# replaced, by main's decision of 2026-12-29.
+# `ARCH-R1074` refuses a plugin whose image would run before its network is closed, by the user's decision of
+# 2026-12-29.
+# `ARCH-R1079` to `ARCH-R1081` try a plugin's secret before it is kept, by the user's decision of 2026-12-29.
 # `D11-R25` stops notices to somebody who was removed or switched off, wherever that happened, by
 # main's decision of 2026-12-28.
 # `N1-R42`, `C4-R2`, `B4-R10`, `A2-R17`, `F6-R13` and `F6-R8` were goals of earlier versions and
@@ -725,6 +733,18 @@ goals   = [
     "ARCH-R1026",
     "ARCH-R1027",
     "ARCH-R1029",
+    "ARCH-R1079",
+    "ARCH-R1080",
+    "ARCH-R1081",
+    "ARCH-R1074",
+    "ARCH-R350",
+    "ARCH-R255",
+    "A2-R2",
+    "A3-R1",
+    "A3-R2",
+    "A3-R4",
+    "A3-R8",
+    "A3-R13",
     "ARCH-R211",
     "ARCH-R1075",
     "D6-R43",

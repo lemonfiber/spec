@@ -53,7 +53,7 @@
       "status": "accepted",
       "maturity": "building",
       "shipped": null,
-      "milestones": ["M3", "M9"],
+      "milestones": ["M3", "M9", "M11"],
       "milestone": "M3",
       "priority": null,
       "labels": ["security", "verification"],
@@ -61,7 +61,8 @@
       "relates": ["A1", "A7", "C2", "C8"],
       "versions": [
         {"version": "0.13.0", "status": "released"},
-        {"version": "0.2.0", "status": "released"}
+        {"version": "0.2.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"}
       ],
       "path": "a-getting-started/a3-credential-validation.md"
     },

@@ -144,21 +144,21 @@ Per credential:
 
 | ID | Requirement |
 |----|-------------|
-| **A3-R1** | No credential MAY be persisted before validating successfully. |
+| **A3-R1** | No credential MAY be persisted before validating successfully. A secret of a plugin whose manifest does not say how it is tried (`ARCH-R1079`), or that is tried only together with one not given yet, is kept and MUST be shown as not tried. |
 | **A3-R2** | Validation MUST test against the live service, not merely check format. |
 | **A3-R3** | Validation results MUST report an observed capability, not only pass/fail. |
-| **A3-R4** | `rejected`, `unreachable`, and `degraded` MUST be distinguished, each with its own remedy. |
+| **A3-R4** | `rejected`, `unreachable`, and `degraded` MUST be distinguished, each with its own remedy. Where a tunnel's protocol gives no answer to a login it does not know, as WireGuard's does not, a wrong key and a provider that does not answer cannot be told apart: that MUST be reported as `unreachable`, naming both causes and what to do about each, and MUST NOT be reported as `rejected`. |
 | **A3-R5** | Leading and trailing whitespace MUST be trimmed from pasted credentials without error. |
 | **A3-R6** | Credentials MUST NOT appear in any log, error message, screen output, or support bundle. |
 | **A3-R7** | Validation MUST time out within a bounded period and report the elapsed time. |
-| **A3-R8** | Where the provider supports port forwarding, VPN validation MUST verify a port was granted, and on failure MUST name that provider's known trap first. |
+| **A3-R8** | Where the provider supports port forwarding and the operator asked for a port, lemonfiber MUST verify that a port was granted once the stack has started on the login, and where none was MUST name that provider's known trap first. A port that was not granted MUST NOT refuse a login: the login is kept and the missing port is reported as `degraded`. |
 | **A3-R14** | Port-forwarding validation MUST be skipped for providers that do not support it, and its absence MUST NOT be reported as a validation failure. |
 | **A3-R15** | Where lemonfiber has no provider-specific knowledge, validation MUST report the generic failure and MUST NOT speculate about the cause. |
 | **A3-R9** | VPN validation MUST report the observed exit country. |
 | **A3-R10** | Validation MUST be re-runnable on demand and MUST participate in [C1 diagnostics](../c-trust/c1-diagnostics.md). |
 | **A3-R11** | Total loss of network connectivity MUST be reported once, not once per credential. |
 | **A3-R12** | TLS verification MUST NOT be skipped without explicit per-host opt-in. |
-| **A3-R13** | Proceeding with a credential that has not validated successfully MUST be refused on every surface, MUST leave any credential already in force in place, and the refusal MUST say what to do: correct a rejected credential, or retry once the service answers. |
+| **A3-R13** | Proceeding with a credential that has not validated successfully MUST be refused on every surface, MUST leave any credential already in force in place, and the refusal MUST say what to do: correct a rejected credential, or retry once the service answers. A code that is used up by its first use, as the one a Plex server is claimed with (`ARCH-R364`), is tried by that use alone: it is held only until then, and where it is refused nothing of it is kept. |
 
 ## Related
 
