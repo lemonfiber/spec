@@ -1,4 +1,4 @@
-# 639 goals, seeded from the roadmap milestone this version serves;
+# 641 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # Why it holds what it holds is on 0.20.0-why.md, and never here (OPS-R79).
 version = "0.20.0"
@@ -327,6 +327,8 @@ goals   = [
     "ARCH-R1026",
     "ARCH-R1027",
     "ARCH-R1029",
+    "F4-R37",
+    "F9-R4",
     "G11-R71",
     "N2-R56",
     "REPO-R124",
