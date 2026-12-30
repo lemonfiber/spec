@@ -544,6 +544,7 @@ maintainer's behalf, within what the maintainer has decided.
 | A Jellyfin older than 10.11 is refused, since its age limits work differently. Decided by the user, 2026-12-29 | [somebody's own media server](../20-architecture/somebodys-own-media-server.md) |
 | People lemonfiber invited stay on such a server when it is disconnected, unless the operator says otherwise. Decided by main, 2026-12-29 | [somebody's own media server](../20-architecture/somebodys-own-media-server.md) |
 | An act on such a server is refused unless it is on the list of acts allowed there. Decided by main, 2026-12-29 | [somebody's own media server](../20-architecture/somebodys-own-media-server.md) |
+| The stack's sentence on how somebody gets in holds no moment, and each surface shows the moments on its reader's own clock. The alternative, a sentence of each surface's own, would word it differently in each. Decided by main, 2026-12-29 | [ARCH-R1036](../20-architecture/contracts/web-api-getting-in.md) |
 
 ## Related
 
