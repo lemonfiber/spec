@@ -324,6 +324,7 @@ member signed in to the same surface is shown none of it
 | **G11-R50** | The console's setup MUST put every step the wizard offers (`WizardStep`), each question with a sentence saying what it is for, and MUST ask which protocol the operator's indexer serves where the wizard offers that step (`ARCH-R938`), offering `usenet` and `torrent` and answering with the one chosen. |
 | **G11-R51** | The console's hosted-commands screen MUST show, for each command that carries `wakes`, when it last completed a wake or that it never did, and where its state is `late` MUST say so with why its last wake came to nothing where that is kept. `unknown`, and a state the console has no word for, MUST be shown as not known and MUST NOT be shown as on time. The console MUST take the state from the stack and MUST NOT work it out from a clock (`B10-R17`). |
 | **G11-R52** | Where the stack refuses what the operator asked of it, the work stops on a problem, or a live alert says one, the console MUST show the stack's own summary, what it means, what it names, and every remedy it gives, in the stack's order, each with its command as one the operator can copy. It MUST NOT show one remedy as the only one where the stack gives more. What the stack sent MUST be drawn as text and never read as markup. |
+| **G11-R69** | The console MUST show announce-driven grabbing as `GET /api/announce` answers it (`ARCH-R516`), and MUST offer the operator making, changing, switching and removing a filter on one form (`H2-R15`, `ARCH-R1089`), choosing from the trackers, destinations and values the stack names. The limit MUST be on the form itself and never folded away, `day` chosen and the number left empty, and the form MUST NOT be sent without it. Beside the limit of a filter lemonfiber did not make the console MUST say that a burst of matches can pass it, and beside a filter lemonfiber made that a change in the watcher's own screen is overwritten. A filter without a limit MUST be marked as having none, one lemonfiber did not make MUST be shown as such, filters held because what counts for them is not running MUST be shown as grabbing nothing, with why, and removing one MUST ask a yes. |
 
 ## Notes
 
@@ -393,6 +394,7 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 | `G11-R62` | `invitation`: `link`, `link_until`, `encrypted`, `join`, `unjoinable`, `address`, `code` | — |
 | `G11-R63` | `household`: `members[].way_in`, `chosen`, `code_used`, `invited_at`, `link_until`, `locked`, `own_account`, `accepted`, `taken_out` | — |
 | `G11-R64` | `reissue` with `lost`; `invitation.signed_out` | — |
+| `G11-R69` | `announce`: `filters[]` with `unlimited`, whether its cap holds exactly, `held`, whether lemonfiber made it, what it asks of a release, the settings it holds that lemonfiber has no field for, by number, and when it was last put back; `choices`; `announce-filter-save`, `announce-filter-switch`, `announce-filter-remove` | — |
 
 ## Related
 
