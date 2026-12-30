@@ -14,16 +14,20 @@ the outside watcher sees. The requirements it describes are listed with the rest
 GET /api/in-flight?…
 ```
 
-`GET /api/in-flight` answers the `in-flight` envelope: each download still coming down inside
-what stopping the named forms and services would stop, with the kind of client holding it
-(`protocol`), its `name` as that client gives it, and how far along it is (`progress`, from 0
-to 100) (`ARCH-R447`). It takes `forms` and `services`, each repeatable, which are the arguments
-`down` takes, and naming neither asks about the whole stack. Only the download clients that
-stop would stop are asked, and they are asked live. A client that does not answer adds
-nothing, a finished download is not listed, and an empty list is an answer rather than a
-refusal. It changes nothing. The command line asks the same question, of the same forms and
-services, before `lemonfiber down` stops anything. An operator session and a key whose scope
-reaches reads are answered. A member session and a key scoped to a member are refused.
+`GET /api/in-flight` answers the `in-flight` envelope: each download still coming down
+inside what stopping the named forms and services would stop, with the kind of client
+holding it (`protocol`), its `name` as that client gives it, and how far along it is
+(`progress`, from 0 to 100) (`ARCH-R447`). It takes `forms` and `services`, each
+repeatable, which are the arguments `down` takes, and naming neither asks about the
+whole stack. Only the download clients that stop would stop are asked, and they are
+asked live. A finished download is not listed, and an empty list is an answer rather
+than a refusal. A client that runs, or of which the engine does not say whether it runs,
+and that did not answer is named in `unread`, by its `service` and its `protocol`:
+whether anything is coming down there cannot be told. A client the engine says does not
+run has nothing to interrupt and is not named. It changes nothing. The command line asks
+the same question, of the same forms and services, before `lemonfiber down` stops
+anything. An operator session and a key whose scope reaches reads are answered. A member
+session and a key scoped to a member are refused.
 
 ## How the surface is served
 

@@ -221,7 +221,7 @@ apart.
 | **N13-R11** | An operation that could not be read MUST be told apart from one that has not run. |
 | **N13-R12** | Removing the library and the downloads MUST be offered only on its own, never beside another tier, and its agreement MUST state the amount of data that goes before it is given (`A6-R1`, `A6-R4`). |
 | **N13-R13** | Where the stack says the data location is on a network share or a drive that unplugs, the app MUST show that before the removal is agreed to, and MUST ask for it to be acknowledged apart from the agreement itself. |
-| **N13-R14** | Where downloads are still coming down, the app MUST name each with how far along it is before the removal is agreed to, and MUST offer waiting for them to land beside going ahead; going ahead MUST say that they will be interrupted (`A6-R11`). |
+| **N13-R14** | Where downloads are still coming down, the app MUST name each with how far along it is before the removal is agreed to, and MUST offer waiting for them to land beside going ahead; going ahead MUST say that they will be interrupted (`A6-R11`). Each download client the stack names in `coming_unread` MUST be named beside them, saying that it cannot be told whether anything is downloading there, with the same two choices. |
 | **N13-R15** | Before a tier that removes configuration is agreed to, the app MUST show what the stack says about the backup it takes first, and MUST NOT say a backup will be taken where the stack says none (`A6-R12`). |
 | **N13-R16** | Before configuration is removed, each item that holds a credential MUST be marked as holding one, and its value MUST NOT be shown (`N6-R7`). Once it is removed, the credentials the removal destroyed MUST be listed by name, on a complete and a partial removal alike (`A6-R5`). |
 | **N13-R17** | An item the stack keeps rather than removes MUST be shown as kept, with the reason, apart from what goes, and MUST NOT be counted in what the removal frees (`A6-R10`). |
@@ -249,7 +249,7 @@ actions its HTTP route accepts: `remove` for a person, `uninstall` for a tier.
 | `N13-R11` | — | — |
 | `N13-R12` | `manifest.tier`, `manifest.bytes`, `manifest.removes`, `manifest.items` | — |
 | `N13-R13` | `manifest.volume` | — |
-| `N13-R14` | `manifest.coming`: `name`, `progress`; the action's `wait` | — |
+| `N13-R14` | `manifest.coming`: `name`, `progress`; `manifest.coming_unread`: `service`, `protocol`; the action's `wait` | — |
 | `N13-R15` | `manifest.backup` | — |
 | `N13-R16` | `items[].secret`; `removal.credentials` on `complete` and `partial` | — |
 | `N13-R17` | `items[].kept`; `manifest.bytes` counts only what goes | — |
