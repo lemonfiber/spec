@@ -25,12 +25,12 @@ waits to be let in, the answer carries the code its owner approves there and whe
 | `media-server-let-in` | `name`, `server_password`, `dry_run` | a job, then `connection` |
 | `media-server-address` | `address`, `household_address`, `certificate`, `dry_run`, `offer` | a job, then `connection` |
 | `media-server-folder` | `folder_there` | `connection` |
-| `media-server-disconnect` | `names`, `forget`, `dry_run`, `offer` | a job, then `connection` |
+| `media-server-disconnect` | `names`, `forget`, `agree_start_over`, `dry_run`, `offer` | a job, then `connection` |
 
 `starts_over` in the offer names the request service that starts over, or is null. Where it
-names one, `media-server-connect` needs `agree_start_over` as true beside the `offer`. An
-argument the action does not know, `starts_over` sent in its place among them, is refused and
-never ignored.
+names one, `media-server-connect` and `media-server-disconnect` need `agree_start_over` as true
+beside the `offer`. An argument the action does not know, `starts_over` sent in its place among
+them, is refused and never ignored.
 
 `media-server-let-in` without a name asks whether the code was approved. `names` are the
 people whose accounts go with the connection; everybody else keeps theirs. `forget`
