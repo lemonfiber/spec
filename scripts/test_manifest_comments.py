@@ -80,11 +80,22 @@ class TheCommandLine(unittest.TestCase):
         saved = sys.argv
         sys.argv = ["check_manifest_comments.py", "--root", str(root)]
         try:
-            with contextlib.redirect_stdout(out):
+            with contextlib.chdir(root), contextlib.redirect_stdout(out):
                 code = lint.main()
         finally:
             sys.argv = saved
         return code, out.getvalue()
+
+    def test_a_root_outside_the_working_directory_is_refused(self):
+        outside, out, saved = tempfile.mkdtemp(), io.StringIO(), sys.argv
+        sys.argv = ["check_manifest_comments.py", "--root", outside]
+        try:
+            with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as refused:
+                lint.main()
+        finally:
+            sys.argv = saved
+        self.assertEqual(refused.exception.code, 2)
+        self.assertIn("escapes the working directory", out.getvalue())
 
     def test_a_clean_train_passes(self):
         code, said = self.run_on({"0.1.0.toml": '# `A1-R1` asks for a form.\nversion = "0.1.0"\n'})

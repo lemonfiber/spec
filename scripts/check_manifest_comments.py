@@ -24,7 +24,8 @@ else. After a value stands no comment, but for the name the roadmap gives the mi
 manifest released before the page existed keeps its reasons as comments.
 
 Usage:  check_manifest_comments.py [--root PATH]
-Exit 0 = every reason is in its place and none states progress; 1 = named ones do not.
+Exit 0 = every reason is in its place and none states progress; 1 = named ones do not;
+2 = no manifest is there, or PATH is outside the working directory.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ import re
 import sys
 import tomllib
 
+from paths import within_cwd
 from patterns import CITE
 
 VERSIONS = "70-operations/versions"
@@ -173,7 +175,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=".")
     args = parser.parse_args()
-    root = pathlib.Path(args.root)
+    root = within_cwd(args.root)
     manifests = sorted((root / VERSIONS).glob("*.toml"))
     if not manifests:
         print(f"::error::no manifests under {root / VERSIONS}")
