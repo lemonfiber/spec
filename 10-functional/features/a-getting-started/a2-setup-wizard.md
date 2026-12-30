@@ -198,7 +198,7 @@ resume, roll back, or start over.
 | ID | Requirement |
 |----|-------------|
 | **A2-R1** | Invoking lemonfiber with no configuration MUST offer setup without requiring a subcommand. |
-| **A2-R2** | Steps preceding Review MUST NOT write to disk, except a resumable progress file. |
+| **A2-R2** | Steps preceding Review MUST NOT write to disk, except a resumable progress file and what trying a VPN login takes (`A3-R1`): the images the stack pins for it, which setup MUST name with their size before it downloads them, and one container that is removed when the try ends and writes nothing of the answers to disk. Where setup is left before Review, nothing of the try but those images MAY remain. |
 | **A2-R3** | Review MUST show every value that will be written before anything is applied. |
 | **A2-R4** | Progress MUST survive quitting, and the wizard MUST resume at the step reached. |
 | **A2-R5** | lemonfiber MUST NOT ask any question whose answer it can reliably detect. |
