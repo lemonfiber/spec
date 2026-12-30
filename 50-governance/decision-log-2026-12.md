@@ -555,6 +555,7 @@ maintainer's behalf, within what the maintainer has decided.
 | Before somebody is taken out, lemonfiber says whether that deletes their account where it is held, and says that it may where that cannot be told. Saying nothing of it, as until now, was the alternative. Decided by main, 2026-12-29 | [D6-R44](../10-functional/features/d-content/d6-household-identity.md), [ARCH-R1073](../20-architecture/contracts/capability-contracts.md) |
 | An open share the operator made is taken up by an invitation and taken back when that lapses, and lemonfiber says so beforehand; one that was accepted is never taken back by a lapse. Leaving such a share out of the invitation was the alternative. Decided by main, 2026-12-29 | [D6-R43](../10-functional/features/d-content/d6-household-identity.md) |
 | A reset, and a lost device, revoke every key made for that member. Such a key outlived every reset while the answer said that every device was signed out; leaving those keys valid and saying so was the alternative. Decided by main, 2026-12-29 | [D6-R10](../10-functional/features/d-content/d6-household-identity.md), [D6-R43](../10-functional/features/d-content/d6-household-identity.md) |
+| `claim` and `unclaim` leave `identity.source@1` without a version 2. Before 1.0 an operation may leave that way where a row names it. Decided by the user, 2026-12-29 | [ARCH-R211](../20-architecture/contracts/capability-contracts.md), [ARCH-R1030](../20-architecture/contracts/capability-contracts.md) |
 
 ## Related
 
