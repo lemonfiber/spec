@@ -149,7 +149,7 @@
       "audience": "both",
       "kind": "feature",
       "status": "accepted",
-      "maturity": "built",
+      "maturity": "building",
       "shipped": null,
       "milestones": ["M11"],
       "milestone": "M11",
@@ -158,6 +158,7 @@
       "requires": [],
       "relates": ["D6", "G8"],
       "versions": [
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.21.0", "status": "planned"}
       ],
       "path": "h-glue/h8-stats.md"

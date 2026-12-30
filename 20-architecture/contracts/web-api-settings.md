@@ -78,6 +78,7 @@ each read back as the core's:
 | `LEMONFIBER_CLEANUP_IDLE_DAYS` | How many days without a play keep an item from being a cleanup candidate, from 30 to 3650, 180 where none is recorded (`ARCH-R539`) |
 | `LEMONFIBER_BROWSER_PUSH` | `on` to let browsers register to be woken through their vendor's push service, which leaves the self-hosted posture through that vendor, `off` where none is recorded (`ARCH-R504`) |
 | `LEMONFIBER_SUBTITLE_LANGUAGES` | The household's subtitle language profile: ISO 639-1 codes, comma-separated, in preference order; none where none is recorded, and no subtitle is fetched until one is (`H4-R3`, `ARCH-R484`) |
+| `LEMONFIBER_CROSS_SEED_EXCLUDED` | The indexers kept out of cross-seeding, by the name the indexer manager gives each, comma-separated; none where none is recorded (`H1-R12`, `ARCH-R1083`) |
 | `LEMONFIBER_SUBTITLE_PROVIDERS` | The subtitle providers needing an account that the operator opts into, by name, comma-separated; none where none is recorded (`H4-R1`, `ARCH-R484`) |
 | `LEMONFIBER_SUBTITLE_SETTLE_MINUTES` | How many minutes apart the libraries a subtitle finder watches are read, and how long an item stays missing before its subtitles are removed: a whole number from 15 to 10080, 60 where none is recorded (`H4-R13`, `ARCH-R486`) |
 | `LEMONFIBER_QUALITY_PRUNE` | `on` to have a quality sync remove each custom format a curator holds that the household's preset does not name, every one listed first, `off` where none is recorded (`H3-R7`, `ARCH-R478`) |
