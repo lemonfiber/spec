@@ -460,7 +460,9 @@ unlike rotating a credential it is a write on this door.
 
 `plugin-prove` runs the plugin's live proof again, as `lemonfiber plugin prove` does: a
 pass clears every nonconforming record the plugin holds, and a failure keeps them and
-names each case that failed (`F14-R16`, `ARCH-R215`).
+names each case that failed (`F14-R16`, `ARCH-R215`). Where a service of the plugin is
+marked for a proof that did not hold, it starts that service and asks the proofs again,
+once the offer its rehearsal answered is agreed to (`ARCH-R976`).
 
 **A source is any the command takes**: a catalogue name, a git repository or a path on
 the machine ([ADR-0036](../../00-overview/decisions/0036-a-plugin-may-come-from-any-source-the-command-takes.md)).
@@ -735,7 +737,7 @@ again, the payload's type and how an instant is written — are on
 | **ARCH-R450** | The `plugin-catalogue` read MUST answer one of three states as a normal answer: `listed`, with the verified index's `published` date, its `serial`, its entries and how many entries it holds that could not be listed; `off`, with the `key` that is switched off, the `value` that turns reaching the catalogue on and the `action` that writes it; or `failed`, with the problem code and summary an install by name would be refused with. It MUST NOT answer an empty list for `off` or `failed`. |
 | **ARCH-R451** | Each `plugin-catalogue` entry MUST carry the plugin's `id`, `name`, `description`, `version` and `without_it` as the verified index signs them, and, for a plugin installed on this machine, the `version` installed and whether the catalogue's version is newer by semver; it MUST NOT carry an origin, a revision, a digest, a grant or a credential. An index entry lacking any of those facts MUST be counted as unreadable rather than listed or failing the read. |
 | **ARCH-R452** | The `plugin-catalogue` read MUST be answered to an operator only, as `plugin-install` is; MUST NOT reach the catalogue where reaching it is switched off; MUST refuse a verified index older than the newest this machine has verified, as `failed`; and MUST NOT write what it read, the newest serial included. |
-| **ARCH-R215** | The web API MUST answer `POST /api/actions/plugin-prove`, taking `plugin`, `dry_run` and `offer`, with a job and then the `plugins` envelope, running the live proof `lemonfiber plugin prove` runs, and a passing proof MUST clear the plugin's nonconforming records while a failing one MUST keep them and name each failed case. |
+| **ARCH-R215** | The web API MUST answer `POST /api/actions/plugin-prove`, taking `plugin`, `dry_run` and `offer`, with a job and then the `plugins` envelope, running the live proof `lemonfiber plugin prove` runs, and a passing proof MUST clear the plugin's nonconforming records while a failing one MUST keep them and name each failed case. Where a service of that plugin is marked and owed a proof (`ARCH-R976`), the rehearsal MUST name it and each proof it would ask, and the act MUST start it only with the offer that rehearsal answered. |
 | **ARCH-R156** | The web API MUST answer `GET /api/playing` with every session the media server is playing now, each naming the member watching and what they are watching, as `lemonfiber playing --json` answers. A member, and a key scoped to one, MUST be answered with their own sessions only, narrowed by the command that runs rather than filtered from every session. |
 | **ARCH-R157** | A member, and a key scoped to one, MUST be admitted to the event stream narrowed to them: it MUST carry their own household row, their held shelf and what they are playing, each as the read answering it answers that member, and MUST NOT carry anything gathered for the operator. |
 | **ARCH-R158** | A member's stream MUST emit the heartbeat, resume and mark values gathered before a gap as stale as the operator's does (`ARCH-R50`, `ARCH-R51`), and MUST end when the member is removed or their key is revoked. |
