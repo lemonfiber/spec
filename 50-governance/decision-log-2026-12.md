@@ -588,6 +588,7 @@ maintainer's behalf, within what the maintainer has decided.
 | Starting over also forgets the settings made in the request service by hand, and the offer says so. Decided by the user, 2026-12-29 | [ARCH-R1078](../20-architecture/somebodys-own-media-server.md) |
 | The program that carries requests to a media server the operator runs has limits of its own: how many requests at once, how many of one client, how long one waits for its turn, and when a connection nobody uses is closed. So one caller cannot keep everybody else out. Decided by main, 2026-12-29 | [ARCH-R1064](../20-architecture/somebodys-own-media-server.md) |
 | What an installed plugin does not do yet is refused in one way for every capability, naming the plugin to update. An operation is still asked of a plugin that declares a lower minor: 13 contracts in the catalogue declare a lower minor than the operations they answer, and would otherwise stop doing what they do. Decided by main, 2026-12-30 | [ARCH-R1091](../20-architecture/contracts/capability-contracts.md) |
+| An adapter that does not know an operation answers `not-known`, and only that answer advises an update. `unsupported` says that the operation is known and not offered: a plugin may refuse a newer operation on purpose, and an update would not change that. Decided by main, 2026-12-30 | [ARCH-R375](../20-architecture/contracts/capability-contracts.md), [ARCH-R1091](../20-architecture/contracts/capability-contracts.md) |
 
 ## Related
 
