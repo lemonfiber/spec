@@ -607,6 +607,7 @@ maintainer's behalf, within what the maintainer has decided.
 | The line runs within 160 MiB, with at most 2 MiB of one connection held by the kernel in each direction. Measured, it took at most 94 MiB; with every buffer full it comes to 121 MiB by calculation. Decided by main, 2026-12-30 | [ARCH-R1064](../20-architecture/somebodys-own-media-server.md) |
 | After a value in a version's manifest stands no comment but the name of its milestone, as the roadmap gives it. A reason could otherwise stand there, where the check did not look. Decided by main, 2026-12-30 | [OPS-R79](../70-operations/staging.md) |
 | A plugin states which operations it offers, and lemonfiber reads that instead of the minor it declares. Read by the minor, lemonfiber offers what a plugin refuses: Emby and Plex know letting a device in by its code and refuse it, and Ombi signing everybody out. This takes back the choice of 2026-12-07 that the declared minor decides. Decided by the user, 2026-12-29 | [ADR-0074](../00-overview/decisions/0074-a-plugin-states-which-operations-it-offers.md), [ARCH-R1096](../20-architecture/contracts/capability-contracts-offers.md) |
+| The list of the core's own settings is held to the core by a check. It is said to be closed, and three settings were missing from it. Decided by main, 2026-12-30 | [ARCH-R1102](../20-architecture/contracts/web-api-settings.md) |
 
 ## Related
 

@@ -53,38 +53,40 @@ refused, because a setting is how the machine is run and the household never see
 
 **The core's own settings are a closed list, and this is it.** Beside the settings a
 service's environment reads, the settings store holds the ones the core itself reads,
-each read back as the core's:
+each read back as the core's. *Takes* names each word a setting takes and the whole numbers it
+takes, or says that it has a form of its own. The last column is what holds while nothing is
+recorded. The core's CI reads both columns (`ARCH-R1102`):
 
-| Core setting | What it holds |
-|--------------|---------------|
-| `LEMONFIBER_DEVICE_KEY_APPS` | The identities of the operator's own builds a device key may come from, none where none is recorded (`ARCH-R262`) |
-| `LEMONFIBER_DEVICE_KEY_AUTHENTICATORS` | The authenticator models (AAGUIDs) a browser's device key may come from, comma-separated, none where none is recorded (`C10-R36`) |
-| `LEMONFIBER_DASHBOARD_SEARCH` | The address the dashboard's web search box sends a search to, the terms appended to it: an absolute `https` or `http` address, `https://duckduckgo.com/?q=` where none is recorded (`ARCH-R308`) |
-| `LEMONFIBER_GUIDE_HOURS` | How many hours from now the live TV guide answers each channel's programmes across: a whole number from 1 to 168, 12 where none is recorded (`D11-R17`) |
-| `LEMONFIBER_SIGN_IN_CODES_WAITING` | How many codes to sign a member in by one source may have waiting at once: a whole number from 1 to 100, 3 where none is recorded (`ARCH-R441`) |
-| `LEMONFIBER_SIGN_IN_CODES_PER_PERIOD` | How many codes to sign a member in by one source may ask for in each period: a whole number from 1 to 1000, 10 where none is recorded (`ARCH-R441`) |
-| `LEMONFIBER_SIGN_IN_CODES_PERIOD` | That period, in whole minutes from 1 to 1440, 15 where none is recorded (`ARCH-R441`) |
-| `LEMONFIBER_SIGN_IN_CODES_BY_ADDRESS` | `on` to refuse finishing a sign-in by a code from a network address other than the one that asked for it, `off` where none is recorded (`ARCH-R441`) |
-| `LEMONFIBER_BACKUP_LIMIT` | How fast a backup writes at most: a whole number of MiB per second from 1 to 100000, or `off`, `off` where none is recorded. A restore is never held to it (`E3-R18`) |
-| `LEMONFIBER_COPY_STALLED_MINUTES` | How many minutes a running backup or restore may write nothing before it reads `stalled`: a whole number from 1 to 1440, 5 where none is recorded (`E3-R19`) |
-| `LEMONFIBER_PLUGIN_UNDO_DAYS` | How long the version of a plugin from before its latest update is kept, so the update can be undone: a whole number of days from 1 to 3650, `history` for as long as the change record holds the update, or `0` to keep none once an update holds, so none can be undone; `history` where none is recorded (`ARCH-R1008`) |
-| `domain` | The domain the household's names are under: labels of letters, digits and hyphens joined by dots, `home.local` where none is recorded (`ARCH-R231`) |
-| `LEMONFIBER_LOCALE` | The house's language and region as one `language-REGION` tag, published to every service as `locale`, `en-US` where none is recorded (`A2-R19`) |
-| `PLEX_LINK_MODE` | How the request service is linked to Plex: `managed`, `owner` or `fronted`, `managed` where none is recorded (`C6-R26`) |
-| `LEMONFIBER_MEMBER_HISTORY` | `off` to keep no viewing history per member and answer none, `on` where none is recorded (`H8-R16`) |
-| `LEMONFIBER_METRICS_KEEP_DAYS` | How many days of metrics the core's store keeps, from 1 to 365, 30 where none is recorded (`ARCH-R546`) |
-| `LEMONFIBER_PLAYBACK_KEEP_DAYS` | How many days of plays and daily totals are kept, from 1 to 3650, 365 where none is recorded (`ARCH-R535`) |
-| `LEMONFIBER_CLEANUP` | `held` to pause library cleanup, drawing plans but applying none, `on` where none is recorded (`ARCH-R543`) |
-| `LEMONFIBER_CLEANUP_IDLE_DAYS` | How many days without a play keep an item from being a cleanup candidate, from 30 to 3650, 180 where none is recorded (`ARCH-R539`) |
-| `LEMONFIBER_BROWSER_PUSH` | `on` to let browsers register to be woken through their vendor's push service, which leaves the self-hosted posture through that vendor, `off` where none is recorded (`ARCH-R504`) |
-| `LEMONFIBER_SUBTITLE_LANGUAGES` | The household's subtitle language profile: ISO 639-1 codes, comma-separated, in preference order; none where none is recorded, and no subtitle is fetched until one is (`H4-R3`, `ARCH-R484`) |
-| `LEMONFIBER_CROSS_SEED_EXCLUDED` | The indexers kept out of cross-seeding, by the name the indexer manager gives each, comma-separated; none where none is recorded (`H1-R12`, `ARCH-R1083`) |
-| `LEMONFIBER_ANNOUNCE_SILENCE_DAYS` | How many days an enabled announce filter may match nothing before it reads `silent`: a whole number from 1 to 90, 7 where none is recorded (`ARCH-R529`) |
-| `LEMONFIBER_USENET_CONNECTIONS` | How many connections a Usenet account lemonfiber adds to a download client opens: a whole number from 1 to 500, 8 where none is recorded (`ARCH-R944`) |
-| `LEMONFIBER_MEDIA_FOLDER_THERE` | The path the operator's own media server knows the stack's media folder under, a whole path of at most 1024 characters; none where none is recorded (`ARCH-R1098`) |
-| `LEMONFIBER_SUBTITLE_PROVIDERS` | The subtitle providers needing an account that the operator opts into, by name, comma-separated; none where none is recorded (`H4-R1`, `ARCH-R484`) |
-| `LEMONFIBER_SUBTITLE_SETTLE_MINUTES` | How many minutes apart the libraries a subtitle finder watches are read, and how long an item stays missing before its subtitles are removed: a whole number from 15 to 10080, 60 where none is recorded (`H4-R13`, `ARCH-R486`) |
-| `LEMONFIBER_QUALITY_PRUNE` | `on` to have a quality sync remove each custom format a curator holds that the household's preset does not name, every one listed first, `off` where none is recorded (`H3-R7`, `ARCH-R478`) |
+| Core setting | What it holds | Takes | Where none is recorded |
+|--------------|---------------|-------|------------------------|
+| `LEMONFIBER_DEVICE_KEY_APPS` | The identities of the operator's own builds a device key may come from (`ARCH-R262`) | a form of its own | nothing |
+| `LEMONFIBER_DEVICE_KEY_AUTHENTICATORS` | The authenticator models (AAGUIDs) a browser's device key may come from, comma-separated (`C10-R36`) | a form of its own | nothing |
+| `LEMONFIBER_DASHBOARD_SEARCH` | The address the dashboard's web search box sends a search to, the terms appended to it: an absolute `https` or `http` address (`ARCH-R308`) | a form of its own | `https://duckduckgo.com/?q=` |
+| `LEMONFIBER_GUIDE_HOURS` | How many hours from now the live TV guide answers each channel's programmes across (`D11-R17`) | 1 to 168 | `12` |
+| `LEMONFIBER_SIGN_IN_CODES_WAITING` | How many codes to sign a member in by one source may have waiting at once (`ARCH-R441`) | 1 to 100 | `3` |
+| `LEMONFIBER_SIGN_IN_CODES_PER_PERIOD` | How many codes to sign a member in by one source may ask for in each period (`ARCH-R441`) | 1 to 1000 | `10` |
+| `LEMONFIBER_SIGN_IN_CODES_PERIOD` | That period, in minutes (`ARCH-R441`) | 1 to 1440 | `15` |
+| `LEMONFIBER_SIGN_IN_CODES_BY_ADDRESS` | `on` to refuse finishing a sign-in by a code from a network address other than the one that asked for it (`ARCH-R441`) | `on`, `off` | `off` |
+| `LEMONFIBER_BACKUP_LIMIT` | How many MiB per second a backup writes at most, or `off` for no limit. A restore is never held to it (`E3-R18`) | `off`, 1 to 100000 | `off` |
+| `LEMONFIBER_COPY_STALLED_MINUTES` | How many minutes a running backup or restore may write nothing before it reads `stalled` (`E3-R19`) | 1 to 1440 | `5` |
+| `LEMONFIBER_PLUGIN_UNDO_DAYS` | How long the version of a plugin from before its latest update is kept, so the update can be undone: a number of days, `history` for as long as the change record holds the update, or `0` to keep none once an update holds, so none can be undone (`ARCH-R1008`) | 0 to 3650, `history` | `history` |
+| `domain` | The domain the household's names are under: labels of letters, digits and hyphens joined by dots (`ARCH-R231`) | a form of its own | `home.local` |
+| `LEMONFIBER_LOCALE` | The house's language and region as one `language-REGION` tag, published to every service as `locale` (`A2-R19`) | a form of its own | `en-US` |
+| `PLEX_LINK_MODE` | How the request service is linked to Plex: `managed`, `owner` or `fronted` (`C6-R26`) | `managed`, `owner`, `fronted` | `managed` |
+| `LEMONFIBER_MEMBER_HISTORY` | `off` to keep no viewing history per member and answer none (`H8-R16`) | `on`, `off` | `on` |
+| `LEMONFIBER_METRICS_KEEP_DAYS` | How many days of metrics the core's store keeps (`ARCH-R546`) | 1 to 365 | `30` |
+| `LEMONFIBER_PLAYBACK_KEEP_DAYS` | How many days of plays and daily totals are kept (`ARCH-R535`) | 1 to 3650 | `365` |
+| `LEMONFIBER_CLEANUP` | `held` to pause library cleanup, drawing plans but applying none (`ARCH-R543`) | `on`, `held` | `on` |
+| `LEMONFIBER_CLEANUP_IDLE_DAYS` | How many days without a play keep an item from being a cleanup candidate (`ARCH-R539`) | 30 to 3650 | `180` |
+| `LEMONFIBER_BROWSER_PUSH` | `on` to let browsers register to be woken through their vendor's push service, which leaves the self-hosted posture through that vendor (`ARCH-R504`) | `on`, `off` | `off` |
+| `LEMONFIBER_SUBTITLE_LANGUAGES` | The household's subtitle language profile: ISO 639-1 codes, comma-separated, in preference order; no subtitle is fetched while none is recorded (`H4-R3`, `ARCH-R484`) | a form of its own | nothing |
+| `LEMONFIBER_CROSS_SEED_EXCLUDED` | The indexers kept out of cross-seeding, by the name the indexer manager gives each, comma-separated (`H1-R12`, `ARCH-R1083`) | a form of its own | nothing |
+| `LEMONFIBER_ANNOUNCE_SILENCE_DAYS` | How many days an enabled announce filter may match nothing before it reads `silent` (`ARCH-R529`) | 1 to 90 | `7` |
+| `LEMONFIBER_USENET_CONNECTIONS` | How many connections a Usenet account lemonfiber adds to a download client opens (`ARCH-R944`) | 1 to 500 | `8` |
+| `LEMONFIBER_MEDIA_FOLDER_THERE` | The path the operator's own media server knows the stack's media folder under, a whole path of at most 1024 characters (`ARCH-R1098`) | a form of its own | nothing |
+| `LEMONFIBER_SUBTITLE_PROVIDERS` | The subtitle providers needing an account that the operator opts into, by name, comma-separated (`H4-R1`, `ARCH-R484`) | a form of its own | nothing |
+| `LEMONFIBER_SUBTITLE_SETTLE_MINUTES` | How many minutes apart the libraries a subtitle finder watches are read, and how long an item stays missing before its subtitles are removed (`H4-R13`, `ARCH-R486`) | 15 to 10080 | `60` |
+| `LEMONFIBER_QUALITY_PRUNE` | `on` to have a quality sync remove each custom format a curator holds that the household's preset does not name, every one listed first (`H3-R7`, `ARCH-R478`) | `on`, `off` | `off` |
 
 Every other `LEMONFIBER_*` key is `lemonfiber config`'s, read by `GET /api/config`. Each
 command refuses the other's names, naming the command that takes the name, so one name
@@ -159,6 +161,7 @@ tells nobody what the read refuses them (`ARCH-R257`).
 |----|-------------|
 | **ARCH-R941** | `GET /api/settings`, `lemonfiber settings --json` and the `settings` event MUST carry each setting's `description` and each choice's, where one is declared: a service's setting's from its manifest (`ARCH-R940`), and one of the core's own from the closed list of them, which MUST describe every core setting and every choice one offers under the same rules. The command line MUST show a setting's description beside it wherever it lists the setting or asks for it, `lemonfiber settings` and each service held back waiting for it among them, and a choice's beside that choice in `lemonfiber settings` and wherever setup asks for the setting; a service waiting for a setting, and each question setup asks of a setting, MUST carry the setting's description with it, and each choice a question offers its own. Every surface MUST show a description as text alone: it MUST NOT read markup in it, make a link of an address in it or fetch anything it names. |
 | **ARCH-R942** | `lemonfiber settings secret <secret>` and `POST /api/actions/settings-secret` MUST enter the value of a secret an installed service's environment or an installed adapter's `upstream` names, that only the operator holds, and either holds no value and is one a service is waiting for or an adapter runs without until it is given (`ARCH-R317`), or is one the filler of `network.egress-guard` signs in with, held or not, which MUST be tried before it is kept (`A3-R1`) and MUST leave the one in force where it is until then; and MUST refuse, naming the secret and why, a name no installed service declares, one asked for only under settings that do not hold what it `needs`, a secret lemonfiber mints, one a recipe keeps, a credential granted from another service, and any other that already holds a value, naming the command that replaces it, or that none does; the command MUST read the value from standard input alone, without echoing it at a terminal, and the action from its request body alone, refusing one given in a path or a query; the action MUST admit the operator alone, by the per-run token or an operator session, behind the `Origin`, `Host` and forgery guards setup's answers pass, and MUST refuse a member, a key scoped to one, and a `read` or an `act` key; each MUST keep the value in the secret store, journal it by the fingerprints of what it replaces and of itself, and restart every running service that reads it; each answer MUST name the secret, whose it is, that a value is held and each service restarted, and no answer, refusal, log line or journal entry MUST carry the value. |
+| **ARCH-R1102** | The table of [the core's own settings](#the-cores-own-settings) and the settings the core declares as its own MUST be the same set, each with the same name, the same words and bounds it takes, and the same default. The core's CI MUST hold them to each other, reading this page from the specification's `main`, where it reads the list of reads. On a pull request the check MUST fail for a setting only the core declares and for any difference in what a setting takes or in its default, and MUST name, without failing, each setting only the page has. It MUST fail where a row cannot be read or the table is missing or empty. The core's release gate MUST fail for a setting only the page has as well, so that no version is tagged with one. |
 
 ## Related
 
