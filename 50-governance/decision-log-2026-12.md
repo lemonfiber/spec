@@ -621,6 +621,7 @@ maintainer's behalf, within what the maintainer has decided.
 | Undoing an update gives nobody back the role of administering the media server that was taken from them since: it is taken again, and they are named. An undo also says beforehand everything that stops meanwhile. Decided by main, 2026-12-30 | [ARCH-R1022, ARCH-R1009](../20-architecture/contracts/plugin-earlier-version.md) |
 | The app and the console ask the yes to forgetting everything while Docker does not answer as a question of its own, for the listing they showed. Decided by main, 2026-12-30 | [N13-R22](../10-functional/features/n-companion/n13-taking-away.md), [G11-R56](../10-functional/features/g-ux/g11-operator-web-console.md) |
 | A restore brings back no approval to reach the core of a plugin this machine's own record does not hold, and no key for the web API that was revoked since. Neither returns without a yes of its own. Decided by main, 2026-12-30 | [E3-R24](../10-functional/features/e-maintenance/e3-backup-restore.md) |
+| What an update or an undo that was cut off kept is moved out of the way when its plugin is removed, and never deleted, since it may be the only copy of what was stored last. What a version that had started stored is kept before the older data comes back. Decided by main, 2026-12-30 | [ARCH-R1008, ARCH-R1009, ARCH-R1010](../20-architecture/contracts/plugin-earlier-version.md) |
 
 ## Related
 
