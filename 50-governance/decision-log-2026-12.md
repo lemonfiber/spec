@@ -623,6 +623,7 @@ maintainer's behalf, within what the maintainer has decided.
 | A restore brings back no approval to reach the core of a plugin this machine's own record does not hold, and no key for the web API that was revoked since. Neither returns without a yes of its own. Decided by main, 2026-12-30 | [E3-R24](../10-functional/features/e-maintenance/e3-backup-restore.md) |
 | What an update or an undo that was cut off kept is moved out of the way when its plugin is removed, and never deleted, since it may be the only copy of what was stored last. What a version that had started stored is kept before the older data comes back. Decided by main, 2026-12-30 | [ARCH-R1008, ARCH-R1009, ARCH-R1010](../20-architecture/contracts/plugin-earlier-version.md) |
 | On a Mac, a program that a stopped program started as another user is neither stopped nor named and does not hold the stack. macOS says nothing of another user's process, not even which program started it. Decided by main, 2026-12-30 | [B6-R16](../10-functional/features/b-running/b6-remote-stack.md) |
+| After a restart, the guard and the start at boot look once more right before they stop anything over a missing data drive, and wait for a container engine that does not answer. The start at boot starts nothing the guard stopped at the same restart. Decided by main, 2026-12-30 | [C5-R19](../10-functional/features/c-trust/c5-storage.md) |
 
 ## Related
 
