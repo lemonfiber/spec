@@ -570,6 +570,7 @@ maintainer's behalf, within what the maintainer has decided.
 | Somebody who used lemonfiber's own media server first may connect their own later. The request service then starts over and everybody is invited again, said before the yes and after a backup. Decided by the user, 2026-12-29 | [ARCH-R1078](../20-architecture/somebodys-own-media-server.md) |
 | The program that carries requests to a media server the operator runs believes the address of a caller only from the guard in front of it, and names whoever else connects by the address they connected from. Decided by main, 2026-12-29 | [ARCH-R1064](../20-architecture/somebodys-own-media-server.md) |
 | What lemonfiber needs on another computer that runs somebody's own media server is set up in both ways: one command to run there, and lemonfiber itself where it can reach that computer. Decided by the user, 2026-12-29 | [ARCH-R1066](../20-architecture/somebodys-own-media-server.md) |
+| Connecting one's own media server gets a screen for the operator in the web console and in the app. Requests starting over has a switch of its own; a name and a password are asked only where the server offers no code; the app sends the operator to the web console for a command to run on another computer; the code and the command are QR codes too. Decided by the user, 2026-12-29 | [G11-R68](../10-functional/features/g-ux/g11-operator-web-console.md), [N2-R55](../10-functional/features/n-companion/n2-operator-companion.md) |
 
 ## Related
 
