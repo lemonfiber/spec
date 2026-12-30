@@ -42,6 +42,10 @@ UNKNOWN = re.compile(r"cited identifiers do not exist on spec@main: ([A-Z0-9, -]
 #: The account a workflow's own token acts as, which is who `spec-check` closes as.
 CLOSER = "github-actions[bot]"
 
+#: How many answers one page of a search holds, and how many pages the forge serves.
+PER_PAGE = 100
+PAGES = 10
+
 #: One call to the forge's REST API through `gh`: its arguments, then the JSON.
 Api = Callable[[list[str]], object]
 
@@ -84,23 +88,27 @@ def gh(args: list[str]) -> object:
     return json.loads(done.stdout) if done.stdout.strip() else None
 
 
-def candidates(ids: set[str], owner: str, api: Api) -> set[tuple[str, int]]:
-    """Each closed, unmerged pull request whose comments name one of the ids
-    beside `spec-check`'s closing words, as `(repo, number)`."""
+def candidates(owner: str, api: Api) -> set[tuple[str, int]]:
+    """Each closed, unmerged pull request a comment holds `spec-check`'s closing words
+    on, as `(repo, number)`. One search for them all: the forge refuses more than thirty
+    a minute, and a push can define more identifiers than that."""
     found: set[tuple[str, int]] = set()
-    for ident in sorted(ids):
-        query = f'org:{owner} is:pr is:closed is:unmerged "{ident}" "spec-check closed this"'
-        result = api(["-X", "GET", "search/issues", "-f", f"q={query}", "-f", "per_page=100"])
-        for item in result["items"]:
+    query = f'org:{owner} is:pr is:closed is:unmerged "spec-check closed this"'
+    for page in range(1, PAGES + 1):
+        asked = ["-f", f"q={query}", "-f", f"per_page={PER_PAGE}", "-f", f"page={page}"]
+        items = api(["-X", "GET", "search/issues", *asked])["items"]
+        for item in items:
             repo = item["repository_url"].rsplit("/", 2)
             found.add((f"{repo[-2]}/{repo[-1]}", item["number"]))
+        if len(items) < PER_PAGE:
+            break
     return found
 
 
-def owed(repo: str, number: int, spec_dir: pathlib.Path, api: Api) -> list[str] | None:
+def owed(repo: str, number: int, ids: set[str], spec_dir: pathlib.Path, api: Api) -> list[str] | None:
     """The identifiers to name in the reopening comment, or None where the pull
     request is not this one's to reopen: merged, closed by somebody else since,
-    or closed for something that still does not resolve."""
+    closed for none of `ids`, or for something that still does not resolve."""
     pull = api([f"repos/{repo}/pulls/{number}"])
     if pull["state"] != "closed" or pull["merged"]:
         return None
@@ -116,7 +124,7 @@ def owed(repo: str, number: int, spec_dir: pathlib.Path, api: Api) -> list[str] 
     if not closing:
         return None
     last = unknown_in(closing[-1])  # the newest closing comment decides
-    return last if resolves(last, spec_dir) else None
+    return last if ids.intersection(last) and resolves(last, spec_dir) else None
 
 
 def reopen(repo: str, number: int, ids: list[str], sha: str, api: Api) -> None:
@@ -145,8 +153,8 @@ def main() -> int:
             print("the push defines no identifier; nothing waits on it")
             return 0
         print(f"defined by this push: {', '.join(sorted(ids))}")
-        for repo, number in sorted(candidates(ids, args.owner, gh)):
-            due = owed(repo, number, spec_dir, gh)
+        for repo, number in sorted(candidates(args.owner, gh)):
+            due = owed(repo, number, ids, spec_dir, gh)
             if due is None:
                 print(f"{repo}#{number}: left alone")
                 continue

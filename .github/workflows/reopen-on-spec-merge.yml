@@ -17,9 +17,10 @@ on:
 permissions:
   contents: read
 
-# Each push defines its own identifiers, so no run replaces another: they queue.
+# Each push defines its own identifiers, so each has a group of its own: a group keeps one
+# run waiting and cancels the one that waited before it.
 concurrency:
-  group: reopen-on-spec-merge
+  group: reopen-on-spec-merge-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
