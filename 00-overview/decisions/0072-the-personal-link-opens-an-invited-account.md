@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-28
+**Amended** 2026-12-29 by [D6-R43](../../10-functional/features/d-content/d6-household-identity.md), by the maintainer: where a host outside the stack holds the accounts, as with Plex, an invitation is a share with the account the person has there, with no personal link and no one-time code.
 **Decided:** 2026-12-28, by the maintainer, Wessel Verheij: an invitation is accepted at a personal link, with a one-time code beside it only where the operator asks for one; a television signed in with the code stays signed in, and the link stays good until its window closes; the page may be served unencrypted at home and says so; a reset signs everybody out of the request service only where the operator says a device is lost.
 **Amends:** [ADR-0029](0029-a-household-service-declines-an-invitation-with-one-key.md): what an invitation is (Context), the page (§1), how a claim is told (§2), what a lapse does (§2a), and what the service may do (§2b).
 
