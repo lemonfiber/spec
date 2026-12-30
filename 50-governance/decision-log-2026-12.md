@@ -625,6 +625,7 @@ maintainer's behalf, within what the maintainer has decided.
 | On a Mac, a program that a stopped program started as another user is neither stopped nor named and does not hold the stack. macOS says nothing of another user's process, not even which program started it. Decided by main, 2026-12-30 | [B6-R16](../10-functional/features/b-running/b6-remote-stack.md) |
 | After a restart, the guard and the start at boot look once more right before they stop anything over a missing data drive, and wait for a container engine that does not answer. The start at boot starts nothing the guard stopped at the same restart. Decided by main, 2026-12-30 | [C5-R19](../10-functional/features/c-trust/c5-storage.md) |
 | The line to somebody's own media server counts all addresses of one IPv6 `/64` as one client, waits a bounded time for whoever sends a body, and takes a `Location` or a `Refresh` that leads elsewhere off an answer that is no redirect. One machine could otherwise hold every place. Decided by main, 2026-12-30 | [ARCH-R1064](../20-architecture/somebodys-own-media-server.md) |
+| An older Docker engine that Docker names as letting other machines on the local network reach a port published to `127.0.0.1` alone is warned of and not refused. Which installations are open cannot be told from here: it needs a route set up on purpose, and a distribution may have put the fix into an older version. Decided by main, 2026-12-30 | [C6-R37](../10-functional/features/c-trust/c6-web-security.md) |
 
 ## Related
 
