@@ -564,6 +564,9 @@ maintainer's behalf, within what the maintainer has decided.
 | A plugin whose image leads a mounted folder over the program that holds it back until its network is closed is refused before anything starts, and no setting allows it. Decided by the user, 2026-12-29 | [ARCH-R1074](../20-architecture/contracts/plugin-manifest.md) |
 | A plugin can say in its manifest how a secret of its own is tried, and lemonfiber tries it before keeping it; one that does not say is kept and shown as not tried. Decided by the user, 2026-12-29 | [ARCH-R1079](../20-architecture/contracts/plugin-manifest-secret.md) |
 | A VPN guard whose network cannot be kept closed is named before the yes, and for as long as it is so. Whoever agrees to it has to know that a container they put in its network can get past the VPN at each start. Decided by main, 2026-12-30 | [ARCH-R1050](../20-architecture/contracts/plugin-manifest-service-network.md) |
+| On a computer that cannot know who left the household since a backup was made, the media server starts only after the operator has said yes to the names in that backup. Everybody staying switched off, to be let in one by one, was the alternative. Decided by the user, 2026-12-29 | [E3-R32](../10-functional/features/e-maintenance/e3-backup-restore.md) |
+| The same yes is asked on the computer the stack always ran on, where the media server does not answer during a restore, since nothing can then say who left either. Decided by the user, 2026-12-29 | [E3-R32](../10-functional/features/e-maintenance/e3-backup-restore.md) |
+| Somebody who was removed since the backup, and whose account the media server refuses to switch off, is not let back in by name: the media server stays stopped. Letting that one person in with a yes of its own was the alternative. Decided by the user, 2026-12-29 | [E3-R25](../10-functional/features/e-maintenance/e3-backup-restore.md) |
 
 ## Related
 
