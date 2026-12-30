@@ -314,7 +314,7 @@ and a note beside it says a preview cannot ask.
 | **N2-R9** | Stuck downloads, provider health, disk pressure and VPN verification MUST each be reachable. |
 | **N2-R10** | Logs MUST be offered as a bounded, searchable read, MUST name the service, and MUST state that the view is a window rather than the whole. |
 | **N2-R11** | Requests awaiting a decision MUST be surfaced with enough to decide on, and MUST be approvable and refusable from the app. |
-| **N2-R12** | The app MUST NOT offer to set or change a credential's value. |
+| **N2-R12** | The app MUST NOT offer to set or change a credential's value, a secret a service waits for excepted (`N25-R41`). |
 | **N2-R13** | A reading older than the current session MUST carry its age wherever it is shown, including on the opening verdict. |
 | **N2-R14** | Where the contract does not carry something a requirement here asks the app to state, the app MUST NOT substitute a value of its own; the gap MUST be raised against the contract (`N1-R17`) and the requirement MUST be answered there. |
 | **N2-R15** | The app MUST report where the stack stands on updates — current, with updates available, or how the last update ended — as the stack reported it ([E1](../e-maintenance/e1-stack-updates.md)), and MUST NOT derive that answer by comparing version strings of its own. Whether the release notes match the running build is a separate fact (`N14-R7`) and MUST NOT be reported as the stack's standing. |

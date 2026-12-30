@@ -97,7 +97,7 @@ into the same dark.
 | **N17-R3** | A message MUST be shown as delivered only where the contract carries a confirmation, and an unconfirmed message MUST NOT be rendered as sent. |
 | **N17-R4** | A back-end that is configured and has never delivered MUST be told apart from one that is delivering. |
 | **N17-R5** | Each back-end MUST be shown with what it is, where it delivers, and whether the operator or the household chose it. |
-| **N17-R6** | The app MUST NOT set or change a back-end's credential (`N2-R12`), and MUST NOT render its value. |
+| **N17-R6** | The app MUST NOT set or change a back-end's credential (`N2-R12`), a secret a service waits for excepted (`N25-R41`), and MUST NOT render its value. |
 | **N17-R7** | Where a back-end is a hosted service, the app MUST state what leaves the device to use it, and MUST NOT list it among the connections lemonfiber itself makes (`N10-R1`). |
 | **N17-R8** | A notification the app displays MUST carry no credential, no household member's name and no requested title (`N4-R10`). |
 | **N17-R9** | The app MUST NOT raise a notification of its own; every one MUST originate in the core's decisions (`N4-R11`). |

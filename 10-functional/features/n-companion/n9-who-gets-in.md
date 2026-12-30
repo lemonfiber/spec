@@ -151,7 +151,7 @@ nobody made.
 | **N9-R1** | A credential MUST be shown with the state the contract gives, and *stale*, *invalid* and *rotating* MUST NOT be flattened into a single warning. |
 | **N9-R2** | A credential MUST name the services that consume it. |
 | **N9-R3** | A credential's origin MUST be shown beside it. |
-| **N9-R4** | The app MUST NOT offer to set or change a credential's value (`N2-R12`), and MUST NOT render its value where the contract carries one. |
+| **N9-R4** | The app MUST NOT offer to set or change a credential's value (`N2-R12`), a secret a service waits for excepted (`N25-R41`), and MUST NOT render its value where the contract carries one. |
 | **N9-R5** | An invitation MUST state what it grants — libraries, filtering, unrated material and whether requests may be made — before it is sent. |
 | **N9-R6** | An invitation MUST state when it lapses. |
 | **N9-R7** | An invitation that lapsed unaccepted MUST be told apart from one the invitee declined. |
