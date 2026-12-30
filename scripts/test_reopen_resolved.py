@@ -118,7 +118,7 @@ class Rules(Spec):
 
 class Owed(Spec):
     def test_closed_by_spec_check_for_what_now_resolves(self):
-        self.assertEqual(reopen.owed("lemonfiber/core", 7, self.spec, Forge()), ["A1-R9", "GOV-R70"])
+        self.assertEqual(reopen.owed("lemonfiber/core", 7, {"A1-R9", "GOV-R70"}, self.spec, Forge()), ["A1-R9", "GOV-R70"])
 
     def test_left_alone(self):
         cases = {
@@ -130,17 +130,17 @@ class Owed(Spec):
         }
         for why, forge in cases.items():
             with self.subTest(why):
-                self.assertIsNone(reopen.owed("lemonfiber/core", 7, self.spec, forge))
+                self.assertIsNone(reopen.owed("lemonfiber/core", 7, {"A1-R9", "GOV-R70"}, self.spec, forge))
 
     def test_no_close_event_at_all(self):
         forge = Forge()
         forge.events = []
-        self.assertIsNone(reopen.owed("lemonfiber/core", 7, self.spec, forge))
+        self.assertIsNone(reopen.owed("lemonfiber/core", 7, {"A1-R9", "GOV-R70"}, self.spec, forge))
 
     def test_the_newest_closing_comment_decides(self):
         older = CLOSING.replace("A1-R9, GOV-R70", "Z9-R1")
         forge = Forge(comments=(older, CLOSING))
-        self.assertEqual(reopen.owed("lemonfiber/core", 7, self.spec, forge), ["A1-R9", "GOV-R70"])
+        self.assertEqual(reopen.owed("lemonfiber/core", 7, {"A1-R9", "GOV-R70"}, self.spec, forge), ["A1-R9", "GOV-R70"])
 
     def test_a_closing_comment_somebody_else_wrote_decides_nothing(self):
         # The pull request's author writes spec-check's words, naming what does resolve,
@@ -148,13 +148,27 @@ class Owed(Spec):
         older = CLOSING.replace("A1-R9, GOV-R70", "Z9-R1")
         forge = Forge(comments=(older,))
         forge.comments.append({"body": CLOSING, "user": {"login": "someone"}})
-        self.assertIsNone(reopen.owed("lemonfiber/core", 7, self.spec, forge))
+        self.assertIsNone(reopen.owed("lemonfiber/core", 7, {"A1-R9", "GOV-R70"}, self.spec, forge))
         forge.comments[-1] = {"body": CLOSING}
-        self.assertIsNone(reopen.owed("lemonfiber/core", 7, self.spec, forge), "no author at all")
+        self.assertIsNone(reopen.owed("lemonfiber/core", 7, {"A1-R9", "GOV-R70"}, self.spec, forge), "no author at all")
 
     def test_candidates_from_the_search(self):
-        found = reopen.candidates({"A1-R9"}, "lemonfiber", Forge())
+        found = reopen.candidates("lemonfiber", Forge())
         self.assertEqual(found, {("lemonfiber/core", 7)})
+
+    def test_the_search_is_asked_a_page_at_a_time(self):
+        url, asked = "https://api.github.com/repos/lemonfiber/core", []
+
+        def api(args):
+            asked.append(args[-1])
+            size = reopen.PER_PAGE if len(asked) == 1 else 1
+            return {"items": [{"repository_url": url, "number": len(asked) * 1000 + n} for n in range(size)]}
+
+        self.assertEqual(len(reopen.candidates("lemonfiber", api)), reopen.PER_PAGE + 1)
+        self.assertEqual(asked, ["page=1", "page=2"])
+
+    def test_one_that_waits_for_nothing_this_push_defines_is_left_alone(self):
+        self.assertIsNone(reopen.owed("lemonfiber/core", 7, {"A1-R2"}, self.spec, Forge()))
 
     def test_reopening_says_why(self):
         forge = Forge()
