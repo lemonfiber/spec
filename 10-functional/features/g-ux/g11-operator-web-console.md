@@ -387,7 +387,7 @@ says for the app, and G11-R11 extends it to the restart and the switch, which th
 | `G11-R60` | `unrendered[]` with `rendering`, `unegressed[]`, `services[]` in state `awaiting-guard` with `depends_on[]`, `guarded_alone[]`, `secured` and `passing`, on a start and a switch | — |
 | `G11-R61` | `restore`: `stranded[]`, `give_back[]`, `keys_again[]` with `name` and `revoke`, `core_keys[]`, `core_keys_unread`, `claims_revoked[]`, `raised[]` | — |
 | `G11-R62` | `invitation`: `link`, `link_until`, `encrypted`, `join`, `unjoinable`, `address`, `code` | — |
-| `G11-R63` | `household`: `members[].way_in`, `chosen`, `code_used`, `invited_at`, `link_until`, `locked` | — |
+| `G11-R63` | `household`: `members[].way_in`, `chosen`, `code_used`, `invited_at`, `link_until`, `locked`, `own_account`, `accepted`, `taken_out` | — |
 | `G11-R64` | `reissue` with `lost`; `invitation.signed_out` | — |
 
 ## Related

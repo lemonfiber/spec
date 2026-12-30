@@ -177,7 +177,7 @@ material, and `reissue` takes a name.
 | `N21-R12` | `unjoinable`, why there is no join link | — |
 | `N21-R14` | `noted` on the reading of the household, each remark in the stack's words | — |
 | `N21-R15` | `code` | — |
-| `N21-R16` | `way_in`, `chosen`, `code_used`, `invited_at`, `link_until`, `locked` | — |
+| `N21-R16` | `way_in`, `chosen`, `code_used`, `invited_at`, `link_until`, `locked`, `own_account`, `accepted`, `taken_out` | — |
 | `N21-R17` | `signed_out` | — |
 
 **`D6-R13` is not a row here.** An offer nobody claimed is withdrawn, and
