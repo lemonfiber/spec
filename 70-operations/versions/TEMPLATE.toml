@@ -1,4 +1,5 @@
-# Copy to <version>.toml and fill in. See README.md for the contract.
+# Copy to <version>.toml and fill in. See README.md for the contract. Take these comments out:
+# why each goal is in the version goes on <version>-why.md (OPS-R79).
 version = "0.0.0"         # the release; matches the eventual tag v<version>
 status  = "planned"       # planned → staged → in_progress → releasable → released → yanked
 repos   = ["lemonfiber"]   # streams this version cuts, each first-party plugin building an image among them; never "brand"

@@ -1,11 +1,5 @@
-# **The last minor: general code comes from Lunarlight.** It adds no feature. The code that is
-# not about a media stack moves to Lunarlight's components, part by part, and lemonfiber keeps
-# none of its own beside it (ADR-0070). It has a version of its own, between the last that
-# adds features and the stable `1.0.0`, by the maintainer's decision of 2026-12-21.
-#
-# 12 goals. `ARCH-R972` and `ARCH-R973` are rules about the four SDKs, and `ARCH-R964`,
-# `ARCH-R974` and `ARCH-R975` about every repository that takes code from Lunarlight, so the
-# SDKs are searched beside the core; they are not tagged.
+# 12 goals.
+# Why it holds what it holds is on 0.25.0-why.md, and never here (OPS-R79).
 version = "0.25.0"
 milestone = "M17"   # On Lunarlight
 delivers  = "General code comes from Lunarlight, with one generator for the four SDKs — no new features"
