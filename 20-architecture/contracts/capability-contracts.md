@@ -126,7 +126,7 @@ asks the adapter, and its report names the upstream (`ARCH-R335`).
 
 | Operation | What it is for |
 |---|---|
-| `GET /lemonfiber/adapter/v1/about` | Which contracts and majors it speaks, each with the minor it declares where it declares one and exactly as its manifest names them (`ARCH-R508`), the upstream it fronts, and the upstream releases it supports, each with the digest its recordings were taken from (`F14-R13`) |
+| `GET /lemonfiber/adapter/v1/about` | Which contracts and majors it speaks, each with the minor it declares where it declares one and exactly as its manifest names them (`ARCH-R508`), the operations it offers of each (`ARCH-R1092`), the upstream it fronts, and the upstream releases it supports, each with the digest its recordings were taken from (`F14-R13`) |
 | `GET /lemonfiber/adapter/v1/ready` | Whether its upstream answers, for health; for an upstream that serves no address its adapter can ask, whether the upstream's configuration directory is there |
 
 ## The capabilities
@@ -321,6 +321,7 @@ it ([ADR-0050](../../00-overview/decisions/0050-a-contract-hands-its-filler-all-
 - [The request service's identity page](capability-contracts-request-identity.md): the owner
   a request service is established with, the credential it finishes its setup with, how it
   is linked to Plex, and the key it mints for itself
+- [What a plugin offers](capability-contracts-offers.md): how a plugin states which operations it does
 - [The facets page](capability-contracts-facets.md): the two contracts the core asks of
   every service that speaks them, never choosing among fillers: claiming a part that belongs
   to whoever claims it first, opting its account out of what the outside service collects,
@@ -807,17 +808,18 @@ posts the value as text from that minor and as the integer to an adapter declari
 one.
 
 **A speaker may name the minor it speaks.** A service writes a contract as
-`capability@major.minor`, as `media.serve@1.9`, to say it answers every operation of
-that major up to that minor, and its adapter's `about` names it the same way.
+`capability@major.minor`, as `media.serve@1.9`, to say it knows every operation and
+field of that major up to that minor, and its adapter's `about` names it the same way.
 `capability@major` is read as minor `0`. Every first-party manifest names its contracts
 as `capability@major`, and a release before the one that reads a minor refuses any other
 form (`ARCH-R200`), so a plugin names a minor only once the lemonfiber it pins reads
-one. The core keeps the minor with the contract when it installs the plugin. At run time
-a minor gates only an action that names the operation it needs, which the web API lists
-only where the filler's minor reaches it (`ARCH-R511`); the core still asks a speaker
-every operation its contract holds, one that does not know it answers `not-known`
-(`ARCH-R1091`), and a speaker that names a minor and cannot do one of that minor's
-operations answers it `unsupported` (`ARCH-R508`, `ARCH-R509`, `ARCH-R510`).
+one. The core keeps the minor with the contract when it installs the plugin. What the
+service offers of them is [stated apart](capability-contracts-offers.md), and an action
+that needs one operation is listed only where it is offered (`ARCH-R511`). The core
+still asks a speaker every operation its contract holds, one that does not know it
+answers `not-known` (`ARCH-R1091`), and a speaker that names a minor and cannot do one
+of that minor's operations answers it `unsupported` (`ARCH-R508`, `ARCH-R509`,
+`ARCH-R510`).
 
 **Each release commits the index it published.** `contract/capabilities/released.json`
 names, for every capability, each major the release listed and the operations each held.
@@ -976,7 +978,7 @@ the first stays spoken until it is deprecated by announcement and then removed, 
 | **ARCH-R493** | `library` and `find_items` of `library.curate@1` MUST, from minor `8`, answer with each item the catalogue reference the curator holds for it, a series its TheTVDB id and a film its TMDB id, as `ARCH-R385` names a title, and MAY leave it out where the curator holds none; the core MUST read an item answered without it as not told. |
 | **ARCH-R494** | An item of `subtitles.fetch@1` MUST, from minor `2`, take an optional `episode`, its season and episode numbers, naming one episode of a series the curator files; `fetch`, `placed`, `flag` and `forget` given an item naming an episode MUST act on that episode alone, a finder that cannot act on one episode MUST answer such an item `unsupported`, and a finder built before minor `2` refuses it as a field it does not read; a finder MUST NOT act on the whole series for it. The core MUST refuse a member's flag of an episode (`ARCH-R488`) where the finder answers such an item `unsupported` or refuses it, flagging nothing. |
 | **ARCH-R508** | A service MAY write a contract it speaks as `capability@major.minor`, naming a minor no higher than the highest minor that major's operations, their cases and their fields carry (`ARCH-R914`), and the core MUST read `capability@major` as minor `0`; a manifest naming a higher minor, or naming one contract at two minors, MUST be refused by name. The adapter's `about` MUST name each contract exactly as its manifest does, minor included, and an install MUST refuse an adapter whose `about` names them otherwise. |
-| **ARCH-R509** | The core MUST keep, for every installed service that speaks a contract, the minor it declares for it, read as minor `0` where it names none and for a record kept before minors were, and MUST match a contract by capability and major whatever minor is named. |
+| **ARCH-R509** | The core MUST keep, for every installed service that speaks a contract, the minor it declares for it, read as minor `0` where it names none and for a record kept before minors were, and what it states it offers (`ARCH-R1092`), and MUST match a contract by capability and major whatever minor is named. |
 | **ARCH-R510** | Conformance MUST hold a speaker that names a minor to a recording for every case of every operation at or below that minor, and MUST NOT pass a case of such an operation as answered `not-known` for being newer than the speaker's recordings (`ARCH-R375`). |
 | **ARCH-R988** | A plugin's own tests MUST be able to hold its recordings to the one conformance judge of `ARCH-R217`, called from the crate the core publishes it in, and every first-party plugin's tests MUST call it rather than keep a copy of it. A first-party plugin whose repository holds no code of its own, and so no tests, is held to that judge by its CI instead: the shared plugin gate MUST run `lemonfiber plugin conform`, by the lemonfiber its `targets.toml` names, on every first-party plugin, and MUST refuse a change under which it does not conform. Called so, the judge MUST also name each contract a service of the plugin speaks of which no recording was read, each name a service speaks that no published contract is named, and a manifest in which no service speaks a contract, so that it never passes having read nothing; what `lemonfiber plugin conform`, install, update and the core's build refuse MUST NOT change with it. The same crate MUST compare the contracts an adapter's `about` names with the ones its service names in the manifest exactly as install compares them (`ARCH-R508`), so a plugin's tests keep no copy of that comparison either. |
 | **ARCH-R914** | A field of a request or an answer of an operation that its major gained after minor `0` MUST carry the minor it was added at, declared once on the field and published on it in the operation's document as `x-lemonfiber-since`; a major's highest minor MUST count every field's minor as it counts each operation's and each case's (`ARCH-R375`), so a service may name that minor (`ARCH-R508`); a field MUST be optional to an answer or a request of a speaker that names a lower minor, read as not told where it is left out, and MUST NOT add a conformance case of its own. The core MUST NOT send a speaker a field, or a text form of one, added after the minor it names. A field that was required and that its major lets a request or an answer leave out from a minor MUST carry that minor, declared once on the field and published on it as `x-lemonfiber-optional-since`; a major's highest minor MUST count it as it counts an added field's; the core MUST send the field to a speaker that names a lower minor and MUST refuse, before anything is sent, a request to it that leaves the field out; and a recording MUST be taken with the field where the speaker names a lower minor and without it otherwise. |

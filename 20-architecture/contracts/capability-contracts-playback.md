@@ -11,13 +11,14 @@ member has hidden theirs, and how the record is proved against real data
 
 ## What the media server is asked
 
-The core records viewing history itself; no statistics service stands between it and the media
-server. `media.serve` declares two reads from minor `11`. `sessions` answers each session
-playing now: the session's id, the account it plays under, the item, the position and the
-runtime, whether it is paused, and the device and client. `played` answers a page of the plays
-the server's playback reporting holds since an instant, oldest first, or that the server keeps
-no such reporting. A filler that does not declare minor `11` is recorded from nothing, and the
-statistics read `unconfigured`, saying the media server does not answer what is played on it.
+The core records viewing history itself; no statistics service stands between it and the
+media server. `media.serve` declares two reads from minor `11`. `sessions` answers each
+session playing now: the session's id, the account it plays under, the item, the
+position and the runtime, whether it is paused, and the device and client. `played`
+answers a page of the plays the server's playback reporting holds since an instant,
+oldest first, or that the server keeps no such reporting. Nothing is recorded from a
+filler that does not offer `sessions`, and the statistics read `unconfigured`, saying
+the media server does not answer what is played on it.
 
 ## The record
 
@@ -76,10 +77,10 @@ so, and `unknown` where the store or the media server could not be asked.
 | ID | Requirement |
 |----|-------------|
 | **ARCH-R533** | `media.serve@1` MUST declare `sessions` from minor `11`, answering each session playing now with its id, the account it plays under, the item, the position and the runtime where the server reports them, whether it is paused, and the device and client; and `played` from minor `11`, taking an instant and how many at most and answering the plays the server's playback reporting holds since that instant, oldest first, each with the account, the item, when it started, the furthest position and the runtime where reported, and the device, or answering that the server keeps no playback reporting. |
-| **ARCH-R534** | The core MUST record viewing history in its own walled store, asking `sessions` every 30 seconds from the hosted job `lemonfiber playback-stats record`, which checks in under `lemonfiber:job:playback`, while a filler of `media.serve` that declares minor `11` is settled, and MUST NOT hand what it records to any service or send it off the machine. It MUST count one play per session id, MUST count no time a session spent paused after its first ten minutes paused, and MUST answer a play's completion as the furthest position over the runtime, `finished` from 90 % on, and `unknown` where no position was reported. |
+| **ARCH-R534** | The core MUST record viewing history in its own walled store, asking `sessions` every 30 seconds from the hosted job `lemonfiber playback-stats record`, which checks in under `lemonfiber:job:playback`, while a filler of `media.serve` that offers `sessions` is settled, and MUST NOT hand what it records to any service or send it off the machine. It MUST count one play per session id, MUST count no time a session spent paused after its first ten minutes paused, and MUST answer a play's completion as the furthest position over the runtime, `finished` from 90 % on, and `unknown` where no position was reported. |
 | **ARCH-R535** | The core MUST backfill from `played` a page at a time, from the oldest play it does not hold, pausing between pages, and MUST resume a stopped backfill where it stopped; where the server keeps no playback reporting, it MUST answer the statistics `forward-only` with the instant it began listening as the horizon. It MUST delete each play, and each day's total, older than `LEMONFIBER_PLAYBACK_KEEP_DAYS`, a whole number from 1 to 3650 and 365 where none is recorded, refusing a value outside that with a message naming the setting. |
 | **ARCH-R536** | Where `LEMONFIBER_MEMBER_HISTORY` is `off`, the core MUST keep no play under any member, MUST count each play only into a day's totals that name no member, a play begun before it was turned off included, MUST keep no account and no item of the play recorded last, and MUST NOT change or delete a play kept per member before. While a member has hidden their history, the core MUST answer it to nobody, that member included, and MUST still keep it and count it into the totals. |
-| **ARCH-R537** | The core's proof of playback statistics MUST query back from its own store the most recent play it recorded, by its session id, and MUST answer `working` only where its item and account agree with what the media server said of it; `unproven`, saying so, until a play has been recorded; and `unknown` where the store or the media server could not be asked. The statistics' state MUST be `unconfigured` where no filler of `media.serve` declares minor `11`, `verifying` while the proof is not `working`, `degraded` while the media server does not answer, with the last-known figures marked as such, `forward-only` where the server keeps no playback reporting, `backfilled` once a backfill has reached the newest play, and `ingesting` otherwise. |
+| **ARCH-R537** | The core's proof of playback statistics MUST query back from its own store the most recent play it recorded, by its session id, and MUST answer `working` only where its item and account agree with what the media server said of it; `unproven`, saying so, until a play has been recorded; and `unknown` where the store or the media server could not be asked. The statistics' state MUST be `unconfigured` where no filler of `media.serve` offers `sessions`, `verifying` while the proof is not `working`, `degraded` while the media server does not answer, with the last-known figures marked as such, `forward-only` where the server keeps no playback reporting, `backfilled` once a backfill has reached the newest play, and `ingesting` otherwise. |
 
 ## Related
 
