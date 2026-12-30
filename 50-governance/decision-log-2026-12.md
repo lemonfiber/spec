@@ -572,6 +572,7 @@ maintainer's behalf, within what the maintainer has decided.
 | What lemonfiber needs on another computer that runs somebody's own media server is set up in both ways: one command to run there, and lemonfiber itself where it can reach that computer. Decided by the user, 2026-12-29 | [ARCH-R1066](../20-architecture/somebodys-own-media-server.md) |
 | Connecting one's own media server gets a screen for the operator in the web console and in the app. Requests starting over has a switch of its own; a name and a password are asked only where the server offers no code; the app sends the operator to the web console for a command to run on another computer; the code and the command are QR codes too. Decided by the user, 2026-12-29 | [G11-R68](../10-functional/features/g-ux/g11-operator-web-console.md), [N2-R55](../10-functional/features/n-companion/n2-operator-companion.md) |
 | A start, a switch or a start at boot that failed still names each step that did not follow what was done before it failed, since that did hold; it is shown as a failure first. Decided by main, 2026-12-29 | [F6-R20](../10-functional/features/f-extensibility/f6-plugin-lifecycle.md), [G11-R59](../10-functional/features/g-ux/g11-operator-web-console.md), [N2-R50](../10-functional/features/n-companion/n2-operator-companion.md) |
+| Starting over also forgets the settings made in the request service by hand, and the offer says so. Decided by the user, 2026-12-29 | [ARCH-R1078](../20-architecture/somebodys-own-media-server.md) |
 
 ## Related
 
