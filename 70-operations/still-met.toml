@@ -12,3 +12,143 @@
 #   why   = "the test already waited for the second service the words now name"
 #
 # `read` names the test or the code somebody read, and the gate looks whether it is there.
+
+[[met]]
+id    = "ARCH-R496"
+repo  = "lemonfiber"
+words = "9a7854b151ca18aa"
+read  = "crates/lemonfiber-core/src/settings/tests/opening.rs::switching_it_on_writes_the_egress_and_off_again_takes_it_away"
+why   = "the tests beside it list, clear and undo such a setting, take each spelling of on and off, and refuse any other value"
+
+[[met]]
+id    = "ARCH-R499"
+repo  = "lemonfiber"
+words = "1bc5537b386c6885"
+read  = "crates/lemonfiber-core/src/screening/approving/tests.rs::a_server_that_fails_tells_the_operator_its_words_and_the_member_none"
+why   = "the answer Jellyfin gives a code it approved already is read as the failure it answers"
+
+[[met]]
+id    = "ARCH-R508"
+repo  = "lemonfiber"
+words = "86eab377a889d63d"
+read  = "crates/lemonfiber-contract/src/tests.rs::the_highest_minor_of_a_major_counts_the_fields_its_operations_gained"
+why   = "the highest minor is counted over operations, cases and fields"
+
+[[met]]
+id    = "ARCH-R523"
+repo  = "lemonfiber"
+words = "381fc69045f6412c"
+read  = "crates/lemonfiber-contract/src/capabilities/torrent.rs"
+why   = "the added sentence is about what the tool resumes, which cross-seed holds; the contract declares what it did"
+
+[[met]]
+id    = "ARCH-R910"
+repo  = "lemonfiber"
+words = "090152ed0ffbb7f8"
+read  = "crates/lemonfiber-core/src/seed/run/sourcing.rs::source::Adapter(asked).torznab()"
+why   = "a source that refuses its API is handed on nowhere and is said; the whole address is what the contract carries"
+
+[[met]]
+id    = "ARCH-R911"
+repo  = "lemonfiber"
+words = "1a88461416f613dc"
+read  = "crates/lemonfiber-core/src/seed/run/tests/sourcing.rs::a_search_refusing_the_indexer_leaves_the_source_unregistered_with_its_words"
+why   = "the added sentence is about what the indexer search adds or refuses, which Prowlarr holds; a refusal is said"
+
+[[met]]
+id    = "ARCH-R922"
+repo  = "lemonfiber"
+words = "e061e07149dff9ea"
+read  = "crates/lemonfiber-core/src/seed/run/tests/intake.rs::a_third_party_request_service_is_granted_the_administrator_as_any_credential"
+why   = "the administrator of the media server is named and granted for the request service that asks"
+
+[[met]]
+id    = "ARCH-R940"
+repo  = "lemonfiber"
+words = "6a270a89ad0c3a54"
+read  = "crates/lemonfiber-core/src/settings/tests/opening.rs::it_is_listed_closed_saying_which_hosts_each_choice_lets_the_service_reach"
+why   = "the setting is described from what it opens, with the choices on and off"
+
+[[met]]
+id    = "ARCH-R981"
+repo  = "lemonfiber"
+words = "7b5b06933d99b95d"
+read  = "crates/lemonfiber-core/src/app/project/giving/tests.rs::root_gives_each_directory_a_start_mounts_to_the_user_the_service_runs_as"
+why   = "the exception for root is ARCH-R1019, which this test holds"
+
+[[met]]
+id    = "D6-R2"
+repo  = "lemonfiber"
+words = "459b729da559ad02"
+read  = "crates/lemonfiber-core/tests/integration/an_invitation_sets_nobodys_password.rs::what_a_reset_passes_on_is_an_invitation_with_no_password_in_it"
+why   = "the two exceptions allow and ask nothing; no password is set, chosen or passed on"
+
+[[met]]
+id    = "D11-R22"
+repo  = "lemonfiber"
+words = "6d0af387f662c99f"
+read  = "crates/lemonfiber-core/src/screening/approving/tests.rs::a_server_that_fails_tells_the_operator_its_words_and_the_member_none"
+why   = "a code approved already is reported as the failure of the media server and not as a code it does not hold"
+
+[[met]]
+id    = "E5-R14"
+repo  = "lemonfiber"
+words = "d394ee1c19582138"
+read  = "cliff.toml::commit_preprocessors"
+why   = "the list of notices left out, with why above it, is read before the trailers are"
+
+[[met]]
+id    = "F5-R17"
+repo  = "lemonfiber"
+words = "2957f95d3a513221"
+read  = "crates/lemonfiber-bundle/src/tests.rs::a_key_that_is_neither_shape_or_names_no_service_is_refused"
+why   = "a keyless identity in the bundle names its issuer, subject and source repository"
+
+[[met]]
+id    = "K2-R3"
+repo  = "lemonfiber"
+words = "10434f2dd0f0aefc"
+read  = "crates/lemonfiber-core/src/seed/run/tests/watching.rs::every_critical_service_entry_point_and_hosted_job_is_given_a_monitor_under_its_tag"
+why   = "every critical service and entry point has a monitor, so each one that is here has"
+
+[[met]]
+id    = "N3-R10"
+repo  = "lemonfiber"
+words = "500da945c090a7af"
+read  = "crates/lemonfiber-api/src/faulted/tests/answered.rs::a_fault_inside_any_answer_is_told_to_the_operator"
+why   = "the added words are about what the app says; what the operator is told is as it was"
+
+[[met]]
+id    = "ARCH-R949"
+repo  = "lemonfiber-fence"
+words = "200defbf71f73656"
+read  = "src/passes/tests.rs::a_let_through_is_held_only_while_refusals_are_reported"
+why   = "a sentence left the row; the fence holds a let-through only while it reports"
+
+[[met]]
+id    = "ARCH-R496"
+repo  = "lemonfiber-egress"
+words = "9a7854b151ca18aa"
+read  = "src/tunnel/tests.rs::only_a_tunnel_to_a_listed_hosts_port_443_named_exactly_is_carried"
+why   = "the added words are about the setting, which the core holds; what the egress carries is as it was"
+
+[[met]]
+id    = "ARCH-R548"
+repo  = "grafana"
+words = "c9eb43c7dc141f1a"
+read  = "src/grafana/tests.rs::it_is_provisioned_owner_only_reads_it_again_and_holds_it_beside_what_was_saved"
+why   = "the added words are about when the core provisions; what the adapter does with it is as it was"
+
+[[met]]
+id    = "F5-R16"
+repo  = "lemonfiber-plugins"
+words = "87830c46e8d1afd3"
+read  = "registry/entry.py::a key with an issuer and a subject and no repository refused"
+why   = "an entry whose identity names no source repository is refused"
+
+[[met]]
+id    = "F5-R17"
+repo  = "lemonfiber-plugins"
+words = "2957f95d3a513221"
+read  = "registry/test_keyed.py::a move writes the key of each image lemonfiber builds and keeps those a person named"
+why   = "the key written for each image names the repository that builds it"
