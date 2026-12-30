@@ -567,6 +567,9 @@ maintainer's behalf, within what the maintainer has decided.
 | On a computer that cannot know who left the household since a backup was made, the media server starts only after the operator has said yes to the names in that backup. Everybody staying switched off, to be let in one by one, was the alternative. Decided by the user, 2026-12-29 | [E3-R32](../10-functional/features/e-maintenance/e3-backup-restore.md) |
 | The same yes is asked on the computer the stack always ran on, where the media server does not answer during a restore, since nothing can then say who left either. Decided by the user, 2026-12-29 | [E3-R32](../10-functional/features/e-maintenance/e3-backup-restore.md) |
 | Somebody who was removed since the backup, and whose account the media server refuses to switch off, is not let back in by name: the media server stays stopped. Letting that one person in with a yes of its own was the alternative. Decided by the user, 2026-12-29 | [E3-R25](../10-functional/features/e-maintenance/e3-backup-restore.md) |
+| Somebody who used lemonfiber's own media server first may connect their own later. The request service then starts over and everybody is invited again, said before the yes and after a backup. Decided by the user, 2026-12-29 | [ARCH-R1078](../20-architecture/somebodys-own-media-server.md) |
+| The program that carries requests to a media server the operator runs believes the address of a caller only from the guard in front of it, and names whoever else connects by the address they connected from. Decided by main, 2026-12-29 | [ARCH-R1064](../20-architecture/somebodys-own-media-server.md) |
+| What lemonfiber needs on another computer that runs somebody's own media server is set up in both ways: one command to run there, and lemonfiber itself where it can reach that computer. Decided by the user, 2026-12-29 | [ARCH-R1066](../20-architecture/somebodys-own-media-server.md) |
 
 ## Related
 
