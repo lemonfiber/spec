@@ -558,6 +558,7 @@ maintainer's behalf, within what the maintainer has decided.
 | `claim` and `unclaim` leave `identity.source@1` without a version 2. Before 1.0 an operation may leave that way where a row names it. Decided by the user, 2026-12-29 | [ARCH-R211](../20-architecture/contracts/capability-contracts.md), [ARCH-R1030](../20-architecture/contracts/capability-contracts.md) |
 | Installing a plugin that needs a new network restarts nothing, with one exception: a VPN guard restarts, with what runs inside its network, since its firewall otherwise lets in only the networks it started on. It is named before the yes. Decided by the user, 2026-12-29 | [ARCH-R439](../20-architecture/contracts/plugin-manifest.md), [ARCH-R1015](../20-architecture/contracts/plugin-manifest-service-network.md) |
 | Fetching an image is tried again, at most three more times, after a registry's rate limit, and also where the connection broke or timed out. The rate limit alone was the user's earlier choice. Decided by the user, 2026-12-29 | [B2-R22, B2-R24](../10-functional/features/b-running/b2-lifecycle.md) |
+| A field of a contract that was required and may be left out from a minor carries a mark of its own, `x-lemonfiber-optional-since`. The mark for the minor a field was added at would be untrue for it, as for `claimed` of `invite.decline`, there from minor `0` and not needed from minor `2`. Decided by main, 2026-12-29 | [ARCH-R914](../20-architecture/contracts/capability-contracts.md), [ARCH-R1075](../20-architecture/contracts/capability-contracts.md) |
 
 ## Related
 
