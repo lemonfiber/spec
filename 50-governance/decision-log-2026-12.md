@@ -563,6 +563,7 @@ maintainer's behalf, within what the maintainer has decided.
 | A VPN login that is held can be replaced, and a provider together with its login in one act that is undone as one; until now the login could only be entered where none was held. Decided by main, 2026-12-29 | [ARCH-R942](../20-architecture/contracts/web-api-settings.md), [ARCH-R350](../20-architecture/contracts/plugin-manifest.md), [ARCH-R255](../20-architecture/contracts/web-api.md) |
 | A plugin whose image leads a mounted folder over the program that holds it back until its network is closed is refused before anything starts, and no setting allows it. Decided by the user, 2026-12-29 | [ARCH-R1074](../20-architecture/contracts/plugin-manifest.md) |
 | A plugin can say in its manifest how a secret of its own is tried, and lemonfiber tries it before keeping it; one that does not say is kept and shown as not tried. Decided by the user, 2026-12-29 | [ARCH-R1079](../20-architecture/contracts/plugin-manifest-secret.md) |
+| A VPN guard whose network cannot be kept closed is named before the yes, and for as long as it is so. Whoever agrees to it has to know that a container they put in its network can get past the VPN at each start. Decided by main, 2026-12-30 | [ARCH-R1050](../20-architecture/contracts/plugin-manifest-service-network.md) |
 
 ## Related
 
