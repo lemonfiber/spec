@@ -7,7 +7,7 @@ What the adapters in front of the stack's music curators share, written once:
 each takes at an exact commit. Rust, Hippocratic 3.0. It serves no contract of its own,
 builds no image and has no binary.
 
-**Implements:** `music.curate@1` ([ARCH-R395](../20-architecture/contracts/capability-contracts.md))
+**Implements:** `music.curate@1` ([ARCH-R395](../20-architecture/contracts/capability-contracts-music-and-books.md))
 for the music curators' adapters, for [D4-R22](../10-functional/features/d-content/d4-request-flow.md);
 consumes `lemonfiber-ports` and `lemonfiber-error` from [`lemonfiber`](lemonfiber.md), and
 the Servarr client from [`adapter-kit-servarr`](adapter-kit-servarr.md).
