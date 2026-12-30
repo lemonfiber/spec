@@ -187,7 +187,7 @@
       "status": "accepted",
       "maturity": "shipped",
       "shipped": "0.18.0",
-      "milestones": ["M4", "M5", "M14"],
+      "milestones": ["M4", "M5", "M14", "M11"],
       "milestone": "M4",
       "priority": null,
       "labels": ["seed", "verification"],
@@ -195,6 +195,7 @@
       "relates": ["A5", "C3", "D1", "E3", "F1"],
       "versions": [
         {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.4.0", "status": "released"},
         {"version": "0.7.0", "status": "released"}
       ],
