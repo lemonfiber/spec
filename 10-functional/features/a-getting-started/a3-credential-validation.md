@@ -144,7 +144,7 @@ Per credential:
 
 | ID | Requirement |
 |----|-------------|
-| **A3-R1** | No credential MAY be persisted before validating successfully. |
+| **A3-R1** | No credential MAY be persisted before validating successfully. A secret of a plugin whose manifest does not say how it is tried (`ARCH-R1079`), or that is tried only together with one not given yet, is kept and MUST be shown as not tried. |
 | **A3-R2** | Validation MUST test against the live service, not merely check format. |
 | **A3-R3** | Validation results MUST report an observed capability, not only pass/fail. |
 | **A3-R4** | `rejected`, `unreachable`, and `degraded` MUST be distinguished, each with its own remedy. Where a tunnel's protocol gives no answer to a login it does not know, as WireGuard's does not, a wrong key and a provider that does not answer cannot be told apart: that MUST be reported as `unreachable`, naming both causes and what to do about each, and MUST NOT be reported as `rejected`. |
@@ -158,7 +158,7 @@ Per credential:
 | **A3-R10** | Validation MUST be re-runnable on demand and MUST participate in [C1 diagnostics](../c-trust/c1-diagnostics.md). |
 | **A3-R11** | Total loss of network connectivity MUST be reported once, not once per credential. |
 | **A3-R12** | TLS verification MUST NOT be skipped without explicit per-host opt-in. |
-| **A3-R13** | Proceeding with a credential that has not validated successfully MUST be refused on every surface, MUST leave any credential already in force in place, and the refusal MUST say what to do: correct a rejected credential, or retry once the service answers. |
+| **A3-R13** | Proceeding with a credential that has not validated successfully MUST be refused on every surface, MUST leave any credential already in force in place, and the refusal MUST say what to do: correct a rejected credential, or retry once the service answers. A code that is used up by its first use, as the one a Plex server is claimed with (`ARCH-R364`), is tried by that use alone: it is held only until then, and where it is refused nothing of it is kept. |
 
 ## Related
 

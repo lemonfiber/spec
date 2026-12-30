@@ -562,6 +562,7 @@ maintainer's behalf, within what the maintainer has decided.
 | A VPN login is tried in a tunnel of its own before it is kept, as every other credential from outside is, and is refused while the container engine does not answer; keeping it untried and saying so was the alternative. It follows the user's choice of 2026-12-06 that no surface keeps an unproven credential (`A3-R13`), and narrows line 452. Decided by main, 2026-12-29 | [A3-R8](../10-functional/features/a-getting-started/a3-credential-validation.md), [ARCH-R1018](../20-architecture/contracts/plugin-manifest-secret.md) |
 | A VPN login that is held can be replaced, and a provider together with its login in one act that is undone as one; until now the login could only be entered where none was held. Decided by main, 2026-12-29 | [ARCH-R942](../20-architecture/contracts/web-api-settings.md), [ARCH-R350](../20-architecture/contracts/plugin-manifest.md), [ARCH-R255](../20-architecture/contracts/web-api.md) |
 | A plugin whose image leads a mounted folder over the program that holds it back until its network is closed is refused before anything starts, and no setting allows it. Decided by the user, 2026-12-29 | [ARCH-R1074](../20-architecture/contracts/plugin-manifest.md) |
+| A plugin can say in its manifest how a secret of its own is tried, and lemonfiber tries it before keeping it; one that does not say is kept and shown as not tried. Decided by the user, 2026-12-29 | [ARCH-R1079](../20-architecture/contracts/plugin-manifest-secret.md) |
 
 ## Related
 
