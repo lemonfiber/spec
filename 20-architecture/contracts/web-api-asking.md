@@ -123,9 +123,19 @@ service, size, address or state of the stack (`G4-R16`):
 | `WISH-13` | `404` | the title has no picture to show |
 | `WISH-14` | `409` | the member's asks wait for a yes and go through whoever runs the house, so nothing was asked for |
 | `WISH-15` | `503` | a title the member's own search just found could not be looked up again, so they are asked to try again |
+| `WISH-16` | `503` | asking is not ready for the household yet (`ARCH-R1044`), and nothing was searched or asked for |
+
+`WISH-16` stands in place of `WISH-8` while lemonfiber's own record says that the request service
+is closed to the household. It is told only where that service did not answer, or refused
+lemonfiber's key, before anything was searched or asked for: it could not be reached, or did not
+answer for the member's allowance, a title's lookup or a search's first page. A member reads
+"Asking isn't ready yet. Nothing was searched or asked for." and "Try again a little later.", with
+no `Retry-After`, and a client shows it as not ready yet and never as broken (`D1-R35`). An ask the
+closed service takes is placed as any other. Once an ask may have been placed or a page was read,
+and wherever another service does not answer, the refusal is `WISH-8`.
 
 Why asking was not working is the operator's to read and nobody else's. Each cause a
-`WISH-8` folds has a code of its own in the registry's `ASKING` family: the stack's
+`WISH-8` or a `WISH-16` folds has a code of its own in the registry's `ASKING` family: the stack's
 description not read, nowhere to keep asks, the request service or the media server not
 reached, the household, a member's limits or their allowance not read, a search, a lookup
 or an ask not answered, an ask neither approved nor held for approval, a member's account
@@ -135,7 +145,7 @@ upstream error can carry an address holding a key, a header or the body of an an
 none of it is kept. `lemonfiber doctor` reads them under `services.household-asking`,
 warning with every cause kept from the last day, each by its code, the sentence the registry
 declares for it, how many times it happened and when last, and passing where none was kept.
-The member's refusal is the same `WISH-8` it was, and no answer or event a member reads
+The member's refusal is the one it was, and no answer or event a member reads
 carries a cause or its code (`ARCH-R470`).
 
 ## Related
