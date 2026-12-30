@@ -192,6 +192,7 @@ media_types = ["tv"]
 | `provides` | array | | The capabilities this service provides, in the published [capability vocabulary](capability-vocabulary.md). A name the vocabulary does not carry fails validation, named (`ARCH-R110`). |
 | `claim` | array of tables | ✔ if `provides` | One per capability in `provides`: the probes that demonstrate it, each bound to a request on this service and a recorded response. See [`[[service.claim]]`](#serviceclaim--the-evidence-for-what-it-provides) (`ARCH-R136`). |
 | `memory_mib` | integer | | The memory it expects to need, in MiB. An estimate the stack declares, summed into a form's footprint and never shown as a measurement (`B1-R18`). |
+| `own` | table | | The service may be one the operator runs instead (`ARCH-R1070`): `from`, the oldest version it is connected at; `majors`, every major its recordings prove; `told_at`, the `path` at which it states who it is to somebody who has not signed in, and where in that JSON its `id`, `version` and `name` are, each a JSON pointer. Only on a service an adapter speaking `server.connect@1` fronts. |
 | `publish`, `takes_data`, `config_path`, `config_ro`, `mount`, `tmpfs`, `env`, `user_mode`, `posture`, `mem_limit_mib`, `network`, `shape`, `container_hostname`, `args`, `schedule`, `metrics` | | | The rest of its container, each as the [plugin manifest](plugin-manifest.md#service--what-runs) declares it (`ARCH-R225`). |
 
 `grants` and `depends_on` are not fields. A service needing a kernel capability or a

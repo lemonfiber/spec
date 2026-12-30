@@ -177,7 +177,7 @@
       "status": "accepted",
       "maturity": "built",
       "shipped": null,
-      "milestones": ["M14", "M15"],
+      "milestones": ["M14", "M11", "M15"],
       "milestone": "M14",
       "priority": "P3",
       "labels": ["mobile", "household", "security", "ux"],
@@ -185,6 +185,7 @@
       "relates": ["A7", "G5", "G6", "N2", "N3"],
       "versions": [
         {"version": "0.18.0", "status": "released"},
+        {"version": "0.20.0", "status": "planned"},
         {"version": "0.24.0", "status": "planned"}
       ],
       "path": "n-companion/n9-who-gets-in.md"

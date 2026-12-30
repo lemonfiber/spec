@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-11-04
+**Amended** 2026-12-29 by [ARCH-R1030](../../20-architecture/contracts/capability-contracts.md), [ARCH-R377](../../20-architecture/contracts/capability-contracts.md) and [ARCH-R1021](../../20-architecture/contracts/plugin-manifest-service.md): an identity source has no `claim` any more, so a source like Plex answers `whoever` alone as `unsupported`.
 **Decided:** 2026-11-04, by the maintainer, Wessel Verheij:
 
 - a member of a Plex household signs in to lemonfiber by a code plex.tv shows them, and
