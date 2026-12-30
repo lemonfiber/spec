@@ -74,6 +74,7 @@ class TheCommandLine(unittest.TestCase):
         versions = root / lint.VERSIONS
         versions.mkdir(parents=True)
         for name, text in files.items():
+            (versions / name).parent.mkdir(parents=True, exist_ok=True)
             (versions / name).write_text(text, encoding="utf-8")
         out = io.StringIO()
         saved = sys.argv
@@ -142,6 +143,26 @@ class TheCommandLine(unittest.TestCase):
         for status in ("released", "yanked"):
             code, said = self.planned("# `A1-R1` asks for a form.\n", page=None, status=status)
             self.assertEqual(code, 0, said)
+
+    def test_a_comment_after_a_value_is_refused_but_for_the_milestones_name(self):
+        roadmap = {"../../00-overview/roadmap.md": "## M1 — Ecosystem glue\n"}
+        for line, code in (
+            ('milestone = "M1"   # Ecosystem glue\n', 0),
+            ('milestone = "M1"   # `A1-R1` asks for a form.\n', 1),
+            ('milestone = "M2"   # Ecosystem glue\n', 1),
+            ('repos = ["a"] # Ecosystem glue\n', 1),
+            ("repos = [\n  'a', # `A1-R1` asks for a form.\n]\n", 1),
+            ('note = "a # in a string"\n', 0),
+            ("note = 'a # in a string'\n", 0),
+        ):
+            files = {"0.2.0.toml": POINTER + line + 'status = "planned"\n', "0.2.0-why.md": "Why.\n"}
+            came, said = self.run_on(files | roadmap)
+            self.assertEqual(came, code, line + said)
+            self.assertEqual("stands after a value" in said, code == 1)
+
+    def test_a_released_manifest_keeps_a_comment_after_a_value(self):
+        code, said = self.run_on({"0.1.0.toml": 'status = "released" # `A1-R1` asks for a form.\n'})
+        self.assertEqual(code, 0, said)
 
     def test_the_template_is_read_as_an_example(self):
         code, said = self.run_on({"TEMPLATE.toml": '# Copy this.\nversion = "0.0.0"\nstatus = "planned"\n'})

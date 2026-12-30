@@ -5,8 +5,7 @@ kind: feature
 area: N
 audience: operator
 status: accepted
-maturity: shipped
-shipped: 0.18.0
+maturity: building
 priority: P2
 labels: [mobile, security]
 requires: [N1, C10]
@@ -116,6 +115,7 @@ the phone keeps no copy, and a second look means making another key.
 | **N29-R8** | The app MUST make the key pair in StrongBox or the Secure Enclave where the phone has one, and in its trusted environment otherwise, and MUST register it with the platform's attestation of where it lives (`C10-R23`). Where the phone can hold the key pair only in software or has no face or fingerprint enrolled, minting MUST NOT be offered, and the screen MUST say why and that a key can be minted at the stack's terminal. |
 | **N29-R9** | A refused mint, registration or revoke MUST be shown in the core's words; where the stack is not served so another machine can reach it, the screen MUST say how to serve it, as the core says (`C10-R18`). |
 | **N29-R10** | The app MUST NOT offer anything of this page to a member (`N3-R19`). |
+| **N29-R11** | The app MUST say, before a `read` or `act` key is minted and beside the choice of its scope, that the key reads every line the services write to their logs, that the secrets lemonfiber keeps are withheld there, and that a log can still hold names, titles and addresses (`C10-R42`). It MUST NOT say so of a key scoped to a member. |
 
 ## Notes
 

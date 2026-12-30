@@ -137,7 +137,7 @@ broken would be wrong about the product.
 | **F9-R1** | Every bundled service MUST declare the capabilities it provides, and the declaration MUST live in the first-party plugin manifest the bundle pins rather than in lemonfiber's source. |
 | **F9-R2** | Every capability a bundled service declares MUST pass that capability's probes, and a version MUST NOT ship while a bundled claim's probes refuse it. |
 | **F9-R3** | Every capability in the core vocabulary MUST be declared by at least one bundled service, and a capability nothing implements MUST NOT be published. |
-| **F9-R4** | The bundled stack's wiring MUST ask for capabilities rather than name services, each ask declared in the asking part's plugin manifest, and the stack's choice of filler for a contested ask MUST be declared in the bundle; a wiring genuinely about one service MUST be a by-name wiring in the bundle and MUST be shown as one. |
+| **F9-R4** | The bundled stack's wiring MUST ask for capabilities rather than name services, each ask declared in the asking part's plugin manifest or made by lemonfiber for its own use (`F4-R31`), and the stack's choice of filler for a contested ask MUST be declared in the bundle; a wiring genuinely about one service MUST be a by-name wiring in the bundle and MUST be shown as one. |
 | **F9-R5** | A bundled service that stops satisfying a declared capability MUST fail in the same way a plugin failing a claim does, with no gentler treatment for being bundled. |
 | **F9-R6** | Replacing a bundled service with a plugin that claims the same capability MUST require no change to anything that consumes that capability. |
 

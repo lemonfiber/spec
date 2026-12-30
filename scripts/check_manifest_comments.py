@@ -20,7 +20,8 @@ on purpose, because the same words have other uses a manifest needs:
 The reasons stand on `<version>-why.md` beside the manifest. A manifest whose version is
 not released carries none of its own, so there is one place for them: its comment lines
 say how many goals it locks, where the page is and what writes `[pins]`, and nothing
-else. A manifest released before the page existed keeps its reasons as comments.
+else. After a value stands no comment, but for the name the roadmap gives the milestone. A
+manifest released before the page existed keeps its reasons as comments.
 
 Usage:  check_manifest_comments.py [--root PATH]
 Exit 0 = every reason is in its place and none states progress; 1 = named ones do not.
@@ -48,6 +49,11 @@ KEPT = re.compile(
     r"|frozen at stage-version \(OPS-R30\)\."
     r"|\[pins\] is written by release-finalize at publish \(OPS-R35\); left out while planned\."
 )
+#: Where the milestones are named, and how: `## M11 — Ecosystem glue`.
+ROADMAP = "00-overview/roadmap.md"
+MILESTONE = re.compile(r"^## (?P<id>M\d+) — (?P<name>.+)$", re.MULTILINE)
+#: A line with a comment after what it says, a `#` inside a string not being one.
+AFTER = re.compile(r"""(?P<said>(?:[^"'#]|"(?:\\.|[^"\\])*"|'[^']*')*)#(?P<words>.*)""")
 #: A requirement said to be in a state: `is built`, `are not met`, `is part met`.
 STATE = re.compile(
     r"\b(?:is|are|was|were)\s+(?:(?:not|now|already|all|both|part|partly|partially)\s+)*"
@@ -95,7 +101,24 @@ def named(version: str) -> str:
     return f"Why it holds what it holds is on {version}{PAGE}, and never here (OPS-R79)."
 
 
-def misplaced(path: pathlib.Path, text: str) -> list[str]:
+def behind(path: pathlib.Path, text: str, milestones: dict[str, str]) -> list[str]:
+    """Each comment that follows a value, but for the milestone's own name."""
+    faults = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        match = AFTER.fullmatch(line)
+        if not match or not match["said"].strip():
+            continue
+        words = match["words"].strip()
+        milestone = tomllib.loads(match["said"]).get("milestone") if match["said"].startswith("milestone") else None
+        if milestone is None or milestones.get(milestone) != words:
+            faults.append(
+                f'{path.name}:{number}: "{words[:QUOTED]}" stands after a value. Only the name '
+                f"{ROADMAP} gives the milestone may, after `milestone` (OPS-R79)."
+            )
+    return faults
+
+
+def misplaced(path: pathlib.Path, text: str, milestones: dict[str, str]) -> list[str]:
     """What keeps a manifest not yet released from having its reasons in one place."""
     if path.stem == "TEMPLATE" or tomllib.loads(text).get("status") in {None, *RELEASED}:
         return []
@@ -107,6 +130,7 @@ def misplaced(path: pathlib.Path, text: str) -> list[str]:
         for number, words in said
         if words and words != pointer and not KEPT.fullmatch(words)
     ]
+    faults += behind(path, text, milestones)
     if pointer not in [words for _, words in said]:
         faults.append(f'{path.name}: no comment line reads "{pointer}" (OPS-R79).')
     if not page.is_file():
@@ -158,8 +182,11 @@ def main() -> int:
     pages = sorted((root / VERSIONS).glob("*" + PAGE))
     read = [(path, blocks(path.read_text(encoding="utf-8"))) for path in manifests]
     read += [(path, reasons(path.read_text(encoding="utf-8"))) for path in pages]
+    roadmap = root / ROADMAP
+    names = MILESTONE.findall(roadmap.read_text(encoding="utf-8")) if roadmap.is_file() else []
     for path in manifests:
-        faults += [f"{VERSIONS}/{fault}" for fault in misplaced(path, path.read_text(encoding="utf-8"))]
+        text = path.read_text(encoding="utf-8")
+        faults += [f"{VERSIONS}/{fault}" for fault in misplaced(path, text, dict(names))]
     for path, said in read:
         for line, words, sentence in claims(said):
             faults.append(

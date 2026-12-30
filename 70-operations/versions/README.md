@@ -95,7 +95,8 @@ warning ([OPS-R70](../staging.md)), so the answer is to lock it in a version.
   the manifest holds what programs read. Until the version is released its
   manifest carries three comments and no reason: how many goals it locks, where
   the page is, and what writes `[pins]`. The manifests released before the page
-  existed keep their reasons as comments.
+  existed keep their reasons as comments. After a value stands no comment
+  but the name the roadmap gives the milestone.
 - A reason never says how far a goal has got. Where a goal stands is
   its repository's `status.toml`, which the gate reads; a reason saying it too is
   a second record nothing compares with the work. `check_manifest_comments.py`

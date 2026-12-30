@@ -81,52 +81,6 @@ A request naming a root folder or a quality profile the curator does not hold is
 as is a `search` or a `remove` of a title it does not hold. The core asks none of these:
 the request gate does, under the request key (`ARCH-R385`, `ARCH-R386`).
 
-### A member's music and books
-
-`music.curate@1` and `books.curate@1` carry what a household member asks for of music and
-of books, which the request service does not carry (`D4-R22`). The core asks them on the
-member's behalf, under the key its install minted for the core. Everything else a curator
-of either does, its download clients, folders, queue and pipeline, stays on
-`library.curate@1`, whose title operations stay series and films alone. Each operation
-takes a unit: for music an `album` (a release group) or an `artist`, for books a `book`, an
-`author` or a `series`. A candidate is named by a reference the curator's adapter gives it,
-a string, which the adapter may compose from what its curator knows the candidate by, so that
-`candidate` can find it again, with its name, its artist or author, its year, a cover where it has one, for a
-book the format the household files it in, and its state: `here` where the house holds all of
-it, `partly-here` where it holds some of an artist, an author or a series, `asked` where the
-curator already wants it, or `may-ask`.
-
-From minor `2` of each, a candidate also carries `approximate`, true where the curator's adapter
-derived it from what a lookup found of another unit, such as an author from the books found,
-rather than its curator holding it in its catalogue as itself. Its name, the titles its state
-counts and whether `candidate` finds it again are then only as complete as that lookup. It is
-left out where false, which is every candidate of an adapter declaring a minor before `2`, and
-the core passes it to the member's search unchanged.
-
-| Operation | Answers or does |
-|---|---|
-| `lookup` | A page of candidates of one unit found by words, each with where the next page begins until there is none |
-| `candidate` | One candidate of one unit by the curator's reference for it, as `lookup` would answer it, or nothing where its catalogue holds no such reference |
-| `request` | Asks for one candidate by its unit and reference, at a root folder and the profiles it holds, monitoring an album or a book alone, or every one of an artist, an author or a series and those that come later, then searching where asked; answers the candidate as it now stands |
-| `profiles` | The units of its medium it answers for as it is configured now, and the root folders and the profiles a request may name: quality, and for music metadata |
-| `remove` | Removes one candidate it holds by its unit and reference with its files, excluding nothing from a later import: an album or a book alone, or an artist, an author or a series with every title of theirs it holds; an artist or an author `request` added only to hold an album or a book goes with it where nothing else of theirs is held |
-
-A request naming a root folder or a profile the curator does not hold is refused, as is
-one whose reference its catalogue does not hold, and a `remove` of a candidate it does not
-hold.
-
-The core journals every ask it sends, whether at once or once the operator approves it.
-Undoing one asks `remove` for it where the curator held none of it before the ask, and takes
-the ask the core keeps off the household list; an ask for the rest of an artist, an author or
-a series held in part is journalled with nothing to undo, and the history says so.
-
-A curator that cannot carry an ask exactly as asked MAY carry it as near as it can, and its
-plugin MUST say how in its documentation: a request it cannot make without searching searches,
-and a series whose later books it can follow only through each author's own series follows them
-that way. A unit it cannot answer at all, or cannot answer as it is configured, is refused as
-unsupported, with a sentence naming what it lacks, and is left out of the units `profiles`
-answers.
-
 ### Telling the core what happened
 
 `library.curate@1` and `media.serve@1` carry `events`, so the stack's own event sources reach

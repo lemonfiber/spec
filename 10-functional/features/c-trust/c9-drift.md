@@ -100,18 +100,25 @@ operator is shown a diff.
 
 Putting everything back to lemonfiber's state is the one act here that discards an
 operator's edits on purpose, so it is shown first: the edits it would revert and the
-connections that go with them. Showing and doing are two requests, and between them
-an edit can be made or a connection can change. So the yes is the offer that reading
+connections that go with them. Showing and doing are two requests, and between them an
+edit can be made or a connection can change. So the yes is the offer that reading
 answered, not a bare confirmation, and the reset builds the offer again from what it
-finds when it runs and refuses by name where the two differ. What it reverts is what
-the operator read (`C9-R16`). A reset also claims back each part lemonfiber claimed, and a
-part it could not claim back is part of what the operator reads: the reading changes nothing
-and exits as one with reverts pending, a part that differs between reading and reset refuses
-the reset as moved, and a confirmed reset that finds a part `Open` and could not claim it
-back stops it again and exits non-zero, since a part nobody holds answers whoever on the
-network registers first. A part whose adapter cannot confirm who holds it is left running
-with its record kept and named as one the reset could not check, and the reset still exits
-non-zero (`ARCH-R982`).
+finds when it runs and refuses by name where the two differ. What it reverts is what the
+operator read (`C9-R16`). A reset also claims back each part lemonfiber claimed, and a
+part it could not claim back is part of what the operator reads: each part a yes would
+stop, with every service stopped with it, and whether lemonfiber claims it back first
+and stops it only where that does not hold. The reading also names each file of a
+service's secrets a yes would write. It changes nothing, and exits as one waiting for a
+yes only where a yes would change something; where it names only what no yes puts back,
+it exits as a failure, as the confirmed reset does. A part that differs between reading
+and reset refuses the reset as moved. A confirmed reset reports each connection it could
+not put back, one the service refused or did not answer for among them, and exits as a
+failure where there is one. A reset that finds a part `Open` and could not claim it back
+stops it again and exits non-zero, since a part nobody holds answers whoever on the
+network registers first. A part lemonfiber's record says it holds, whose adapter cannot
+confirm that, is left running with its record kept and named as one the reset could not
+check, and the reset still exits non-zero. One the record does not say is lemonfiber's,
+and whose holder cannot be confirmed, is stopped (`ARCH-R982`).
 
 ## States
 
@@ -138,7 +145,7 @@ Per managed value:
 | Service upgrade changes a schema | Detect the version change and re-baseline rather than reporting every field as drifted. |
 | Value changed by another tool | Indistinguishable from an operator edit. Treat identically — preserve. |
 | Operator wants a full reset to lemonfiber's state | Supported as an explicit, confirmed action naming what will be lost. |
-| A reset cannot claim a part back | The reading names it, changes nothing and exits as one with reverts pending; a change in it before the reset refuses as `STACK-13`; a confirmed reset stops a part it found `Open` again and exits non-zero, never as `LIFE-18`; a part whose holder it could not confirm is left running, named as unchecked, and the reset still exits non-zero (`ARCH-R982`). |
+| A reset cannot claim a part back | The reading names it, changes nothing and exits as one waiting for a yes where a yes would change something; a change in it before the reset refuses as `STACK-13`; a confirmed reset stops a part it found `Open` again and exits non-zero, never as `LIFE-18`; a part recorded as lemonfiber's whose holder it could not confirm is left running, named as unchecked, and the reset still exits non-zero (`ARCH-R982`). |
 | Drift in a value containing a secret | Report that it drifted without displaying either value. |
 | Very many drifted values | Summarise by service with detail on request. |
 | Expected-state record lost | Report that drift cannot be assessed; offer to re-baseline from current state. |
@@ -163,7 +170,7 @@ Per managed value:
 | **C9-R13** | Locally modified materialised stack files MUST be detected by content and MUST NOT be overwritten on upgrade without a diff and confirmation. |
 | **C9-R14** | Loss of the expected-state record MUST be reported, with re-baselining offered. |
 | **C9-R15** | A value the service still holds as lemonfiber wrote it, where lemonfiber's intent has since moved on, MUST be bringable up to date on request rather than only reported. |
-| **C9-R16** | Reading what a full reset would revert MUST answer with an offer naming the edits and connections it read; the reset MUST take that offer as its yes, alike at the command line and over the web API (`ARCH-R48`), MUST build it again from what it finds when it runs, and MUST be refused, naming what moved, where the two differ. A bare `confirm` MUST NOT be a yes to a reset over the web API (`C9-R12`, `N6-R8`). |
+| **C9-R16** | Reading what a full reset would revert MUST answer with an offer naming the edits and connections it read, the parts and services a yes would stop, the files it would write and the guards it would move; the reset MUST take that offer as its yes, alike at the command line and over the web API (`ARCH-R48`), MUST build it again from what it finds when it runs, and MUST be refused, naming what moved, where the two differ. A bare `confirm` MUST NOT be a yes to a reset over the web API (`C9-R12`, `N6-R8`). The reading MUST name every part and service the reset would stop and every file it would write, and MUST wait for a yes only where answering its offer would change something; every connection the reset could not put back MUST be in its report and MUST fail it. |
 
 ## Related
 
