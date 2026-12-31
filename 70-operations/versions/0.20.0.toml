@@ -1,4 +1,4 @@
-# 700 goals, seeded from the roadmap milestone this version serves;
+# 701 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # Why it holds what it holds is on 0.20.0-why.md, and never here (OPS-R79).
 version = "0.20.0"
@@ -508,7 +508,7 @@ goals   = [
     "ARCH-R1105", "ARCH-R1106", "ARCH-R1107", "F6-R21", "F6-R22", "G11-R76", "N25-R52", "ARCH-R256",
     "N25-R6", "ARCH-R364", "ARCH-R276", "ARCH-R347", "ARCH-R338", "D6-R5", "G1-R7",
     "A7-R19", "G1-R4", "ARCH-R1103", "ARCH-R1104", "ARCH-R1108", "ARCH-R1109",
-    "G11-R77", "N2-R58", "ARCH-R1110", "D6-R8", "OPS-R103",
+    "G11-R77", "N2-R58", "ARCH-R1110", "D6-R8", "OPS-R103", "ARCH-R1111",
 ]
 
 [shares]
@@ -536,5 +536,6 @@ H2-R10 = ["autobrr", "lemonfiber"]
 H2-R13 = ["autobrr", "lemonfiber"]
 OPS-R98 = ["lemonfiber-plugins", "lemonfiber"]
 REPO-R121 = ["lemonfiber-plugins", "lemonfiber"]
+ARCH-R1111 = ["jellyfin", "emby", "lemonfiber"]
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
