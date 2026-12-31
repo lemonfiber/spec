@@ -81,6 +81,9 @@ form takes as written. `minted = "email"` declares one for a service whose own r
 account name that is not an email address, as Komga's administrator is: 32 lowercase hex
 characters from the same source, then `@<plugin id>.invalid`, a domain no mail is ever
 delivered to (RFC 2606), so what the credentials read shows is exactly what signs in.
+`minted = "name"` declares one for a service whose own rules refuse an account name as long
+as a key, as Trackarr takes at most 20 characters: 16 lowercase hex characters from the same
+source. Only a secret handed to an adapter as `username` declares it.
 Nobody is asked for it and nothing shows it. It reaches the
 service through its `env` (`{ secret }`) or a [starting file](plugin-manifest-service.md#a-secret-in-a-starting-file),
 and the adapter that `fronts` the service through its `upstream`. A minted secret's `of`
