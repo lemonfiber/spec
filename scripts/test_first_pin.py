@@ -109,11 +109,39 @@ class StandsIn(unittest.TestCase):
             (manifest("caddy", OTHER), DOCKERFILE, ""),
             (manifest("caddy"), "FROM caddy:2.11.6\n", ""),
             (manifest("caddy", speaks=["stream.guard@1"]), DOCKERFILE, ""),
-            (manifest("ghcr.io/lemonfiber/door", speaks=["stream.guard@1"]), DOCKERFILE, ""),
+            (manifest("ghcr.io/lemonfiber/door", speaks=["stream.guard@1"]), DOCKERFILE, "adapter"),
             (manifest("caddy"), None, ""),
         ):
             with self.subTest(pinned=pinned, dockerfile=dockerfile):
                 self.assertEqual(first_pin.stands_in(pinned, dockerfile, DOOR), said)
+
+
+class Pinned(unittest.TestCase):
+    """Which images the live pass still takes from their pin."""
+
+    GATE = "ghcr.io/lemonfiber/gate"
+
+    def pins(self, dockerfile: str | None, own: str, *services: dict) -> list[str]:
+        named = [{"digest": DIGEST, **one} for one in services]
+        return first_pin.pinned({"plugin": {"id": "gate"}, "service": named}, dockerfile, own)
+
+    def test_a_service_that_speaks_from_another_image_keeps_its_pin_beside_the_one_built(self):
+        ours = {"id": "gate", "image": self.GATE, "speaks": ["request.gate@1"]}
+        other = {"id": "watch", "image": "ghcr.io/lemonfiber/watch", "speaks": ["status.watch@1"]}
+        adapter = {"id": "gate-adapter", "image": "ghcr.io/lemonfiber-plugins/gate", "fronts": "gate"}
+        watch = f"ghcr.io/lemonfiber/watch@{DIGEST}"
+        self.assertEqual(self.pins("FROM scratch\n", self.GATE, ours, other), [watch])
+        self.assertEqual(self.pins("FROM scratch\n", adapter["image"], adapter, other), [watch])
+
+    def test_a_second_service_of_the_built_image_that_speaks_nothing_keeps_its_pin(self):
+        ours = {"id": "gate", "image": self.GATE, "speaks": ["request.gate@1"]}
+        egress = {"id": "gate-egress", "image": self.GATE}
+        self.assertEqual(self.pins("FROM scratch\n", self.GATE, ours, egress), [f"{self.GATE}@{DIGEST}"])
+
+    def test_a_built_part_is_taken_from_no_pin_and_a_tree_that_builds_nothing_from_every_one(self):
+        ours = {"id": "gate", "image": self.GATE}
+        self.assertEqual(self.pins("FROM scratch\n", self.GATE, ours), [])
+        self.assertEqual(self.pins(None, self.GATE, ours), [f"{self.GATE}@{DIGEST}"])
 
 
 class Command(unittest.TestCase):

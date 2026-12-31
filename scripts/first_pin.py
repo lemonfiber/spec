@@ -5,6 +5,7 @@ built on — ARCH-R446, OPS-R91.
 
     first_pin.py ships --repository <owner/name> [--directory .]
     first_pin.py stands-in --repository <owner/name> [--directory .]
+    first_pin.py pinned --repository <owner/name> [--directory .]
     first_pin.py base --repository <owner/name> [--directory .]
 
 `base` prints `base=<image>:<tag>` for `$GITHUB_OUTPUT`, the image and tag the
@@ -14,11 +15,15 @@ runs it has none beside it. It is the release a published image is built on, whi
 `manifest-pin` moves `built_on.release` and the proofs expecting it to.
 
 `stands-in` prints what the image the `Dockerfile` builds stands in for when the live
-pass records: `adapter` where a service fronts one; `built` where no service speaks a
-contract and the service whose id is the plugin's runs the image the repository builds;
-`built unpinned` where no service speaks a contract and that service runs exactly the
+pass records: `adapter` where a service fronts one, or where the service whose id is the
+plugin's speaks a contract itself and runs the image the repository builds; `built` where
+no service speaks a contract and the service whose id is the plugin's runs the image the
+repository builds; `built unpinned` where no service speaks a contract and that service runs exactly the
 image and digest the `Dockerfile`'s last `FROM` names, a tag between them aside; and
 nothing otherwise, or where there is no `Dockerfile`.
+
+`pinned` prints `<image>@<digest>`, one to a line, of each service the image the
+`Dockerfile` builds does not stand in for: those the live pass records from their pin.
 
 A part whose tree holds a `Dockerfile` builds the image its service whose id is the
 plugin's runs. Until the first pin of that image merges, its manifest names the
@@ -104,6 +109,27 @@ def unshipped(manifest: dict, dockerfile: str | None, own: str) -> str | None:
     return None
 
 
+def speaks_itself(service: dict, plugin: str, own: str) -> bool:
+    """Whether `service` is the plugin's own, speaks a contract and runs the image `own`."""
+    return service.get("id") == plugin and bool(service.get("speaks")) and service.get("image") == own
+
+
+def pinned(manifest: dict, dockerfile: str | None, own: str) -> list[str]:
+    """The pin of each service the image `own`, which `dockerfile` builds, does not stand
+    in for, as `<image>@<digest>`."""
+    plugin = manifest.get("plugin", {}).get("id", "")
+    stands = stands_in(manifest, dockerfile, own).split(" ")[0]
+
+    def is_stood_in_for(service: dict) -> bool:
+        if stands == "adapter":
+            return "fronts" in service or speaks_itself(service, plugin, own)
+        return stands == "built" and service.get("id") == plugin
+
+    return [
+        f"{one['image']}@{one['digest']}" for one in manifest.get("service", []) if not is_stood_in_for(one)
+    ]
+
+
 def stands_in(manifest: dict, dockerfile: str | None, own: str) -> str:
     """What the image `own`, which `dockerfile` builds, stands in for in a manifest `manifest`."""
     if dockerfile is None:
@@ -115,7 +141,7 @@ def stands_in(manifest: dict, dockerfile: str | None, own: str) -> str:
     if any("fronts" in one for one in services):
         return "adapter"
     if any(one.get("speaks") for one in services):
-        return ""
+        return "adapter" if any(speaks_itself(one, plugin, own) for one in services) else ""
     if any(one.get("image") == own for one in ours):
         return "built"
     if (
@@ -135,7 +161,7 @@ def beneath(root: pathlib.Path, raw: str) -> pathlib.Path | None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("asked", choices=("ships", "stands-in", "base"))
+    parser.add_argument("asked", choices=("ships", "stands-in", "pinned", "base"))
     parser.add_argument("--repository", required=True)
     parser.add_argument("--directory", default=".")
     asked = parser.parse_args(argv)
@@ -160,6 +186,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if asked.asked == "stands-in":
         print(stands_in(manifest, text, own))
+        return 0
+    if asked.asked == "pinned":
+        print("".join(f"{one}\n" for one in pinned(manifest, text, own)), end="")
         return 0
     why = unshipped(manifest, text, own)
     if why is not None:
