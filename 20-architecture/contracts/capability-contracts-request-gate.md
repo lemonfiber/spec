@@ -56,6 +56,19 @@ Where the media server declares `native = "emby"`, the media server's route is a
 route, answered under `emby` in Emby's own API, on the terms the Jellyfin route is
 answered on (`C6-R30`).
 
+### What it holds back because of a version
+
+From minor `1`, `held_back` takes nothing and answers a list, one entry for each route the
+gate forwards nothing on because its media server runs a version the route does not support
+(`ARCH-R1138`).
+
+| Field | What it is |
+|---|---|
+| `route` | The path segment of the route, as `admit` named it |
+| `version` | The version the server said, without control characters, at most 64 characters |
+| `cut` | Whether the server said more than `version` holds |
+| `since` | When the gate first found it so, in whole Unix seconds |
+
 ### A curator's requests
 
 `library.curate@1` declares, from minor `1`, the operations the request gate asks a
