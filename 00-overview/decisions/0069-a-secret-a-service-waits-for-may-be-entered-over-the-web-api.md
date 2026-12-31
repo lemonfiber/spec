@@ -3,6 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-12-19
 **Decided:** 2026-12-19, by the maintainer, Wessel Verheij: a secret a service waits for may be sent over the web API under the operator's token or session only, with the same `Origin`, `Host` and forgery guards as setup's answers; printing and replacing a credential stay at the terminal.
+**Amended:** 2026-12-31 by [ADR-0075](0075-the-operators-own-administrator-may-be-given-over-the-web-api.md), which lets the operator's own administrator of a service be given over the web API where a value is held.
 **Amends:** [ADR-0031](0031-a-plugin-and-a-choice-are-web-writes-a-credential-is-not.md), whose rule that a credential is not a web write keeps every credential but a secret nobody has entered yet, as [ADR-0037](0037-an-integration-key-is-minted-where-the-operator-proves-themself.md) keeps it for an integration key.
 
 ## Context

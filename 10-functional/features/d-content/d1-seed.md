@@ -88,8 +88,10 @@ second account, signs in as nobody else, sends no sign-in that would count as fa
 an account it did not register, and changes nothing in it; seed reports it as refused naming
 the plugin's secret, the doctor names it and the remedy, and Trackarr is a source for nobody
 until it is claimed, which only a Trackarr holding no account allows (`D1-R31`). Its accounts
-are rows in its database, whose directory a removal leaves, so the remedy is removing Trackarr,
-deleting that directory, which the doctor names, and installing it again (`ARCH-R987`).
+are rows in its database, whose directory a removal leaves, so an administrator you made is
+given to lemonfiber when Trackarr is installed (`ARCH-R1106`). For one you did not make, the
+remedy is removing Trackarr, deleting that directory, which the doctor names, and installing
+it again (`ARCH-R987`).
 
 ### The wiring graph
 

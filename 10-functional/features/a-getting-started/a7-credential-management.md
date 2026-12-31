@@ -123,7 +123,8 @@ caution symbol.
 
 *Secrets never appear in output* is restated here as a prohibition, twice over.
 `N9-R4` forbids the app rendering a credential's value where the contract carries
-one, and forbids it offering to set or change one at all — which is `N2-R12`, the
+one, and forbids it offering to set or change one at all, but for the operator's own
+administrator of a service (`N25-R52`) — which is `N2-R12`, the
 same line `N2` draws for every value reached over a LAN. The app is an inventory
 and a diagnosis; it is not a place where secrets are typed.
 
