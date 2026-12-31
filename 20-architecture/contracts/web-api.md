@@ -693,6 +693,7 @@ again, the payload's type and how an instant is written — are on
 | **ARCH-R56** | The contract artefact MUST be generated from the types the server serialises, never hand-written. |
 | **ARCH-R57** | Regenerating the contract artefact MUST produce no diff, and CI MUST fail if it does. |
 | **ARCH-R1120** | In the shape of an answer or an event, the contract artefact MUST call a field required exactly where lemonfiber always writes it, a field written as `null` where there is nothing among them, and MUST leave it optional only where lemonfiber sometimes leaves it out. A test MUST hold this over every type an answer or an event reaches, because a field called required that is left out even once breaks a client whose generated type cannot read the answer without it. What a request holds MUST be described as it is read. |
+| **ARCH-R1124** | The answer of a start MUST list each part it left out since the operator removed it, with its plugin's id, and each service that misses it with the capability it asks for. |
 | **ARCH-R58** | An SDK's contract types MUST be generated from the artefact; hand-written response shapes MUST NOT be used. |
 | **ARCH-R59** | The per-run token MUST be sent in the `X-Lemonfiber-Token` header. |
 | **ARCH-R60** | A client MUST refuse a base address that does not resolve to a loopback address unless `ARCH-R99`'s condition is met, and MUST NOT refuse a loopback address for being named rather than numeric. |

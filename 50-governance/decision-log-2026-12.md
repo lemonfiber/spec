@@ -669,6 +669,7 @@ maintainer's behalf, within what the maintainer has decided.
 | A service that runs inside a guard's network is on no network and does not start where no one guard fills that part, and a request service without its gate reaches no curator. Decided by main, 2026-12-31 | [ARCH-R236](../20-architecture/contracts/plugin-manifest.md), [C6-R22](../10-functional/features/c-trust/c6-web-security.md) |
 | A download somebody adds without a category lands beneath the data location, and a folder they chose there stays with the categories beneath it, since a curator imports from it (measured with Transmission and Sonarr, 2026-12-31). Decided by main, 2026-12-31 | [ARCH-R1126](../20-architecture/contracts/service-files.md) |
 | The adapter kit answers `not-known` to an operation above the minor an adapter states, whatever the adapter's code would answer, save one the adapter names as answered ahead: a reader that goes by the minor then never meets an operation nobody stated. Decided by main, 2026-12-31 | [ARCH-R375](../20-architecture/contracts/capability-contracts.md) |
+| A part the operator removed stays away until they install it again, and the stack runs no copy of its own of a part the bundle pins `installed`: a part is its plugin alone. A stack from before the plugins is offered the install at its next start, since versions before 1.0 get no move in place. Decided by main, 2026-12-31 | [ARCH-R298, ARCH-R299, ARCH-R471, ARCH-R1123](../20-architecture/contracts/bundle.md) |
 
 ## Related
 
