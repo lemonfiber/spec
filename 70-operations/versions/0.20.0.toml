@@ -549,5 +549,7 @@ ARCH-R447 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
 ARCH-R1115 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
 ARCH-R1116 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
 B2-R27 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
+D6-R43 = ["plex", "lemonfiber"]
+ARCH-R1028 = ["jellyfin", "emby", "lemonfiber"]
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
