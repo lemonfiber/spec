@@ -87,6 +87,7 @@ that revisiting the decision later starts from evidence rather than from scratch
 | [0072](0072-the-personal-link-opens-an-invited-account.md) | The personal link opens an invited account, and its name alone opens nothing | Accepted |
 | [0073](0073-somebodys-own-media-server-is-connected-never-run.md) | Somebody's own media server is connected, never run | Accepted |
 | [0074](0074-a-plugin-states-which-operations-it-offers.md) | A plugin states which operations it offers | Accepted |
+| [0075](0075-the-operators-own-administrator-may-be-given-over-the-web-api.md) | The operator's own administrator of a service may be given over the web API | Accepted |
 
 > **Not here:** licensing. It's a project-governance choice, not an
 > architectural one — no component's design depends on it. See

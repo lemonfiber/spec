@@ -28,7 +28,9 @@ expires and nothing says which services just stopped working.
 `N2` already draws the line on the second one: **the app does not set or change a
 credential's value** (`N2-R12`), and it is right — a provider password typed into
 a phone over a LAN is not what this product is for. But a prohibition is not a
-surface. Nothing today says which credentials exist, what state they are in, or
+surface. The one password it takes is that of the operator's own administrator of a
+service, which the service itself signs in before it is kept (`N25-R52`). Nothing today
+says which credentials exist, what state they are in, or
 what stops working when one goes stale.
 
 This is that surface, and it keeps the prohibition.
@@ -56,7 +58,8 @@ is carried and is shown, on the same argument `F7-R3` already makes for settings
 
 ### Nothing here sets a value
 
-`N2-R12` stands. The app reports state, names consumers, and offers whatever
+`N2-R12` stands, with the operator's own administrator of a service taken where its
+plugin is (`N25-R52`) and not here. The app reports state, names consumers, and offers whatever
 reconciliation the core has. It does not offer a text field.
 
 Replacing the media server's internal certificate is one of those
@@ -151,7 +154,7 @@ nobody made.
 | **N9-R1** | A credential MUST be shown with the state the contract gives, and *stale*, *invalid* and *rotating* MUST NOT be flattened into a single warning. |
 | **N9-R2** | A credential MUST name the services that consume it. |
 | **N9-R3** | A credential's origin MUST be shown beside it. |
-| **N9-R4** | The app MUST NOT offer to set or change a credential's value (`N2-R12`), a secret a service waits for excepted (`N25-R41`), and MUST NOT render its value where the contract carries one. |
+| **N9-R4** | The app MUST NOT offer to set or change a credential's value (`N2-R12`), a secret a service waits for (`N25-R41`) and the operator's own administrator of a service (`N25-R52`) excepted, and MUST NOT render its value where the contract carries one. |
 | **N9-R5** | An invitation MUST state what it grants — libraries, filtering, unrated material and whether requests may be made — before it is sent. |
 | **N9-R6** | An invitation MUST state when it lapses. |
 | **N9-R7** | An invitation that lapsed unaccepted MUST be told apart from one the invitee declined. |
