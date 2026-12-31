@@ -42,7 +42,7 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | Every entry in `requires.capabilities` is offered | Capability named, never a version |
 | `config_path` is one absolute path, not `/`, and outside the data root | Path named, with what is permitted |
 | Every `mount.from` is a relative path inside the service's own mount tree, `./mounts/<id>`, with no `..`, no interpolation and none inside another of its sources | Mount named, with what is permitted |
-| `writes` is declared exactly where `shares_config` is, and each of its paths is relative, with no `..` and no interpolation, and does not name the whole directory (`ARCH-R1132`) | Service and path named |
+| `writes` is declared exactly where `shares_config` is, and each of its paths is relative, with no `..` and no interpolation, and names a file or `<directory>/*.<ending>`, never a directory (`ARCH-R1132`) | Service and path named |
 | Every `mount` says exactly one of `spared = true` and a `state` that is not empty (`ARCH-R1130`) | Service and mount named, with the two ways to say it |
 | Every `mount.to` and `tmpfs` entry is an absolute path, not `/`, outside `/data` where the service takes data, and no other mount's target | Mount named, with what is permitted |
 | `pictures` is declared by exactly one service of a plugin that provides `dashboard.show`, the one its speaker fronts or the speaker itself, and by none of any other plugin, and is held to `mount.to`'s rules | Service named, with what is permitted (`ARCH-R991`) |

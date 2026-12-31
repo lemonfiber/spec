@@ -119,7 +119,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `config_path` | string | | Where inside the container its configuration directory is mounted. Default `/config`. |
 | `config_ro` | bool | | `true` to mount the configuration directory read-only. Default `false`. |
 | `shares_config` | string | | Only where it `fronts`: an absolute path inside this adapter where the whole configuration directory of the service it fronts is mounted, so it writes that service's own files — see [`shares_config`](#shares_config--an-adapter-writing-its-upstreams-files) (`ARCH-R339`). |
-| `writes` | array | | Required beside `shares_config` and nowhere else: each file and directory of files it writes there, relative to it, which go back with the adapter on an undo — see [`shares_config`](#shares_config--an-adapter-writing-its-upstreams-files) (`ARCH-R1132`). |
+| `writes` | array | | Required beside `shares_config` and nowhere else: each file it writes there, relative to it, or `<directory>/*.<ending>`, which go back with the adapter on an undo; empty where it only sets lines in a file that is not its own — see [`shares_config`](#shares_config--an-adapter-writing-its-upstreams-files) (`ARCH-R1132`). |
 | `rehearsal` | table | | Only beside `shares_config`: `{ service = "<id>", at = "<path>" }`, a sibling service of the same plugin standing in as its upstream's rehearsal instance, whose whole configuration directory is mounted at `at` — see [`rehearsal`](#rehearsal--a-second-instance-the-adapter-configures) (`ARCH-R554`). |
 | `rebuilt` | array | | Relative paths beneath its configuration directory it rebuilds when missing, a cache or a log, which every backup leaves out — see [`rebuilt`](#rebuilt--what-a-backup-leaves-out) (`ARCH-R338`). |
 | `mount` | array of tables | | Each further path mounted from its own mount tree, `./mounts/<id>`, which lies apart from its configuration directory: `from` (✔), `to` (✔), `ro` (default `false`), one of `spared` and `state` (✔, `ARCH-R1130`), and `index` (`ARCH-R1131`) — see [mounts](#mounts--from-its-own-tree-and-nowhere-else). |
@@ -285,8 +285,10 @@ writes        = ["services.yaml", "widgets.yaml", "lemonfiber-panels.json"]
   other mount's target. lemonfiber writes that one mount and no other into the
   upstream's directory, and the reading of an install or update says the adapter writes
   its upstream's files.
-- **It names what it writes.** `writes` lists each file and directory of files it writes
-  there, its own records among them (`ARCH-R1132`). An undo of the adapter alone leaves the
+- **It names what it writes.** `writes` lists each file it writes there, its own records
+  among them, or every file of one ending in a directory, as `dashboards/*.json`; never a
+  whole directory (`ARCH-R1132`). A file in which it only sets lines of its own stays out,
+  and where nothing else is left it says `writes = []`. An undo of the adapter alone leaves the
   service behind it as it is; an older adapter could then find a record it cannot read, or
   take the newer one's page for a change by hand. So these files, and no others, go back
   with the adapter.
