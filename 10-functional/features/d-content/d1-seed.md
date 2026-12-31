@@ -102,7 +102,7 @@ it again (`ARCH-R987`).
 | lemonfiber | SABnzbd, NZBGet | **Usenet provider account** — the login the operator gave, set at the provider's host and read back (`ARCH-R928`) |
 | SABnzbd, qBittorrent | Sonarr, Radarr, Lidarr, Bindery | Download client registration with categories |
 | Prowlarr | Sonarr, Radarr, Lidarr | Indexer sync (native app sync) |
-| Prowlarr | Bindery | Indexer endpoints (**manual — see below**) |
+| Prowlarr | Bindery | Indexer endpoints, made by Bindery from the Prowlarr it is handed |
 | Root folders | Every \*arr | Per media type, under `/data/media` |
 | Sonarr, Radarr | Bazarr | Subtitle provider wiring |
 | Jellyfin | Seerr | **Identity source** — one household account |
@@ -111,9 +111,9 @@ it again (`ARCH-R987`).
 | Recyclarr | Sonarr, Radarr | Quality profile synchronisation |
 
 > **Bindery is wired differently.** Prowlarr's app sync supports a fixed set of
-> Servarr applications and Bindery isn't among them. It consumes Prowlarr's
-> Torznab endpoints instead, which works but must be configured explicitly rather
-> than via the same sync path. A real asymmetry, specified rather than glossed.
+> Servarr applications and Bindery isn't among them. It is handed Prowlarr itself
+> instead, and makes a Torznab or Newznab indexer of its own from each one
+> Prowlarr holds.
 
 **This table is a promise, not an illustration** (`D1-R18`). Every row of it is a
 connection the operator is entitled to have made for them, and a row nothing makes
@@ -286,7 +286,7 @@ Per connection:
 | **D1-R12** | An unsupported service API version MUST be reported rather than written to. |
 | **D1-R13** | Interruption MUST leave every completed connection intact and valid. |
 | **D1-R14** | A full seed against a healthy stack SHOULD complete within 60 seconds. |
-| **D1-R15** | Bindery MUST be wired via Torznab endpoints, and the absence of Prowlarr app sync MUST be documented in-product. |
+| **D1-R15** | Bindery MUST be handed the indexer search itself, its address and its key, and the Torznab and Newznab endpoints it searches over MUST be those it makes from it; that it is not among the applications Prowlarr syncs MUST be documented in-product. |
 | **D1-R16** | lemonfiber MUST mint the torrent client's WebUI account at install, hand it to the client before it first starts and to the adapter in front of it, and MUST NOT leave the client on the temporary password it makes for itself. |
 | **D1-R17** | Each curator that fulfils requests MUST be registered with the request service as a fulfilment target, and one absent from the stack MUST NOT be; where a target the request service holds fetches at a quality profile or files into a root folder that the curator it reaches does not hold, as where another curator has come to fulfil its media type, that one MUST be replaced with the one a target registered anew with that curator is given, and one the curator holds MUST be kept as the target holds it. |
 | **D1-R18** | Every connection named in the wiring graph MUST be made where the services at both ends are in the stack, and each MUST be proven against the service that received it rather than against a stand-in for it. |
