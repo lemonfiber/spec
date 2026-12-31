@@ -93,9 +93,10 @@ with its reason rather than hiding the person from the list.
 An invitation stands for a window, and one nobody claimed in time is withdrawn on
 the way past: the next invitation the stack is asked for sweeps it, and a rehearsed
 one names what that sweep would take. What becomes of the account depends on whose
-it was. An offer nobody ever took up is removed, and the stack names it under
-`withdrawn`. An account somebody had been in, reset and not claimed again in time,
-is switched off and kept, because removing it would take what they watched with it;
+it was. An account lemonfiber made and nobody ever took up is removed, and the stack
+names it under `withdrawn`. An account somebody had been in, or one that was there before
+lemonfiber offered it, is switched off and kept, because removing it would take away what
+they watched, or what lemonfiber did not make;
 the stack names it under `suspended`, and offering it again or reissuing it switches
 it back on.
 
@@ -172,7 +173,7 @@ material, and `reissue` takes a name.
 | `N21-R7` | `reissue`, answered with an `invitation` whose standing is `reset` | — |
 | `N21-R8` | The refusal, as `error` | — |
 | `N21-R9` | `rehearsed` | — |
-| `N21-R10` | `withdrawn`: offers nobody took up, removed. `suspended`: accounts somebody had been in, reset and not claimed again in time, switched off and kept. On a rehearsal, each names what would be | — |
+| `N21-R10` | `withdrawn`: offers nobody took up, removed. `suspended`: accounts somebody had been in, or that were there before lemonfiber offered them, not claimed in time, switched off and kept. On a rehearsal, each names what would be | — |
 | `N21-R11` | `link`, `join` | — |
 | `N21-R12` | `unjoinable`, why there is no join link | — |
 | `N21-R14` | `noted` on the reading of the household, each remark in the stack's words | — |
@@ -181,7 +182,7 @@ material, and `reissue` takes a name.
 | `N21-R17` | `signed_out` | — |
 
 **`D6-R13` is not a row here.** An offer nobody claimed is withdrawn, and
-withdrawal removes the account, so there is no member left to re-issue to without
+withdrawal removes an account lemonfiber made, so there is no member left to re-issue to without
 naming their access again. `reissue` makes an *existing* account claimable. Asking
 again after a lapse is `invite`, which takes the access afresh — and nothing on the
 wire keeps what the lapsed invitation granted to offer back. A lapsed reset is the
