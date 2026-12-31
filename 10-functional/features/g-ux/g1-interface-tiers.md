@@ -205,7 +205,7 @@ exactly the users this exists for.
 | **G1-R4** | lemonfiber MUST NOT block on input when stdin is not interactive. |
 | **G1-R5** | The web UI MUST be started explicitly and MUST NOT run persistently by default. |
 | **G1-R6** | The web UI MUST bind to loopback by default under the security policy. |
-| **G1-R7** | CLI output MUST offer a machine-readable form as a stable, versioned interface. |
+| **G1-R7** | CLI output MUST offer a machine-readable form as a stable, versioned interface. Under `--json` a command that only answers MUST print exactly one JSON document on standard output, and a command that acts one document on each line; whatever else either has to say MUST go to standard error. The exit code MUST be the same with and without `--json`. |
 | **G1-R8** | Exit codes MUST be meaningful and documented. |
 | **G1-R9** | The TUI MUST function without true-colour support, without special fonts, and at modest terminal sizes. |
 | **G1-R10** | `NO_COLOR` MUST be honoured. |
