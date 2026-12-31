@@ -413,8 +413,10 @@ An exact commit is a copy, and a copy goes stale in silence. `workflow-pins` is
 what makes it say so. It reads every
 `uses: lemonfiber/spec/.github/workflows/<name>.yml@<sha>` out of the calling
 repository's own `.github/workflows/`, and fails the pull request naming the
-commits that pin has not taken (**Q-R68**, **Q-R70**). A pin on somebody else's
-action is not its business; that one has versions, and the dependency bot does it.
+commits that pin has not taken (**Q-R68**, **Q-R70**). A call of one of these
+workflows naming a branch, a tag or anything else but a commit fails it too, before
+anything is measured, since it names no copy at all (**Q-R56**). A pin on somebody
+else's action is not its business; that one has versions, and the dependency bot does it.
 
 **A pin is measured against the files it holds**, not against this
 repository's `main`: the workflow it names, the workflows that one calls from

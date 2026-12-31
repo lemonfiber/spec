@@ -45,6 +45,16 @@ PIN = re.compile(
     r"uses:\s*lemonfiber/spec/\.github/workflows/(?P<workflow>[\w.-]+\.yml)@(?P<sha>[0-9a-f]{40})"
 )
 
+# Any call of one of this repository's workflows, whatever follows the `@`. A
+# branch, a tag, or a placeholder a template left behind names no commit, and a
+# call naming none runs whatever that name points at on the day it runs (Q-R56).
+# A step's or a job's own key only: a comment showing how a call is written is
+# not one.
+CALL = re.compile(
+    r"(?m)^[ \t]*(?:-[ \t]*)?uses:\s*lemonfiber/spec/\.github/workflows/"
+    r"(?P<workflow>[\w.-]+\.yml)@(?P<ref>[^\s#]*)"
+)
+
 # A script a workflow runs out of this repository's checkout, however the path to
 # it starts: `.spec-tooling/scripts/x.py`, `"$scripts/x.py"`, or this repository's
 # own `scripts/x.py`.
@@ -100,6 +110,16 @@ def pins_under(root: pathlib.Path) -> dict[tuple[str, str], list[str]]:
             found.setdefault(pin, []).append(str(path))
 
     return found
+
+
+def unpinned_under(root: pathlib.Path) -> list[str]:
+    """Every call of one of this repository's workflows naming no commit, as `file: workflow@ref`."""
+    return [
+        f"{path}: {call.group('workflow')}@{call.group('ref')}"
+        for path in sorted(root.glob(".github/workflows/*.yml"))
+        for call in CALL.finditer(path.read_text(encoding="utf-8"))
+        if not REVISION.match(call.group("ref"))
+    ]
 
 
 def _git(spec: pathlib.Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -246,6 +266,15 @@ def head_of(spec: pathlib.Path) -> str | None:
 def main() -> int:
     root = pathlib.Path(".")
     spec = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".spec-canonical")
+
+    unpinned = unpinned_under(root)
+    if unpinned:
+        print("\n".join(f"::error::{call} names no commit." for call in unpinned))
+        print(
+            "\nPin each call named above to the forty-character commit a tag of "
+            "lemonfiber/spec carries, with that tag as its trailing comment (Q-R56)."
+        )
+        return 1
 
     head = head_of(spec)
     if head is None:

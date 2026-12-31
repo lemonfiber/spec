@@ -56,6 +56,32 @@ class Reading(unittest.TestCase):
         said = "    uses: lemonfiber/spec/.github/workflows/dco.yml@v1\n"
         self.assertEqual(workflow_pins.pins_in(said), [])
 
+    def test_a_call_naming_no_commit_is_unpinned_wherever_it_is(self):
+        root = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        workflows = root / ".github" / "workflows"
+        workflows.mkdir(parents=True)
+        (workflows / "a.yml").write_text(
+            a_pin("adapter-rust.yml", "SPEC_SHA") + a_pin("dco.yml", "a" * 40), encoding="utf-8"
+        )
+        (workflows / "b.yml").write_text(
+            "    uses: lemonfiber/spec/.github/workflows/sonar.yml@main\n"
+            "    uses: lemonfiber/spec/.github/workflows/dco.yml@v1.0.215 # v1.0.215\n"
+            "    uses: actions/checkout@v7\n"
+            "# uses: lemonfiber/spec/.github/workflows/adapter-rust.yml@<sha> # v1.0.N\n"
+            "      - uses: lemonfiber/spec/.github/workflows/tell.yml@main\n",
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            workflow_pins.unpinned_under(root),
+            [
+                f"{workflows / 'a.yml'}: adapter-rust.yml@SPEC_SHA",
+                f"{workflows / 'b.yml'}: sonar.yml@main",
+                f"{workflows / 'b.yml'}: dco.yml@v1.0.215",
+                f"{workflows / 'b.yml'}: tell.yml@main",
+            ],
+        )
+
     def test_one_pin_in_several_files_is_one_finding(self):
         root = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, True)
@@ -198,6 +224,16 @@ class AgainstARepository(ASpecAndARepository, unittest.TestCase):
         code, out = self.run_main()
         self.assertEqual(code, 1, out)
         self.assertIn("has changed 1 time(s)", out)
+
+    def test_a_call_naming_no_commit_is_refused_beside_a_current_pin(self):
+        (self.repo / ".github" / "workflows" / "ci.yml").write_text(
+            a_pin("dco.yml", self.second) + a_pin("adapter-image.yml", "SPEC_SHA"), encoding="utf-8"
+        )
+        sys.argv = ["workflow_pins.py", str(self.spec)]
+        code, out = self.run_main()
+        self.assertEqual(code, 1, out)
+        self.assertIn("adapter-image.yml@SPEC_SHA names no commit", out)
+        self.assertIn("(Q-R56)", out)
 
     def test_a_pin_this_checkout_cannot_resolve_is_our_fault(self):
         # Code 2, never 1. A shallow clone or a rewritten commit is this side's
