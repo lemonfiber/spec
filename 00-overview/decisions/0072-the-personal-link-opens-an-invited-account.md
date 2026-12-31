@@ -52,7 +52,9 @@ where the person chooses their password or declines.**
    password* means one thing from now on: anybody gets in.
 5. **The one-time code is the interim password in a form a person can type**, so it
    works at the media server's own sign-in, a television included. The service ends it
-   within 15 seconds of its first use and leaves that session signed in.
+   within 15 seconds of its first use, where the media server answers each request within
+   half a second and one look at every account takes no more than five, and otherwise with
+   the first look the server answers whole. It leaves that session signed in.
 6. **A reset ends every session at once.** It sets a new interim password in place of
    taking the password off. On Jellyfin `InvalidAuthProvider` answers a change of
    password `204` and changes nothing, so an account under it is switched off and moved
