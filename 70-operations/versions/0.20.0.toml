@@ -1,4 +1,4 @@
-# 729 goals, seeded from the roadmap milestone this version serves;
+# 731 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # Why it holds what it holds is on 0.20.0-why.md, and never here (OPS-R79).
 version = "0.20.0"
@@ -511,7 +511,7 @@ goals   = [
     "G11-R77", "N2-R58", "ARCH-R1110", "D6-R8", "OPS-R103", "ARCH-R1111", "N3-R18", "ARCH-R1113", "D6-R45", "ARCH-R1112", "REPO-R125", "ARCH-R1114", "B6-R17", "A4-R4", "B2-R27", "ARCH-R1115", "G11-R21", "ARCH-R1116",
     "ARCH-R1117", "ARCH-R1118", "ARCH-R1119", "C4-R19",
     "ARCH-R1121", "C6-R22", "ARCH-R1126", "ARCH-R1129",
-    "ARCH-R1130", "ARCH-R1131", "ARCH-R1132", "ARCH-R1133", "ARCH-R1134",
+    "ARCH-R1130", "ARCH-R1131", "ARCH-R1132", "ARCH-R1133", "ARCH-R1134", "ARCH-R1135", "ARCH-R1136",
     "ARCH-R1123", "ARCH-R1124", "F6-R23",
 ]
 
@@ -536,7 +536,9 @@ H1-R10 = ["cross-seed", "lemonfiber"]
 H1-R12 = ["cross-seed", "lemonfiber"]
 H2-R2 = ["autobrr", "lemonfiber"]
 ARCH-R1133 = ["autobrr", "lemonfiber"]
-ARCH-R1134 = ["nzbhydra2", "audiobookshelf", "calibre-web-automated", "uptime-kuma", "qbittorrent", "navidrome", "autobrr", "bindery", "grafana", "trackarr", "emby"]
+ARCH-R1134 = ["nzbhydra2", "audiobookshelf", "calibre-web-automated", "uptime-kuma", "qbittorrent", "navidrome", "autobrr", "bindery", "grafana", "trackarr", "emby", "lemonfiber"]
+ARCH-R1135 = ["lemonfiber"]
+ARCH-R1136 = ["lemonfiber"]
 H2-R7 = ["autobrr", "lemonfiber"]
 H2-R10 = ["autobrr", "lemonfiber"]
 H2-R13 = ["autobrr", "lemonfiber"]
