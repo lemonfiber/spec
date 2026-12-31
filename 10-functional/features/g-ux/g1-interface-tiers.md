@@ -202,7 +202,7 @@ exactly the users this exists for.
 | **G1-R1** | Every action MUST be available from every surface, except where intrinsically unsuited, and such exceptions MUST be documented. |
 | **G1-R2** | All surfaces MUST drive the same underlying logic; no surface MAY implement behaviour independently. |
 | **G1-R3** | Bare invocation MUST open the TUI when attached to a terminal, and MUST print help when not. |
-| **G1-R4** | lemonfiber MUST NOT block on input when stdin is not interactive. |
+| **G1-R4** | lemonfiber MUST NOT block on input when stdin is not interactive, save to read to its end a value a command takes from there (`A7-R19`, `ARCH-R942`, `ARCH-R1106`), when it MUST say on standard error what it waits for. |
 | **G1-R5** | The web UI MUST be started explicitly and MUST NOT run persistently by default. |
 | **G1-R6** | The web UI MUST bind to loopback by default under the security policy. |
 | **G1-R7** | CLI output MUST offer a machine-readable form as a stable, versioned interface. Under `--json` a command that only answers MUST print exactly one JSON document on standard output, and a command that acts one document on each line; whatever else either has to say MUST go to standard error. The exit code MUST be the same with and without `--json`. |
