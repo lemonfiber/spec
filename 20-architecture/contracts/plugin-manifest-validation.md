@@ -53,7 +53,8 @@ first-party one, and fixing a manifest one error per run is a guessing game.
 | `container_hostname`, where declared, is one DNS label of lowercase letters, digits and hyphens, at most 63 of them, beginning with a letter and not ending with a hyphen, and none of `inf`, `infinity` and `nan` | Service named, with the name and what it breaks (`ARCH-R427`) |
 | Every `{ secret }` names a `[[secret]]` the manifest declares | Variable and secret named |
 | A `minted` secret's `of` names one of the plugin's own services, and no capture names it | Secret named |
-| `minted` is `true`, `"password"` or `"email"` | Secret named, with the three |
+| `minted` is `true`, `"password"`, `"email"` or `"name"` | Secret named, with the four |
+| `minted = "name"` stands only on a secret an adapter's `upstream` is handed as `username`, and as nothing else | Secret named |
 | `lapses_s` is a positive whole number of seconds, declared only beside `recorded_with`, on a secret that is neither `minted` nor `carried_from`, whose `of` names a service an adapter speaking `owner.claim@1` fronts and whose id that adapter's `upstream` names | Secret named, with what is missing |
 | Every `{{secret:<id>}}` in a starting file names a `[[secret]]` the manifest declares whose `of` is the service the file lies under or, where an adapter names that service as its `rehearsal`, the service this adapter `fronts` (`ARCH-R316`), its form is absent, `pbkdf2` or `bcrypt` (`ARCH-R406`), and the file is UTF-8; no service's files hold more than 16 placeholders in all | File and placeholder, or service, named |
 | `upstream` is declared only on a service that `speaks`, every field name is lowercase letters, digits and `_` starting with a letter, and every value is `{ secret }` naming a `[[secret]]` the manifest declares whose `of` is one of the plugin's own services | Service, field and secret named |
