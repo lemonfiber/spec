@@ -37,10 +37,12 @@ Exit 0 = every goal satisfied (releasable); 1 = goals unmet, a tracker row namin
 commit no searched history holds, or a done older than its words (each named); 2 = usage, or a tracker
 that cannot be read.
 
-**It warns of nothing.** A tag is cut only where the gate prints no error and no
-warning (OPS-R70), so whatever it finds wrong is an error that refuses the
-verdict: a row naming a commit nobody has is a record nobody can check, whether or
-not the goal it names is met another way.
+**It warns of one thing**: a repository the version ships whose tracker is not read and
+whose manifest does not say why (OPS-R104). A tag is cut only where the gate prints no
+error and no warning (OPS-R70), so it holds the tag and leaves the verdict on the goals as
+it is. Whatever else it finds wrong is an error that refuses the verdict: a row naming a
+commit nobody has is a record nobody can check, whether or not the goal it names is met
+another way.
 """
 
 from __future__ import annotations
@@ -53,6 +55,7 @@ import subprocess
 import sys
 import tomllib
 
+import manifest_repos
 import shares
 import stale_done
 import status_check
@@ -356,6 +359,23 @@ def older_than_words(
     return [str(one) for one in found] + faults, status in IN_FLIGHT
 
 
+def say_what_is_not_read(manifest: pathlib.Path) -> None:
+    """Each repository the version ships whose tracker nothing here reads: with the reason
+    its manifest gives, or as a warning where it gives none (OPS-R104)."""
+    data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    if not manifest_repos.owes_reading(data):
+        return
+    for name, reason in manifest_repos.not_read(data).items():
+        print(f"{name}: not read, {reason}")
+    registry = tomllib.loads(manifest_repos.REGISTRY.read_text(encoding="utf-8"))
+    missing = manifest_repos.unread(data, registry)
+    if missing:
+        print(
+            f"::warning::{len(missing)} repositories {manifest.name} ships are not read, "
+            f"and it does not say why (OPS-R104): {', '.join(missing)}"
+        )
+
+
 def judge(
     a: argparse.Namespace,
 ) -> tuple[pathlib.Path, list[str], list[dict], list[str], list[str], bool]:
@@ -365,6 +385,7 @@ def judge(
     manifest = within_cwd(a.manifest)
     named = load_shares(manifest)
     repos = parse_repos(a.repo)
+    say_what_is_not_read(manifest)
     rows = trackers(repos)
     legacy: set[str] = set()
     landed, faults = tracked_landed(rows, repos)
