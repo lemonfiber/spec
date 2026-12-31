@@ -1,4 +1,4 @@
-# 733 goals, seeded from the roadmap milestone this version serves;
+# 734 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # Why it holds what it holds is on 0.20.0-why.md, and never here (OPS-R79).
 version = "0.20.0"
@@ -487,7 +487,7 @@ goals   = [
     "N21-R15", "N21-R16", "N21-R17", "N3-R51", "D6-R2", "D6-R3", "D6-R4", "D6-R10", "D6-R15",
     "D6-R22", "D6-R23", "D6-R24", "D6-R25", "D6-R26", "G4-R8", "G5-R14", "G1-R15", "C6-R20", "ARCH-R218",
     "ARCH-R219", "ARCH-R303", "ARCH-R307", "ARCH-R359", "ARCH-R368", "N21-R2", "N21-R7",
-    "N21-R11", "ARCH-R1028", "F14-R16", "F14-R17", "F14-R26", "F14-R11", "A2-R22", "C4-R17",
+    "N21-R11", "ARCH-R1028", "F14-R16", "F14-R17", "F14-R26", "F14-R11", "F14-R34", "A2-R22", "C4-R17",
     "C4-R18", "ARCH-R1021", "ARCH-R1010", "G10-R22", "G10-R23", "G10-R24", "G10-R25", "G11-R38",
     "G11-R39", "G11-R40", "G11-R41", "G11-R51", "G11-R52", "ARCH-R499", "ARCH-R500",
     "ARCH-R501", "ARCH-R502", "ARCH-R503", "ARCH-R504", "ARCH-R505", "ARCH-R506", "ARCH-R901",
@@ -536,6 +536,7 @@ H1-R10 = ["cross-seed", "lemonfiber"]
 H1-R12 = ["cross-seed", "lemonfiber"]
 H2-R2 = ["autobrr", "lemonfiber"]
 ARCH-R1133 = ["autobrr", "lemonfiber"]
+F14-R34 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
 G4-R8 = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-door", "audiobookshelf", "autobrr", "bazarr", "bindery", "byparr", "caddy", "calibre-web-automated", "configarr", "cross-seed", "dashy", "droppedneedle", "emby", "flaresolverr", "gatus", "gluetun", "grafana", "homepage", "jackett", "jellyfin", "lazylibrarian", "lidarr", "medusa", "navidrome", "nzbget", "nzbhydra2", "ombi", "perses", "plex", "prowlarr", "qbittorrent", "radarr", "recyclarr", "sabnzbd", "seerr", "sonarr", "sublarr", "trackarr", "traefik", "transmission", "unpackerr", "uptime-kuma", "wireguard"]
 ARCH-R483 = ["lemonfiber", "bazarr", "sublarr"]
 H4-R13 = ["lemonfiber", "bazarr", "sublarr"]
