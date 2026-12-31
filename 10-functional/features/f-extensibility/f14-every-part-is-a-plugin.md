@@ -75,7 +75,7 @@ and it travels inside the binary, so a first install needs no network.
 A part has its repository before it has its adapter. A part without one is assembled by
 the bundle into the stack lemonfiber ships, as a stack service reached through its
 in-process adapter and filling its capabilities through its claims; the release whose
-bundle installs it moves it in place and deletes that adapter
+bundle installs it runs it from its plugin alone and deletes that adapter
 ([bundle](../../../20-architecture/contracts/bundle.md#why-it-is-shaped-this-way)).
 
 ### Every part has a capability, and something asks for it

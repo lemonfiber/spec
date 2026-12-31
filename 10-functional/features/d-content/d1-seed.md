@@ -60,8 +60,8 @@ read of the configuration presenting nothing is refused (`D1-R22`). The connecti
 reach NZBHydra2 with its API key are not affected: the key is a separate credential, and
 nothing that searches through it changes.
 
-An NZBHydra2 that moves in place from the stack's own keeps the administrator lemonfiber
-already set on it: the move files that account under the plugin's secrets, and every indexer,
+An NZBHydra2 installed over the data of one lemonfiber already set an administrator on
+keeps it: the install files that account under the plugin's secrets, and every indexer,
 setting and history it holds stays as it was (`D1-R23`). An operator who later turns
 authentication off has made a choice. Seed keeps that choice and reports it as drift, like
 any other value (`D1-R3`, `D1-R24`). The doctor still says when nobody holds it (`D1-R26`),

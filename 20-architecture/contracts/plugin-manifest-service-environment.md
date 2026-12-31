@@ -238,8 +238,8 @@ is journalled and regenerates the entries that read it. A secret lives in the se
 store, never in the settings store (`ARCH-R248`). Neither is the stack's environment
 file: lemonfiber reads no value for an assembled part or a published setting from it. The
 file stays the one `lemonfiber config` reads and writes, for lemonfiber's own keys such as
-`DATA_ROOT` and `PUID` (`ARCH-R249`). A part's move in place keeps the names of its
-settings and secrets (`ARCH-R273`).
+`DATA_ROOT` and `PUID` (`ARCH-R249`). An install over what is already there keeps the names
+of its settings and secrets (`ARCH-R273`).
 
 **A URL is an ask.** `url_of` names a core capability, as an `[[ask]]` does, and is
 settled, shown and counted as one (`F14-R22` to `F14-R25`): the reading says what it

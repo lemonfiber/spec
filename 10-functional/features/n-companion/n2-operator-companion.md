@@ -141,34 +141,22 @@ Afterwards, each service says how it ended, and *not fetched*, *not started* and
 service, one is the machine. A single *failed* would send an operator looking in
 the wrong place.
 
-### A part that moves in place is its own change
+### A plugin an update brings along is its own change
 
-A release can run a part of the stack as a plugin where this machine still runs
-it as the stack's own service. Moving it in place keeps its container, its
-configuration, its data and its credentials, and a confirmed update is what
-takes it ([F14](../f-extensibility/f14-every-part-is-a-plugin.md) `F14-R29`,
-`ARCH-R299`). That changes what answers for the part, not only its version, so
-the confirmation names each move on its own: the stack's own service, and the
-plugin that would take its place.
+An update of the stack brings each plugin installed from an earlier release's copy to
+this release's copy (`ARCH-R1002`). The confirmation names each on its own, from which
+version to which. Afterwards each says how it ended: updated, or staying at its version
+and why, in the stack's words. One that stays runs on as it was, which is not the same as
+a service the update failed.
 
-Afterwards each move says how it ended: taken, or not taken and why, in the
-stack's words. A move not taken leaves the service running as it was, which is
-not the same as a service the update failed.
+A start updates none. Where a plugin is behind, what a start came to names it and says
+that an update brings it along (`ARCH-R1004`), so an operator who only started the stack
+does not read it as already updated.
 
-A start takes no move. Where moves are on offer, what a start came to names
-each the same way and says that an update takes it, so an operator who only
-started the stack does not read the part as already moved.
-
-One of lemonfiber's own guards is moved onto its plugin by the first act that
-writes the stack and leaves it running, for good and with no yes of its own
-(`ARCH-R299`). Wherever an act's rehearsal or account names such a move, the app
-names each the same way, says it takes no yes and is not undone, and names a guard
-the act could not move as still on offer, with the stack's reason.
-
-A plugin that is installed already, from an earlier release's copy, takes no
-service's place: an update brings it from its version to this release's copy
-(`ARCH-R1002`). The app says so wherever it names one, in the confirmation, in
-what the update came to, after a start, and for a guard.
+One of lemonfiber's own guards is updated by the first act that writes the stack and
+leaves it running, with no yes of its own (`ARCH-R1003`). The app names it the same way,
+says that it takes no yes and is not undone, and names a guard the act could not update as
+staying at its version, with the stack's reason.
 
 ### What a start or an update left as it was
 
@@ -181,8 +169,8 @@ since nothing else on that screen says it.
 
 ### A start can offer to install a part
 
-A start on a machine that has never run a part the bundle installs offers to
-install that part's plugin from this build, offline, before anything of the form
+A start on a machine without a part the bundle installs, where the operator did not
+remove it, offers to install that part's plugin from this build, offline, before anything of the form
 is written (`ARCH-R298`). The start's rehearsal names each install it offers, by
 the plugin, with the stack's reason where its install could not be read, and a
 start sent with no yes writes and starts nothing and says the same. The
@@ -197,8 +185,8 @@ Where a start, a switch or an update would have a service take a privileged shap
 the egress guard's or `render`, its rehearsal names each such service and what the
 shape gives (`ARCH-R475`). The operator approves each apart from the offer, as a
 plugin's install asks it (`N25-R11`): agreeing to the offer approves none of them.
-A start whose install was not approved is refused, and a move that was not approved
-stays on offer, each saying which service and why it needs the shape (`N2-R43`).
+A start whose install was not approved is refused, and a plugin whose update was not
+approved stays at its version, each saying which service and why it needs the shape (`N2-R43`).
 
 ### A start says which services run without the render devices
 
@@ -298,7 +286,7 @@ and a note beside it says a preview cannot ask.
 | A log window is requested for a service that is not running | The absence is stated; an empty window is not shown as though the service were quiet. |
 | Something is running on the machine that the stack does not declare | Named and shown apart from the stack's own services, with no verb offered against it. The app did not start it and cannot say what it is for. |
 | An update would make a change that cannot be undone | Said in the confirmation, against the service it is true of, before the operator agrees. Undoing the update afterwards will not put this back. |
-| A move in place an update tried was not taken | The service keeps running as the stack's own, and the outcome says why against that service and plugin. The move is not reported as a service the update failed. |
+| A plugin an update tried to bring along stays at its version | It runs on at that version, and the outcome says why against that plugin. It is not reported as a service the update failed. |
 
 ## Acceptance criteria
 

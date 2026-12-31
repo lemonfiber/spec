@@ -139,7 +139,7 @@ copy holds what the service's own files hold, passwords among them, so only its 
 can read it, and removing the plugin takes it away.
 
 `lemonfiber update stack` updates each plugin on its own, so each of those updates is undone
-on its own. The stack's own services move back only by a restore
+on its own. A service of a stack of the operator's own goes back only by a restore
 ([E4](../e-maintenance/e4-rollback.md)).
 
 ### Capability negotiation, not version pinning

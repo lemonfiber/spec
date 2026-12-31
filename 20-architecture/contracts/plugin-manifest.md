@@ -323,8 +323,8 @@ none has a field in which to.
 - **An ask is a network.** Each settled ask is a network of its own, joining the asking
   service and the service the ask reaches — the adapter, or the upstream where the ask is
   `native` or is of `dashboard.show` — with no route off the host. A link by name joins the service whose id it
-  names: where a part has moved in place, the first-party service holding that reserved
-  id (`ARCH-R301`), and never a service filling the same capability under another id
+  names: where that part's plugin is installed, the first-party service holding that
+  reserved id (`ARCH-R301`), and never a service filling the same capability under another id
   (`ARCH-R242`).
 - **A hostname and a status check are asks.** A service the proxy routes a hostname to asks `proxy.front`, and one
   whose dashboard entry is given a check asks `dashboard.show`. That network holds the page and the one service, not

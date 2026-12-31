@@ -39,7 +39,7 @@ A part enters the bundle before its adapter exists. Such a part is **assembled**
 lemonfiber builds the stack it ships from the bundle and the parts' copies, and an
 assembled part's one service is a stack service in every respect, its in-process
 adapter included. A part whose adapter has shipped is **installed** through the plugin
-path, moving in place of the stack service it replaces (`ARCH-R299`). The bundle says
+path, taking the place of the stack service it replaces (`ARCH-R299`). The bundle says
 which, per part.
 
 ## File location
@@ -225,7 +225,7 @@ indistinguishable from a rule somebody encoded, which is the thing `F4-R8` refus
 `to` names a service, carries the reason, and anything that lists the stack's wiring
 shows it as by-name rather than as an ask that happened to resolve to one candidate. A
 link by name joins the service whose id it names, the first-party service holding that
-reserved id once the part has moved in place (`ARCH-R301`), and never a service filling
+reserved id where its plugin is installed (`ARCH-R301`), and never a service filling
 the same capability under another id (`ARCH-R242`).
 
 Each by-name link says why: it is a service configured in another's own terms, or
@@ -341,39 +341,32 @@ renames none of them.
 | Stage | What lemonfiber does with it |
 |-------|-------------------------------|
 | `assembled` | Writes its one service into the stack it ships, as a stack service: the stack's origin, its setting names and the credential names of what it provides (`ARCH-R342`), every `[[secret]]` its plugin declares, one the operator enters held in the service id's namespace and one whose `of` names another service read from its holder (`ARCH-R275`), and its claims judged as a bundled service's (`F9-R2`). The plugin declares exactly one service, which speaks no contract, and every fixture its claims name lies under `recordings/<id>/`. |
-| `installed` | Installs it through the plugin path offline from the embedded tree and settles it as its capabilities' default filler ([as an outsider's](#why-it-is-shaped-this-way)), offered by the `up` or `switch` that starts a form holding its profile (`ARCH-R298`); a stack running the part as its own service is moved in place by `lemonfiber update stack --confirm`, through the plugin path (§4, `ARCH-R299`). The service whose id is the plugin's declares `replaces` naming it, and keeps the stack's setting and secret names for it and the credential names of what it provides (`ARCH-R273`, `ARCH-R342`), and every link by name and choice of filler naming that id reaches it (`ARCH-R301`). |
+| `installed` | Installs it through the plugin path offline from the embedded tree and settles it as its capabilities' default filler ([as an outsider's](#why-it-is-shaped-this-way)), offered by the `up` or `switch` that starts a form holding its profile (`ARCH-R298`), over whatever this machine already holds of it (`ARCH-R299`). The service whose id is the plugin's declares `replaces` naming it, and keeps the stack's setting and secret names for it and the credential names of what it provides (`ARCH-R273`, `ARCH-R342`), and every link by name and choice of filler naming that id reaches it (`ARCH-R301`). |
 
 The release whose bundle moves a part from `assembled` to `installed` is the release that
-deletes its in-process adapter from the core. The move is one of the steps `lemonfiber
-update stack` rehearses and shows, and the confirmed update takes it. Until an update is
-confirmed, the stack keeps running the part's own service, assembled from the pin's copy
-(one that declares `schedule` runs at its times, as a plugin's does),
-what the deleted adapter filled stands unfilled, and `up` and the doctor name the move as
-not yet taken. That kept service keeps every secret of its environment the operator
-enters, declared as the copy declares it and held in the service id's namespace, so it
-reads the value the plugin reads once the move is taken and the move asks for none again
-(`ARCH-R275`). It keeps no secret lemonfiber mints at install, since nothing mints one
-before the move. It carries no `joins` either: the siblings its copy's service names are
-services only the plugin runs, so the stack keeps it without that link (`ARCH-R275`).
-Where the part's adapter writes the configuration the kept service reads, the adapter
-runs only once the move is taken, so the service starts without what that
-configuration holds, the credentials it reaches other services with included, and `up`
-names the adapter and says so beside the move on offer.
+deletes its in-process adapter from the core. From then on the plugin is the only way the
+part runs: lemonfiber keeps the stack's own description of it to plan a form, to estimate
+it and to ask setup's questions, and starts nothing from it (`ARCH-R298`). A machine that
+holds a container of it, or its data, is offered the install like any other. The offer
+names what the install meets there, the container stays as it is until the operator says
+yes, and the install then takes it off and goes on over its data (`ARCH-R299`,
+`ARCH-R1107`). An install that is put back leaves the part stopped and says how to install
+it again, since nothing else could run it (`ARCH-R471`).
 
-The media server is pinned `installed` before its move can be made: the move takes the
-stack's own service out of the Compose project, which only the generated project can,
-and the stack runs from the generated project only from the compose cutover. Until the
-release that moves it, the stack keeps the media server's service as the copy of its
-first-party plugin the bundle pins declares it, with that copy's claims and recordings
-and its in-process adapter (`ARCH-R263`).
+A part the operator removed is not offered again. lemonfiber remembers the removal, starts
+the rest without it and names it with the command that brings it back, and a service that
+runs inside a guard's network stays stopped without that guard (`ARCH-R1123`, `ARCH-R236`).
+
+A stack read from a directory of the operator's own is theirs: a service it describes runs
+as described, and no plugin is offered in its place (`ARCH-R298`).
 
 A part may be the first filler of a capability no service the stack ran before it filled,
 as Trackarr is of `indexer.source`, which it makes a capability a bundled service declares
 (`ARCH-R107`). Its service of the plugin's id declares `replaces` naming it as any installed
-part's does (`ARCH-R266`), but no stack service of that id ever ran, so no update moves it
-in place (`ARCH-R299`): every `up` or `switch` starting a form whose closure holds its
-profile offers installing it wherever it is not installed and has not run on that machine,
-and without the operator's yes starts nothing of the form (`ARCH-R298`). Installed, a
+part's does (`ARCH-R266`), and it is offered as any other: every `up` or `switch` starting a
+form whose closure holds its profile offers installing it wherever it is not installed and
+was not removed, and without the operator's yes starts nothing of the form (`ARCH-R298`).
+Installed, a
 service of it waiting for a value only the operator holds is held back, named by status,
 the doctor and each rehearsal, and fills nothing until the act that gives the value starts
 it (`ARCH-R351`, `ARCH-R926`, `ARCH-R958`); [first-party plugins](../../30-repos/first-party-plugins.md)
@@ -436,10 +429,10 @@ and optionally `release`, each as [`[[plugin]]`](#plugin--each-part-pinned) stat
 and by the `profile` every service of it sits in, since the bundle is the one place a
 profile is assigned. It names no `fills` and no `stage`: it fills nothing until the
 operator chooses it, and nothing installs it until the operator asks, so no `up` or
-`switch` offers it and no update moves it in. No service of it declares `replaces`. A
+`switch` offers it and no update installs it. No service of it declares `replaces`. A
 later revision of its plugin may, naming the plugin's own id, as the copy the bundle moves
 to `installed` has to (`ARCH-R266`, `ARCH-R222`); installed while the bundle still offers
-it, that service moves in place of nothing, since no stack service has the id.
+it, that service takes no other's place, since no stack service has the id.
 Its copy lies at `bundle/plugins/<id>/` as a part's does, and the build embeds it in the
 first-party set beside every part (`ARCH-R300`), so it is installed from the tree the
 build carries, offline, as an `installed` part is (`ARCH-R374`), and its services' ids,
@@ -455,7 +448,7 @@ configuration in its copy answers on (`ARCH-R269`). A service of any other plugi
 one is refused, naming it and the part that holds it, except the first-party service
 whose `replaces` names that id
 ([`replaces`](plugin-manifest-service.md#service--what-runs), `ARCH-R222`). Reading both
-stages is what keeps a part's port reserved through its move: an installed part is still
+stages is what keeps a part's port reserved once its plugin runs it: an installed part is still
 the bundle's.
 
 The plugin holding a reservation is known by its `[plugin].id`, so that id answers only
@@ -487,8 +480,7 @@ images it would change, takes the one yes for all of them, makes its backup, and
 through the plugin path. What a new copy asks for beyond what the operator approved for the
 old one is asked apart from that yes (`ARCH-R1002`). The two guards, the request gate and the
 decline service, do not wait for it: the first act that writes the project and leaves the
-stack running brings them along, as it makes their first move onto their plugins
-(`ARCH-R1003`). Until a plugin is brought along, `up` and the doctor name it
+stack running brings them along (`ARCH-R1003`). Until a plugin is brought along, `up` and the doctor name it
 (`ARCH-R1004`).
 
 ## Validation
@@ -549,16 +541,14 @@ Each release of lemonfiber carries a JSON schema of `bundle.toml`,
   description of every adapterless part, maintained twice until the last adapter
   shipped. The assembled stage is decided again if assembled parts outlive 0.18.0's
   release.
-- **An install moves in place, on update.** A part moves in place of the stack's own
-  service by the update that brings its pin, rehearsed and shown before it is made
-  (`ARCH-R299`). Asking the operator to opt in to each move would keep
-  two code paths until every install had switched, and a stack that never switched would
-  keep an adapter the core deletes; moving fresh installs alone would keep every bundled
-  adapter in the core until a later major. This is decided again if an update cannot
-  move a part in place without losing data or a credential the part holds.
+- **A part runs from its plugin alone.** The stack's own description of an `installed` part
+  starts nothing (`ARCH-R298`). Keeping it as a second way to run the part would keep two
+  code paths, and would bring a part back that the operator removed. An install over what a
+  machine already holds keeps its data and the credentials it answers to, so a machine that
+  ran the part before loses neither (`ARCH-R299`, `ARCH-R315`).
 - **A part keeps every name it had.** Its plugin id is its service id, and a first-party
   service replacing a reserved id keeps the stack's setting, secret and credential names
-  (`ARCH-R273`, `ARCH-R342`), so a move migrates nothing. Renaming credentials into the
+  (`ARCH-R273`, `ARCH-R342`), so an install over its data migrates nothing. Renaming credentials into the
   plugin's namespace would migrate every stored credential and its consumers for a
   rename that carries no meaning.
 - **What is about the whole stack is the bundle's.** A profile, a form or a link by name
