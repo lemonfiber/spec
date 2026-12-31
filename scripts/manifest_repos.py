@@ -65,12 +65,18 @@ CUT = "repos"
 #: Where its goals were satisfied. Naming one here tags nothing.
 SEARCHED = "satisfied_in"
 
+#: The repositories a version ships and its goal gate does not read, each with the reason
+#: (OPS-R104).
+NOT_READ = "not_read"
+
 #: The registry field naming the stack service a repository builds the image of.
 SERVICE = "service"
 #: Where every image lemonfiber builds is published (30-repos/README.md).
 IMAGE_HOME = "ghcr.io/lemonfiber"
 #: What a repository building a service's image is called (30-repos/README.md).
 REPO_PREFIX = "lemonfiber-"
+#: What a repository holding code that adapters share is called (30-repos/README.md).
+KIT_PREFIX = "adapter-kit-"
 #: A stack service id. It becomes part of an image reference handed to docker,
 #: so it is held to lowercase words joined by single dashes.
 SERVICE_ID = re.compile(r"\A[a-z0-9]+(?:-[a-z0-9]+)*\Z")
@@ -265,6 +271,33 @@ def unlisted_plugins(data: dict, registry: dict) -> list[str]:
     if data.get("status") in SETTLED or CORE not in named:
         return []
     return [name for name in train_plugins(registry) if name not in named]
+
+
+def shipped(registry: dict) -> list[str]:
+    """Every repository a version that cuts the core ships code or a manifest of beside
+    the core's own: each first-party plugin, each image a service runs or a plugin pins,
+    and each adapter kit (OPS-R104)."""
+    kits = [str(entry["name"]) for entry in registry["repo"] if str(entry["name"]).startswith(KIT_PREFIX)]
+    return [*image_repos(registry), *plugin_repos(registry), *pinned_repos(registry), *kits]
+
+
+def not_read(data: dict) -> dict[str, str]:
+    """Each repository the manifest says its goal gate does not read, with the reason."""
+    return {str(name): str(reason) for name, reason in data.get(NOT_READ, {}).items()}
+
+
+def owes_reading(data: dict) -> bool:
+    """Whether a manifest answers for every repository it ships: one not yet released
+    that cuts the core (OPS-R104)."""
+    return data.get("status") not in SETTLED and CORE in cut(data)
+
+
+def unread(data: dict, registry: dict) -> list[str]:
+    """The repositories a manifest ships, does not have searched, and gives no reason for."""
+    if not owes_reading(data):
+        return []
+    named = {*searched(data), *(name for name, reason in not_read(data).items() if reason.strip())}
+    return [name for name in shipped(registry) if name not in named]
 
 
 def unlisted(missing: list[str]) -> str:

@@ -261,6 +261,32 @@ class PluginReposTests(Workspace):
             with self.subTest(data):
                 self.assertEqual(manifest_repos.unlisted_plugins(data, self.registry), [])
 
+    def test_every_repository_a_version_ships_is_read_or_has_a_reason(self):
+        """A plugin, an image a service runs, one a plugin pins and a kit are each owed."""
+        registry = {
+            "repo": [
+                *self.registry["repo"],
+                {"name": "lemonfiber-jellyfin", "pinned_in": "jellyfin"},
+                {"name": "adapter-kit-music"},
+                {"name": "brand"},
+            ]
+        }
+        owed = ["lemonfiber-decline", "jellyfin", "lemonfiber-jellyfin", "adapter-kit-music"]
+        data = {"status": "planned", "repos": ["lemonfiber"], "satisfied_in": ["lemonfiber"]}
+        self.assertEqual(manifest_repos.unread(data, registry), owed)
+        data["satisfied_in"] += owed[:2]
+        self.assertEqual(manifest_repos.unread(data, registry), owed[2:])
+        data["not_read"] = {owed[2]: "jellyfin's own run starts it", owed[3]: " "}
+        self.assertEqual(manifest_repos.unread(data, registry), owed[3:])
+
+    def test_a_version_not_cutting_the_core_or_already_released_owes_no_reading(self):
+        for data in (
+            {"status": "planned", "repos": ["lemonfiber-decline"]},
+            {"status": "released", "repos": ["lemonfiber"]},
+        ):
+            with self.subTest(data):
+                self.assertEqual(manifest_repos.unread(data, self.registry), [])
+
     def write(self, repos):
         pathlib.Path("30-repos").mkdir(exist_ok=True)
         pathlib.Path("30-repos/repos.toml").write_text(

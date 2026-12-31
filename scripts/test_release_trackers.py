@@ -107,6 +107,30 @@ class PerRepositoryTrackers(Workspace):
         args = ["--manifest", str(path), "--repo", "lf=checkouts/lf"]
         return args + (["--repo", "web=checkouts/web"] if search_web else [])
 
+    def test_a_repository_shipped_and_not_read_is_named_until_the_manifest_says_why(self):
+        self.repo("checkouts/core", trailer="Spec: C1-R1")
+        self.tracker(
+            "checkouts/core", '[[requirement]]\nid = "C1-R1"\nstate = "done"\nevidence = ["f"]\n'
+        )
+        pathlib.Path("30-repos").mkdir()
+        pathlib.Path("30-repos/repos.toml").write_text(
+            '[[repo]]\nname = "lemonfiber"\n[[repo]]\nname = "adapter-kit-music"\n', encoding="utf-8"
+        )
+        self.manifest("0.1.0", goals=("C1-R1",), repos=("lemonfiber",))
+        path = pathlib.Path("70-operations/versions/0.1.0.toml")
+        args = ["--manifest", str(path), "--repo", "lemonfiber=checkouts/core"]
+        code, said = run_main(gate, args)
+        self.assertEqual(code, 0)
+        self.assertRegex(said, r"(?m)^::warning::1 repositories 0\.1\.0\.toml ships.*: adapter-kit-music$")
+        path.write_text(
+            path.read_text(encoding="utf-8") + '[not_read]\nadapter-kit-music = "its adapters record it"\n',
+            encoding="utf-8",
+        )
+        code, said = run_main(gate, args)
+        self.assertEqual(code, 0)
+        self.assertNotIn("::warning", said)
+        self.assertIn("adapter-kit-music: not read, its adapters record it", said)
+
     def test_a_goal_is_open_until_each_repository_with_a_share_has_a_row(self):
         named = '[shares]\nC1-R1 = ["lf", "web"]\n'
         for searched in (True, False):

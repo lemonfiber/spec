@@ -553,4 +553,7 @@ D6-R43 = ["plex", "lemonfiber"]
 ARCH-R1028 = ["jellyfin", "emby", "lemonfiber"]
 ARCH-R1126 = ["qbittorrent", "transmission", "nzbget", "sabnzbd", "lemonfiber"]
 
+[not_read]
+komga = "the catalogue lists it and no version cuts it; the registry holds it as ungoverned"
+
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
