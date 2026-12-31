@@ -667,6 +667,7 @@ maintainer's behalf, within what the maintainer has decided.
 | A proxy file somebody changed is left alone and said, and fails nothing, but an act that closes an address is not done while that file may still serve it: whoever closes a door has to be able to rely on the answer. Where it cannot be told, the address counts as open. Decided by main, 2026-12-31 | [ARCH-R1121, ARCH-R1122](../20-architecture/contracts/capability-contracts-facets.md) |
 | Only the uninstall that removes the media, and the act that removes everything, take what people put into a service: an uninstall of the configuration says that the library stays. A volume that no container and no record points to is not searched for its owner, only named with how to get the files out. Decided by main, 2026-12-31 | [ARCH-R1118, ARCH-R1119](../20-architecture/contracts/service-files.md) |
 | A service that runs inside a guard's network is on no network and does not start where no one guard fills that part, and a request service without its gate reaches no curator. Decided by main, 2026-12-31 | [ARCH-R236](../20-architecture/contracts/plugin-manifest.md), [C6-R22](../10-functional/features/c-trust/c6-web-security.md) |
+| A download somebody adds without a category lands beneath the data location, and a folder they chose there stays with the categories beneath it, since a curator imports from it (measured with Transmission and Sonarr, 2026-12-31). Decided by main, 2026-12-31 | [ARCH-R1126](../20-architecture/contracts/service-files.md) |
 
 ## Related
 
