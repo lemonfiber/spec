@@ -479,6 +479,23 @@ class BadInput(Catalogue):
         self.assertIn("not built: B6-R2", said)
         self.assertNotIn("B6-R1,", said)
 
+    def test_a_requirement_a_repository_with_a_share_has_no_row_for_is_not_built(self):
+        self.feature("B6", "building")
+        self.manifest("0.15.0", ["B6-R1"])
+        path = pathlib.Path("70-operations/versions/0.15.0.toml")
+        path.write_text(
+            path.read_text(encoding="utf-8") + '[shares]\nB6-R1 = ["web", "app"]\n', encoding="utf-8"
+        )
+        repo = pathlib.Path("checkouts/web")
+        repo.mkdir(parents=True)
+        (repo / "f").write_text("x")
+        (repo / "status.toml").write_text(
+            '[[requirement]]\nid = "B6-R1"\nstate = "done"\nevidence = ["f"]\n', encoding="utf-8"
+        )
+        code, said = run_main(["--version", "0.15.0", "--repo", "web=checkouts/web"])
+        self.assertEqual(code, 1)
+        self.assertIn("not built: B6-R1", said)
+
     def test_a_requirement_one_tracker_records_partial_is_not_built(self):
         self.feature("B6", "building")
         self.manifest("0.15.0", ["B6-R1"])

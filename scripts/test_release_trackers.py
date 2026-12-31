@@ -90,6 +90,59 @@ class PerRepositoryTrackers(Workspace):
             [("C1-R1", True, []), ("C1-R2", False, ["web"]), ("C1-R3", False, ["web"])],
         )
 
+    def shared(self, shares, web=None, search_web=True):
+        """The gate over C1-R1, done in lf, and C1-R2, done in lf and named by no share."""
+        if not pathlib.Path("checkouts").exists():
+            self.repo("checkouts/lf", trailer="Spec: C1-R1, C1-R2")
+            self.repo("checkouts/web")
+        self.tracker(
+            "checkouts/lf",
+            '[[requirement]]\nid = "C1-R1"\nstate = "done"\nevidence = ["f"]\n'
+            '[[requirement]]\nid = "C1-R2"\nstate = "done"\nevidence = ["f"]\n',
+        )
+        self.tracker("checkouts/web", web or "")
+        self.manifest("0.1.0", goals=("C1-R1", "C1-R2"))
+        path = pathlib.Path("70-operations/versions/0.1.0.toml")
+        path.write_text(path.read_text(encoding="utf-8") + shares, encoding="utf-8")
+        args = ["--manifest", str(path), "--repo", "lf=checkouts/lf"]
+        return args + (["--repo", "web=checkouts/web"] if search_web else [])
+
+    def test_a_goal_is_open_until_each_repository_with_a_share_has_a_row(self):
+        named = '[shares]\nC1-R1 = ["lf", "web"]\n'
+        for searched in (True, False):
+            with self.subTest(searched=searched):
+                args = self.shared(named, search_web=searched)
+                code, said = run_main(gate, args)
+                self.assertEqual(code, 1)
+                self.assertRegex(said, r"✗ C1-R1 .*tracked-done=NO +no row in web\n")
+                self.assertIn("✓ C1-R2", said)
+                self.assertIn("1 of 2 goals name no repository with a share", said)
+                self.assertIn("1 goal(s) unmet: C1-R1", said)
+        code, said = run_main(gate, [*args, "--format", "json"])
+        self.assertEqual([g["missing_in"] for g in json.loads(said)["goals"]], [["web"], []])
+
+    def test_a_goal_every_share_records_done_is_met_and_a_partial_one_is_not(self):
+        named = '[shares]\nC1-R1 = ["lf", "web"]\n'
+        row = '[[requirement]]\nid = "C1-R1"\nstate = "{}"\nevidence = ["f"]\n'
+        code, said = run_main(gate, self.shared(named, row.format("done")))
+        self.assertEqual(code, 0, said)
+        code, said = run_main(gate, self.shared(named, row.format("partial")))
+        self.assertEqual(code, 1)
+        self.assertRegex(said, r"✗ C1-R1 .*tracked-done=NO +held open by web\n")
+
+    def test_shares_that_name_nothing_the_gate_can_hold_are_refused(self):
+        for named, why in (
+            ('[shares]\nC1-R9 = ["lf"]\n', "C1-R9, which is not one of its goals"),
+            ("[shares]\nC1-R1 = []\n", "no list of repositories for C1-R1"),
+            ('[shares]\nC1-R1 = "lf"\n', "no list of repositories for C1-R1"),
+            ('[shares]\nC1-R1 = ["lf", "lf"]\n', "a repository twice for C1-R1"),
+            ('shares = ["C1-R1"]\n', "not a table of goals"),
+        ):
+            with self.subTest(why=why):
+                code, said = run_main(gate, self.shared(named))
+                self.assertEqual(code, 2)
+                self.assertIn(why, said)
+
     def test_a_markdown_tick_is_held_open_by_a_repository_tracker_too(self):
         self.repo("checkouts/web")
         self.tracker("checkouts/web", '[[requirement]]\nid = "B1-R4"\nstate = "partial"\n')

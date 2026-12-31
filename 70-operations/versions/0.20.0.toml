@@ -1,4 +1,4 @@
-# 695 goals, seeded from the roadmap milestone this version serves;
+# 706 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # Why it holds what it holds is on 0.20.0-why.md, and never here (OPS-R79).
 version = "0.20.0"
@@ -6,7 +6,7 @@ milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana", "perses"]
-satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "lemonfiber-decline", "lemonfiber-door", "emby", "cross-seed", "autobrr", "prowlarr", "plex", "grafana", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python"]
+satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "lemonfiber-decline", "lemonfiber-door", "emby", "cross-seed", "autobrr", "prowlarr", "plex", "grafana", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python", "navidrome", "calibre-web-automated"]
 goals   = [
     "H1-R1",
     "H1-R2",
@@ -508,6 +508,39 @@ goals   = [
     "ARCH-R1105", "ARCH-R1106", "ARCH-R1107", "F6-R21", "F6-R22", "G11-R76", "N25-R52", "ARCH-R256",
     "N25-R6", "ARCH-R364", "ARCH-R276", "ARCH-R347", "ARCH-R338", "D6-R5", "G1-R7",
     "A7-R19", "G1-R4", "ARCH-R1103", "ARCH-R1104", "ARCH-R1108", "ARCH-R1109",
+    "G11-R77", "N2-R58", "ARCH-R1110", "D6-R8", "OPS-R103", "ARCH-R1111", "N3-R18", "ARCH-R1113", "D6-R45", "ARCH-R1112", "REPO-R125",
 ]
+
+[shares]
+ARCH-R30 = ["jellyfin", "plex", "emby", "lemonfiber"]
+ARCH-R985 = ["lemonfiber-native", "lemonfiber-web", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python"]
+ARCH-R990 = ["lemonfiber-fence", "lemonfiber"]
+ARCH-R1033 = ["lemonfiber-decline", "lemonfiber"]
+ARCH-R1037 = ["lemonfiber-decline", "lemonfiber"]
+ARCH-R1045 = ["emby", "jellyfin", "lemonfiber"]
+ARCH-R1052 = ["jellyfin", "plex", "emby", "navidrome", "audiobookshelf", "calibre-web-automated"]
+ARCH-R1053 = ["jellyfin", "plex", "emby", "navidrome", "audiobookshelf", "calibre-web-automated"]
+ARCH-R1064 = ["lemonfiber-egress", "lemonfiber"]
+ARCH-R1080 = ["lemonfiber-fence", "lemonfiber"]
+C6-R31 = ["seerr", "lemonfiber"]
+C10-R38 = ["lemonfiber-web", "lemonfiber"]
+D6-R33 = ["lemonfiber-decline", "lemonfiber"]
+D6-R38 = ["lemonfiber-decline", "lemonfiber"]
+H1-R2 = ["cross-seed", "lemonfiber"]
+H1-R9 = ["cross-seed", "lemonfiber"]
+H1-R10 = ["cross-seed", "lemonfiber"]
+H1-R12 = ["cross-seed", "lemonfiber"]
+H2-R2 = ["autobrr", "lemonfiber"]
+H2-R7 = ["autobrr", "lemonfiber"]
+H2-R10 = ["autobrr", "lemonfiber"]
+H2-R13 = ["autobrr", "lemonfiber"]
+OPS-R98 = ["lemonfiber-plugins", "lemonfiber"]
+REPO-R121 = ["lemonfiber-plugins", "lemonfiber"]
+ARCH-R1111 = ["jellyfin", "emby", "lemonfiber"]
+N3-R18 = ["lemonfiber-native", "lemonfiber-web"]
+ARCH-R1113 = ["lemonfiber-decline", "lemonfiber"]
+D6-R45 = ["lemonfiber-decline", "lemonfiber"]
+ARCH-R1112 = ["lemonfiber"]
+REPO-R125 = ["lemonfiber-plugins"]
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.

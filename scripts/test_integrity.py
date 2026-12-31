@@ -643,6 +643,13 @@ class ManifestRepositories(Spec):
         self.manifest("0.1.0", 'satisfied_in = ["web"]\n')
         self.assertIn("satisfied_in", integrity.check_manifest_repos()[0])
 
+    def test_a_share_names_a_goal_and_a_repository_there_is(self):
+        self.registry("lemonfiber")
+        self.manifest("0.1.0", 'goals = ["A1-R1"]\n[shares]\nA1-R1 = ["web"]\n')
+        self.assertIn("shares names 'web' for A1-R1", integrity.check_manifest_repos()[0])
+        self.manifest("0.1.0", 'goals = []\n[shares]\nA1-R1 = ["lemonfiber"]\n')
+        self.assertIn("not one of its goals", integrity.check_manifest_repos()[0])
+
     def test_a_pin_is_keyed_by_repository_too(self):
         """A pin is keyed by the repository whose commit it records."""
         self.registry("lemonfiber")

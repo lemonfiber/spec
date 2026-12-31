@@ -78,8 +78,9 @@ import sys
 import tomllib
 
 import catalogue
+import shares
 from check_goal_coverage import declared
-from gate import done_ids, parse_repos, tracked_done, trackers, within_cwd
+from gate import done_ids, load_shares, parse_repos, recorded, tracked_done, trackers, within_cwd
 from manifest_repos import VERSIONS_DIR, manifest_for, unjudgeable
 from patterns import REQ_DEF, REQ_RETIRED_ROW
 
@@ -291,7 +292,7 @@ def main() -> int:
             print(f"::error::no tracker at {status}")
             return 2
         legacy = done_ids(status)
-    done = tracked_done(rows, legacy)
+    done = tracked_done(rows, legacy) - shares.missing(load_shares(path), recorded(rows)).keys()
 
     features = catalogue.features()
     if not features:
