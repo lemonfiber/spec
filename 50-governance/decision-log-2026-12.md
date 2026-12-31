@@ -663,6 +663,7 @@ maintainer's behalf, within what the maintainer has decided.
 | What lies in a volume nobody named is carried to a place that lasts before its container goes, and a mount people fill is spared by an undo, a failed update and a removal: what somebody put there exists nowhere else. Decided by main, 2026-12-31 | [ARCH-R1117, ARCH-R1118, ARCH-R1119](../20-architecture/contracts/service-files.md) |
 | A support bundle leaves out whole the logs of the services that deal with the people of the household, and the operator adds one at a time knowing what it may hold: a line about what somebody watched is not found reliably by its shape. Decided by main, 2026-12-31 | [C4-R19](../10-functional/features/c-trust/c4-support-bundle.md) |
 | The contract calls a field required exactly where lemonfiber always writes it, held by a test over every type an answer or an event reaches, as the first contract change after the 0.20.0 tag: every client has to follow it. Decided by main, 2026-12-31 | [ARCH-R1120](../20-architecture/contracts/web-api.md) |
+| A claim of which it is not certain whether it set the password leaves the invitation open and is tried again for five minutes, and the person is asked to type the same password: another one could be refused because the first one did count. Decided by main, 2026-12-31 | [ARCH-R1031](../20-architecture/contracts/capability-contracts.md), [D6-R25, D6-R41](../10-functional/features/d-content/d6-household-identity.md), [N3-R51](../10-functional/features/n-companion/n3-household-companion.md) |
 
 ## Related
 
