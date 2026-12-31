@@ -546,5 +546,6 @@ ARCH-R1114 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
 ARCH-R447 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
 ARCH-R1115 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
 ARCH-R1116 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
+B2-R27 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
 
 # [pins] is written by release-finalize at publish (OPS-R35); left out while planned.
