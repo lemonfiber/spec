@@ -66,6 +66,7 @@ import subprocess
 import sys
 from dataclasses import dataclass, field
 
+import shares
 import status_check
 import tracker as markdown_tracker
 from gate import claimed as row_claims
@@ -105,6 +106,8 @@ class Standing:
     partial_in: list[str] = field(default_factory=list)
     #: The repositories whose tracker records it in a state other than done.
     held_in: list[str] = field(default_factory=list)
+    #: The repositories the manifest says have a share in it, and that have no row for it.
+    missing_in: list[str] = field(default_factory=list)
     landed_in: list[str] = field(default_factory=list)
     claims: list[dict] = field(default_factory=list)
     #: Whether a repository it is searched in could not be read.
@@ -113,7 +116,7 @@ class Standing:
     @property
     def verdict(self) -> str:
         cited = bool(self.cited_in or self.landed_in)
-        if cited and self.done_in and not self.held_in:
+        if cited and self.done_in and not (self.held_in or self.missing_in):
             return "met"
         if self.unread:
             return "unknown"
@@ -145,6 +148,7 @@ class Standing:
             "done_in": self.done_in,
             "partial_in": self.partial_in,
             "held_in": self.held_in,
+            "missing_in": self.missing_in,
             "landed_in": self.landed_in,
             "claims": self.claims,
         }
@@ -325,6 +329,10 @@ def standing(
         if not read_where(goals, name, checkouts, ref, unread):
             for goal in goals.values():
                 goal.unread = True
+    rows = {ident: {*goal.done_in, *goal.held_in} for ident, goal in goals.items()}
+    for ident, repos in shares.missing(shares.of(manifest), rows).items():
+        if ident in goals:
+            goals[ident].missing_in = repos
     for ident, found in claimed.items():
         if ident in goals:
             goals[ident].claims = found
@@ -418,8 +426,9 @@ def standing_page(manifest: dict, goals: list[Standing]) -> list[str]:
             cited = ", ".join(g.cited_in[:3] + g.landed_in[:1])
             if len(g.cited_in) > 3:
                 cited += f" and {len(g.cited_in) - 3} more"
+            holding = ", ".join(g.held_in + [f"{repo} (no row)" for repo in g.missing_in])
             out.append(
-                f"| {g.id} | {', '.join(g.done_in)} | {', '.join(g.held_in)} | {cited} | {claimed} |"
+                f"| {g.id} | {', '.join(g.done_in)} | {holding} | {cited} | {claimed} |"
             )
         out += ["", "</details>", ""] if fold else [""]
     return out

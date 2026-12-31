@@ -222,6 +222,21 @@ class EachVerdictFromTheStateThatEarnsIt(Train):
         self.assertIn("| Goal | Done in | Held open by |", page)
         self.assertIn("| A1-R2 | core | app |", page)
 
+    def test_a_repository_with_a_share_and_no_row_holds_it_open(self):
+        path = pathlib.Path("70-operations/versions/0.2.0.toml")
+        path.write_text(
+            path.read_text(encoding="utf-8") + '[shares]\nA1-R1 = ["core", "app"]\n', encoding="utf-8"
+        )
+        row = '[[requirement]]\nid = "A1-R1"\nstate = "done"\nevidence = ["README"]\n'
+        self.commit("core", "status.toml", row)
+        found, _ = self.report()
+        self.assertEqual((found["A1-R1"]["verdict"], found["A1-R1"]["missing_in"]), ("unmarked", ["app"]))
+        run_main([*self.checkouts(), "--markdown", "STATE.md"])
+        self.assertIn("| A1-R1 | core | app (no row) |", pathlib.Path("STATE.md").read_text(encoding="utf-8"))
+        self.commit("app", "status.toml", row)
+        found, _ = self.report()
+        self.assertEqual((found["A1-R1"]["verdict"], found["A1-R1"]["missing_in"]), ("met", []))
+
     def test_a_row_naming_where_it_landed_stands_for_a_citation(self):
         sha = self.git("core", "rev-parse", "HEAD")
         self.commit(

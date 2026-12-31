@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release readiness gate — OPS-R34, OPS-R74, OPS-R102.
+"""Release readiness gate — OPS-R34, OPS-R74, OPS-R102, OPS-R103.
 
 A version is releasable only when every locked goal is satisfied, and a goal is
 satisfied only when BOTH hold:
@@ -10,7 +10,9 @@ satisfied only when BOTH hold:
      the `status.toml` at that repository's root whose state is `done`
      (`status_check.py` has the format), and no searched repository's tracker
      records it in another state. A `partial` or `open` row in any of them holds
-     the goal open, and the verdict names the repository holding it.
+     the goal open, and the verdict names the repository holding it. Where the
+     manifest names the repositories with a share in the goal (`shares.py`), each
+     of them has such a row, and the verdict names every one that has none.
 
 With `--words` it asks a third thing: that no such row is older than the words of
 the requirement it records (`stale_done.py`). A version in flight is refused for one,
@@ -51,6 +53,7 @@ import subprocess
 import sys
 import tomllib
 
+import shares
 import stale_done
 import status_check
 import tracker
@@ -174,6 +177,14 @@ def tracked_done(rows: list[status_check.Row], legacy: set[str] | None = None) -
     return ({row.id for row in rows if row.done} | (legacy or set())) - holders(rows).keys()
 
 
+def recorded(rows: list[status_check.Row]) -> dict[str, set[str]]:
+    """Each requirement with the repositories whose tracker holds a row for it."""
+    found: dict[str, set[str]] = {}
+    for row in rows:
+        found.setdefault(row.id, set()).add(row.repo)
+    return found
+
+
 def tracked_landed(
     rows: list[status_check.Row], repo_paths: dict[str, pathlib.Path]
 ) -> tuple[set[str], list[str]]:
@@ -252,6 +263,17 @@ def load_goals(manifest: pathlib.Path) -> list[str]:
     return data.get("goals", [])
 
 
+def load_shares(manifest: pathlib.Path) -> dict[str, list[str]]:
+    """The repositories the manifest names for each goal, refusing a table that cannot
+    be read as that."""
+    data = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    if wrong := shares.faults(data):
+        for one in wrong:
+            print(f"::error::{manifest}: {one}")
+        raise SystemExit(2)
+    return shares.of(data)
+
+
 def parse_repos(specs: list[str]) -> dict[str, pathlib.Path]:
     """Where citations are read from, refusing a run that names nowhere.
 
@@ -283,9 +305,10 @@ def evaluate(
     done: set[str],
     landed: set[str] | None = None,
     held: dict[str, list[str]] | None = None,
+    missing: dict[str, list[str]] | None = None,
 ) -> list[dict]:
     """Each goal's two arms, which way the first of them was satisfied, and the
-    repositories whose tracker holds it open.
+    repositories whose tracker holds it open, or that have a share in it and no row.
 
     `landed` is kept apart from `cited` in the result rather than folded into it, so
     a reader can see which goals rest on the exception. An exception nobody can count
@@ -293,13 +316,15 @@ def evaluate(
     """
     landed = landed or set()
     held = held or {}
+    missing = missing or {}
     return [
         {
             "id": g,
             "cited": g in cited or g in landed,
             "by": "trailer" if g in cited else ("landed" if g in landed else None),
-            "done": g in done,
+            "done": g in done and g not in missing,
             "held_in": held.get(g, []),
+            "missing_in": missing.get(g, []),
         }
         for g in goals
     ]
@@ -311,6 +336,7 @@ def render_human(name: str, repos: list[str], results: list[dict]) -> None:
         ok = r["cited"] and r["done"]
         how = {"trailer": "yes    ", "landed": "landed ", None: "NO     "}[r.get("by")]
         held = f"  held open by {', '.join(r['held_in'])}" if r.get("held_in") else ""
+        held += f"  no row in {', '.join(r['missing_in'])}" if r.get("missing_in") else ""
         print(
             f"  {'✓' if ok else '✗'} {r['id']:12}  cited={how} tracked-done={'yes' if r['done'] else 'NO '}{held}"
         )
@@ -337,6 +363,7 @@ def judge(
     naming a commit no searched history holds, and every done older than its words with
     whether that refuses the version."""
     manifest = within_cwd(a.manifest)
+    named = load_shares(manifest)
     repos = parse_repos(a.repo)
     rows = trackers(repos)
     legacy: set[str] = set()
@@ -348,7 +375,10 @@ def judge(
         landed |= more
         faults += wrong
     done = tracked_done(rows, legacy)
-    results = evaluate(load_goals(manifest), cited_ids(repos), done, landed, holders(rows))
+    goals = load_goals(manifest)
+    lacking = shares.missing(named, recorded(rows))
+    results = evaluate(goals, cited_ids(repos), done, landed, holders(rows), lacking)
+    print(f"{len(goals) - len(named)} of {len(goals)} goals name no repository with a share (OPS-R103)")
     stale, refused = older_than_words(a, manifest, rows, repos)
     return manifest, list(repos), results, faults, stale, refused
 
