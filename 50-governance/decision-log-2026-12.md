@@ -662,6 +662,7 @@ maintainer's behalf, within what the maintainer has decided.
 | A seed that starts the media server again asks just before that, once, and an `up` that stops or restarts it asks before it takes the stack: a no there ends an `up` that makes its container anew, since the other services would start beside a media server on the old project. Its reading says so only where it is so, since a warning that always stands there is soon not read. Decided by main, 2026-12-31 | [B2-R27](../10-functional/features/b-running/b2-lifecycle.md) |
 | What lies in a volume nobody named is carried to a place that lasts before its container goes, and a mount people fill is spared by an undo, a failed update and a removal: what somebody put there exists nowhere else. Decided by main, 2026-12-31 | [ARCH-R1117, ARCH-R1118, ARCH-R1119](../20-architecture/contracts/service-files.md) |
 | A support bundle leaves out whole the logs of the services that deal with the people of the household, and the operator adds one at a time knowing what it may hold: a line about what somebody watched is not found reliably by its shape. Decided by main, 2026-12-31 | [C4-R19](../10-functional/features/c-trust/c4-support-bundle.md) |
+| The contract calls a field required exactly where lemonfiber always writes it, held by a test over every type an answer or an event reaches, as the first contract change after the 0.20.0 tag: every client has to follow it. Decided by main, 2026-12-31 | [ARCH-R1120](../20-architecture/contracts/web-api.md) |
 
 ## Related
 
