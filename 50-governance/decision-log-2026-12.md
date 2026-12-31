@@ -636,6 +636,7 @@ maintainer's behalf, within what the maintainer has decided.
 | `minted = "name"` mints an administrator's name of 16 lowercase hexadecimal characters, for a service that takes no name as long as a key: Trackarr takes at most 20 characters. Decided by main, 2026-12-31 | [ARCH-R315](../20-architecture/contracts/plugin-manifest.md) |
 | A part that owes a proof is stopped again where that proof does not hold, and always where the part is somebody else's, which then waits for its code again: a proof that needs no key says nothing about who owns the part. Decided by main, 2026-12-31 | [ARCH-R982, ARCH-R329](../20-architecture/contracts/capability-contracts-facets.md), [ARCH-R958](../20-architecture/contracts/plugin-manifest.md) |
 | Whether a part is open to the household is recorded apart from who holds it. A part that turns out to be somebody else's stays as open or closed as it was, so the household does not lose a service whose account the operator moved. One that owes a proof is stopped. Decided by main, 2026-12-31 | [ARCH-R1044, ARCH-R982, ARCH-R364](../20-architecture/contracts/capability-contracts-facets.md) |
+| A credential line in the environment file that cannot be moved, or differs from the stored one, is left there, not used and named. The secret store is the one place a credential is read from: nobody can tell which of two values is newer. Decided by main, 2026-12-31 | [ARCH-R276](../20-architecture/contracts/plugin-manifest.md) |
 
 ## Related
 
