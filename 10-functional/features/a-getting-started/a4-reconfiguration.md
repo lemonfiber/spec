@@ -120,7 +120,7 @@ no other way to find out which amount they agreed to.
 | **A4-R1** | Every decision made during [A2](a2-setup-wizard.md) MUST be individually revisable without re-running the full wizard. |
 | **A4-R2** | Each change MUST state its consequences before being applied. |
 | **A4-R3** | Changes MUST be classified as cheap or consequential, and consequential changes MUST require explicit confirmation. |
-| **A4-R4** | A review step MUST show the diff between current and proposed configuration; nothing MAY be written before confirmation. |
+| **A4-R4** | A review step MUST show the diff between current and proposed configuration; nothing MAY be written before confirmation. At the terminal, `lemonfiber config set` with a value typed is itself that yes for a change that is not consequential (`A4-R3`), also where it restarts a running service. Where that restart would interrupt a download (`A4-R10`) or cut off somebody who is watching (`B2-R27`), it MUST name each before it stops anything and ask. Where nobody can answer a question, none MUST be asked: the change MUST be refused with nothing changed, unless all it cuts off are paused sessions, which its report names, and the refusal MUST name `--confirm` to go ahead and, for a download, `--wait`. Where it cannot be read whether anybody is watching, it MUST say so. |
 | **A4-R5** | Changing the data location MUST detect existing library paths and MUST either update them or refuse with an explanation. |
 | **A4-R6** | Adding a protocol MUST open only the prerequisites and credentials that protocol requires. |
 | **A4-R7** | Removing a protocol MUST NOT delete downloaded or imported content, and MUST state what is kept. |

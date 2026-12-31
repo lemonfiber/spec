@@ -107,8 +107,8 @@ set the contract declares, so a decision the core adds is a change to the contra
 every client sees, rather than a setting that appears without anyone deciding how a client
 offers it. A change to one of them is still asked as every change is, through `config-set`
 or, for an answer that names its `setting`, through `settings-set`, and each is rehearsed
-before it is written: `config-set` unconfirmed answers the review, and `settings-set` its
-rehearsal and offer. Where the change turns a way of downloading on, the review's `opens`
+before it is written: `config-set` without an `offer` answers the review
+with the one that agrees to it (`ARCH-R1114`), and `settings-set` its rehearsal and offer. Where the change turns a way of downloading on, the review's `opens`
 names, in order, the accounts to obtain and then each setting the protocol needs.
 
 ## What the operator said to leave alone

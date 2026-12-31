@@ -119,9 +119,9 @@ every import costs its size again. The app shows which happened (`D3-R8`).
 
 | ID | Requirement |
 |----|-------------|
-| **N24-R1** | The app MUST offer choosing a quality preset for everything and for a single kind of media, in the stack's plain terms (`D2-R1`, `D2-R5`). |
+| **N24-R1** | The app MUST offer choosing a quality preset for everything and for a single kind of media, in the stack's plain terms (`D2-R1`, `D2-R5`). It MUST show the review of the choice (`ARCH-R1115`) before asking for the yes. |
 | **N24-R2** | Media the stack reports without a resolution MUST be offered in the terms the stack gives it, and MUST NOT be offered as a resolution (`D2-R11`). |
-| **N24-R3** | A choice the stack held because this machine would transcode it MUST be shown with the reason, and confirming it MUST be an act distinct from viewing it (`D2-R4`). |
+| **N24-R3** | Where the review of a choice says that this machine would have to transcode it in software, the app MUST show that with the reason, and agreeing to it MUST be an act distinct from viewing it (`D2-R4`). |
 | **N24-R4** | Upgrading what is already in the library MUST be offered as its own act, apart from choosing a preset, and MUST be described per kind of media before it is confirmed (`D2-R6`, `D2-R7`). |
 | **N24-R5** | Where the quality configuration was edited by hand, the app MUST show it as edited and respected (`N19-R3`), and MUST NOT offer re-asserting the preset over it (`N19-R4`). |
 | **N24-R6** | The app MUST offer starting a walkthrough at any time, for an item the operator names or for one the stack picks, and MUST offer the walk the stack gives for a stack that acquires nothing (`D3-R9`, `D3-R13`). |
@@ -137,9 +137,9 @@ every import costs its size again. The app shows which happened (`D3-R8`).
 
 | Row | Carried | Not carried |
 |---|---|---|
-| `N24-R1` | `quality-set`, taking a preset and a media type; `quality` lists the choices in force, overall first | — |
+| `N24-R1` | `quality-set`, taking a preset, a media type and the review's `offer`; `quality` lists the choices in force, overall first | — |
 | `N24-R2` | `quality.music` and `music`: `format`, `means`, `size_per_hour` | — |
-| `N24-R3` | `disposition: held`, and `needs_transcoding_here` and `transcoding` per choice | — |
+| `N24-R3` | `disposition: pending`, and `needs_transcoding_here` and `transcoding` per choice | — |
 | `N24-R4` | `quality-upgrade`, unconfirmed and confirmed; `upgrade` per media type: `preset`, `total` (the bytes re-fetching it would take, or why that could not be worked out), `outcome` | A statement that choosing affects future acquisitions only (`D2-R6`) is not carried as words |
 | `N24-R5` | `customised` | — |
 | `N24-R6` | `walkthrough`, with an optional item; `shape`: `pipeline` or `library-only`; `suggestions` | — |
