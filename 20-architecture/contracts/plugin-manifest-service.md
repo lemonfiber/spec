@@ -121,7 +121,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `shares_config` | string | | Only where it `fronts`: an absolute path inside this adapter where the whole configuration directory of the service it fronts is mounted, so it writes that service's own files — see [`shares_config`](#shares_config--an-adapter-writing-its-upstreams-files) (`ARCH-R339`). |
 | `rehearsal` | table | | Only beside `shares_config`: `{ service = "<id>", at = "<path>" }`, a sibling service of the same plugin standing in as its upstream's rehearsal instance, whose whole configuration directory is mounted at `at` — see [`rehearsal`](#rehearsal--a-second-instance-the-adapter-configures) (`ARCH-R554`). |
 | `rebuilt` | array | | Relative paths beneath its configuration directory it rebuilds when missing, a cache or a log, which every backup leaves out — see [`rebuilt`](#rebuilt--what-a-backup-leaves-out) (`ARCH-R338`). |
-| `mount` | array of tables | | Each further path mounted from its own mount tree, `./mounts/<id>`, which lies apart from its configuration directory: `from` (✔), `to` (✔) and `ro` (default `false`) — see [mounts](#mounts--from-its-own-tree-and-nowhere-else). |
+| `mount` | array of tables | | Each further path mounted from its own mount tree, `./mounts/<id>`, which lies apart from its configuration directory: `from` (✔), `to` (✔), `ro` (default `false`) and `spared` (default `false`) — see [mounts](#mounts--from-its-own-tree-and-nowhere-else). |
 | `pictures` | string | ✔ if the plugin provides `dashboard.show` | Only on the service whose page the household opens, the one the speaker of `dashboard.show` `fronts` or the speaker itself where it fronts none: the absolute path inside the container its page's pictures are served from, where lemonfiber mounts them read-only — see [its picture](plugin-manifest-wiring.md#its-picture--from-this-machine-never-from-outside) (`ARCH-R991`). |
 | `tmpfs` | array | | Absolute paths given scratch space in memory, empty whenever the container starts. |
 | `env` | table | | Its environment: a variable's name to one of four typed kinds of value — see [environment](#environment--four-kinds-of-value). |
@@ -400,6 +400,10 @@ the service's sources. `to` is an absolute path and not `/`; on a service that t
 it lies outside `/data`; and no two of the service's mounts share a target. So a further
 mount widens nothing a reader has to judge: it is a place lemonfiber gave the service,
 landing where the image reads it.
+
+`spared = true` says that what the people of the house put into a mount lies there and
+nowhere else, as the books of a library do. An undo, an update that does not hold and a
+removal leave it as it is (`ARCH-R1119`).
 
 A service that runs inside another's network also gets `/lemonfiber`, read-only: a
 volume holding the one program that waits until that network is shut (`ARCH-R236`). A
