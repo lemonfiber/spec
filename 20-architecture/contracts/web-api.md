@@ -38,6 +38,10 @@ Machine-readable output is already a stable interface (`ARCH-R9`, [versioning](v
 **The web API does not introduce a second shape.** Every endpoint answers with the identical
 envelope the equivalent command emits under `--json`, byte for byte. A script piping
 `lemonfiber status --json` and the web app fetching `/api/status` receive the same document.
+That document is all such a command prints on standard output (`G1-R7`). What it says beside it,
+such as that the last restart of this machine did not bring the stack back, goes to standard
+error, and a program reads it from `boot`: `failing_since`, `failed_boots`, `verified` and
+`declined` (`B8-R16`).
 
 This is the load-bearing decision in the contract, and it is worth being explicit about why.
 A separate "web shape" would be a second serialisation of the same domain — two places to

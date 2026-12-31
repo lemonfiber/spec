@@ -16,8 +16,12 @@ POST /api/actions/media-server-folder
 
 `GET /api/media-server` answers how a media server the operator runs stands
 ([somebody's own media server](../somebodys-own-media-server.md)): none, waiting to be let
-in, or connected, with its name, version and addresses and what lemonfiber makes there. While it
-waits to be let in, the answer carries the code its owner approves there and when that code ends.
+in, connected, `half-left`, where some of what lemonfiber made there is still there, or
+`returning`, where that server is left and the one lemonfiber runs does not stand in its place
+yet (`ARCH-R1108`), with its name, version and addresses and what lemonfiber makes there. While
+it waits to be let in, the answer carries the code its owner approves there and when that code
+ends. `meanwhile` says in words what nobody can do until then and what that waits for: in the
+offer to connect and the one to leave, while it waits to be let in, and in `returning`.
 
 | Action | Arguments | Answers |
 |--------|-----------|---------|
@@ -45,6 +49,10 @@ that server knows the stack's media folder under. `compared_exactly` is true whe
 server does not say which system it runs on, so its libraries were told by their paths exactly as
 written, capital letters and slashes included. `reads` stands in the offer alone.
 
+Removing everything lemonfiber keeps and a restore of the whole stack answer `elsewhere`: what
+lemonfiber made at that server, which the act leaves there. Each entry says `what` it is,
+`why` it stays, how it is removed `by_hand`, and whether it was `found` there.
+
 ## Requirements
 
 | ID | Requirement |
@@ -52,6 +60,7 @@ written, capital letters and slashes included. `reads` stands in the offer alone
 | **ARCH-R1076** | The web API MUST answer `GET /api/media-server` as `lemonfiber media-server --json` answers, and a record of the connection that cannot be read MUST be refused with a problem code the artefact lists, and MUST NOT be answered as none connected. |
 | **ARCH-R1077** | The five actions MUST be taken from an operator session alone, and MUST NOT be callable by a key (`C10-R9`). `media-server-connect`, `media-server-address` and `media-server-disconnect` MUST take `dry_run` and `offer`, MUST change nothing without the offer they named, and MUST end with a listed problem code where it has moved. `media-server-let-in` MUST take a password of the server's own only as `server_password`, which MUST be marked as a secret in the artefact and MUST NOT be stored, logged or repeated back. |
 | **ARCH-R1098** | `GET /api/media-server` MUST answer `folders`, each media folder of the stack with exactly one of `seen`, `not-seen`, `empty` and `not-asked`, and MUST NOT answer `not-seen` where the folder is empty, or the question was not put or not answered. Each MUST carry `compared_exactly`, true where that server does not say which system it runs on and its libraries were therefore told by their paths exactly as written, and false where it was not asked. `media-server-folder` MUST take `folder_there` as an absolute path of at most 1024 characters without control or hidden characters, and MUST refuse any other as `CONNECT-25`. It MUST write only lemonfiber's own record, never anything at that server or in a media folder, and MUST be journalled and undone as any other change. The offer MUST carry `reads`, sentences saying what lemonfiber asks at that server about the media folders: that it reads the names and folders of every library there and keeps only those that read the stack's media folder. `status` MUST carry the same folders under the service's `own`, and the doctor MUST warn as `CONNECT-26` of a folder that server does not see. |
+| **ARCH-R1104** | While a media server lemonfiber does not run is connected, removing everything lemonfiber keeps (`G8-R19`) and a restore of the whole stack MUST name what lemonfiber made at that server and leaves there, before the yes and again in what the act came to, since the only list of it goes or is written over. Both answers MUST carry it as `elsewhere`, each entry with `what`, `why`, `by_hand` and `found`, and MUST NOT carry `elsewhere` where no such server is connected. |
 
 ## Related
 

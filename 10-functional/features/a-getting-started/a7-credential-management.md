@@ -180,6 +180,7 @@ Credentials that could not be read are told apart from there being none
 | **A7-R16** | Where the operator replaces the Usenet login, lemonfiber MUST set it on every Usenet client once it is proven and kept, and MUST report each client updated or not updated with why; it MUST NOT report a client updated that it did not update (`ARCH-R928`, `ARCH-R929`). |
 | **A7-R17** | Where the operator replaces the indexer's address or key, lemonfiber MUST hand it to the indexer aggregator once it is proven and kept, and MUST report the aggregator updated or not updated with why. It MUST NOT report it updated where it did not update it (`ARCH-R937`, `ARCH-R939`). |
 | **A7-R18** | Where only a service's own data holds a credential and lemonfiber has no way to set another on it, a replacement MUST be refused with the credential in force kept, and MUST NOT be reported as done (`ARCH-R318`). |
+| **A7-R19** | `lemonfiber config set <KEY>` without a value MUST ask for it at a terminal without showing what is typed, whatever the key, and MUST read it from standard input otherwise. Where nothing is given it MUST change nothing and MUST refuse, naming the key and what is missing. What lemonfiber writes about setting a credential MUST name the command without a value, so that no credential ends up in a shell's history or the list of processes. |
 
 **Affected repos** (`GOV-R7`): `lemonfiber` generates and propagates the
 credential.
