@@ -645,6 +645,7 @@ maintainer's behalf, within what the maintainer has decided.
 | Under `--json` a command that only answers prints one document and nothing else on standard output: a script that reads it as JSON fails on a second one. Decided by main, 2026-12-31 | [G1-R7](../10-functional/features/g-ux/g1-interface-tiers.md), [D6-R36](../10-functional/features/d-content/d6-household-identity.md) |
 | `config set` without a value asks for it unshown, or reads it from standard input, and lemonfiber names that way for every credential: a value in the command ends up in the shell's history. Reading waits until the input closes, since a time limit would cut off a slow password manager. Decided by main, 2026-12-31 | [A7-R19](../10-functional/features/a-getting-started/a7-credential-management.md), [G1-R4](../10-functional/features/g-ux/g1-interface-tiers.md) |
 | An update that would have a service run as the operator's user is refused where that user does not own the service's files, with the commands that hand them over; lemonfiber hands nothing over itself, also as root. Decided by main, 2026-12-31 | [ARCH-R1110](../20-architecture/platform-matrix.md) |
+| A service that is to keep running and ends with exit code 0 counts as stopped at a start and for the doctor: Uptime Kuma ends that way on files it cannot write. A service that runs once and ends well does not count. Decided by main, 2026-12-31 | [B2-R26](../10-functional/features/b-running/b2-lifecycle.md), [C1-R20](../10-functional/features/c-trust/c1-diagnostics.md) |
 
 ## Related
 
