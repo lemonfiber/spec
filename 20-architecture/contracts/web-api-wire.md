@@ -253,7 +253,9 @@ action again. A send never waits on an attempt that will not answer (`ARCH-R166`
 
 **A key names one attempt, so it names one action and its arguments.** The same key sent
 with another action or other arguments is refused with its own code at `400`, and nothing
-runs under it (`ARCH-R167`). Answering it with the first send's outcome would hand a client
+runs under it (`ARCH-R167`). A secret among the arguments counts as any other, so a corrected
+password is another request and needs a key of its own; what is remembered of it is a digest
+made under a key held in memory alone. Answering it with the first send's outcome would hand a client
 an answer to a request it did not make, and running it would run two attempts under one
 name.
 
