@@ -670,6 +670,7 @@ maintainer's behalf, within what the maintainer has decided.
 | A download somebody adds without a category lands beneath the data location, and a folder they chose there stays with the categories beneath it, since a curator imports from it (measured with Transmission and Sonarr, 2026-12-31). Decided by main, 2026-12-31 | [ARCH-R1126](../20-architecture/contracts/service-files.md) |
 | The adapter kit answers `not-known` to an operation above the minor an adapter states, whatever the adapter's code would answer, save one the adapter names as answered ahead: a reader that goes by the minor then never meets an operation nobody stated. Decided by main, 2026-12-31 | [ARCH-R375](../20-architecture/contracts/capability-contracts.md) |
 | A part the operator removed stays away until they install it again, and the stack runs no copy of its own of a part the bundle pins `installed`: a part is its plugin alone. A stack from before the plugins is offered the install at its next start, since versions before 1.0 get no move in place. Decided by main, 2026-12-31 | [ARCH-R298, ARCH-R299, ARCH-R471, ARCH-R1123](../20-architecture/contracts/bundle.md) |
+| A download client says when it keeps every download beneath one folder, so that a folder somebody chose below the data location counts as filed right; the path is judged as written, and the data location itself is refused, since downloads would lie among the media there. Decided by main, 2026-12-31 | [ARCH-R1129](../20-architecture/contracts/service-files.md) |
 
 ## Related
 
