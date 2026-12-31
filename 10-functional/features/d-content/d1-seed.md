@@ -236,6 +236,7 @@ Per connection:
 | `wired` | Written and read back successfully |
 | `already-wired` | Present and correct; no action taken |
 | `drifted` | Present but differing from lemonfiber's baseline — preserved |
+| `noted` | Something the operator is told that is no fault and that no run changes; it says what to do. It changes neither the exit code nor the overall verdict of a seed, on any surface |
 | `skipped` | Prerequisite service unavailable |
 | `failed` | Attempted and rejected |
 
