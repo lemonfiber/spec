@@ -53,9 +53,9 @@ it was bought for.
 
 ### A disposition is six things, and the app renders which
 
-A choice can be shown, recorded, rehearsed, held, reapplied or about to be
+A choice can be shown, recorded, rehearsed, pending, reapplied or about to be
 reapplied. These are not degrees of the same thing: *rehearsed* changed nothing,
-*held* is waiting, *recorded* is a decision the stack has taken. Flattening them
+*pending* waits for a yes, *recorded* is a decision the stack has taken. Flattening them
 into saved and unsaved would tell an operator that a rehearsal had taken effect.
 
 ### A trace says how sure it is
@@ -129,7 +129,7 @@ and the two are not the same screen with a different filter.
 |----|-------------|
 | **N8-R1** | A quality choice MUST be shown with what an hour of it costs in space, and MUST NOT be presented by name and resolution alone. |
 | **N8-R2** | Where the contract says a choice needs transcoding on this machine, the app MUST show that, and MUST NOT present it as a property of the preset. |
-| **N8-R3** | A disposition MUST be rendered as the value given, and *rehearsed*, *held* and *recorded* MUST NOT be flattened into one another. |
+| **N8-R3** | A disposition MUST be rendered as the value given, and *rehearsed*, *pending* and *recorded* MUST NOT be flattened into one another. |
 | **N8-R4** | A trace MUST carry its confidence, and an uncertain trace MUST NOT be rendered as certain. |
 | **N8-R5** | Where the contract carries what is outstanding episode by episode, the app MUST show the gaps rather than a completion figure alone. |
 | **N8-R6** | A stage the contract names MUST be rendered as that stage, and *not monitored* MUST NOT be rendered as nothing found. |
