@@ -30,6 +30,7 @@ Each month's decisions, dated, in the order they were made.
 - [October 2026](decision-log-2026-10.md)
 - [November 2026](decision-log-2026-11.md)
 - [December 2026](decision-log-2026-12.md)
+- [January 2027](decision-log-2027-01.md)
 
 ## Related
 

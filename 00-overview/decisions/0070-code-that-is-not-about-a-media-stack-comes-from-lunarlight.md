@@ -4,6 +4,8 @@
 **Date:** 2026-12-21
 **Decided:** 2026-12-20 and 2026-12-21, by the maintainer, Wessel Verheij, item by item: which parts move, what Lunarlight builds first, that it is pinned by commit, and that the move is `0.25.0`, between `0.24.0` and `1.0.0`.
 
+**Amended** 2027-01-01, by the maintainer: a part moves as soon as Lunarlight holds what it needs, in whichever version is being built, rather than in `0.25.0` alone, which is the version by which every part has moved. Lunarlight is now under `MIT OR Apache-2.0`; the decision was looked at again for that, as "Revisit if" asks, and stands.
+
 ## Context
 
 A good part of lemonfiber is not about a media stack. It reads cron lines, withholds
