@@ -111,31 +111,41 @@ one changed from them, is drift.
 
 ## The query language
 
-A panel's query and the renderer's are PromQL as Prometheus documents it, parsed by the
-`promql-parser` crate and evaluated by the core, each function and operator answering as
-Prometheus' documentation of it says. What the core does not evaluate is refused with
-Prometheus' `bad_data`, naming it:
+A panel's query and the renderer's are PromQL as Prometheus 3.17 documents it, read and
+answered by Lunarlight's `promql` component over the core's store: the whole stable language,
+each function and operator answering as Prometheus' documentation of it says, with Prometheus'
+warnings and infos beside an answer over its HTTP API. That includes duration expressions, such
+as `[5m * 2]`, the `anchored` and `smoothed` modifiers, the operators `bitand`, `bitor` and
+`bitxor`, and a metric or label name written unquoted with a dot or a letter of any script.
 
-- native histogram samples, which the core does not store, keeping float samples alone, and
-  `histogram_avg`, `histogram_count`, `histogram_sum`, `histogram_fraction`, `histogram_stddev`
-  and `histogram_stdvar`, and the trim operators `</` and `>/`, which read only them;
-  `histogram_quantile` reads a classic histogram's buckets;
-- what `promql-parser` does not read: duration expressions, such as `[5m * 2]`, the `anchored`
-  and `smoothed` modifiers of a range selector, the bitwise operators `bitand`, `bitor` and
-  `bitxor`, and a metric or label name written unquoted with a dot or a letter outside ASCII,
-  which is read quoted, as `{"http.requests"}`;
-- what Prometheus evaluates only with `promql-experimental-functions`: the functions `end`,
-  `double_exponential_smoothing`, `histogram_quantiles`, `info`, `integral`, `max_of`, `min_of`,
-  `range`, `sort_by_label`, `sort_by_label_desc`, `start`, `step`, `mad_over_time`,
-  `ts_of_min_over_time`, `ts_of_max_over_time`, `ts_of_last_over_time` and
-  `ts_of_first_over_time`, and the aggregations `limitk` and `limit_ratio`;
-- the fill modifiers of a binary operation, which Prometheus evaluates only with
+What Prometheus evaluates only behind a flag is refused with Prometheus' `bad_data`, naming it:
+
+- what it has behind `promql-experimental-functions`: the functions
+  `double_exponential_smoothing`, `end`, `histogram_quantiles`, `info`, `integral`,
+  `mad_over_time`, `max_of`, `min_of`, `range`, `sort_by_label`, `sort_by_label_desc`, `start`,
+  `start_timestamp`, `step`, `ts_of_first_over_time`, `ts_of_last_over_time`,
+  `ts_of_max_over_time` and `ts_of_min_over_time`, and the aggregations `limitk` and
+  `limit_ratio`; `start()` and `end()` after `@`, and `step()`, `range()`, `min_of` and `max_of`
+  in a duration expression, are not these and are evaluated;
+- the modifiers `fill`, `fill_left` and `fill_right` of a binary operation, behind
   `promql-binop-fill-modifiers`.
+
+The store keeps float samples alone. `histogram_quantile` and `histogram_fraction` read a
+classic histogram's buckets; `histogram_avg`, `histogram_count`, `histogram_sum`,
+`histogram_stddev` and `histogram_stdvar`, and the trim operators `</` and `>/`, read native
+histograms alone and answer nothing, as Prometheus' do for a float.
 
 Where a feature flag changes how Prometheus answers what it evaluates without one, the core
 answers as Prometheus does with the flag off: `promql-delayed-name-removal`,
-`type-and-unit-labels`, `use-start-timestamps`, which leaves `start_timestamp` answering nothing,
-and `promql-native-histograms-as-classic`.
+`type-and-unit-labels`, `use-start-timestamps` and `promql-native-histograms-as-classic`.
+
+A query is bounded, and one that would need more is refused and never cut short:
+
+| Refused with | Past |
+|---|---|
+| `bad_data`, before the store is read | 16 KiB of text, 128 expressions deep, 100 regular expressions, 1 MiB for each of those compiled, or 11 001 steps |
+| `execution` | 50 000 series of a selector or an answer, 10 million samples read and worked out, 500 million looked at in windows, or 50 million bytes of labels read by regular expressions |
+| `timeout` | 2 minutes |
 
 ## The proof
 
@@ -152,7 +162,7 @@ It names each target down, each series missing and each panel that resolves noth
 | **ARCH-R545** | A `[[service]]` in `stack.toml` or `plugin.toml` MAY declare `metrics`, with the `port` and `path` its exporter answers on inside the stack and the `series` it is expected to emit. The core MUST derive the scrape targets from the services settled in the stack here (`B1-R23`), MUST scrape each service settled with `metrics` and MUST answer each one settled without it `unmonitored`, save one that an adapter settled with `metrics` `fronts`, and MUST NOT take a target from anywhere but the stack's definition. An exporter a first-party adapter declares MUST answer no page where the service it fronts could not be read, and MUST NOT answer a person, a title, a device or an address. |
 | **ARCH-R546** | The core MUST scrape every target every 30 seconds from the hosted job `lemonfiber metrics scrape`, which checks in under `lemonfiber:job:metrics`, over the network path the stack's topology gives that service: each declared `metrics.port` published on `127.0.0.1` at a port the engine chooses, on the entry of the service whose network it shares where it runs inside another's, and scraped there, MUST record for each target `up` and `scrape_duration_seconds` as Prometheus does, and MUST keep what it reads in an append-only time-series store in its own data directory, one file per target per day with its timestamps and values compressed and an index of its series, with no storage service or embedded database, deleting a day's files whole once older than the days kept, for `LEMONFIBER_METRICS_KEEP_DAYS`, a whole number from 1 to 365 and 30 where none is recorded, refusing a value outside that with a message naming the setting. It MUST answer the store's projected growth as the last seven days' bytes per day over the days kept, MUST keep at most 10 000 series per target, dropping and counting the rest, and MUST answer `unconfigured-store` while the store cannot be written. |
 | **ARCH-R547** | The core MUST generate each curated dashboard as a file from the stack's definition, each panel a query over stored series: one dashboard per service that declares `metrics`, a panel per series it declares, a series its exporter types `counter` drawn as its rate over five minutes, per minute, and any other as it is, and a `stack` dashboard of each target's `up` and `scrape_duration_seconds`. A panel MUST draw a line for each value of the fewest labels that tell the series' lines apart: one label where one does, two where two do, every label that differs where no two do, and the target's `job` where there is one line or a line would have no name; it MUST keep the labels it drew by while they still tell the lines apart, MUST NOT go back to labels that once did not, and MUST NOT draw two lines under one name. A panel MUST be titled in the words of its series' name, without its service's, with the unit where the name ends in `_seconds` or `_bytes` and with `per minute` for a counter, and the panels of `up` and `scrape_duration_seconds` MUST say what they measure, `up` with what 1 and 0 mean. The core MUST name and title the dashboard of an exporter an adapter declares after the service the adapter `fronts`, unless that service is a target itself or another target fronts it too, where each keeps the id of the service that declares it, MUST write them again on regenerating, and MUST answer a generated file changed by hand as drift and put it back on regenerating. It MUST answer each dashboard as data, its panels with their series over a range, for the web surface to draw. |
-| **ARCH-R548** | `metrics.render@1` MUST declare `dashboards` from minor `0`, answering each dashboard the renderer holds and its panels' queries, and `provision` from minor `0`, taking every generated dashboard and the datasource (the query address, the key minted for the renderer and the digest of the web surface's certificate to pin) with `dry_run`, and answering `unchanged`, `changed` or `on-restart`. Where a filler of `metrics.render` is settled, the core MUST provision its dashboards and its datasource from the generated files through `provision`, read-only, overwriting them on regenerating and, where a scrape changes a generated dashboard, provisioning them again from the scraping job, MUST NOT leave the renderer's key in any file of its own, and MUST answer a dashboard it holds outside them or changed from them as drift. The core MUST serve the store to it at `/api/metrics/query` on the address `ARCH-R409` gives an adapter for `events`, which a renderer behind a fence reaches only as `ARCH-R990` allows, answering Prometheus' instant and range queries and its reads of the label names, a label's values and the series held, at Prometheus' HTTP API paths beneath it, each by `GET`, and all but a label's values by a form `POST` of at most 64 KiB as well, only to a key the core mints for the renderer, whose scope reaches that endpoint and nothing else; the datasource MUST be provisioned with the certificate the web surface presents as the only one it trusts. An adapter MUST write that key in no file but the renderer's own provisioning, readable by its owner alone. A query MUST be PromQL as Prometheus documents it, parsed by `promql-parser` and evaluated by the core as Prometheus' documentation of each function and operator says, and what the contract lists as not evaluated MUST be refused with `bad_data`, naming it. |
+| **ARCH-R548** | `metrics.render@1` MUST declare `dashboards` from minor `0`, answering each dashboard the renderer holds and its panels' queries, and `provision` from minor `0`, taking every generated dashboard and the datasource (the query address, the key minted for the renderer and the digest of the web surface's certificate to pin) with `dry_run`, and answering `unchanged`, `changed` or `on-restart`. Where a filler of `metrics.render` is settled, the core MUST provision its dashboards and its datasource from the generated files through `provision`, read-only, overwriting them on regenerating and, where a scrape changes a generated dashboard, provisioning them again from the scraping job, MUST NOT leave the renderer's key in any file of its own, and MUST answer a dashboard it holds outside them or changed from them as drift. The core MUST serve the store to it at `/api/metrics/query` on the address `ARCH-R409` gives an adapter for `events`, which a renderer behind a fence reaches only as `ARCH-R990` allows, answering Prometheus' instant and range queries and its reads of the label names, a label's values and the series held, at Prometheus' HTTP API paths beneath it, each by `GET`, and all but a label's values by a form `POST` of at most 64 KiB as well, only to a key the core mints for the renderer, whose scope reaches that endpoint and nothing else; the datasource MUST be provisioned with the certificate the web surface presents as the only one it trusts. An adapter MUST write that key in no file but the renderer's own provisioning, readable by its owner alone. A query MUST be PromQL as Prometheus documents it, read and answered by Lunarlight's `promql` component over the core's store as Prometheus' documentation of each function and operator says, and what the contract lists as refused MUST be refused with `bad_data`, naming it. |
 | **ARCH-R549** | The core's proof of the metrics pipeline MUST answer `working` only where every target answered its last scrape, every series a target declares is present in the store, every panel's query resolves against stored data and, where a renderer is settled, the dashboards it holds are the generated files; otherwise `unproven`, naming each target down, series missing and panel resolving nothing; and `unknown` where the store could not be read. The pipeline's state MUST be `unconfigured` where no service declares `metrics`, `unconfigured-store` while the store cannot be written, `stale` where no sample is newer than two intervals, `partial`, naming which, while the proof is not `working`, and `healthy` otherwise. |
 | **ARCH-R930** | Each dashboard `GET /api/metrics` lists MUST carry `address`, where the web surface draws it: the address pairing material carries (`N1-R47`) followed by `/metrics/<name>`, the dashboard's name written as one path segment, percent-encoded. Where the web surface has not been served encrypted to the household network, no dashboard MUST carry one, and the reading MUST carry `unaddressed`, saying in words any surface can show why there is no address and how to serve the surface so there is one. The web surface MUST draw the dashboard named at that path (`G11-R45`), and a client MUST open the address as it is given and MUST NOT form one (`N26-R19`). |
 
