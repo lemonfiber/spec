@@ -347,7 +347,7 @@ image = "ghcr.io/someone-else/decline"
 """
         self.assertEqual(self.stands_in(manifest, "lemonfiber/lemonfiber-decline"), ("", False))
 
-    def test_a_part_that_speaks_a_contract_from_its_own_image_is_recorded_from_its_pin(self):
+    def test_a_part_that_speaks_a_contract_from_its_own_image_is_recorded_from_the_image_built_here(self):
         manifest = """[plugin]
 id = "decline"
 
@@ -356,7 +356,7 @@ id     = "decline"
 image  = "ghcr.io/lemonfiber/decline"
 speaks = ["invite.decline@1"]
 """
-        self.assertEqual(self.stands_in(manifest, "lemonfiber/lemonfiber-decline"), ("", False))
+        self.assertEqual(self.stands_in(manifest, "lemonfiber/lemonfiber-decline"), ("adapter", True))
 
     UPSTREAM = "sha256:" + "3a" * 32
 
@@ -473,13 +473,21 @@ fronts = "door"
     OWN = "ghcr.io/lemonfiber/door@sha256:" + "a" * 64
     ADAPTER = "ghcr.io/lemonfiber-plugins/door@sha256:" + "b" * 64
 
-    def pulls(self, stands_in: str, refused: int = 0) -> tuple[int, list[str], bool]:
+    ALONE = MANIFEST.replace('fronts = "door"\n', "").replace("door-adapter", "door-store")
+    SPEAKING = ALONE.replace('id     = "door"\n', 'id     = "door"\nspeaks = ["invite.decline@1"]\n')
+    BUILT = "FROM docker.io/library/debian:13\n"
+
+    def pulls(
+        self, manifest: str = MANIFEST, builds: bool = True, own: str = "lemonfiber-plugins/door", refused: int = 0
+    ) -> tuple[int, list[str], bool]:
         root = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, True)
-        (root / "plugin.toml").write_text(self.MANIFEST, encoding="utf-8")
+        (root / "plugin.toml").write_text(manifest, encoding="utf-8")
+        if builds:
+            (root / "Dockerfile").write_text(self.BUILT, encoding="utf-8")
         tooling = root / ".spec-tooling"
         (tooling / "scripts").mkdir(parents=True)
-        for script in ("imagetools.py", "pull_images.py"):
+        for script in ("first_pin.py", "imagetools.py", "orgs.py", "pull_images.py"):
             shutil.copy(pathlib.Path(__file__).with_name(script), tooling / "scripts")
         waits = tooling / "scripts" / "imagetools.py"
         waits.write_text(waits.read_text(encoding="utf-8").replace("FIRST_WAIT_S = 5", "FIRST_WAIT_S = 0"), encoding="utf-8")
@@ -492,7 +500,7 @@ fronts = "door"
             encoding="utf-8",
         )
         docker.chmod(0o755)
-        env = {"PATH": f"{root / 'bin'}:{os.environ['PATH']}", "STANDS_IN": stands_in, "TOOLING": str(tooling)}
+        env = {"PATH": f"{root / 'bin'}:{os.environ['PATH']}", "REPOSITORY": own, "TOOLING": str(tooling)}
         done = subprocess.run(
             ["bash", "-c", step("live", self.NAMED)], cwd=root, env=env, capture_output=True, text=True
         )
@@ -501,21 +509,26 @@ fronts = "door"
         return done.returncode, [one.removeprefix("pull --quiet ") for one in said], tooling.exists()
 
     def test_every_image_but_the_one_built_here_is_pulled(self):
-        for stands_in, pulled in (("", [self.OWN, self.ADAPTER]), ("adapter", [self.OWN]), ("built", [self.ADAPTER])):
-            with self.subTest(stands_in=stands_in):
-                self.assertEqual(self.pulls(stands_in), (0, pulled, False))
+        for named, asked, pulled in (
+            ("nothing is built", {"builds": False}, [self.OWN, self.ADAPTER]),
+            ("the adapter is", {}, [self.OWN]),
+            ("the service is", {"manifest": self.ALONE, "own": "lemonfiber/lemonfiber-door"}, [self.ADAPTER]),
+            ("a service that speaks is", {"manifest": self.SPEAKING, "own": "lemonfiber/lemonfiber-door"}, [self.ADAPTER]),
+        ):
+            with self.subTest(named):
+                self.assertEqual(self.pulls(**asked), (0, pulled, False))
 
     def test_a_pull_the_registry_puts_off_is_asked_again(self):
-        self.assertEqual(self.pulls("adapter", refused=2), (0, [self.OWN] * 3, False))
+        self.assertEqual(self.pulls(refused=2), (0, [self.OWN] * 3, False))
 
     def test_a_registry_that_never_answers_fails_the_job(self):
-        self.assertEqual(self.pulls("", refused=9), (1, [self.OWN] * 4, False))
+        self.assertEqual(self.pulls(builds=False, refused=9), (1, [self.OWN] * 4, False))
 
     def test_the_scripts_it_runs_are_checked_out(self):
         steps = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["live"]["steps"]
         tooling = next(one for one in steps if one.get("with", {}).get("path") == ".spec-tooling")
         self.assertLessEqual(
-            {"scripts/imagetools.py", "scripts/pull_images.py"}, set(tooling["with"]["sparse-checkout"].split())
+            {f"scripts/{one}.py" for one in ("first_pin", "imagetools", "orgs", "pull_images")}, set(tooling["with"]["sparse-checkout"].split())
         )
 
 
