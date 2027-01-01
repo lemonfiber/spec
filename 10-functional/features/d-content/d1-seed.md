@@ -60,8 +60,8 @@ read of the configuration presenting nothing is refused (`D1-R22`). The connecti
 reach NZBHydra2 with its API key are not affected: the key is a separate credential, and
 nothing that searches through it changes.
 
-An NZBHydra2 that moves in place from the stack's own keeps the administrator lemonfiber
-already set on it: the move files that account under the plugin's secrets, and every indexer,
+An NZBHydra2 installed over the data of one lemonfiber already set an administrator on
+keeps it: the install files that account under the plugin's secrets, and every indexer,
 setting and history it holds stays as it was (`D1-R23`). An operator who later turns
 authentication off has made a choice. Seed keeps that choice and reports it as drift, like
 any other value (`D1-R3`, `D1-R24`). The doctor still says when nobody holds it (`D1-R26`),
@@ -102,7 +102,7 @@ it again (`ARCH-R987`).
 | lemonfiber | SABnzbd, NZBGet | **Usenet provider account** — the login the operator gave, set at the provider's host and read back (`ARCH-R928`) |
 | SABnzbd, qBittorrent | Sonarr, Radarr, Lidarr, Bindery | Download client registration with categories |
 | Prowlarr | Sonarr, Radarr, Lidarr | Indexer sync (native app sync) |
-| Prowlarr | Bindery | Indexer endpoints (**manual — see below**) |
+| Prowlarr | Bindery | Indexer endpoints, made by Bindery from the Prowlarr it is handed |
 | Root folders | Every \*arr | Per media type, under `/data/media` |
 | Sonarr, Radarr | Bazarr | Subtitle provider wiring |
 | Jellyfin | Seerr | **Identity source** — one household account |
@@ -111,9 +111,9 @@ it again (`ARCH-R987`).
 | Recyclarr | Sonarr, Radarr | Quality profile synchronisation |
 
 > **Bindery is wired differently.** Prowlarr's app sync supports a fixed set of
-> Servarr applications and Bindery isn't among them. It consumes Prowlarr's
-> Torznab endpoints instead, which works but must be configured explicitly rather
-> than via the same sync path. A real asymmetry, specified rather than glossed.
+> Servarr applications and Bindery isn't among them. It is handed Prowlarr itself
+> instead, and makes a Torznab or Newznab indexer of its own from each one
+> Prowlarr holds.
 
 **This table is a promise, not an illustration** (`D1-R18`). Every row of it is a
 connection the operator is entitled to have made for them, and a row nothing makes
@@ -236,6 +236,7 @@ Per connection:
 | `wired` | Written and read back successfully |
 | `already-wired` | Present and correct; no action taken |
 | `drifted` | Present but differing from lemonfiber's baseline — preserved |
+| `noted` | Something the operator is told that is no fault and that no run changes; it says what to do. It changes neither the exit code nor the overall verdict of a seed, on any surface |
 | `skipped` | Prerequisite service unavailable |
 | `failed` | Attempted and rejected |
 
@@ -285,7 +286,7 @@ Per connection:
 | **D1-R12** | An unsupported service API version MUST be reported rather than written to. |
 | **D1-R13** | Interruption MUST leave every completed connection intact and valid. |
 | **D1-R14** | A full seed against a healthy stack SHOULD complete within 60 seconds. |
-| **D1-R15** | Bindery MUST be wired via Torznab endpoints, and the absence of Prowlarr app sync MUST be documented in-product. |
+| **D1-R15** | Bindery MUST be handed the indexer search itself, its address and its key, and the Torznab and Newznab endpoints it searches over MUST be those it makes from it; that it is not among the applications Prowlarr syncs MUST be documented in-product. |
 | **D1-R16** | lemonfiber MUST mint the torrent client's WebUI account at install, hand it to the client before it first starts and to the adapter in front of it, and MUST NOT leave the client on the temporary password it makes for itself. |
 | **D1-R17** | Each curator that fulfils requests MUST be registered with the request service as a fulfilment target, and one absent from the stack MUST NOT be; where a target the request service holds fetches at a quality profile or files into a root folder that the curator it reaches does not hold, as where another curator has come to fulfil its media type, that one MUST be replaced with the one a target registered anew with that curator is given, and one the curator holds MUST be kept as the target holds it. |
 | **D1-R18** | Every connection named in the wiring graph MUST be made where the services at both ends are in the stack, and each MUST be proven against the service that received it rather than against a stand-in for it. |
@@ -293,7 +294,7 @@ Per connection:
 | **D1-R20** | Once the request service is initialised, lemonfiber MUST authenticate to it with the request service's own API key, and MUST hand the media server administrator's password neither to it nor to the adapter in front of it, save where its owner has yet to sign in through the media server (`ARCH-R1056`, `D1-R32`); a filler that does not declare that read counts as one whose owner has, and where one that declares it does not answer, the password MUST NOT be handed over and seeding MUST report why. Before it hands that password over, the initialising sign-in included, lemonfiber MUST write down that a replacement is owed, and MUST NOT hand it over where that cannot be written or where it keeps no such password. It MUST replace the password right after, whatever the sign-in came to and whatever was done with the password. A replacement that was not made MUST be made first thing by the next seed, and the doctor MUST name it until then. |
 | **D1-R21** | Where the request service is found holding a credential of an \*arr or of Jellyfin, lemonfiber MUST move it to the request gate and prove the move through the request service before revoking anything, MUST then revoke or rotate every credential the request service held, and MUST report any consumer the rotation could not update. |
 | **D1-R22** | lemonfiber MUST claim NZBHydra2 over `owner.claim@1` at install and on every seed, with an administrator and a password its plugin mints and hands to the adapter in front of it (`ARCH-R328`, `ARCH-R329`), and the plugin MUST prove that a read of its configuration presenting nothing is refused. |
-| **D1-R23** | Where NZBHydra2 moves in place from the stack's own, the move MUST file the administrator and password lemonfiber set on it under its plugin's secrets (`ARCH-R315`) and MUST NOT remove or change any indexer, setting or history the service holds. |
+| **D1-R23** | Where NZBHydra2 is installed over the data of one lemonfiber set an administrator on, the install MUST file that administrator and password under its plugin's secrets (`ARCH-R315`) and MUST NOT remove or change any indexer, setting or history the service holds. |
 | **D1-R24** | Where NZBHydra2 that lemonfiber claimed is found open again, seeding MUST keep it and report it as drift, and a reset MUST claim it back. |
 | **D1-R25** | Where NZBHydra2 is held by an administrator other than the one lemonfiber holds, seeding MUST report it as refused naming the plugin's secret, and MUST NOT turn the service's authentication off or replace its administrator. |
 | **D1-R26** | The doctor MUST report an NZBHydra2 that nobody holds or that somebody else holds, naming the service and that a seed or a reset claims it. |

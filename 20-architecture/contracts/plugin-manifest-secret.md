@@ -87,11 +87,12 @@ source. Only a secret handed to an adapter as `username` declares it.
 Nobody is asked for it and nothing shows it. It reaches the
 service through its `env` (`{ secret }`) or a [starting file](plugin-manifest-service.md#a-secret-in-a-starting-file),
 and the adapter that `fronts` the service through its `upstream`. A minted secret's `of`
-names the plugin's own service it is the credential of, and no recipe captures it. A part moved in place
-keeps the credential its service already answers to, secret by secret, by the adapter's
+names the plugin's own service it is the credential of, and no recipe captures it. A part installed
+over the data its service already has keeps the credential its service already answers to, secret by secret, by the adapter's
 `upstream` field each one fills: a `username` or `password` is the account lemonfiber set up
 on the service, and any other is the credential the service wrote itself, read from where
-the secret's `carried_from` says. The move files each under its secret once (`ARCH-R315`).
+the secret's `carried_from` says. The install files each under its secret once, after what the
+operator gave and what a removal kept (`ARCH-R315`).
 
 **A part claimed against an account outside the house takes a code that lapses.** A
 service that is made the household's by a code an outside account issues, as a Plex
@@ -136,12 +137,12 @@ tried = { with = "thetvdb-key" }
 A value is a string or `{ secret = "<id>" }`, with `within` where the secret stands inside a
 longer value, as in `Bearer {secret}`.
 
-**`carried_from` says where a moved service keeps its own credential.** `file` is a path
-inside the replaced service's container, beneath its `config_path`; `format` is `xml`,
+**`carried_from` says where a service that was here before keeps its own credential.**
+`file` is a path inside the replaced service's container, beneath its `config_path`; `format` is `xml`,
 `json`, `yaml` or `ini`; `key` is the dotted path to the value in that file:
 `Config.ApiKey`, `main.apiKey`, `auth.apikey`, or for `ini` the section and entry,
-`misc.api_key`. The move reads the file from the service's configuration directory on the
-host and refuses one that leads away. Where it holds no value, the move takes the
+`misc.api_key`. An install over that service's data reads the file from the service's configuration directory on the
+host and refuses one that leads away. Where it holds no value, the install takes the
 credential lemonfiber recorded for the service, and mints one only where neither holds any.
 A secret whose service writes no credential of its own, as one lemonfiber minted and
 handed it, declares none and is carried as the credential lemonfiber recorded. `plugin record` and a proof mint a throwaway one for

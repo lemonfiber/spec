@@ -119,9 +119,10 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `config_path` | string | | Where inside the container its configuration directory is mounted. Default `/config`. |
 | `config_ro` | bool | | `true` to mount the configuration directory read-only. Default `false`. |
 | `shares_config` | string | | Only where it `fronts`: an absolute path inside this adapter where the whole configuration directory of the service it fronts is mounted, so it writes that service's own files — see [`shares_config`](#shares_config--an-adapter-writing-its-upstreams-files) (`ARCH-R339`). |
+| `writes` | array | | Required beside `shares_config` and nowhere else: each file it writes there, relative to it, or `<directory>/*.<ending>`, which go back with the adapter on an undo; empty where it only sets lines in a file that is not its own — see [`shares_config`](#shares_config--an-adapter-writing-its-upstreams-files) (`ARCH-R1132`). |
 | `rehearsal` | table | | Only beside `shares_config`: `{ service = "<id>", at = "<path>" }`, a sibling service of the same plugin standing in as its upstream's rehearsal instance, whose whole configuration directory is mounted at `at` — see [`rehearsal`](#rehearsal--a-second-instance-the-adapter-configures) (`ARCH-R554`). |
 | `rebuilt` | array | | Relative paths beneath its configuration directory it rebuilds when missing, a cache or a log, which every backup leaves out — see [`rebuilt`](#rebuilt--what-a-backup-leaves-out) (`ARCH-R338`). |
-| `mount` | array of tables | | Each further path mounted from its own mount tree, `./mounts/<id>`, which lies apart from its configuration directory: `from` (✔), `to` (✔), `ro` (default `false`) and `spared` (default `false`) — see [mounts](#mounts--from-its-own-tree-and-nowhere-else). |
+| `mount` | array of tables | | Each further path mounted from its own mount tree, `./mounts/<id>`, which lies apart from its configuration directory: `from` (✔), `to` (✔), `ro` (default `false`), one of `spared` and `state` (✔, `ARCH-R1130`), and `index` (`ARCH-R1131`) — see [mounts](#mounts--from-its-own-tree-and-nowhere-else). |
 | `pictures` | string | ✔ if the plugin provides `dashboard.show` | Only on the service whose page the household opens, the one the speaker of `dashboard.show` `fronts` or the speaker itself where it fronts none: the absolute path inside the container its page's pictures are served from, where lemonfiber mounts them read-only — see [its picture](plugin-manifest-wiring.md#its-picture--from-this-machine-never-from-outside) (`ARCH-R991`). |
 | `tmpfs` | array | | Absolute paths given scratch space in memory, empty whenever the container starts. |
 | `env` | table | | Its environment: a variable's name to one of four typed kinds of value — see [environment](#environment--four-kinds-of-value). |
@@ -155,7 +156,7 @@ TRANSMISSION_WEB_HOME = "/usr/share/transmission/public_html"
 | `native` | string | | The API this service answers the stack's other services in, by the name those services know it by (`jellyfin`, `plex`, `emby`). Declared on the upstream an adapter `fronts`, where other services reach that upstream directly rather than through the adapter: a request service is set up against a media server in the media server's native API (`F14-R26`, `ARCH-R221`). |
 | `signs_in_through` | array | | Only on a service that `provides` `request.intake`: the media servers its upstream signs a household in through, by the name each declares in its `native` (`["jellyfin", "emby"]`). Read before the household agrees to another media server; it opens no way to one, as an ask's `native` does (`ARCH-R1043`). |
 | `certificate` | table | | A self-signed certificate lemonfiber makes for the service and writes beneath its configuration directory before it first starts: `key` (✔) and `certificate` (✔), relative paths, and `names` (✔), the host names it is made out to — see [`certificate`](#certificate--one-lemonfiber-makes-for-it) (`ARCH-R356`). Not on a service that provides `stream.guard`, which the core makes one for already. |
-| `replaces` | string | | An id the [bundle reserves](bundle.md#the-reserved-register), or the plugin's own id where the bundle [offers the plugin](bundle.md#offered--a-first-party-plugin-the-stack-does-not-ship), of the service this service moves in place of: the same container name, configuration directory and data, so an install moves the bundled service rather than running beside it (`ARCH-R299`). It names the service's own id, and only that service may take the reserved id, port and hostname (`ARCH-R222`). Only a first-party plugin's install honours it (`F14-R29`), and the service keeps the stack's setting, secret and credential names for that id, so the move migrates none (`ARCH-R273`). |
+| `replaces` | string | | An id the [bundle reserves](bundle.md#the-reserved-register), or the plugin's own id where the bundle [offers the plugin](bundle.md#offered--a-first-party-plugin-the-stack-does-not-ship), of the service whose place this service takes: the same container name, configuration directory and data, so an install takes over what is there rather than running beside it (`ARCH-R299`). It names the service's own id, and only that service may take the reserved id, port and hostname (`ARCH-R222`). Only a first-party plugin's install honours it (`F14-R29`), and the service keeps the stack's setting, secret and credential names for that id, so the install migrates none (`ARCH-R273`). |
 | `shape` | enum | | `egress-guard` \| `render`. The one privileged shape lemonfiber writes for this service, from a closed set; each names who may declare it, and the operator approves it apart from the offer — see [shapes](#shapes--the-only-route-to-a-device-or-a-privilege) (`F14-R12`, `F14-R21`, `ARCH-R237`, `ARCH-R238`). |
 | `last_rules` | string | | Only on a service whose shape is `egress-guard`: the absolute path of the file its image runs firewall commands from after its own rules. lemonfiber writes the file and mounts it read-only, so the guard's network stays closed until its last rule stands (`ARCH-R236`, `ARCH-R1050`). |
 | `metrics` | table | | `{ port, path, series }`: the exporter it is scraped through, on `port` and `path` inside the stack, and the series it is expected to emit. `port` is published on `127.0.0.1` at a port the engine chooses, on the entry of the service whose network it shares where it runs inside another's, and the core scrapes it there. A service settled without it is `unmonitored` ([metrics](capability-contracts-metrics.md), `ARCH-R545`). |
@@ -270,6 +271,7 @@ id            = "homepage-adapter"
 fronts        = "homepage"
 speaks        = ["dashboard.show@1"]
 shares_config = "/upstream"
+writes        = ["services.yaml", "widgets.yaml", "lemonfiber-panels.json"]
 ```
 
 - **The whole directory, never a part of it.** lemonfiber mounts the configuration
@@ -283,6 +285,13 @@ shares_config = "/upstream"
   other mount's target. lemonfiber writes that one mount and no other into the
   upstream's directory, and the reading of an install or update says the adapter writes
   its upstream's files.
+- **It names what it writes.** `writes` lists each file it writes there, its own records
+  among them, or every file of one ending in a directory, as `dashboards/*.json`; never a
+  whole directory (`ARCH-R1132`). A file in which it only sets lines of its own stays out,
+  and where nothing else is left it says `writes = []`. An undo of the adapter alone leaves the
+  service behind it as it is; an older adapter could then find a record it cannot read, or
+  take the newer one's page for a change by hand. So these files, and no others, go back
+  with the adapter.
 
 The adapter runs as the operator's uid (`F14-R27`), which is who owns the directory, so
 nothing beyond the mount is granted for it.
@@ -384,13 +393,15 @@ keeps beside its configuration directory rather than inside it:
 
 ```toml
 [[service.mount]]
-from = "cache"
-to   = "/cache"
+from  = "cache"
+to    = "/cache"
+state = "pictures and transcoded parts it makes again"
 
 [[service.mount]]
-from = "Caddyfile"
-to   = "/etc/caddy/Caddyfile"
-ro   = true
+from  = "Caddyfile"
+to    = "/etc/caddy/Caddyfile"
+ro    = true
+state = "the routes lemonfiber writes"
 ```
 
 `from` is a relative path inside the service's own mount tree, a file or a directory,
@@ -401,9 +412,18 @@ it lies outside `/data`; and no two of the service's mounts share a target. So a
 mount widens nothing a reader has to judge: it is a place lemonfiber gave the service,
 landing where the image reads it.
 
-`spared = true` says that what the people of the house put into a mount lies there and
-nowhere else, as the books of a library do. An undo, an update that does not hold and a
-removal leave it as it is (`ARCH-R1119`).
+Every mount says whose files lie there (`ARCH-R1130`). `spared = true` says that what the
+people of the house put into it lies there and nowhere else, as the books of a library do.
+An undo, an update that does not hold and a removal leave it as it is (`ARCH-R1119`).
+`state = "..."` says in one line what the service keeps there for itself, which an undo puts
+back with the version it belongs to. What tells them apart: `spared` is for files that
+stand by themselves, `state` for what only makes sense together with that version of the
+service. Asking whether something could be made again if it went helps, and misleads for a
+database: it cannot be made again, and still has to go back with its version. A mount that
+says neither, or both, is refused.
+
+`index` names the file the service finds the others by, as Calibre's `metadata.db`
+(`ARCH-R1131`).
 
 A service that runs inside another's network also gets `/lemonfiber`, read-only: a
 volume holding the one program that waits until that network is shut (`ARCH-R236`). A
@@ -425,11 +445,7 @@ writes outlives it.
 
 **A service's state lives under its own two directories and nowhere else** (`ARCH-R228`).
 There is no volume the engine keeps on a service's behalf: state somewhere the operator
-cannot see is state a backup, a move and the question "what can this reach" all miss.
-The proxy keeps its certificates and its own state in two such volumes today
-(`caddy_data`, `caddy_config`), so the in-place move copies each into the proxy's
-mount tree once, mounts them from there, and leaves the volumes as they were, so that
-undoing the move finds them.
+cannot see is state a backup, an install over it and the question "what can this reach" all miss.
 
 There is no field by which a mount reaches any other path on the host, but the one by
 which an adapter shares its upstream's directory ([`shares_config`](#shares_config--an-adapter-writing-its-upstreams-files)). In particular

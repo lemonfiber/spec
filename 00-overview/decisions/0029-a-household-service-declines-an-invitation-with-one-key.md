@@ -213,10 +213,11 @@ entries alone, from a moment it moves on by itself: once that is more than two h
 back, it becomes one hour back. So an entry dated up to an hour before others it has met
 is met too, as where the machine's clock was set back by an hour, and a busy house's log
 is not read whole every ten seconds. It keeps the number of each entry it has met, and
-meets none twice. One question is out at a time. Where the server does not answer, it
-asks less often, at most a minute apart, until it answers again, and says since when it
-could not look. How somebody signs in, and through which address, makes no difference to
-it.
+meets none twice. One question is out at a time. Where the server does not
+answer, it goes on asking every ten seconds and says since when it could not look: a
+one-time code has to end soon after its first use, also right after the server came back
+(`D6-R32`). One question at a time costs a silent server one failed call a look. How
+somebody signs in, and through which address, makes no difference to it.
 
 **How the two are told apart.** Jellyfin writes a `UserLockedOut` entry for the account
 in `GET /System/ActivityLog/Entries` only where it switched off, itself, an account that

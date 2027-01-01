@@ -1,4 +1,4 @@
-# 720 goals, seeded from the roadmap milestone this version serves;
+# 734 goals, seeded from the roadmap milestone this version serves;
 # frozen at stage-version (OPS-R30).
 # Why it holds what it holds is on 0.20.0-why.md, and never here (OPS-R79).
 version = "0.20.0"
@@ -6,7 +6,7 @@ milestone = "M11"   # Ecosystem glue
 delivers  = "Ecosystem glue: cross-seed, autobrr, quality-sync, subtitles"
 status  = "planned"
 repos   = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-fence", "lemonfiber-egress", "jellyfin", "caddy", "prowlarr", "sabnzbd", "qbittorrent", "sonarr", "radarr", "lidarr", "bazarr", "seerr", "nzbhydra2", "bindery", "audiobookshelf", "emby", "medusa", "plex", "transmission", "nzbget", "byparr", "dashy", "traefik", "flaresolverr", "gluetun", "recyclarr", "unpackerr", "calibre-web-automated", "navidrome", "homepage", "configarr", "uptime-kuma", "gatus", "ombi", "jackett", "trackarr", "lazylibrarian", "droppedneedle", "sublarr", "wireguard", "cross-seed", "autobrr", "grafana", "perses"]
-satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "lemonfiber-decline", "lemonfiber-door", "emby", "cross-seed", "autobrr", "prowlarr", "plex", "grafana", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python", "navidrome", "calibre-web-automated", "audiobookshelf", "qbittorrent", "transmission", "nzbget", "sabnzbd"]
+satisfied_in = ["lemonfiber", "lemonfiber-fence", "jellyfin", "lemonfiber-native", "lemonfiber-web", "lemonfiber-plugins", "lemonfiber-egress", "seerr", "lemonfiber-request-gate", "lemonfiber-decline", "lemonfiber-door", "emby", "cross-seed", "autobrr", "prowlarr", "plex", "grafana", "sdk-rust", "sdk-ts", "sdk-php", "sdk-python", "navidrome", "calibre-web-automated", "audiobookshelf", "qbittorrent", "transmission", "nzbget", "sabnzbd", "uptime-kuma", "trackarr", "lemonfiber-wireguard", "lemonfiber-dashy", "lemonfiber-grafana"]
 goals   = [
     "H1-R1",
     "H1-R2",
@@ -485,9 +485,9 @@ goals   = [
     "ARCH-R1030", "ARCH-R1031", "ARCH-R1032", "ARCH-R1033", "ARCH-R1034", "ARCH-R1035",
     "ARCH-R1036", "ARCH-R1037", "ARCH-R1038", "ARCH-R1039", "G11-R62", "G11-R63", "G11-R64",
     "N21-R15", "N21-R16", "N21-R17", "N3-R51", "D6-R2", "D6-R3", "D6-R4", "D6-R10", "D6-R15",
-    "D6-R22", "D6-R23", "D6-R24", "D6-R25", "D6-R26", "G5-R14", "G1-R15", "C6-R20", "ARCH-R218",
+    "D6-R22", "D6-R23", "D6-R24", "D6-R25", "D6-R26", "G4-R8", "G5-R14", "G1-R15", "C6-R20", "ARCH-R218",
     "ARCH-R219", "ARCH-R303", "ARCH-R307", "ARCH-R359", "ARCH-R368", "N21-R2", "N21-R7",
-    "N21-R11", "ARCH-R1028", "F14-R16", "F14-R17", "F14-R26", "F14-R11", "A2-R22", "C4-R17",
+    "N21-R11", "ARCH-R1028", "F14-R16", "F14-R17", "F14-R26", "F14-R11", "F14-R34", "A2-R22", "C4-R17",
     "C4-R18", "ARCH-R1021", "ARCH-R1010", "G10-R22", "G10-R23", "G10-R24", "G10-R25", "G11-R38",
     "G11-R39", "G11-R40", "G11-R41", "G11-R51", "G11-R52", "ARCH-R499", "ARCH-R500",
     "ARCH-R501", "ARCH-R502", "ARCH-R503", "ARCH-R504", "ARCH-R505", "ARCH-R506", "ARCH-R901",
@@ -510,7 +510,9 @@ goals   = [
     "A7-R19", "G1-R4", "ARCH-R1103", "ARCH-R1104", "ARCH-R1108", "ARCH-R1109",
     "G11-R77", "N2-R58", "ARCH-R1110", "D6-R8", "OPS-R103", "ARCH-R1111", "N3-R18", "ARCH-R1113", "D6-R45", "ARCH-R1112", "REPO-R125", "ARCH-R1114", "B6-R17", "A4-R4", "B2-R27", "ARCH-R1115", "G11-R21", "ARCH-R1116",
     "ARCH-R1117", "ARCH-R1118", "ARCH-R1119", "C4-R19",
-    "ARCH-R1121", "C6-R22", "ARCH-R1126",
+    "ARCH-R1121", "C6-R22", "ARCH-R1126", "ARCH-R1129",
+    "ARCH-R1130", "ARCH-R1131", "ARCH-R1132", "ARCH-R1133", "ARCH-R1134", "ARCH-R1135", "ARCH-R1136", "ARCH-R1138",
+    "ARCH-R1123", "ARCH-R1124", "F6-R23",
 ]
 
 [shares]
@@ -533,6 +535,16 @@ H1-R9 = ["cross-seed", "lemonfiber"]
 H1-R10 = ["cross-seed", "lemonfiber"]
 H1-R12 = ["cross-seed", "lemonfiber"]
 H2-R2 = ["autobrr", "lemonfiber"]
+ARCH-R1133 = ["autobrr", "lemonfiber"]
+N3-R10 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
+F14-R34 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
+G4-R8 = ["lemonfiber", "lemonfiber-decline", "lemonfiber-request-gate", "lemonfiber-door", "audiobookshelf", "autobrr", "bazarr", "bindery", "byparr", "caddy", "calibre-web-automated", "configarr", "cross-seed", "dashy", "droppedneedle", "emby", "flaresolverr", "gatus", "gluetun", "grafana", "homepage", "jackett", "jellyfin", "lazylibrarian", "lidarr", "medusa", "navidrome", "nzbget", "nzbhydra2", "ombi", "perses", "plex", "prowlarr", "qbittorrent", "radarr", "recyclarr", "sabnzbd", "seerr", "sonarr", "sublarr", "trackarr", "traefik", "transmission", "unpackerr", "uptime-kuma", "wireguard"]
+ARCH-R483 = ["lemonfiber", "bazarr", "sublarr"]
+H4-R13 = ["lemonfiber", "bazarr", "sublarr"]
+ARCH-R1134 = ["nzbhydra2", "audiobookshelf", "calibre-web-automated", "uptime-kuma", "qbittorrent", "navidrome", "autobrr", "bindery", "grafana", "trackarr", "emby", "lemonfiber"]
+ARCH-R1135 = ["lemonfiber"]
+ARCH-R1136 = ["lemonfiber"]
+ARCH-R1138 = ["lemonfiber-request-gate", "lemonfiber"]
 H2-R7 = ["autobrr", "lemonfiber"]
 H2-R10 = ["autobrr", "lemonfiber"]
 H2-R13 = ["autobrr", "lemonfiber"]
@@ -552,6 +564,7 @@ B2-R27 = ["lemonfiber", "lemonfiber-web", "lemonfiber-native"]
 D6-R43 = ["plex", "lemonfiber"]
 ARCH-R1028 = ["jellyfin", "emby", "lemonfiber"]
 ARCH-R1126 = ["qbittorrent", "transmission", "nzbget", "sabnzbd", "lemonfiber"]
+ARCH-R1129 = ["transmission", "lemonfiber"]
 
 [not_read]
 komga = "the catalogue lists it and no version cuts it; the registry holds it as ungoverned"

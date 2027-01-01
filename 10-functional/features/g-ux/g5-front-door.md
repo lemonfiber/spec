@@ -79,8 +79,8 @@ where the household arrives through it.
 Not every media server is somewhere to begin. One whose adapter declares only shelf
 media (`music`, `books`, `comics`, `audiobooks` and `podcasts`) holds one kind of media
 and is reached from the library, so it is a shelf. A media server declaring any other
-media type is a library, and so is one declaring none. A part moved in place of one of
-the stack's services is reached on the port that service was published on.
+media type is a library, and so is one declaring none. A part that takes the place of one
+of the stack's services is reached on the port that service was published on.
 
 ### Configuration reflected honestly
 

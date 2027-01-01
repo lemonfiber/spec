@@ -55,7 +55,7 @@ itself, as the first filler of `indexer.source`, which no other part fills. The 
 third-party plugin may provide that capability as it may any other. The closures of the
 `search`, `hunt`, `tv`, `movies`, `music`, `books`, `auto` and `full` forms hold that profile,
 and those of `dl`, `library` and `proxy` do not. An `up` or `switch` starting any of those
-eight forms on a machine where Trackarr is not installed and has not run offers installing it
+eight forms on a machine where Trackarr is not installed and was not removed offers installing it
 from the tree the build carries, rehearsed and agreed to as any install is, and without the
 operator's yes writes and starts nothing of the form; one starting `dl`, `library` or `proxy`
 alone offers nothing ([ARCH-R298](../20-architecture/contracts/bundle.md)). Trackarr runs as

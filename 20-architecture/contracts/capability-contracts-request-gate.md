@@ -56,6 +56,19 @@ Where the media server declares `native = "emby"`, the media server's route is a
 route, answered under `emby` in Emby's own API, on the terms the Jellyfin route is
 answered on (`C6-R30`).
 
+### What it holds back because of a version
+
+From minor `1`, `held_back` takes nothing and answers a list, one entry for each route the
+gate forwards nothing on because its media server runs a version the route does not support
+(`ARCH-R1138`).
+
+| Field | What it is |
+|---|---|
+| `route` | The path segment of the route, as `admit` named it |
+| `version` | The version the server said, without control characters, at most 64 characters |
+| `cut` | Whether the server said more than `version` holds |
+| `since` | When the gate first found it so, in whole Unix seconds |
+
 ### A curator's requests
 
 `library.curate@1` declares, from minor `1`, the operations the request gate asks a
@@ -160,7 +173,7 @@ hearing by push takes it as the interval of nothing and keeps the daily reconcil
 |---|---|
 | `reachable` | Whether the monitor answers, and why not where it does not |
 | `monitors` | Every monitor it holds: its id, its tag where lemonfiber made it, its name, its kind (`http`, `keyword`, `port`, `ping`, `dns`, `docker` or `heartbeat`), its target, whether it is active, a heartbeat's interval and grace in seconds and its last check-in, its state (`up`, `down`, `pending` or `paused`) and since when, and its last reading |
-| `provision` | Makes or updates the one monitor holding a tag, of a kind, at a target, at an interval, a heartbeat's grace and a count of failed checks before it alarms, and from minor `1` the statuses an `http` or `keyword` monitor reads up (`ARCH-R433`); answers its id, and what it watches instead and why where it could not watch what it was asked to |
+| `provision` | Makes or updates the one monitor holding a tag, of a kind, at a target, at an interval, a heartbeat's grace and a count of failed checks before it alarms, and from minor `1` the statuses an `http` monitor reads up (`ARCH-R433`); answers its id, and what it watches instead and why where it could not watch what it was asked to |
 | `retire` | Removes the monitor holding a tag, and nothing where none does |
 | `provision_all` | From minor `2`: every monitor to hold, each as `provision` takes one, and every tag to retire, in one call; answers for each tag what it came to: `held`, with what `provision` answers, `gone`, `unread`, written and not read by the upstream yet, and why, or `refused`, and why (`ARCH-R1024`) |
 | `check_in` | Records a check-in of the heartbeat holding a tag, as the job it watches makes one each interval; refused where no heartbeat holds the tag |

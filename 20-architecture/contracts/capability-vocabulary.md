@@ -140,9 +140,8 @@ the parts' copies already make.
 So `declared_by` is read out of the pinned stack manifest and out of the copy of
 each part the bundle pins `installed` at generation time, and a capability nothing
 declares **fails generation**. A part the bundle installs declares what it provides
-in its copy, proved by its own claims (`ARCH-R109`), and the stack's own service that
-stands in for it until it moves may declare nothing, as a run-and-exit service does
-(`ARCH-R431`), so the copy is where its declaration is read. The rule is enforced by the
+in its copy, proved by its own claims (`ARCH-R109`), so the copy is where its declaration
+is read. The rule is enforced by the
 artefact refusing to be built rather than by a reviewer noticing.
 
 A capability whose contract the build already speaks, and that no bundled service
