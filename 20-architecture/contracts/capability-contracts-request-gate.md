@@ -94,6 +94,14 @@ A request naming a root folder or a quality profile the curator does not hold is
 as is a `search` or a `remove` of a title it does not hold. The core asks none of these:
 the request gate does, under the request key (`ARCH-R385`, `ARCH-R386`).
 
+A curator can take longer to add a title than the request service waits: it fetches pictures
+and details first, and a request service gives up after some ten seconds. A request the curator
+has taken is therefore carried to its end whoever still waits for it, and may be answered before
+that end, with the title as the catalogue names it, its id and the seasons asked for as
+monitored. What fails after that answer is said in the adapter's log. A request made again
+for a title the curator holds by then monitors its seasons, so repeating one puts right what
+was cut off.
+
 ### Telling the core what happened
 
 `library.curate@1` and `media.serve@1` carry `events`, so the stack's own event sources reach
