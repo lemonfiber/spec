@@ -12,7 +12,8 @@
 # lemonfiber runs it: under its posture, waited on until its health check passes, and
 # asked every proof, probe and conformance case (REPO-R93). Where its tree holds a
 # Dockerfile, the image built from it stands in for the pin of the service it builds:
-# each adapter's where a service fronts one, and the service with the plugin's id where
+# each adapter's where a service fronts one, or where the plugin's own service speaks a
+# contract itself and runs that image, and the service with the plugin's id where
 # no service speaks a contract and that service runs this repository's own image, or,
 # before that image's first pin, the very image and digest the Dockerfile's last FROM
 # builds on (ARCH-R285). A revision recorded so says it ships nothing, as the job's
@@ -290,21 +291,13 @@ jobs:
             --base "${BASE}" --pull-head "${PULL_HEAD}"
       - name: Every image the recordings are taken from
         env:
-          STANDS_IN: ${{ steps.built.outputs.as }}
+          REPOSITORY: ${{ github.repository }}
           TOOLING: ${{ github.workspace }}/.spec-tooling
         run: |
           set -euo pipefail
           trap 'rm -rf "${TOOLING}"' EXIT
-          python3 -I -c 'import os, tomllib
-          manifest = tomllib.load(open("plugin.toml", "rb"))
-          stands_in = os.environ["STANDS_IN"]
-          plugin = manifest["plugin"]["id"]
-          for one in manifest.get("service", []):
-              if stands_in == "adapter" and "fronts" in one:
-                  continue
-              if stands_in == "built" and one["id"] == plugin:
-                  continue
-              print(one["image"] + "@" + one["digest"])' | python3 -I "${TOOLING}/scripts/pull_images.py" -
+          python3 -I "${TOOLING}/scripts/first_pin.py" pinned --repository "${REPOSITORY}" \
+            | python3 -I "${TOOLING}/scripts/pull_images.py" -
       - name: Every recording, taken again from them
         env:
           LEMONFIBER: ${{ steps.lemonfiber.outputs.binary }}

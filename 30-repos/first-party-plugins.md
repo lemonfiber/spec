@@ -292,7 +292,8 @@ the client of their API family and what both answer alike from
   `Dockerfile` wherever it has one, and `lemonfiber plugin record --check` at the
   lemonfiber `targets.toml` names held to every recording committed beside the manifest
   ([ARCH-R285](../20-architecture/contracts/plugin-manifest.md)), given that image as
-  `--adapter` where a service of the plugin `fronts` one and as `--built` where no
+  `--adapter` where a service of the plugin `fronts` one, or where the plugin's own
+  service speaks a contract itself and runs that image, and as `--built` where no
   service speaks a contract and the plugin's own service runs the image published from
   that `Dockerfile`, or, before its first pin, exactly the image and digest its last
   `FROM` builds on; a revision recorded so ships nothing, and neither a train tag nor
