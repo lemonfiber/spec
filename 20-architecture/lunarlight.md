@@ -30,7 +30,9 @@ features and [`1.0.0`](../70-operations/staging.md#what-a-version-number-means).
 
 Each row moves on its own. A row that waits moves once the commit of Lunarlight this
 project pins holds what it waits for, or once what it waits for here is done. What each row
-waits for was last read at Lunarlight's `e700bae671d04028dd98ce810e8befb797e4797d`.
+waits for was last read at Lunarlight's `e700bae671d04028dd98ce810e8befb797e4797d`, and for
+Web Push, invisible characters and the `Host` and `Origin` guard at its
+`3a4e75ec4591042bea97911ae6e676106ceedb0a`.
 
 | What lemonfiber holds today | Lunarlight component | Waits for |
 |---|---|---|
@@ -40,23 +42,24 @@ waits for was last read at Lunarlight's `e700bae671d04028dd98ce810e8befb797e4797
 | The contract stability check | `schema` | |
 | Certificate pins, in the core, the decline service and the request gate | `egress` | |
 | Cron lines and quiet hours | `schedule` | |
-| Web Push | `webpush` | The ports |
+| Web Push | `webpush` | |
 | Event streams: the core's writer, and the readers in `sdk-rust` and `sdk-ts` | `sse` | |
 | Token hashes, comparisons in constant time, and the types that hide a secret when printed | `secret`, `token` | |
 | Password hashes | `crypto` | |
 | Sealing the sidecar's passes, and sessions | `crypto`, `session` | Proof here that what is sealed today still opens |
-| Retry waits, plurals, "did you mean", invisible characters | `problem`, `named`, `shown` | |
+| Retry waits, plurals, "did you mean" | `problem`, `named` | |
+| Invisible characters | `shown` | For the check of a plugin's text: the characters Unicode calls default-ignorable that are no format characters, such as the Hangul fillers |
 | recyclarr's include reader, Plex's XML, the mark on a file lemonfiber wrote, bearer challenges, JSON Schema checks in tests | `yaml`, `xml`, `config`, `http`, `schema` | |
 | The outbound HTTP client and its retries | `egress`, `http`, `pace` | The ports |
 | Which addresses may be reached | `egress` | |
 | The proxies that let a service out to named hosts | `egress` | |
-| The web API's `Host` and `Origin` guard, and the door's normal form of a target | `http` | |
+| The web API's `Host` and `Origin` guard | `http` | A choice that admits `127.0.0.1` and `[::1]` alone on loopback, and always wants the port |
+| The door's normal form of a target | `http` | |
 | Device keys and the authenticator metadata | `webauthn` | The ports |
 | Certificates | `crypto` | |
 | The support bundle's redactor | `redact` | |
 | The scrub of a recording | `redact` | A replacement chosen for each value, and a least length the caller chooses |
 | Showing text that may hold control bytes | `shown` | |
-| The error model | `problem` | |
 | Sending a notification | `chat` | Reading Gotify's history; the ports |
 | Rewriting recyclarr's and configarr's YAML | `yaml` | |
 | Reading a secret from a file | `config` | |
@@ -73,8 +76,9 @@ waits for was last read at Lunarlight's `e700bae671d04028dd98ce810e8befb797e4797
 ## What stays
 
 The doctor, the flat files state is kept in, the command line and the terminal interface,
-jobs, the recording format, the wording the web and companion surfaces show, and the PHP
-and Python SDKs' stream readers. Taking Lunarlight's reader would make everyone who
+jobs, the recording format, the wording the web and companion surfaces show, the error
+model, and the PHP and Python SDKs' stream readers. The web API's contract is made from the
+error model's own types, so another's would change the contract (`ARCH-R968`). Taking Lunarlight's reader would make everyone who
 installs either SDK install a native extension with it, so each keeps its own and runs
 Lunarlight's test vectors against it.
 
@@ -116,6 +120,10 @@ while moving is a defect, or it is added here before the move lands.
 | Quiet hours that end inside the hour the clock repeats in autumn | Held again as the clock repeats the hour | Over once the end first passes | Nothing; it is one hour a year |
 | A bandwidth limit written in `MB`, `GB` or `TB` | Refused | Read as powers of 1000, as SI has them; `MiB` and a bare `M` stay powers of 1024 | Nothing; no saved limit changes meaning (`ARCH-R970`) |
 | A line of the environment file opening with `export` | Kept as it is and not read | Read as a setting | Nothing; lemonfiber writes no such line |
+| A form named in another case, such as `TV` | Each capital counts as a slip, so the forms are listed | Case is not counted, so `tv` is suggested | Nothing; the suggestion is the better one |
+| A mistyped form as near to two others | The shorter is suggested | The one the typed name begins is, where there is one; else the shorter | Nothing |
+| A push endpoint whose address carries a login or is longer than 2048 bytes | Registered, and woken | Refused where it is registered; one already kept is no longer woken | Its delivery's failure says why, and that the phone registers again |
+| A panel's query, or a renderer's | Read as the core's own PromQL read it | Read as [the query language](contracts/capability-contracts-metrics.md#the-query-language) says: more of Prometheus' language is answered, and a query past its bounds is refused | The refusal names the place in the query and why |
 
 ## Requirements
 
