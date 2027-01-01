@@ -197,6 +197,16 @@ class Command(unittest.TestCase):
         (self.root / "Dockerfile").write_text(DOCKERFILE, encoding="utf-8")
         self.assertEqual(self.ran("ships"), (0, "", ""))
 
+    def test_pinned_prints_each_pin_the_built_image_does_not_stand_in_for(self):
+        (self.root / "plugin.toml").write_text(
+            '[plugin]\nid = "door"\n\n[[service]]\nid = "door"\nimage = "ghcr.io/lemonfiber/door"\n'
+            'digest = "sha256:aa"\nspeaks = ["invite.decline@1"]\n\n[[service]]\nid = "door-store"\n'
+            'image = "docker.io/library/postgres"\ndigest = "sha256:bb"\n',
+            encoding="utf-8",
+        )
+        (self.root / "Dockerfile").write_text(DOCKERFILE, encoding="utf-8")
+        self.assertEqual(self.ran("pinned"), (0, "docker.io/library/postgres@sha256:bb\n", ""))
+
     def test_a_repository_building_no_image_is_a_usage_failure(self):
         (self.root / "plugin.toml").write_text('[plugin]\nid = "door"\n', encoding="utf-8")
         (self.root / "Dockerfile").write_text(DOCKERFILE, encoding="utf-8")
