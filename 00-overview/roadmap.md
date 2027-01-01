@@ -450,14 +450,15 @@ Docker, under Podman, and with no container runtime present.
 `0.25.0`, the last minor. The code that is not about a media stack comes from
 [Lunarlight](../20-architecture/lunarlight.md), and lemonfiber keeps none of its own beside
 it ([ADR-0070](decisions/0070-code-that-is-not-about-a-media-stack-comes-from-lunarlight.md)).
-It adds no feature. It has a version to itself so that `1.0.0` ships code that has already
-been released once.
+It adds no feature. A part moves as soon as it can, in an earlier version too, and this one
+moves what is left, so that `1.0.0` ships code that has already been released once.
 
 | Deliverable | Notes |
 |-------------|-------|
 | Toolchain and ports | Lunarlight's minimum Rust, edition 2024, and its ports in place of the core's |
-| The parts that can move now | Credential withholding, registry reads, the environment file, schedules, pins, hashes |
-| The parts that wait on Lunarlight | HTTP in and out, files, device keys, certificates, the error model, notifications |
+| The parts that wait for nothing | Credential withholding, registry reads, the environment file, schedules, pins, hashes, certificates, the error model |
+| The parts that wait for the ports | HTTP in and out, files, device keys, service install |
+| The parts that wait on Lunarlight | Notifications, the scrub of recordings, scratch directories in tests |
 | One SDK generator | OpenAPI in, four languages out ([ADR-0071](decisions/0071-one-generator-reads-openapi-for-every-sdk.md)) |
 
 **Exit criteria:** every row of the Lunarlight page has moved, the tests of the behaviour

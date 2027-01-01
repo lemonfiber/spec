@@ -14,20 +14,23 @@ change for an operator when it does.
 ## What it is
 
 [Lunarlight](https://github.com/nightworksio/lunarlight) is a kit of general components
-by the same maintainer, under the same licence, in another organisation. lemonfiber takes
-code from it. It never takes code from lemonfiber's repositories and never names one.
+by the same maintainer, in another organisation, under `MIT OR Apache-2.0`. lemonfiber takes
+code from it, and its own licence stays what it is. Lunarlight never takes code from
+lemonfiber's repositories and never names one.
 
 Code belongs there when nothing in it is about a media stack: reading a cron line,
 withholding a credential, writing a file whole, checking a certificate. What a quality
 profile is, or how a curator is asked for its queue, stays here.
 
-The move ships in `0.25.0`, a version of its own between the last one that adds features
-and [`1.0.0`](../70-operations/staging.md#what-a-version-number-means).
+A part moves as soon as Lunarlight holds what it needs, in whichever version is being built.
+`0.25.0` is the version by which every part has moved, between the last one that adds
+features and [`1.0.0`](../70-operations/staging.md#what-a-version-number-means).
 
 ## What moves
 
 Each row moves on its own. A row that waits moves once the commit of Lunarlight this
-project pins holds what it waits for.
+project pins holds what it waits for, or once what it waits for here is done. What each row
+waits for was last read at Lunarlight's `e700bae671d04028dd98ce810e8befb797e4797d`.
 
 | What lemonfiber holds today | Lunarlight component | Waits for |
 |---|---|---|
@@ -41,30 +44,31 @@ project pins holds what it waits for.
 | Event streams: the core's writer, and the readers in `sdk-rust` and `sdk-ts` | `sse` | |
 | Token hashes, comparisons in constant time, and the types that hide a secret when printed | `secret`, `token` | |
 | Password hashes | `crypto` | |
-| Sealing the sidecar's passes, and sessions | `crypto`, `session` | Proof that what is sealed today still opens |
+| Sealing the sidecar's passes, and sessions | `crypto`, `session` | Proof here that what is sealed today still opens |
 | Retry waits, plurals, "did you mean", invisible characters | `problem`, `named`, `shown` | |
 | recyclarr's include reader, Plex's XML, the mark on a file lemonfiber wrote, bearer challenges, JSON Schema checks in tests | `yaml`, `xml`, `config`, `http`, `schema` | |
-| The outbound HTTP client and its retries | `egress`, `http`, `pace` | A cookie-jar client; a deadline over a whole request |
-| Which addresses may be reached | `egress` | The refused ranges as a list; the rule for a one-label local name |
-| The proxies that let a service out to named hosts | `egress` | A `CONNECT` proxy loop |
-| The web API's `Host` and `Origin` guard, and the door's normal form of a target | `http` | A check of either header alone; a query pair's raw text |
-| Device keys and the authenticator metadata | `webauthn` | Roots per authenticator model; reading the FIDO metadata |
-| Certificates | `crypto` | A leaf issued under a name-constrained authority; reading a PKCS#12 bundle and the names in a certificate |
-| The support bundle's redactor, and the scrub of a recording | `redact` | A salted mark derived from the value; a scan by shape; a mark, a replacement and a least length the caller chooses |
-| Showing text that may hold control bytes | `shown` | Byte escapes and a bounded cut |
-| The error model | `problem` | State, several remedies, steps, wording per code, and a wire form the application sets |
-| Sending a notification | `chat` | ntfy's login and tags; reading ntfy's and Gotify's history; Apprise and a plain webhook |
-| Rewriting recyclarr's and configarr's YAML | `yaml` | Adding and removing a sequence item |
-| Reading a secret from a file | `config` | XML and JSON |
-| Writing files whole and confined, and the lifecycle lock | `files` | Moving, listing, making a directory, exclusive creation, unpacking beneath a root |
+| The outbound HTTP client and its retries | `egress`, `http`, `pace` | The ports |
+| Which addresses may be reached | `egress` | |
+| The proxies that let a service out to named hosts | `egress` | |
+| The web API's `Host` and `Origin` guard, and the door's normal form of a target | `http` | |
+| Device keys and the authenticator metadata | `webauthn` | The ports |
+| Certificates | `crypto` | |
+| The support bundle's redactor | `redact` | |
+| The scrub of a recording | `redact` | A replacement chosen for each value, and a least length the caller chooses |
+| Showing text that may hold control bytes | `shown` | |
+| The error model | `problem` | |
+| Sending a notification | `chat` | Reading Gotify's history; the ports |
+| Rewriting recyclarr's and configarr's YAML | `yaml` | |
+| Reading a secret from a file | `config` | |
+| Writing files whole and confined, and the lifecycle lock | `files`, `claim` | The ports |
 | Scratch directories in tests | `testkit` | Shared holders and a sweep of stale ones |
-| The web server's frame, the plugin adapter's process, and replay by `Idempotency-Key` | `moth` | A refusal in the application's own envelope, admission before routing, a fallback route, TLS, several listeners, bounds per peer, a start with no database |
-| The contract generator and the four SDK generators | `moth-contract`, `codegen` | [ADR-0071](../00-overview/decisions/0071-one-generator-reads-openapi-for-every-sdk.md) |
-| This repository's scripts that read registries, versions and pins | `oci`, `registry`, `version`, `forge` | A command or a Python package; the order of two builds of one release |
-| The Prometheus reader and PromQL | New | The component |
-| Keyless Sigstore verification | New | The component |
-| Installing a service under systemd, launchd or Task Scheduler | New | The component |
-| Wrapping text to a terminal | New | The component |
+| The web server's frame, the plugin adapter's process, and replay by `Idempotency-Key` | `moth` | The ports |
+| The contract generator and the four SDK generators | `moth-contract`, `codegen` | Proof here that it reads the core's OpenAPI document |
+| This repository's scripts that read registries, versions and pins | `ask` | |
+| The Prometheus reader and PromQL | `exposition`, `promql` | |
+| Keyless Sigstore verification | `sigstore`, `tuf` | The ports |
+| Installing a service under systemd, launchd or Task Scheduler | `daemon` | The ports |
+| Wrapping text to a terminal | `shown` | |
 
 ## What stays
 
@@ -128,7 +132,7 @@ while moving is a defect, or it is added here before the move lands.
 | **ARCH-R972** | One generator, a feature of Lunarlight, MUST make the generated code of `sdk-ts`, `sdk-php`, `sdk-python` and `sdk-rust` from the core's OpenAPI document, and no SDK may keep a generator of its own ([ADR-0071](../00-overview/decisions/0071-one-generator-reads-openapi-for-every-sdk.md)). |
 | **ARCH-R973** | An SDK MUST NOT require whoever installs it to install a native extension. `sdk-ts` MUST vendor the Lunarlight packages it takes at the commit it pins until they are published. `sdk-php` and `sdk-python` MUST each vendor every case of Lunarlight's `vectors/sse/parse` beside a `VERSION` file naming the full Lunarlight commit they were taken at, and their own readers MUST give every vendored case the answer it expects, as [what an SDK's event-stream reader changes](#what-an-sdks-event-stream-reader-changes) says: a test MUST run each vendored case after asserting how many there are, and CI MUST fail where the vendored copy differs from the cases at that commit. |
 | **ARCH-R974** | Every Rust repository that takes code from Lunarlight MUST declare edition 2024 and at least the minimum Rust version Lunarlight declares, and build at the version it declares in CI (`Q-R17`). |
-| **ARCH-R975** | `cargo-deny` MUST allow `https://github.com/nightworksio/lunarlight` as a git source and `LicenseRef-Hippocratic-3.0` as a licence only in a repository that takes code from Lunarlight, and MUST go on refusing every other git source outside this project's organisations (`Q-R32`). |
+| **ARCH-R975** | `cargo-deny` MUST allow `https://github.com/nightworksio/lunarlight` as a git source only in a repository that takes code from Lunarlight, and MUST go on refusing every other git source outside this project's organisations (`Q-R32`). |
 
 ## Related
 
