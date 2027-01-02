@@ -48,8 +48,10 @@ which. `placed` answers what the finder placed for one item, so a second fetch r
 subtitle rather than piling another beside it (`H4-R10`). `flag` takes one placement,
 removes that subtitle, keeps the finder from placing the same one again for that item, and
 fetches that language again, answering what it placed in its place or why none. `forget`
-takes one item and removes every subtitle the finder placed for it. A finder without one of
-these operations answers it `unsupported`.
+takes one item and removes every subtitle the finder placed for it. From minor `4`,
+`placements` answers, for everything the finder holds, each subtitle it fetched that is still
+as it placed it, with its item and when that was recorded; one changed since is left out. A
+finder without one of these operations answers it `unsupported`.
 
 ## Proving the wiring
 
@@ -91,6 +93,16 @@ a later read holds again starts over, so a partial read forgets nothing; and a `
 failed is asked again at a later read. The settle interval is the operator's setting,
 `LEMONFIBER_SUBTITLE_SETTLE_MINUTES`: a whole number of minutes from 15 to 10080, an hour where
 none is recorded; a value outside that is refused with a message naming the setting.
+
+A finder drops a title, and its own record of it, moments after the curator does, so by the
+time an item has settled gone `forget` may find nothing. The core therefore keeps what
+`placements` answered while the title was held, with a digest of each file, and removes the
+files that are still the same itself. What the finder answers, and what the core kept of it,
+is not taken at its word: a file is kept or removed only where its name is a subtitle's and
+where the finder's own service can write the library. The core checks no title's folder, so a
+finder can name a subtitle of another title; it can write there itself, and gains nothing by
+it. A finder declaring a lower minor is only asked `forget`, and the core says no more than
+that it was asked.
 
 ## Related
 

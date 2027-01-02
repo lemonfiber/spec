@@ -25,8 +25,9 @@ maintainer's behalf, within what the maintainer has decided.
 | Decision | Where it lives |
 |----------|----------------|
 | `0.20.0` keeps every goal it has; none moves to a later version. Decided by the user, 2027-01-02 | [Milestones](../00-overview/roadmap.md) |
-| A directory files were carried into goes back with its version where a manifest names what lies there as that version's `state` and none says `spared`, as a database has to. What lies there by then is set aside and named. Decided by Main, 2027-01-02 | [Service files](../20-architecture/contracts/service-files.md), `ARCH-R1119` |
-| A stop that removes containers keeps that of a service whose files stand in a volume without a name that the version installed mounts nothing for, since the next start would find none of them. Decided by Main, 2027-01-02 | [Service files](../20-architecture/contracts/service-files.md), `ARCH-R1118` |
+| A directory files were carried into goes back with its version where a manifest names what lies there as that version's `state` and none says `spared`, as a database has to. What lies there by then is set aside and named. Decided by main, 2027-01-02 | [Service files](../20-architecture/contracts/service-files.md), `ARCH-R1119` |
+| A stop that removes containers keeps that of a service whose files stand in a volume without a name that the version installed mounts nothing for, since the next start would find none of them. Decided by main, 2027-01-02 | [Service files](../20-architecture/contracts/service-files.md), `ARCH-R1118` |
+| The subtitles of a title its curator dropped are removed by the core, going by what the finder said it placed while the title was held and by a digest of each file, since a finder drops its own record with the title. An adapter keeping a record of its own would need write access to the library and would do the same work once per finder. Only a subtitle the finder's own service could write is removed. Decided by main, 2027-01-02 | [H4-R13](../10-functional/features/h-glue/h4-subtitles.md), [the subtitles contract](../20-architecture/contracts/capability-contracts-subtitles.md), `ARCH-R483`, `ARCH-R486` |
 
 ## Related
 

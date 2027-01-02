@@ -119,7 +119,7 @@ reachable non-interactively.
 | **H4-R10** | The tool MUST track the subtitles it places so a wrong or mistimed subtitle can be replaced rather than duplicated. |
 | **H4-R11** | A wanted language unavailable for an item MUST be reported as missing, and the tool MUST NOT substitute a different language. |
 | **H4-R12** | A household member MUST be able to flag a placed subtitle as wrong so it can be re-fetched, from their own session and with nothing technical shown to them; the flag MUST act only on a title that member may see. |
-| **H4-R13** | Removing a library item MUST NOT leave orphaned subtitle files that misrepresent the library: when the curator deletes an item, lemonfiber MUST remove the subtitles placed for it, for as long as the guard runs (`B10`); where it does not, they are removed once it does. A subtitle file changed since the finder placed it, or one the finder cannot tell is still as it placed it, MUST stay. |
+| **H4-R13** | Removing a library item MUST NOT leave orphaned subtitle files that misrepresent the library: when the curator deletes an item, lemonfiber MUST remove the subtitles placed for it, whether or not the finder still holds the item, for as long as the guard runs (`B10`); where it does not, they are removed once it does. A subtitle file changed since the finder placed it, or one that cannot be told to be still as the finder placed it, MUST stay, and so MUST every subtitle of a title the curator holds again under another id. lemonfiber MUST NOT say a subtitle was removed unless it saw it there before and gone after. |
 | **H4-R14** | Triggering a fetch, listing missing languages, and running the wiring proof MUST each be reachable non-interactively. |
 
 ## Related
