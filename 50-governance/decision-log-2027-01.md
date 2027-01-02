@@ -20,6 +20,14 @@ maintainer's behalf, within what the maintainer has decided.
 | A push endpoint already kept whose address carries a login, or is longer than 2048 bytes, is no longer woken, and its failure says that the phone registers again. Decided by Main, 2027-01-01 | [What may change for an operator](../20-architecture/lunarlight.md#what-may-change-for-an-operator) |
 | The error model stays lemonfiber's own, since the web API's contract is made from its types. Decided by Main, 2027-01-01 | [What stays](../20-architecture/lunarlight.md#what-stays) |
 
+## 2027-01-02
+
+| Decision | Where it lives |
+|----------|----------------|
+| `0.20.0` keeps every goal it has; none moves to a later version. Decided by the user, 2027-01-02 | [Milestones](../00-overview/roadmap.md) |
+| A directory files were carried into goes back with its version where a manifest names what lies there as that version's `state` and none says `spared`, as a database has to. What lies there by then is set aside and named. Decided by Main, 2027-01-02 | [Service files](../20-architecture/contracts/service-files.md), `ARCH-R1119` |
+| A stop that removes containers keeps that of a service whose files stand in a volume without a name that the version installed mounts nothing for, since the next start would find none of them. Decided by Main, 2027-01-02 | [Service files](../20-architecture/contracts/service-files.md), `ARCH-R1118` |
+
 ## Related
 
 - [Decision log](decision-log.md)
