@@ -68,6 +68,13 @@ update, not the safety net.
 
 If the backup fails, the update does not proceed.
 
+### Nothing stops before every image is here
+
+The images an update moves onto are fetched while everything still runs. Where one cannot
+be fetched, the update is refused and nothing was stopped, backed up or moved (`E1-R7`).
+An image that is already on the machine is not asked for, so an update whose images are all
+there needs no registry.
+
 An update does not move a service the stack holds back
 ([ARCH-R351](../../../20-architecture/contracts/plugin-manifest.md)). It names the
 service as held, and the change stays on offer to the next update. The update
@@ -158,7 +165,7 @@ the app offers neither, and never presents one as the other
 | **E1-R4** | A backup MUST be taken automatically before any update touching service state. |
 | **E1-R5** | If the pre-update backup fails, the update MUST NOT proceed. |
 | **E1-R6** | Services MUST be updated one at a time with health verified between each. |
-| **E1-R7** | A failed update MUST halt the run and MUST report which services were and were not updated. |
+| **E1-R7** | A failed update MUST halt the run and MUST report which services were and were not updated. An update MUST fetch each image it moves onto that is not on the machine before it stops anything. Where one cannot be fetched, or fetching is switched off and one is not there, the update MUST be refused, name the services whose images are missing, and change nothing; an update whose images are all there MUST NOT need a registry. |
 | **E1-R8** | Rollback MUST be offered only where it can actually succeed; where migration has occurred, restore MUST be indicated instead, save for an update of a plugin, which MUST name the undo where it can be undone (`F6-R19`) and otherwise say what `E1-R3` asks. |
 | **E1-R9** | Locally modified stack files MUST NOT be overwritten without a diff and confirmation. |
 | **E1-R10** | Major version transitions MUST be highlighted distinctly from minor and patch updates. |
